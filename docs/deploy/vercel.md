@@ -2,9 +2,10 @@
 
 **Production URL:** <https://vectorize-blond.vercel.app>
 
-**Latest verified deployment:** `vectorize-2cqbqmynk-sayed-rafis-projects.vercel.app`, from commit
-`e697f51` (2026-12-02). Health `200`, login `200`, spaces `200`; Sprint 5 migrations applied to
-Neon before the deploy.
+**Latest verified deployment:** `vectorize-1zru6h6cg-sayed-rafis-projects.vercel.app`, from commit
+`8302a3c` (2026-12-02). Health `200`, login `200`; `/search` correctly redirects to login without a
+session. Sprint 5 migrations were applied to Neon before the Sprint 5 deploy; Sprint 6 adds no
+migration and `search:reindex` was run against production (0 rows).
 
 ## What is deployed
 
