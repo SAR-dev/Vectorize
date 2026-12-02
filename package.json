@@ -1,0 +1,30 @@
+{
+  "name": "vectorize",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Calm, document-first issue tracking and knowledge base.",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "boundaries": "depcruise --config dependency-cruiser.cjs apps packages",
+    "db:generate": "pnpm --filter @app/db db:generate",
+    "db:migrate": "pnpm --filter @app/worker cli db:migrate",
+    "db:seed": "pnpm --filter @app/db db:seed"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "dependency-cruiser": "18.9.0",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

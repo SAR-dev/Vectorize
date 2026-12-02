@@ -1,0 +1,243 @@
+/*
+ * Design tokens — v1.0-final
+ * Source of truth for docs/plan/08-design-system.md.
+ * Implementation target: packages/ui/src/tokens.css (Tailwind v4 @theme reads these).
+ * Rule: components never use raw values; they consume these variables only.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- neutral ramp ------------------------------------------------ */
+  --gray-0:   #ffffff;
+  --gray-50:  #fbfcfc;
+  --gray-100: #f4f7f6;
+  --gray-200: #eaf0ee;
+  --gray-300: #dfe7e4;
+  --gray-400: #c4d2cd;
+  --gray-500: #a3b3ae;
+  --gray-600: #5d6f6a;
+  --gray-700: #556762;
+  --gray-800: #384845;
+  --gray-900: #1d2b28;
+
+  /* ---- accent ramp (teal/green) ------------------------------------ */
+  --accent-50:  #effaf7;
+  --accent-100: #d7f0e9;
+  --accent-200: #afe0d5;
+  --accent-300: #79c9ba;
+  --accent-400: #45ad9c;
+  --accent-500: #279382;
+  --accent-600: #0f766e; /* brand default */
+  --accent-700: #0b5f59;
+  --accent-800: #084b47;
+  --accent-900: #063a37;
+
+  /* ---- semantic surfaces and text ---------------------------------- */
+  --bg-canvas:      var(--gray-50);
+  --bg-surface:     var(--gray-0);
+  --bg-subtle:      var(--gray-100);
+  --bg-muted:       var(--gray-200);
+  --bg-inverse:     var(--gray-900);
+  --fg-default:     var(--gray-900);
+  --fg-muted:       var(--gray-700);
+  --fg-subtle:      var(--gray-600);
+  --fg-inverse:     var(--gray-0);
+  --fg-on-accent:   #ffffff;
+  --border-subtle:  var(--gray-200);
+  --border-default: var(--gray-300);
+  --border-strong:  var(--gray-400);
+
+  /* ---- accent aliases ---------------------------------------------- */
+  --accent:               var(--accent-600);
+  --accent-hover:         var(--accent-700);
+  --accent-active:        var(--accent-800);
+  --accent-subtle:        var(--accent-50);
+  --accent-subtle-hover:  var(--accent-100);
+  --accent-fg:            var(--fg-on-accent);
+
+  /* ---- semantic feedback ------------------------------------------- */
+  --success:          #15803d;
+  --success-subtle:   #e9f7ee;
+  --fg-on-success:    #ffffff;
+  --warning:          #b45309;
+  --warning-subtle:   #fdf3e4;
+  --danger:           #b42318;
+  --danger-subtle:    #fdecea;
+  --fg-on-danger:     #ffffff;
+  --info:             #1d4ed8;
+  --info-subtle:      #eaf0fe;
+
+  /* ---- workflow statuses ------------------------------------------- */
+  --status-todo:        #64748b;
+  --status-in-progress: #2563eb;
+  --status-done:        #16a34a;
+
+  /* ---- focus, overlay ---------------------------------------------- */
+  --focus-ring: color-mix(in srgb, var(--accent-500) 55%, transparent);
+  --overlay:    rgb(15 23 22 / 0.45);
+
+  /* ---- spacing (2px base) ------------------------------------------ */
+  --space-0: 0;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 96px;
+
+  /* ---- radius ------------------------------------------------------- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 999px;
+
+  /* ---- elevation ---------------------------------------------------- */
+  --shadow-sm: 0 1px 2px rgb(15 23 22 / 0.05);
+  --shadow-md: 0 4px 12px rgb(15 23 22 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(15 23 22 / 0.12);
+
+  /* ---- typography --------------------------------------------------- */
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont,
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo",
+    "Noto Sans JP", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas,
+    monospace;
+
+  --text-xs:   12px;
+  --text-sm:   13px;
+  --text-base: 14px;
+  --text-md:   16px;
+  --text-lg:   18px;
+  --text-xl:   24px;
+  --text-2xl:  30px;
+  --text-3xl:  36px;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --leading-tight: 1.25;
+  --leading-ui:    1.5;
+  --leading-doc:   1.75;
+
+  /* ---- fixed dimensions --------------------------------------------- */
+  --topbar-h: 48px;
+  --sidebar-w: 240px;
+  --sidebar-collapsed-w: 56px;
+  --row-height: 36px;              /* comfortable */
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 40px;
+  --panel-w: 480px;
+  --tree-w: 280px;
+  --rail-w: 280px;
+  --reading-w: 720px;
+  --reading-wide-w: 1040px;
+  --content-max-w: 1600px;
+  --form-max-w: 880px;
+
+  /* ---- z-index ------------------------------------------------------ */
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* ---- motion ------------------------------------------------------- */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 260ms;
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --gray-0:   #0b100f;
+  --gray-50:  #0e1514;
+  --gray-100: #141d1b;
+  --gray-200: #1c2724;
+  --gray-300: #24312e;
+  --gray-400: #2b3935;
+  --gray-500: #3d4f4a;
+  --gray-600: #8c9c97;
+  --gray-700: #a3b3ae;
+  --gray-800: #b9c7c3;
+  --gray-900: #e8efec;
+
+  /* Brighter ramp: accent-600 is the default fill and needs dark text. */
+  --accent-50:  #0a2421;
+  --accent-100: #0e332e;
+  --accent-200: #12473f;
+  --accent-300: #176055;
+  --accent-400: #1e8072;
+  --accent-500: #2fb3a2;
+  --accent-600: #45c4b1;
+  --accent-700: #74d8c9;
+  --accent-800: #a5e8de;
+  --accent-900: #d4f5ef;
+
+  --bg-canvas:      var(--gray-50);
+  --bg-surface:     var(--gray-100);
+  --bg-subtle:      var(--gray-200);
+  --bg-muted:       var(--gray-300);
+  --bg-inverse:     var(--gray-900);
+  --fg-default:     var(--gray-900);
+  --fg-muted:       #a3b3ae;
+  --fg-subtle:      var(--gray-600);
+  --fg-inverse:     var(--gray-50);
+  --fg-on-accent:   #06201c;
+  --border-subtle:  var(--gray-300);
+  --border-default: var(--gray-400);
+  --border-strong:  var(--gray-500);
+
+  --accent:              var(--accent-600);
+  --accent-hover:        var(--accent-700);
+  --accent-active:       var(--accent-800);
+  --accent-subtle:       var(--accent-100);
+  --accent-subtle-hover: var(--accent-200);
+  --accent-fg:           var(--fg-on-accent);
+
+  --success:        #4ade80;
+  --success-subtle: #10301d;
+  --fg-on-success:  #06201c;
+  --warning:        #fbbf24;
+  --warning-subtle: #32240a;
+  --danger:         #f87171;
+  --danger-subtle:  #351312;
+  --fg-on-danger:   #2b0a09;
+  --info:           #7aa2f7;
+  --info-subtle:    #131f3a;
+
+  --status-todo:        #94a3b8;
+  --status-in-progress: #60a5fa;
+  --status-done:        #4ade80;
+
+  --focus-ring: color-mix(in srgb, var(--accent-500) 70%, transparent);
+  --overlay: rgb(0 0 0 / 0.65);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.40);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+[data-density="compact"] {
+  --row-height: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}

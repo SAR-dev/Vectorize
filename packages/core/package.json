@@ -1,0 +1,23 @@
+{
+  "name": "@app/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@app/db": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "uuidv7": "1.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

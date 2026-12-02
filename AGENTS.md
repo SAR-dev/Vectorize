@@ -1,0 +1,87 @@
+# Agent guide
+
+This repository implements the reviewed plan in [`docs/plan/`](docs/plan/README.md). Read Part I
+(`docs/plan/00-foundations.md`), the relevant feature spec, and the design contract before changing
+behavior. The plan is the source of truth; update the affected plan section in the same change when
+behavior or scope changes.
+
+## Product in one paragraph
+
+A calm, document-first issue tracker and knowledge base for small teams. Projects contain issues
+with four views (list, board, backlog, timeline); spaces contain hierarchical pages. Content is
+English and Japanese. Roles are viewer, editor, and admin. The UI is light/dark, token-driven, and
+keyboard-first.
+
+## Commands
+
+```bash
+pnpm install
+cp .env.example .env
+docker compose -f docker/compose.dev.yml up -d
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+pnpm typecheck
+pnpm test
+pnpm lint
+pnpm boundaries
+pnpm build
+```
+
+The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the token gallery is
+<http://localhost:3000/dev/ui>.
+
+## Layout and dependency rules
+
+- `apps/web`: Next.js App Router UI, tRPC, REST routes, SSE.
+- `apps/worker`: pg-boss worker and the `app <command>` CLI.
+- `packages/core`: domain rules. No Next.js, React, or tRPC imports.
+- `packages/db`: Drizzle schema, migrations, client, seed.
+- `packages/config`: Zod environment validation.
+- `packages/ui`: shared tokens and primitives.
+- `packages/editor`: ProseMirror/Tiptap schema and pure conversions; no database access.
+- `packages/importers`: Atlassian clients and importers.
+- `docs/design/tokens.css` is the canonical visual token source.
+
+`core` may import `db`, `editor` (pure functions only), and `config`. `importers` may import `core`,
+`db`, `editor`, and `storage`. `web` and `worker` contain orchestration, not business rules.
+
+## Conventions
+
+- TypeScript strict mode; no `any` unless it is isolated and justified.
+- Errors are `AppError` with a stable code and optional `reason`; never leak whether a private
+  resource exists. Missing authorization is `NOT_FOUND`, not `FORBIDDEN`.
+- Mutations run in one database transaction with their issue events and notifications.
+- Generate time-ordered UUIDv7 IDs in the application.
+- Store timestamps in UTC (`timestamptz`); render in the user's timezone.
+- Soft-delete issues and pages; permanent deletion is admin-only.
+- Migrations are forward-only and never edited after merge.
+- Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.
+- Use the existing tokens and component states; do not invent colors, spacing, or z-index values.
+
+## Always
+
+- Run the checks for the package you touched, then `pnpm typecheck`, `pnpm test`, and `pnpm lint`
+  before reporting completion.
+- Add an authorization test for every new procedure.
+- Test Japanese text when touching the editor, search, email, or file names.
+- Keep server secrets out of client bundles and logs.
+- Update the plan, ADR, or design artifact when the contract changes.
+
+## Never
+
+- Edit a merged migration.
+- Import `next`, `react`, `react-dom`, or `@trpc/*` into `packages/core`.
+- Add runtime network calls other than SMTP, S3, and Atlassian.
+- Add a setting without a written justification.
+- Adopt a paid Tiptap Pro extension or an unlicensed dependency.
+- Commit `.env`, credentials, tokens, or real customer data.
+
+## Where to look
+
+- Plan index: `docs/plan/README.md`
+- Behavior and acceptance criteria: `docs/plan/06-feature-specifications.md`
+- Design system: `docs/plan/08-design-system.md`
+- Page layouts: `docs/plan/08a-ui-layouts.md`
+- Sprint tasks: `docs/plan/09-roadmap.md`
+- Security and AI workflow: `docs/plan/10-ways-of-working.md`, `docs/plan/15-ai-tooling.md`

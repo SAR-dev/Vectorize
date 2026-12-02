@@ -1,0 +1,402 @@
+import { sql } from "drizzle-orm";
+import {
+  type AnyPgColumn,
+  boolean,
+  check,
+  customType,
+  date,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+const citext = customType<{ data: string; driverData: string }>({
+  dataType: () => "citext",
+});
+
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+});
+
+const inet = customType<{ data: string; driverData: string }>({
+  dataType: () => "inet",
+});
+
+const tsvector = customType<{ data: string; driverData: string }>({
+  dataType: () => "tsvector",
+});
+
+export const userStatus = pgEnum("user_status", ["invited", "active", "deactivated"]);
+export const memberRole = pgEnum("member_role", ["viewer", "editor", "admin"]);
+export const resourceType = pgEnum("resource_type", ["project", "space"]);
+export const statusCategory = pgEnum("status_category", ["todo", "in_progress", "done"]);
+export const issueType = pgEnum("issue_type", ["epic", "story", "task", "bug", "subtask"]);
+export const issuePriority = pgEnum("issue_priority", [
+  "lowest",
+  "low",
+  "medium",
+  "high",
+  "highest",
+]);
+export const linkType = pgEnum("link_type", ["blocks", "relates", "duplicates"]);
+export const sprintState = pgEnum("sprint_state", ["planned", "active", "closed"]);
+
+export type UserStatus = (typeof userStatus.enumValues)[number];
+export type MemberRole = (typeof memberRole.enumValues)[number];
+export type ResourceType = (typeof resourceType.enumValues)[number];
+export type StatusCategory = (typeof statusCategory.enumValues)[number];
+export type IssueType = (typeof issueType.enumValues)[number];
+export type IssuePriority = (typeof issuePriority.enumValues)[number];
+export type LinkType = (typeof linkType.enumValues)[number];
+export type SprintState = (typeof sprintState.enumValues)[number];
+export type TransitionRules = {
+  requireAssignee?: boolean;
+  requireComment?: boolean;
+};
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey(),
+    email: citext("email").notNull().unique(),
+    name: text("name").notNull(),
+    avatarAttachmentId: uuid("avatar_attachment_id"),
+    isAdmin: boolean("is_admin").notNull().default(false),
+    status: userStatus("status").notNull().default("invited"),
+    isPlaceholder: boolean("is_placeholder").notNull().default(false),
+    timezone: text("timezone"),
+    locale: text("locale").$type<"en" | "ja">(),
+    prefs: jsonb("prefs").$type<Record<string, unknown>>().notNull().default({}),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  },
+  (table) => [check("users_locale_check", sql`${table.locale} in ('en', 'ja')`)],
+);
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: bytea("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    userAgent: text("user_agent"),
+    ip: inet("ip"),
+  },
+  (table) => [index("sessions_user_idx").on(table.userId)],
+);
+
+export const loginTokens = pgTable(
+  "login_tokens",
+  {
+    id: uuid("id").primaryKey(),
+    email: citext("email").notNull(),
+    tokenHash: bytea("token_hash").notNull().unique(),
+    codeHash: bytea("code_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    ip: inet("ip"),
+  },
+  (table) => [index("login_tokens_email_created_idx").on(table.email, table.createdAt)],
+);
+
+export const memberships = pgTable(
+  "memberships",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    resourceType: resourceType("resource_type").notNull(),
+    resourceId: uuid("resource_id").notNull(),
+    role: memberRole("role").notNull(),
+  },
+  (table) => [
+    uniqueIndex("memberships_user_resource_unique").on(
+      table.userId,
+      table.resourceType,
+      table.resourceId,
+    ),
+    index("memberships_resource_idx").on(table.resourceType, table.resourceId),
+  ],
+);
+
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").$type<unknown>().notNull(),
+});
+
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.key, table.windowStart] })],
+);
+
+export const projects = pgTable(
+  "projects",
+  {
+    id: uuid("id").primaryKey(),
+    key: varchar("key", { length: 10 }).notNull().unique(),
+    name: text("name").notNull(),
+    description: text("description"),
+    defaultRole: memberRole("default_role"),
+    estimateUnit: text("estimate_unit").notNull().default("points"),
+    issueCounter: integer("issue_counter").notNull().default(0),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("projects_key_check", sql`${table.key} ~ '^[A-Z][A-Z0-9]{1,9}$'`),
+    check("projects_estimate_unit_check", sql`${table.estimateUnit} in ('points', 'hours')`),
+  ],
+);
+
+export const statuses = pgTable(
+  "statuses",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    category: statusCategory("category").notNull(),
+    color: text("color"),
+    position: integer("position").notNull(),
+    isInitial: boolean("is_initial").notNull().default(false),
+    externalId: text("external_id"),
+  },
+  (table) => [
+    uniqueIndex("statuses_project_name_unique").on(table.projectId, table.name),
+    uniqueIndex("statuses_one_initial").on(table.projectId).where(sql`${table.isInitial}`),
+    index("statuses_project_position_idx").on(table.projectId, table.position),
+  ],
+);
+
+export const transitions = pgTable(
+  "transitions",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name"),
+    fromStatusId: uuid("from_status_id").references(() => statuses.id, { onDelete: "cascade" }),
+    toStatusId: uuid("to_status_id")
+      .notNull()
+      .references(() => statuses.id, { onDelete: "cascade" }),
+    rules: jsonb("rules").$type<TransitionRules>().notNull().default({}),
+  },
+  (table) => [
+    unique("transitions_project_from_to_unique")
+      .on(table.projectId, table.fromStatusId, table.toStatusId)
+      .nullsNotDistinct(),
+  ],
+);
+
+export const sprints = pgTable(
+  "sprints",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    goal: text("goal"),
+    startDate: date("start_date"),
+    endDate: date("end_date"),
+    state: sprintState("state").notNull().default("planned"),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    externalId: text("external_id"),
+  },
+  (table) => [
+    uniqueIndex("sprints_one_active").on(table.projectId).where(sql`${table.state} = 'active'`),
+  ],
+);
+
+export const sprintDailyStats = pgTable(
+  "sprint_daily_stats",
+  {
+    sprintId: uuid("sprint_id")
+      .notNull()
+      .references(() => sprints.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    scope: numeric("scope").notNull(),
+    remaining: numeric("remaining").notNull(),
+    issueCount: integer("issue_count").notNull(),
+    remainingCount: integer("remaining_count").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.sprintId, table.day] })],
+);
+
+export const issues = pgTable(
+  "issues",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id),
+    number: integer("number").notNull(),
+    type: issueType("type").notNull().default("task"),
+    title: text("title").notNull(),
+    body: jsonb("body").$type<Record<string, unknown>>(),
+    bodyText: text("body_text").notNull().default(""),
+    statusId: uuid("status_id")
+      .notNull()
+      .references(() => statuses.id),
+    assigneeId: uuid("assignee_id").references(() => users.id),
+    reporterId: uuid("reporter_id").references(() => users.id),
+    priority: issuePriority("priority").notNull().default("medium"),
+    estimate: numeric("estimate", { precision: 8, scale: 2 }),
+    startDate: date("start_date"),
+    dueDate: date("due_date"),
+    parentId: uuid("parent_id").references((): AnyPgColumn => issues.id),
+    sprintId: uuid("sprint_id").references(() => sprints.id, { onDelete: "set null" }),
+    rank: text("rank").notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    version: integer("version").notNull().default(1),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    searchTitle: text("search_title").notNull().default(""),
+    searchBody: text("search_body").notNull().default(""),
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', search_title), 'A') || setweight(to_tsvector('simple', search_body), 'B')`,
+    ),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
+    externalUrl: text("external_url"),
+    externalUpdatedAt: timestamp("external_updated_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("issues_project_number_unique").on(table.projectId, table.number),
+    check(
+      "issues_dates_check",
+      sql`${table.dueDate} is null or ${table.startDate} is null or ${table.dueDate} >= ${table.startDate}`,
+    ),
+    index("issues_project_status_idx")
+      .on(table.projectId, table.statusId)
+      .where(sql`${table.deletedAt} is null`),
+    index("issues_project_rank_idx")
+      .on(table.projectId, table.rank)
+      .where(sql`${table.deletedAt} is null`),
+    index("issues_assignee_idx").on(table.assigneeId).where(sql`${table.deletedAt} is null`),
+    index("issues_sprint_rank_idx")
+      .on(table.sprintId, table.rank)
+      .where(sql`${table.deletedAt} is null`),
+    index("issues_parent_idx").on(table.parentId),
+    index("issues_search_idx").using("gin", table.searchVector),
+    index("issues_title_trgm_idx").using("gin", sql`${table.title} gin_trgm_ops`),
+    uniqueIndex("issues_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
+  ],
+);
+
+export const issueKeyAliases = pgTable("issue_key_aliases", {
+  projectId: uuid("project_id")
+    .notNull()
+    .references(() => projects.id),
+  key: text("key").primaryKey(),
+  issueId: uuid("issue_id")
+    .notNull()
+    .references(() => issues.id),
+});
+
+export const issueLinks = pgTable(
+  "issue_links",
+  {
+    id: uuid("id").primaryKey(),
+    sourceIssueId: uuid("source_issue_id")
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade" }),
+    targetIssueId: uuid("target_issue_id")
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade" }),
+    type: linkType("type").notNull(),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("issue_links_unique").on(table.sourceIssueId, table.targetIssueId, table.type),
+    check("issue_links_not_self", sql`${table.sourceIssueId} <> ${table.targetIssueId}`),
+    index("issue_links_target_idx").on(table.targetIssueId),
+  ],
+);
+
+export const labels = pgTable(
+  "labels",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    color: text("color"),
+  },
+  (table) => [uniqueIndex("labels_project_name_unique").on(table.projectId, table.name)],
+);
+
+export const issueLabels = pgTable(
+  "issue_labels",
+  {
+    issueId: uuid("issue_id")
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade" }),
+    labelId: uuid("label_id")
+      .notNull()
+      .references(() => labels.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.issueId, table.labelId] })],
+);
+
+export const issueEvents = pgTable(
+  "issue_events",
+  {
+    id: uuid("id").primaryKey(),
+    issueId: uuid("issue_id")
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id").references(() => users.id),
+    type: text("type").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("issue_events_issue_created_idx").on(table.issueId, table.createdAt)],
+);
+
+export const savedFilters = pgTable("saved_filters", {
+  id: uuid("id").primaryKey(),
+  ownerId: uuid("owner_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  query: text("query").notNull(),
+  view: text("view").notNull().default("list"),
+  shared: boolean("shared").notNull().default(false),
+});
