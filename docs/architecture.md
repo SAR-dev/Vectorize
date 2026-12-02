@@ -202,7 +202,9 @@ implemented.
 - Database: Neon PostgreSQL; migrations are forward-only.
 - Storage: currently local `/tmp` on Vercel, which is ephemeral.
 - Email: Mailpit locally; production currently logs mail until a real SMTP URL is configured.
-- See [`docs/deploy/vercel.md`](deploy/vercel.md) for the deploy recipe and owner actions.
+- See [`docs/deploy/vercel.md`](deploy/vercel.md) for the Vercel deploy recipe and owner actions.
+- Tagged releases publish `web` and `worker` images to GHCR; see
+  [`docs/deploy/docker.md`](deploy/docker.md).
 
 ## Quality gates
 

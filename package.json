@@ -23,7 +23,8 @@
     "db:seed:large": "pnpm --filter @app/db db:seed:large && pnpm --filter @app/worker cli search:reindex",
     "licenses": "node scripts/check-licenses.mjs",
     "screenshots": "pnpm --filter @app/worker exec tsx ../../scripts/screenshots.ts",
-    "screenshots:seed": "pnpm db:seed && pnpm screenshots"
+    "screenshots:seed": "pnpm db:seed && pnpm screenshots",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

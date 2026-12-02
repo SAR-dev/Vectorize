@@ -69,6 +69,32 @@ pnpm --filter @app/worker cli search:reindex --batch 1000
 pnpm --filter @app/worker cli files:orphans --hours 24
 ```
 
+## Releases and Docker
+
+`pnpm release` creates a SemVer commit and annotated tag. It refuses to run on a dirty tree or
+outside `main` by default:
+
+```bash
+pnpm release patch                 # 0.0.0 -> 0.0.1
+pnpm release minor                 # 0.0.0 -> 0.1.0
+pnpm release 1.2.3 --push          # commit, tag, push branch + tag
+pnpm release patch --dry-run       # show the plan only
+```
+
+Pushing a tag matching `v*.*.*` triggers
+[`.github/workflows/docker-release.yml`](.github/workflows/docker-release.yml), which publishes:
+
+```text
+ghcr.io/<owner>/<repo>/web:vX.Y.Z
+ghcr.io/<owner>/<repo>/worker:vX.Y.Z
+```
+
+The release workflow also publishes `X.Y`, `latest`, and `sha-*` tags for the same images. Pull the
+images with the repository's package permissions; make the GHCR packages public if you want
+anonymous pulls. The images are built from [`docker/Dockerfile`](docker/Dockerfile) and are not
+published from branch pushes or pull requests. See
+[`docs/deploy/docker.md`](docs/deploy/docker.md) for a self-host Compose example.
+
 ## Layout
 
 ```

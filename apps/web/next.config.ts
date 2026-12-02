@@ -12,6 +12,8 @@ loadEnv({
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   transpilePackages: ["@app/config", "@app/core", "@app/db", "@app/ui"],
   async headers() {
     const authHeaders = [
