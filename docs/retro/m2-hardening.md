@@ -64,3 +64,26 @@ Still open:
 - Large seed + 100k-row/60 fps profile.
 - dnd-kit keyboard/precise board drag, swimlanes, SSE.
 - Burndown chart, sprint edit UI, URL view state, Comments/Activity/All tabs.
+
+## Fourth hardening slice — drag, live updates, large seed
+
+Closed:
+- dnd-kit board drag with pointer and keyboard sensors, sortable columns, precise neighbour ranks,
+  drag overlay, and a keyboard move fallback.
+- SSE project events from `pg_notify`, delivered after commit, filtered to projects the session can
+  view; list and board reload on remote changes. Playwright proves a board update within the
+  two-second target.
+- `pnpm db:seed:large`: deterministic 100k-issue PERF project with English/Japanese titles and
+  fixed-width ranks. Ran locally in 18 seconds.
+- `trash:purge` and permanent delete.
+
+Still open:
+- Swimlanes and the transition rule dialog on the board; screen-reader drag announcements beyond
+  dnd-kit defaults.
+- Browser 60 fps/100k profile measurement in CI (the seed and virtualizer exist; no automated
+  frame-budget check yet).
+- Inline estimate/date/label edits and column toggles.
+- Server-side group counts across pagination.
+- Sprint edit UI, burndown chart, URL view state.
+- Rank neighbour locking and a randomized property test.
+- Comments/Activity/All tabs (Sprint 4).

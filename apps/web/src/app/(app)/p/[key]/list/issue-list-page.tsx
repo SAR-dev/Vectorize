@@ -26,6 +26,7 @@ import type {
   ProjectStatus,
 } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
+import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "./issue-detail-panel";
 import { NewIssueDialog } from "./new-issue-dialog";
 
@@ -113,6 +114,10 @@ export function IssueListPage({
     },
     [project.id, sort, direction],
   );
+
+  useProjectEvents(project.id, () => {
+    void load(appliedQuery, null, false);
+  });
 
   function updateQuery(value: string) {
     setQueryText(value);

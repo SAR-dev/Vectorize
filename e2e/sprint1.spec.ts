@@ -279,3 +279,40 @@ test("a version conflict keeps the draft after refresh", async ({ page, request 
   await expect(page2.getByText("Saved", { exact: true })).toBeVisible();
   await page2.close();
 });
+
+test("the board receives live updates over SSE", async ({ page, request }) => {
+  const login = await beginLogin(page, request, "sse");
+  await signInWithCode(page, login);
+
+  const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+  const key = `SSE${suffix}`;
+  const projectName = `SSE project ${suffix}`;
+  const issueTitle = "Live issue";
+
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByLabel("Name").fill(projectName);
+  await page.getByLabel("Key").fill(key);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByText(projectName).click();
+
+  await page.getByRole("button", { name: "Create issue" }).click();
+  await page.getByLabel("Title").fill(issueTitle);
+  await page.getByLabel("Title").press("Enter");
+  await expect(page.getByText(issueTitle)).toBeVisible();
+
+  const board = await page.context().newPage();
+  await board.goto(`/p/${key}/board`);
+  await expect(
+    board.locator(".board-column").filter({ hasText: "To Do" }).getByText(issueTitle),
+  ).toBeVisible();
+
+  await page.getByText(issueTitle).click();
+  await page.locator(".side-panel select").first().selectOption({ label: "In Progress" });
+
+  await expect(
+    board.locator(".board-column").filter({ hasText: "In Progress" }).getByText(issueTitle),
+  ).toBeVisible({ timeout: 10_000 });
+
+  await board.close();
+});
