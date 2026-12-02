@@ -8,10 +8,10 @@
 |---|---|---|
 | I | [00-foundations.md](00-foundations.md) — this file | 0 How to use, 1 Product summary and decisions, 2 Scope, 3 Architecture, 4 Conventions, 5 Data model |
 | II | [06-feature-specifications.md](06-feature-specifications.md) | 6 Feature specifications (behavior and acceptance criteria) |
-| III | [07-importers.md](07-importers.md) | 7 Jira Cloud and Confluence Cloud importers |
+| III | [07-importers.md](07-importers.md) | 7 Confluence Cloud importer in v1; Jira Cloud importer post-v1 |
 | IV | [08-design-system.md](08-design-system.md) | 8 Design system: tokens, typography, components, patterns |
 | IV-a | [08a-ui-layouts.md](08a-ui-layouts.md) | 8-a Page layouts: routes, wireframes, states, responsive rules |
-| V | [09-roadmap.md](09-roadmap.md) | 9 Roadmap: 11 sprints, task by task |
+| V | [09-roadmap.md](09-roadmap.md) | 9 v1 roadmap: 10 sprints, task by task |
 | V-a | [09a-phase-roadmap.md](09a-phase-roadmap.md) | Phase-by-phase roadmap, milestones, phase gates |
 | VI | [10-ways-of-working.md](10-ways-of-working.md) | 10 Ways of working and quality |
 | VII | [11-open-source-setup.md](11-open-source-setup.md) | 11 Open source setup |
@@ -19,6 +19,7 @@
 | IX | [13-week0-day1.md](13-week0-day1.md) | 13 Week 0 and Day 1 checklist |
 | X | [14-appendices.md](14-appendices.md) | 14 Appendices: ADRs, glossary, decisions, open questions |
 | XI | [15-ai-tooling.md](15-ai-tooling.md) | 15 AI-assisted development and tooling |
+| XII | [16-post-v1.md](16-post-v1.md) | Post-v1/v2 plan: Jira Cloud importer, v1.1 candidates, later themes |
 
 All parts together are the single source of truth. Change scope only through an ADR (appendix A); update the part you change in the same PR.
 
@@ -51,7 +52,7 @@ Estimates assume each developer has ~8 productive days per 2-week sprint (10 day
 
 ## 1. Product summary and final decisions
 
-**One sentence:** a self-hosted, open source tool for teams of 10-50 that combines issue tracking and a wiki, with minimal configuration, and can import your existing Jira Cloud and Confluence Cloud data.
+**One sentence:** a self-hosted, open source tool for teams of 10-50 that combines issue tracking and a wiki, with minimal configuration, and can import your existing Confluence Cloud data in v1; the Jira Cloud importer follows post-v1.
 
 | Area | Decision |
 |---|---|
@@ -64,11 +65,11 @@ Estimates assume each developer has ~8 productive days per 2-week sprint (10 day
 | Docs editor | WYSIWYG block editor (Notion-like), ProseMirror/Tiptap |
 | Login | Passwordless email (magic link + 6-digit code fallback) |
 | Permissions | Roles per project and per space (Admin / Editor / Viewer) |
-| Migration | In v1: Jira Cloud issues, Confluence Cloud pages |
+| Migration | In v1: Confluence Cloud pages. Jira Cloud issues are post-v1 (Part XII) |
 | Stack | TypeScript, Next.js (React), Node.js, PostgreSQL |
 | Team | **2 developers** (Dev A, Dev B) |
 | License | **Open source from the start** (default recommendation: AGPL-3.0, see ADR-001) |
-| Duration | **~22 weeks** (11 two-week sprints), including pilot and release |
+| Duration | **~20 weeks** (10 v1 two-week sprints), including pilot and release |
 | Design | Calm, document-first (Notion-like); green/teal accent; light + dark themes; Inter plus system Japanese fonts; full spec in sections 8 and 8-a |
 | Search | PostgreSQL full-text with CJK bigram tokenization (English + Japanese), see 6.10 |
 
@@ -108,6 +109,7 @@ Estimates assume each developer has ~8 productive days per 2-week sprint (10 day
 - Native mobile apps (responsive web only)
 - SSO/SAML/LDAP (OIDC SSO is a candidate for v1.1)
 - Full-fidelity migration of Jira custom fields, automations, Confluence restrictions, and non-mapped macros (reported, not imported)
+- Jira Cloud importer in v1 — post-v1/v2; v1 ships Confluence Cloud import and the shared importer foundation
 - Third-party integrations (Slack, GitHub): post-v1
 - AI features inside the product (summaries, semantic search): post-v1, opt-in only (see 15.10)
 
@@ -207,7 +209,7 @@ Two deployable processes (`web`, `worker`) from one image; PostgreSQL is the onl
 │  │                          query parser, rank service, notifications service, issues/pages services
 │  ├─ editor/                 ProseMirror schema, Tiptap extensions, <RichEditor>, <RichContent>,
 │  │                          toPlainText, toMarkdown, fromMarkdown, extractReferences, ADF converter
-│  ├─ importers/              Atlassian HTTP client, Jira importer, Confluence importer, fixtures
+│  ├─ importers/              Atlassian HTTP client, Confluence importer (v1), Jira importer (post-v1), fixtures
 │  ├─ mail/                   Email templates + sender
 │  ├─ storage/                Storage interface + local/S3 drivers
 │  ├─ config/                 Zod-validated env config
@@ -328,7 +330,8 @@ pnpm dev                        # web + worker via turbo
 |---|---|
 | `db:migrate` | Apply migrations |
 | `admin:create --email x` | Create/promote an admin |
-| `import:jira`, `import:confluence` | Run importers from the terminal (same code as the UI) |
+| `import:confluence` | Run the v1 Confluence importer from the terminal (same code as the UI) |
+| `import:jira` | Post-v1 Jira importer command (Part XII) |
 | `search:reindex` | Rebuild search vectors |
 | `ranks:rebalance --project KEY` | Rebalance issue ranks |
 | `backup` / `restore` | Wrapper around `pg_dump`/`pg_restore` + files |

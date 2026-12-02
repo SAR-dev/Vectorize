@@ -10,11 +10,11 @@
 | 1 | Core platform and auth | 1 | 2 | W1–W2 | Sign in, create a project, create an issue |
 | 2 | Issue tracking | 2–3 | 4 | W3–W6 | Three of the four views — list, board, backlog (Timeline arrives in Phase 4); query language; sprints |
 | 3 | Knowledge and collaboration | 4–5 | 4 | W7–W10 | One editor, comments, notifications, files, spaces and pages |
-| 4 | Discovery and migration prep | 6–7 | 4 | W11–W14 | CJK search, palette, Gantt, importer client + fixtures + idempotency harness |
-| 5 | Migration | 8–9 | 4 | W15–W18 | Jira Cloud and Confluence Cloud importers shipped and proven idempotent |
-| 6 | Hardening and release | 10–11 | 4 | W19–W22 | Japanese complete, budgets met, pilot done, v1.0 published |
+| 4 | Discovery and migration prep | 6–7 | 4 | W11–W14 | CJK search, palette, Gantt, shared importer client, Confluence fixtures + idempotency harness |
+| 5 | Confluence migration | 9 | 2 | W15–W16 | Confluence Cloud importer shipped and proven idempotent; Jira is post-v1 |
+| 6 | Hardening and release | 10–11 | 4 | W17–W20 | Japanese complete, budgets met, pilot done, v1.0 published |
 
-Total: **22 weeks plus Week 0**, ~141.5 planned dev-days and 34.5 days of buffer (Part V §9.12).
+Total: **20 weeks plus Week 0**, ~131 planned dev-days and 29 days of buffer (Part V §9.12). The Jira Cloud importer is post-v1 (Part XII).
 
 ```mermaid
 flowchart LR
@@ -27,10 +27,10 @@ flowchart LR
   P3 --> G3{{Gate M3}}
   G3 --> P4[Phase 4<br/>Search + Gantt + prep]
   P4 --> G4{{Gate M4}}
-  G4 --> P5[Phase 5<br/>Migration]
+  G4 --> P5[Phase 5<br/>Confluence migration]
   P5 --> G5{{Gate M5}}
   G5 --> P6[Phase 6<br/>Hardening + release]
-  P6 --> G6{{Gate M6: v1.0}}
+  P6 --> G6{{Gate M7: v1.0}}
 ```
 
 Phases are sequential in intent but overlap at the edges: the importer client starts in Phase 4 while Gantt finishes, and hardening tasks begin in Phase 5 docs. Never overlap *review* work: each phase gate is a clean decision point.
@@ -116,7 +116,7 @@ Phases are sequential in intent but overlap at the edges: the importer client st
 
 **Scope:** S6-01…S6-10, S7-01…S7-10.
 
-**Deliverables:** `tokenizeForSearch` + properties, CJK-aware search SQL + snippets + palette, notification preferences, attachment polish, Gantt (layout, SVG, drag, dependency arrows), Atlassian client, sanitized fixtures, import runs/secrets/SSE, idempotency harness.
+**Deliverables:** `tokenizeForSearch` + properties, CJK-aware search SQL + snippets + palette, notification preferences, attachment polish, Gantt (layout, SVG, drag, dependency arrows), Atlassian client, sanitized Confluence fixtures, import runs/secrets/SSE, shared ADF converter, idempotency harness. Jira fixtures and the Jira importer are post-v1.
 
 **Exit criteria (Gate M4):**
 - [ ] §6.10 AC pass: `設計`, `設計書`, `システム設計`, `ｼｽﾃﾑ`, `システム` find the fixture; `設書` does not; `running` ≠ `run`; p95 < 400 ms on large seed; `search:reindex` idempotent; no restricted item in results/counts/palette.
@@ -128,26 +128,29 @@ Phases are sequential in intent but overlap at the edges: the importer client st
 
 ---
 
-## Phase 5 — Migration (Sprints 8–9, W15–W18)
+## Phase 5 — Confluence migration (Sprint 9, W15–W16)
 
-**Goal:** a real Jira Cloud + Confluence Cloud workspace can move in, be reviewed, and be re-run safely.
+**Goal:** a real Confluence Cloud workspace can move in, be reviewed, and be re-run safely. The Jira
+Cloud importer is the first post-v1/v2 epic ([Part XII](16-post-v1.md)).
 
-**Scope:** S8-01…S8-09, S9-01…S9-09.
+**Scope:** S9-01…S9-09, plus the shared ADF converter (S8-03) delivered with S7.
 
-**Deliverables:** Jira importer (statuses, issues, links, sprints, comments, attachments, ADF, key aliases), Confluence importer (tree, storage/ADF, versions, comments, macros), import UI + CLI parity, placeholder merge, cross-source links, migration guide `en`/`ja`.
+**Deliverables:** Confluence importer (tree, storage/ADF, versions, comments, macros), import UI + CLI
+parity, placeholder merge, local-target link resolution, Confluence migration guide `en`/`ja`.
+Jira mappings remain in Part III as the post-v1 contract.
 
-**Exit criteria (Gate M5 — the hardest gate):**
-- [ ] §7.10 AC all pass, including **idempotency (never cut)**: second run creates nothing, reports `updated`/`skipped` for everything.
+**Exit criteria (Gate M5 — the hardest v1 gate):**
+- [ ] §7.10 v1 and shared AC pass, including **idempotency (never cut)**: second run creates nothing, reports `updated`/`skipped` for everything.
 - [ ] Cancelling mid-run leaves a consistent DB, deletes `import_secrets`, and can be resumed.
-- [ ] CLI and UI imports of the same fixture are equivalent; report lists every unmapped macro/status/field/restriction.
+- [ ] CLI and UI imports of the same Confluence fixture are equivalent; report lists every unmapped macro/restriction.
 - [ ] Page ranks identical on rerun; version-history choice (all 50 vs latest only) is visible in UI + docs.
 - [ ] A security review of credential handling is signed off (human, line by line).
 
-**If it slips:** cut Confluence version-history import first (item 1) and Markdown import (item 8). **Never** cut importer idempotency to save time.
+**If it slips:** cut Confluence version-history import first (item 1) and Markdown import (item 8). **Never** cut importer idempotency to save time. Jira is already out of v1, not a cut lever.
 
 ---
 
-## Phase 6 — Hardening and release (Sprints 10–11, W19–W22)
+## Phase 6 — Hardening and release (Sprints 10–11, W17–W20)
 
 **Goal:** Japanese equal to English, all budgets met, pilot successful, v1.0 published.
 
@@ -155,7 +158,7 @@ Phases are sequential in intent but overlap at the edges: the importer client st
 
 **Deliverables:** i18n audit + Japanese catalog, final design tokens + gallery, axe/responsive, k6 tuning, full Japanese E2E, docs `en`/`ja`, backup/restore drills, final security baseline, pilot, bug-fix buffers, multi-arch image, GHCR, changelog/SBOM, announcement, v1.1 backlog.
 
-**Exit criteria (Gate M6 = v1.0):**
+**Exit criteria (Gate M7 = v1.0):**
 - [ ] All 6.15 budgets met on the large seed; axe clean; reduced motion respected.
 - [ ] `ja` catalog complete; Japanese search/editor/email/filenames pass E2E.
 - [ ] Restore rehearsed on the release image; migrations rehearsed on a copy of the large seed.
@@ -175,9 +178,9 @@ Phases are sequential in intent but overlap at the edges: the importer client st
 | M2 | Sprint 3 (W6) | Issue tracking usable end to end | Team + friendly reviewer |
 | M3 | Sprint 5 (W10) | Wiki and collaboration complete | Team + friendly reviewer |
 | M4 | Sprint 7 (W14) | Search and migration harness proven | Team |
-| M5 | Sprint 9 (W18) | Both importers working on real data | Pilot candidates |
-| M6 | Sprint 10 (W20) | Feature-complete, hardened, Japanese complete | Pilot |
-| M7 | Sprint 11 (W22) | **v1.0 released** | Public |
+| M5 | Sprint 9 (W16) | Confluence importer working on real data | Pilot candidates |
+| M6 | Sprint 10 (W18) | Feature-complete, hardened, Japanese complete | Pilot |
+| M7 | Sprint 11 (W20) | **v1.0 released** | Public |
 
 ## Gate rules
 

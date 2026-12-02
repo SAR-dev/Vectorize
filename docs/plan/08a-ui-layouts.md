@@ -315,15 +315,15 @@ All authenticated screens share the app chrome (8a.2). The issue detail side pan
 │ Admin / Imports                                                                              │
 │  (1 Connect) ── (2 Discover) ── (3 Map) ── (4 Run)                                           │
 │ ┌──────────────────────────────────────────────────┬───────────────────────────────────────┐ │
-│ │ Source  (Jira Cloud ▾)                           │ Summary                               │ │
-│ │ Base URL  https://acme.atlassian.net             │ Projects 3 · Issues 12,480            │ │
-│ │ Email     admin@acme.com                          │ Statuses 14 · Users 52                │ │
-│ │ API token  ••••••••••••                           │ Unmapped 2 macros · 4 fields          │ │
+│ │ Source  (Confluence Cloud ▾)                     │ Summary                               │ │
+│ │ Base URL  https://acme.atlassian.net             │ Spaces 3 · Pages 12,480               │ │
+│ │ Email     admin@acme.com                          │ Macros 14 · Users 52                  │ │
+│ │ API token  ••••••••••••                           │ Unmapped 2 macros                     │ │
 │ │ [Test connection]                                 │ [Run dry run]   [Start import]        │ │
 │ └──────────────────────────────────────────────────┴───────────────────────────────────────┘ │
 ```
 
-- **Step 1 Connect:** masked token, test connection. **Step 2 Discover:** projects/spaces with counts and detected statuses/link types/macros/custom fields. **Step 3 Map:** target project/space, status mapping, user overrides, estimate field, version-history choice, dry run. **Step 4 Run:** progress (phase, processed/total, warnings), Cancel, then report + CSV/JSON download.
+- **Step 1 Connect:** masked token, test connection. **Step 2 Discover:** Confluence spaces with page counts and detected macros/links. **Step 3 Map:** target space, user overrides, version-history choice, dry run. **Step 4 Run:** progress (phase, processed/total, warnings), Cancel, then report + CSV/JSON download. Jira mapping (projects, statuses, estimates) is post-v1.
 - **States:** connecting, error with actionable message (bad token vs unreachable host), running with live SSE, cancelled, failed, succeeded. **Responsive:** stepper becomes vertical on mobile; summary moves below the form.
 - **Security:** the token field is `type=password`, never echoed, never in the URL; credentials are encrypted into `import_secrets` (Part III §7.7).
 

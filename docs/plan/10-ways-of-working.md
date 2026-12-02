@@ -83,7 +83,7 @@ Run via the `security-review` skill; the human reviewer signs off on the first f
 
 ## 10.7 Pilot and release
 
-- **Pilot candidates:** 2–3 teams of 10–50 people, at least one with Japanese content and one migrating from Jira + Confluence. Recruit in Week 0; confirm access in Sprint 8.
+- **Pilot candidates:** 2–3 teams of 10–50 people, at least one with Japanese content and one migrating from Confluence. Recruit in Week 0; confirm access in Sprint 9. Jira migration is post-v1.
 - **Onboarding:** each pilot gets a 30-minute session, the install docs, and a shared feedback channel. Their data is real but stays in their own instance; no production data is pasted into issues, chats, or AI tools.
 - **Triage:** pilot feedback goes to the tracker with labels `pilot`, `severity`, and the affected task ID. Severity 1 (data loss, authz bypass, importer creating duplicates) blocks release and is fixed in S11-02/S11-03 buffers.
 - **Release:** Sprint 10 is feature-complete; Sprint 11 is bug-fixes only plus release engineering. Versioning follows release-please from Conventional Commits; images are published to GHCR for amd64 + arm64 with an SBOM and a scan (Part VII §11.5).
@@ -93,5 +93,5 @@ Run via the `security-review` skill; the human reviewer signs off on the first f
 
 - Track planned vs completed dev-days per sprint for three sprints before adjusting estimates. No story points in the tracker for the plan itself; the product supports points or hours per project (Part I §1).
 - If a sprint uses > 50% of its buffer twice in a row, the phase gate decides a cut from Part I §2.3; do not silently absorb it by overtime.
-- New ideas go to the v1.1 backlog (OIDC SSO, public REST API/Yjs, opt-in AI). A scope change requires an ADR from [Part X](14-appendices.md) and an update to the affected part in the same PR.
+- New ideas go to the v1.1/v2 backlog (OIDC SSO, public REST API/Yjs, opt-in AI; Jira importer is the first v2 epic). A scope change requires an ADR from [Part X](14-appendices.md) and an update to the affected part in the same PR.
 - "Done" means the AC is demonstrated on the running app, not that the branch is merged.

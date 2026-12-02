@@ -57,7 +57,7 @@ Images: one image, two commands (`web`, `worker`), published to `ghcr.io/<org>/<
 3. `release-check` skill runs: backup/restore drill, migration rehearsal on a copy of the large seed, image scan + SBOM, docs build in `en`/`ja`, changelog review.
 4. Merge the release PR → tag → `release.yml` publishes images + SBOM and deploys docs.
 5. Verify the published image by running the documented `docker compose up` from a clean machine; smoke test login, create project, import a fixture.
-6. Publish release notes with known limitations (the import "not imported" list, desktop-only Gantt, no SSO, no real-time collaboration, no in-product AI).
+6. Publish release notes with known limitations (Confluence import "not imported" list, Jira import post-v1, desktop-only Gantt, no SSO, no real-time collaboration, no in-product AI).
 
 Fix releases follow the same flow from a `release/*` branch; migration changes in a patch release require an ADR and a rehearsal.
 
@@ -65,7 +65,7 @@ Fix releases follow the same flow from a `release/*` branch; migration changes i
 
 - Announcement template: what it is, who it is for, the 30-second quick start, what v1 deliberately does not do, license, links to the roadmap parts and the issue tracker, and how to contribute.
 - Post on the project's channels and relevant communities; keep it factual — no feature that is on the cut line is mentioned as shipped.
-- Docs site is deployed with both locales; the migration guide explicitly lists restrictions/macros/custom fields that are reported, not imported (Part III §7.0).
+- Docs site is deployed with both locales; the Confluence migration guide explicitly lists restrictions/macros/custom fields that are reported, not imported. Jira migration is post-v1 (Part XII).
 
 ## 11.7 Governance
 

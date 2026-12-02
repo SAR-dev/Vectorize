@@ -14,7 +14,7 @@
 | T0-06 | Migration hooks: block edits to merged migrations, run squawk in CI | Dev B | 0.5 d | Editing an old migration is blocked locally and in CI |
 | T0-07 | `fast-check` setup with first property tests for `tokenizeForSearch` and rank generation | Dev A | 0.5 d | Properties run in `packages/core` tests |
 
-These do not move the 22-week plan: take them from the Sprint 1 buffer or do them in Week 0 (Part XI §15.6).
+These do not move the 20-week v1 plan: take them from the Sprint 1 buffer or do them in Week 0 (Part XI §15.6).
 
 ## 13.2 Week 0 — operational and product tasks (W0)
 
@@ -25,8 +25,8 @@ These do not move the 22-week plan: take them from the Sprint 1 buffer or do the
 | W0-03 | Accounts: pnpm/npm, GHCR, Docker Hub (if used for base images), CodeQL, Renovate, docs host | Dev B | 0.5 d | All credentials in a team password manager; none in `.env` or git |
 | W0-04 | Add LICENSE (AGPL-3.0, ADR-001), README stub and ADR-001/ADR-002 drafts | Dev A | 0.5 d | License present; ADRs link from [Part X](14-appendices.md) |
 | W0-05 | Local dev loop: `pnpm install`, `.env.example`, `docker compose -f docker/compose.dev.yml up -d postgres mailpit`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm dev` | Dev A | 0.5 d | Works from a clean machine in < 10 min; Mailpit shows magic links on :8025 |
-| W0-06 | Calendar: sprint dates, phase gates, demo/retro slots, graphify `--update` reminders, security-review slots | both | 0.25 d | 11 sprints and 7 gates on both calendars |
-| W0-07 | Recruit 2–3 pilot teams (one with Japanese content, one with Jira + Confluence to migrate); send save-the-date | both | 0.25 d | At least one pilot confirmed for Sprint 8 and one for Sprint 11 |
+| W0-06 | Calendar: sprint dates, phase gates, demo/retro slots, graphify `--update` reminders, security-review slots | both | 0.25 d | 10 v1 sprints, post-v1 Jira, and 7 gates on both calendars |
+| W0-07 | Recruit 2–3 pilot teams (one with Japanese content, one with Confluence to migrate); send save-the-date | both | 0.25 d | At least one pilot confirmed for Sprint 9 and one for Sprint 11; Jira migration is post-v1 |
 | W0-08 | Decide optional tooling deferrals (knip, Stryker cadence, Trivy/Syft, docs engine) and log the decision | both | 0.25 d | Decision log entry in [Part X](14-appendices.md) |
 
 ## 13.3 Day 1 (Monday of Sprint 1)

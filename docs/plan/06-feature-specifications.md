@@ -102,7 +102,7 @@ Format: behavior and rules first, then **AC** (acceptance criteria). Every AC is
 **Other rules**
 - Bulk actions from the list (up to 200 issues): change status (only if a common transition exists), assignee, priority, sprint, add/remove label, delete.
 - Soft delete; trash is per project (Admin sees "Deleted issues" in settings, restore within 30 days).
-- Keys never change. If an import contains a moved Jira issue, the old key is stored in `issue_key_aliases` and `/browse/OLD-12` redirects.
+- Keys never change. If a post-v1 Jira import contains a moved issue, the old key is stored in `issue_key_aliases` and `/browse/OLD-12` redirects.
 
 **AC**
 - [ ] Two concurrent creates in one project get consecutive numbers with no duplicates (integration test with 50 parallel creates).

@@ -4,7 +4,7 @@
 
 ## Product in one sentence
 
-A self-hosted, open source tool for teams of 10–50 that combines issue tracking and a wiki, with minimal configuration, and can import existing Jira Cloud and Confluence Cloud data. Two developers, 11 two-week sprints (~22 weeks), TypeScript / Next.js / PostgreSQL. Content and UI in English and Japanese; calm, document-first UI; green/teal accent; light and dark themes.
+A self-hosted, open source tool for teams of 10–50 that combines issue tracking and a wiki, with minimal configuration, and can import existing Confluence Cloud data in v1, with the Jira Cloud importer planned post-v1. Two developers, 10 v1 two-week sprints (~20 weeks), TypeScript / Next.js / PostgreSQL. Content and UI in English and Japanese; calm, document-first UI; green/teal accent; light and dark themes.
 
 ## Reading order
 
@@ -12,7 +12,7 @@ A self-hosted, open source tool for teams of 10–50 that combines issue trackin
 |---|---|---|
 | I | [00-foundations.md](00-foundations.md) | What we build, what we do not, stack, repo, conventions, schema |
 | II | [06-feature-specifications.md](06-feature-specifications.md) | How every feature behaves; testable acceptance criteria |
-| III | [07-importers.md](07-importers.md) | How Jira Cloud and Confluence Cloud data comes in — the riskiest part |
+| III | [07-importers.md](07-importers.md) | How Confluence Cloud data comes in during v1; the Jira Cloud importer is the post-v1 extension |
 | IV | [08-design-system.md](08-design-system.md) | Final design tokens, typography (incl. Japanese), components, patterns, visual tests |
 | IV-a | [08a-ui-layouts.md](08a-ui-layouts.md) | Approved page layouts: routes, wireframes, states, responsive rules, keyboard model |
 | V | [09-roadmap.md](09-roadmap.md) | Every task: ID, owner, estimate in dev-days, AC reference |
@@ -23,6 +23,7 @@ A self-hosted, open source tool for teams of 10–50 that combines issue trackin
 | IX | [13-week0-day1.md](13-week0-day1.md) | Week 0 and Monday-morning checklist (incl. T0-01…T0-07) |
 | X | [14-appendices.md](14-appendices.md) | ADRs (AGPL, CJK search), glossary, decision log, open questions |
 | XI | [15-ai-tooling.md](15-ai-tooling.md) | Agents, graphify, skills, hooks, CI guards, AI policy |
+| XII | [16-post-v1.md](16-post-v1.md) | Post-v1/v2 plan: v1.1 candidates, Jira Cloud importer, and later themes |
 
 ## Design artifacts
 

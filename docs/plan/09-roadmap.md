@@ -1,11 +1,11 @@
-# Project Plan — Part V: Roadmap — 11 Sprints, Task by Task
+# Project Plan — Part V: v1 Roadmap — 10 Sprints, Task by Task
 
 *Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). For the stakeholder-level view, read [09a-phase-roadmap.md](09a-phase-roadmap.md) first. Behavior and ACs are in [06-feature-specifications.md](06-feature-specifications.md), importer details in [07-importers.md](07-importers.md), design rules in [08-design-system.md](08-design-system.md), tooling in [15-ai-tooling.md](15-ai-tooling.md).*
 
 ## 9.0 How to read this plan
 
-- **Duration:** 11 two-week sprints = 22 weeks, plus Week 0 (Part IX).
-- **Capacity:** ~8 productive days per developer per sprint (10 working days minus ~20% for reviews, meetings, interruptions). **16 d per sprint**, 176 d total.
+- **Duration:** 10 v1 two-week sprints = 20 weeks, plus Week 0 (Part IX). The Jira importer is post-v1 (Part XII).
+- **Capacity:** ~8 productive days per developer per sprint (10 working days minus ~20% for reviews, meetings, interruptions). **16 d per sprint**, 160 d for v1.
 - **Estimates** are in dev-days (`d`). A task is ready only when its AC reference is unambiguous. Copy these IDs into GitHub Issues at first, then into the product itself once issues are usable (Sprint 2).
 - **Owners:** Dev A and Dev B. "both" means pair for the estimate shown. Tasks are deliberately small enough to finish inside a sprint; if one is stuck at 70% for two days, raise it in the daily standup.
 - **Every sprint ends with** a demo, a retro, a `security-review` pass (Part XI §15.4), a graphify `--update` (Part XI §15.2), and CI green. These are folded into the `Sxx-review` tasks below.
@@ -146,7 +146,7 @@
 
 ## Sprint 7 — Timeline/Gantt + importer foundation (weeks 13–14)
 
-**Goal:** advanced planning view shipped; importer client, fixtures, and idempotency harness ready for the two migration sprints.
+**Goal:** advanced planning view shipped; importer client, fixtures, and idempotency harness ready for the Confluence migration sprint.
 
 | ID | Task | Owner | Est. | Ref / AC |
 |---|---|---|---|---|
@@ -155,39 +155,20 @@
 | S7-03 | `layoutGantt` snapshot/determinism/property tests incl. `date` time-zone edges | Dev A | 1.0 | §6.6 AC |
 | S7-04 | Gantt SVG view: zoom, today line, weekend shading, synced left pane, unscheduled list, 500 bars | Dev B | 2.0 | §6.6 |
 | S7-05 | Gantt drag/resize, drag-from-unscheduled, dependency arrows + conflict warnings; drag-to-link on cut line | Dev A | 1.5 | §6.6 AC |
+| S8-03 | Shared `adfToDoc` converter + wiki-markup fallback + Japanese ADF fixtures; used by Confluence and the future Jira importer | Dev A | 1.5 | Part III §7.4 |
 | S7-06 | Atlassian HTTP client: auth, pagination, backoff, cancellation, bounded concurrency | Dev B | 1.5 | Part III §7.2 |
-| S7-07 | `importer-fixture` skill + sanitized Jira/Confluence fixtures (incl. Japanese + awkward edges) | Dev A | 1.0 | Part XI §15.4, Part III §7.0 |
+| S7-07 | `importer-fixture` skill + sanitized Confluence fixtures (incl. Japanese + awkward edges); Jira fixtures post-v1 | Dev A | 1.0 | Part XI §15.4, Part III §7.0 |
 | S7-08 | `import_runs` / `import_items` / `import_secrets`, CLI commands, SSE progress | Dev B | 1.0 | Part I §5.4, §5.6, Part III §7.8 |
 | S7-09 | `importer-idempotency` skill + double-run harness (never cut) | Dev A | 1.0 | Part XI §15.4 |
 | S7-10 | Demo, retro, security review of credential handling, graph `--update` | both | 1.0 | Part XI §15.7 |
 
-**Planned 13.5 d / 16 d.** **Exit:** `layoutGantt` deterministic with identical snapshots; Gantt drag updates dates and refuses `due < start`; a dry-run harness imports a fixture twice with zero domain writes and no duplicates.
+**Planned 15 d / 16 d.** **Exit:** `layoutGantt` deterministic with identical snapshots; Gantt drag updates dates and refuses `due < start`; a Confluence dry-run harness imports a fixture twice with zero domain writes and no duplicates. **Scope note:** Sprint 8 (Jira) is post-v1; v1 proceeds to Sprint 9.
 
 ---
 
-## Sprint 8 — Jira Cloud importer (weeks 15–16)
+## Sprint 9 — Confluence Cloud importer (weeks 15–16)
 
-**Goal:** import a real Jira Cloud project end to end, twice, with a trustworthy report.
-
-| ID | Task | Owner | Est. | Ref / AC |
-|---|---|---|---|---|
-| S8-01 | Discovery + project/status/user mapping + dry run + collision choices | Dev A | 2.0 | Part III §7.1, §7.3.1 |
-| S8-02 | Issue import: hierarchy, links, sprints, labels, ranks, priority/estimate fields | Dev B | 2.0 | Part III §7.3.1 |
-| S8-03 | `adfToDoc` converter + wiki-markup fallback + golden fixtures (incl. Japanese) | Dev A | 1.5 | Part III §7.4 |
-| S8-04 | Comments + attachments + `issue_key_aliases` + external links/URLs | Dev B | 1.5 | Part III §7.3.1, §7.4 |
-| S8-05 | Import UI steps 1–4 with progress + report download (CSV/JSON) | Dev A | 1.0 | Part III §7.9 |
-| S8-06 | Idempotency double-run test on fixtures; unmapped macros/fields report | Dev B | 1.0 | Part III §7.6, §7.10 |
-| S8-07 | Rate-limit/resume/cancel paths + error UX; no secrets in config/payloads/logs | Dev A | 1.0 | Part III §7.2, §7.7 |
-| S8-08 | Batch performance on 100k-issue fixture; memory and progress checks | Dev B | 1.0 | Part III §7.8 |
-| S8-09 | Demo, retro, security review (gitleaks on fixtures), graph `--update` | both | 1.0 | Part XI §15.7 |
-
-**Planned 12 d / 16 d.** **Exit:** second run creates nothing (never cut); moved-key alias redirects; unmapped macros/fields listed; no secret in logs, DB config, job payload, git, or report.
-
----
-
-## Sprint 9 — Confluence Cloud importer (weeks 17–18)
-
-**Goal:** import spaces, page trees, bodies, versions, comments and attachments; resolve links across both sources.
+**Goal:** import spaces, page trees, bodies, versions, comments and attachments; resolve links to targets that exist locally. Jira references remain warnings until the post-v1 importer.
 
 | ID | Task | Owner | Est. | Ref / AC |
 |---|---|---|---|---|
@@ -196,16 +177,16 @@
 | S9-03 | Page version-history import (cap 50) with latest-only cut-line fallback | Dev B | 1.5 | Part III §7.3.2 |
 | S9-04 | Page comments, attachments, tags, internal links, `entity_links` | Dev A | 1.5 | Part III §7.3.2 |
 | S9-05 | Placeholder users + Merge placeholder UI, FK rewrite, rollback test | Dev B | 1.0 | Part III §7.5 |
-| S9-06 | Import UI integration + cross-source link resolution pass + report | Dev A | 1.0 | Part III §7.1, §7.9 |
+| S9-06 | Import UI integration + local-target link resolution + report; Jira targets become warnings | Dev A | 1.0 | Part III §7.1, §7.9 |
 | S9-07 | Idempotency double-run + large-space performance | Dev B | 1.0 | Part III §7.6, §7.10 |
-| S9-08 | Migration guide in `en`/`ja` (docs site) + what-is-not-imported page | Dev A | 1.0 | Part III §7.0 |
+| S9-08 | Confluence migration guide in `en`/`ja` (docs site) + what-is-not-imported page | Dev A | 1.0 | Part III §7.0 |
 | S9-09 | Demo, retro, security review, graph `--update` | both | 1.0 | Part XI §15.7 |
 
 **Planned 12 d / 16 d.** **Exit:** page ranks identical on rerun with unchanged source order; macros render as named placeholders and are listed; restrictions counted and reported; CLI and UI imports produce equivalent databases.
 
 ---
 
-## Sprint 10 — Japanese, design final, performance, hardening (weeks 19–20)
+## Sprint 10 — Japanese, design final, performance, hardening (weeks 17–18)
 
 **Goal:** the product is complete and fast, with Japanese equal to English and the security baseline closed.
 
@@ -227,7 +208,7 @@
 
 ---
 
-## Sprint 11 — Pilot, hardening, release (weeks 21–22)
+## Sprint 11 — Pilot, hardening, release (weeks 19–20)
 
 **Goal:** real teams use it, bugs are fixed, v1.0 is published.
 
@@ -242,9 +223,28 @@
 | S11-07 | README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, issue/PR templates final | Dev B | 1.0 | Part VII §11.2 |
 | S11-08 | Cut-line decisions finalized; verify "never cut" list and importer idempotency once more | both | 1.0 | Part I §2.3 |
 | S11-09 | v1.0 release + announcement + docs site deploy | both | 0.5 | Part VII §11.6 |
-| S11-10 | Retrospective + v1.1 backlog (OIDC SSO, public REST API, opt-in AI, Yjs) | both | 1.0 | Part I §2.2, Part XI §15.10 |
+| S11-10 | Retrospective + v1.1 backlog (OIDC SSO, public REST API, opt-in AI, Yjs); Jira importer is the v2 epic | both | 1.0 | Part I §2.2, Part XI §15.10 |
 
 **Planned 11 d / 16 d.** A deliberately light sprint: pilot bugs are unknown work, and the release must not be rushed. **Exit:** v1.0 image published, docs live, backup/restore rehearsed on the release artifact, announcement sent.
+
+---
+
+## Post-v1 — Jira Cloud importer (formerly Sprint 8)
+
+**Status:** post-v1/v2 (Part XII). This block keeps the original `S8-*` IDs for traceability and is not part of the v1 calendar. The shared `adfToDoc` converter (`S8-03`) was moved to v1 Sprint 7.
+
+| ID | Task | Owner | Est. | Ref / AC |
+|---|---|---|---|---|
+| S8-01 | Discovery + project/status/user mapping + dry run + collision choices | Dev A | 2.0 | Part III §7.1, §7.3.1 |
+| S8-02 | Issue import: hierarchy, links, sprints, labels, ranks, priority/estimate fields | Dev B | 2.0 | Part III §7.3.1 |
+| S8-04 | Comments + attachments + `issue_key_aliases` + external links/URLs | Dev B | 1.5 | Part III §7.3.1, §7.4 |
+| S8-05 | Import UI steps 1–4 with progress + report download (CSV/JSON) | Dev A | 1.0 | Part III §7.9 |
+| S8-06 | Idempotency double-run test on fixtures; unmapped macros/fields report | Dev B | 1.0 | Part III §7.6, §7.10 |
+| S8-07 | Rate-limit/resume/cancel paths + error UX; no secrets in config/payloads/logs | Dev A | 1.0 | Part III §7.2, §7.7 |
+| S8-08 | Batch performance on 100k-issue fixture; memory and progress checks | Dev B | 1.0 | Part III §7.8 |
+| S8-09 | Demo, retro, security review (gitleaks on fixtures), graph `--update` | both | 1.0 | Part XI §15.7 |
+
+**Planned 10.5 d (post-v1, no v1 buffer).** **Exit:** second run creates nothing (never cut); moved-key alias redirects; unmapped macros/fields listed; no secret in logs, DB config, job payload, git, or report.
 
 ---
 
@@ -258,14 +258,13 @@
 | 4 | Editor, comments, notifications, files | 13.5 | 2.5 |
 | 5 | Spaces and pages | 11.5 | 4.5 |
 | 6 | Search, palette, preferences | 12.0 | 4.0 |
-| 7 | Gantt + importer foundation | 13.5 | 2.5 |
-| 8 | Jira importer | 12.0 | 4.0 |
+| 7 | Gantt + importer foundation (incl. shared ADF converter) | 15.0 | 1.0 |
 | 9 | Confluence importer | 12.0 | 4.0 |
 | 10 | Japanese, design, performance, hardening | 12.5 | 3.5 |
 | 11 | Pilot and release | 11.0 | 5.0 |
-| **Total** | | **141.5** | **34.5** |
+| **Total v1** | | **131.0** | **29.0** |
 
-The 34.5 d of buffer (~20% of capacity) is intentional: it absorbs the importer's real-world surprises, pilot bugs, and the cut-line decisions. If two consecutive sprints use more than half their buffer, invoke the phase-gate review in [09a-phase-roadmap.md](09a-phase-roadmap.md) rather than adding scope.
+The 29.0 d of buffer (~18% of v1 capacity) is intentional: it absorbs the Confluence importer's real-world surprises, pilot bugs, and the cut-line decisions. The post-v1 Jira epic is estimated separately at 10.5 d. If two consecutive sprints use more than half their buffer, invoke the phase-gate review in [09a-phase-roadmap.md](09a-phase-roadmap.md) rather than adding scope.
 
 ## 9.13 Coverage check (task → spec)
 
@@ -285,7 +284,7 @@ The 34.5 d of buffer (~20% of capacity) is intentional: it absorbs the importer'
 | §6.12 Files | S4-08, S6-07 |
 | §6.14 Profile | S1-10, S6-08 |
 | §6.15 Non-functional | S3-09, S10-03–S10-10 |
-| §7 Importers | S7-06–S7-09, S8-01–S8-08, S9-01–S9-08 |
+| §7 Importers | v1: S7-06–S7-09, S8-03, S9-01–S9-08; post-v1 Jira: S8-01, S8-02, S8-04–S8-09 |
 | §8 Design system, §8-a page layouts | S1-11, S2-11, S4-10, S10-02, S10-03 |
 | §10 Ways of working | S2-11, all `Sxx-review` tasks |
 | §11 Open source | S1-01, S1-02, S11-04–S11-07 |

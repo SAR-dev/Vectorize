@@ -58,7 +58,7 @@ Use the `adr-new` skill (Part XI §15.4). An ADR is required for changes to Part
 | 004 | Sprint 2 | Ranks: one project-wide fractional index shared by board and backlog |
 | 005 | Sprint 4 | Editor: Tiptap extensions and the MIT-only license rule |
 | 006 | Sprint 7 | Realtime: SSE + `LISTEN/NOTIFY` instead of WebSockets/Yjs |
-| 007 | Sprint 8 | Import credential storage: AES-256-GCM in `import_secrets` |
+| 007 | Sprint 9 | Import credential storage: AES-256-GCM in `import_secrets` (Confluence in v1; Jira post-v1) |
 | 008 | Sprint 9 | Confluence version-history policy (50 cap vs latest only) |
 | 009 | Sprint 11 | v1.1 priorities (OIDC SSO vs public REST API vs opt-in AI) |
 
@@ -113,6 +113,7 @@ YYYY-MM-DD — Product name "<name>" chosen; @app/* replaced — Dev A, Dev B �
 YYYY-MM-DD — AGPL-3.0 accepted — Dev A, Dev B — ADR-001
 YYYY-MM-DD — Application-side CJK bigram tokenization accepted — Dev A, Dev B — ADR-002
 YYYY-MM-DD — Week 0 tooling split: T0 core tools kept, optional tools deferred — Dev A, Dev B — Part IX W0-08
+2026-12-02 — Jira Cloud importer deferred to post-v1/v2; v1 ships Confluence Cloud import and the shared importer foundation — Product/engineering — Part XII, Part V, Part V-a, Part III
 ...
 ```
 
@@ -125,12 +126,12 @@ Gate entries must include the outcome (`go` / `go-with-cuts` / `no-go`), the cut
 | Q1 | Product name and GHCR handle | Week 0 (W0-01) | both | `@app/*` placeholder |
 | Q2 | Accept ADR-001 and ADR-002 formally | Week 0 (W0-04) | both | Proposed in appendix A |
 | Q3 | Pilot teams and their timezones | Week 0 (W0-07) | both | 2–3 teams, one Japanese, one migrating |
-| Q4 | Estimate field used for Jira import (story points vs time tracking) | Sprint 8 Map step | Dev B | Per-project `estimate_unit`, configured by admin |
+| Q4 | Estimate field used for post-v1 Jira import (story points vs time tracking) | v2 Jira Map step | Dev B | Per-project `estimate_unit`, configured by admin |
 | Q5 | Confluence version-history import: full (cap 50) or latest only | Gate M4 / Sprint 9 Map step | both | Full if schedule allows; cut-line item 1 otherwise |
 | Q6 | Gantt drag-to-create dependencies in or out | Gate M4 | both | In; cut-line item 2 if slipping |
 | Q7 | Docs engine: Docusaurus vs Astro Starlight | Sprint 10 (S10-08) | Dev B | Optional tool; plain Markdown in `docs/` is the fallback |
 | Q8 | Stryker weekly vs per-PR | Sprint 2 | Dev B | Weekly only, on `core/permissions` |
-| Q9 | v1.1 priority after release | Sprint 11 retro | both | OIDC SSO / public REST API / opt-in AI |
+| Q9 | v1.1 priority after release | Sprint 11 retro | both | OIDC SSO / public REST API / opt-in AI; Jira importer is the first v2 epic |
 | Q10 | Instance timezone default for the pilot | Sprint 1 | Dev A | `UTC`; pilots set e.g. `Asia/Tokyo` |
 
 None of these change the cut line or the "never cut" list; resolve defaults unless an ADR says otherwise.
@@ -147,6 +148,7 @@ None of these change the cut line or the "never cut" list; resolve defaults unle
 - Open source: [11-open-source-setup.md](11-open-source-setup.md)
 - Risks: [12-risks.md](12-risks.md), Week 0: [13-week0-day1.md](13-week0-day1.md)
 - AI tooling: [15-ai-tooling.md](15-ai-tooling.md)
+- Post-v1/v2: [16-post-v1.md](16-post-v1.md)
 - External tool referenced by Part XI: [graphify](https://github.com/safishamsi/graphify) (installed as `graphifyy` from PyPI)
 
 ## Appendix F — Task ID conventions

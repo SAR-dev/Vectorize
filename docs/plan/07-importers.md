@@ -1,10 +1,14 @@
-# Project Plan — Part III: Importers — Jira Cloud and Confluence Cloud (section 7)
+# Project Plan — Part III: Importers — Confluence Cloud in v1, Jira Cloud post-v1 (section 7)
 
-*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). This is the riskiest part of the project: external APIs, hostile data, idempotency, and secrets. Per Part I §15.1, humans review the importer's idempotency and credential handling line by line. Tasks live in [Part V](09-roadmap.md) (Sprints 7–9).*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). This is the riskiest part of the project: external APIs, hostile data, idempotency, and secrets. Per Part I §15.1, humans review the importer's idempotency and credential handling line by line. v1 tasks live in [Part V](09-roadmap.md) Sprints 7 and 9; the Jira importer tasks (`S8-*`) are post-v1 and live in [Part XII](16-post-v1.md).*
 
 ## 7.0 Goals, non-goals, principles
 
-**Goal:** an admin can move a real Jira Cloud + Confluence Cloud workspace into a fresh instance with a preview, one click, and a report that says exactly what was skipped — without losing the audit trail (keys, links, authors, dates, attachments).
+**v1 goal:** an admin can move a real **Confluence Cloud** workspace into a fresh instance with a
+preview, one click, and a report that says exactly what was skipped — without losing the audit trail
+(pages, versions, authors, dates, attachments). The Jira Cloud importer is the post-v1/v2 extension
+described in [Part XII](16-post-v1.md); its detailed mappings remain in this document so the contract
+does not drift before implementation.
 
 **Non-goals (see Part I §2.2):**
 
@@ -33,11 +37,16 @@
 
 Run states (`import_runs.status`, Part I §5.4): `queued → running → succeeded | failed | cancelled`. A `dry_run` run follows the same state machine but writes no domain rows (only `import_items` with `outcome = 'warning'|'skipped'`). Every item outcome is one of `created`, `updated`, `skipped`, `failed`, `warning`.
 
-Two runs, one per source: `jira_cloud` then `confluence_cloud`. Cross-source links (a Confluence page referencing a Jira issue, a Jira issue referencing a Confluence page) are resolved in a final pass at the end of the Confluence run by looking up `external_source`/`external_id` in both target tables. Links whose target was not selected for import become `entity_links` only if the target exists locally; otherwise they become a placeholder with the original URL, reported as `warning`.
+In v1 there is one run: `confluence_cloud`. The Jira run (`jira_cloud`) is post-v1. Cross-source
+links are resolved against targets that exist locally: a Confluence page referencing an imported page
+or issue becomes an `entity_link`; a link to a Jira issue, or to a target not selected for import,
+keeps its original URL/title as a placeholder and is reported as `warning`. When the Jira importer
+ships, the same final pass resolves links in both directions.
 
 ## 7.2 Atlassian HTTP client (`packages/importers`)
 
-One client, two API surfaces, shared transport:
+One client, two API surfaces, shared transport. v1 implements the Confluence surface; the Jira
+column below is the post-v1 contract, not v1 scope.
 
 | Concern | Jira Cloud | Confluence Cloud |
 |---|---|---|
@@ -58,7 +67,7 @@ Transport rules:
 
 ## 7.3 Data mapping
 
-### 7.3.1 Jira Cloud → app
+### 7.3.1 Jira Cloud → app (post-v1 reference)
 
 | Source | Target | Conversion / rules |
 |---|---|---|
@@ -139,7 +148,7 @@ All converters are **pure functions in `packages/editor`**, shared by the worker
 
 ## 7.8 Performance and progress
 
-- Target: 100k Jira issues + 10k Confluence pages imported into the large seed environment without exceeding the 6.15 query budgets afterwards. Imports are bounded by the source API, so the target is **progress visible within 2 s** and **no memory growth over a long run**, not a fixed wall-clock time.
+- v1 target: 10k Confluence pages imported into the large seed environment without exceeding the 6.15 query budgets afterwards. The post-v1 Jira target is 100k issues. Imports are bounded by the source API, so the target is **progress visible within 2 s** and **no memory growth over a long run**, not a fixed wall-clock time.
 - Write in batches of 100–500 items per transaction, inside `core` service calls (permissions and events still apply). `pg-boss` handles retries; one failing batch does not poison the queue.
 - Progress events are published with Postgres `LISTEN/NOTIFY` and pushed to the admin via SSE (`/api/events`): `run_id`, `status`, `kind`, `processed`, `total`, `errors`, and a human-readable current phase.
 - The report is generated from `import_items`: totals by kind and outcome, a downloadable CSV/JSON, the list of unmapped statuses/link types/macros/custom fields, and the list of placeholder users to merge.
@@ -150,31 +159,43 @@ All converters are **pure functions in `packages/editor`**, shared by the worker
 
 1. **Connect** — source type, base URL, email, API token; a "Test connection" button; token field is `type=password` and never echoed.
 2. **Discover** — source projects/spaces with counts, detected statuses, link types, macros, and custom fields; admin selects what to import.
-3. **Map** — target project/space per source, status mapping table, user overrides, estimate-field choice, Confluence version-history choice (cut line 1); **Run dry run** shows the skip list and counts.
+3. **Map** — target space per source, user overrides, Confluence version-history choice (cut line 1); **Run dry run** shows the skip list and counts. Jira status/estimate mapping is post-v1.
 4. **Run** — progress bar with phase and counters, live log of warnings, Cancel button, then the report with download.
 
 **CLI (`apps/worker`)** — same importers and same options:
 
 ```bash
-pnpm app import:jira --config import-jira.json --dry-run
-pnpm app import:jira --config import-jira.json
+pnpm app import:confluence --config import-confluence.json --dry-run
 pnpm app import:confluence --config import-confluence.json --resume <run-id>
+# Post-v1: pnpm app import:jira --config import-jira.json [--dry-run]
 ```
 
 The config file contains mappings and selections **only**; credentials come from environment variables (`ATLASSIAN_EMAIL`, `ATLASSIAN_TOKEN`) or a prompt, and are encrypted into `import_secrets` exactly as in the UI. The CLI prints the same report to stdout and writes it to a JSON file.
 
 ## 7.10 Acceptance criteria
 
-- [ ] A dry run of a fixture with 1,000 Jira issues writes zero domain rows and produces a complete mapping/skip report.
-- [ ] Importing the same fixture twice yields identical row counts; the second run reports `updated` or `skipped` for every item and creates no duplicates (**never cut**).
-- [ ] All Jira statuses map to the three categories; unmapped issue types and link types appear in the report with counts.
-- [ ] A moved Jira issue's old key redirects via `issue_key_aliases`; the new key resolves normally.
+### v1 — Confluence Cloud
+
+- [ ] A dry run of a fixture with 1,000 Confluence pages writes zero domain rows and produces a complete mapping/skip report.
 - [ ] ADF and Confluence storage fixtures with headings, task lists, tables, code, mentions, issue chips, page links, and Japanese text produce schema-valid docs with correct `entity_links`.
 - [ ] Unsupported macros render as named placeholders and are listed in the report; no raw macro HTML reaches a page.
 - [ ] Two runs with unchanged source page order produce identical `pages.rank` values.
+- [ ] With Confluence version-history import enabled, at most 50 versions per page are stored; with it cut, only the latest version is reported in the UI and docs.
+- [ ] Placeholder users are created for unknown Confluence authors; no author is silently dropped.
+
+### Shared importer guarantees (v1 and post-v1)
+
+- [ ] Importing the same fixture twice yields identical row counts; the second run reports `updated` or `skipped` for every item and creates no duplicates (**never cut**).
 - [ ] Cancelling mid-run leaves a consistent database, deletes `import_secrets`, and the run can be resumed.
 - [ ] No secret appears in logs, `import_runs.config`, pg-boss payloads, git, or the report (gitleaks + explicit assertions).
 - [ ] A placeholder user is merged into a real user in one transaction; all references resolve afterwards and a rollback test passes.
-- [ ] With Confluence version-history import enabled, at most 50 versions per page are stored; with it cut, only the latest version is reported in the UI and docs.
 - [ ] Progress appears in the UI within 2 s of job start and updates at least once per batch.
 - [ ] CLI and UI imports of the same fixture produce equivalent databases (compared by an export of external IDs and outcomes).
+
+### Post-v1 — Jira Cloud
+
+- [ ] A dry run of a fixture with 1,000 Jira issues writes zero domain rows and produces a complete mapping/skip report.
+- [ ] All Jira statuses map to the three categories; unmapped issue types and link types appear in the report with counts.
+- [ ] A moved Jira issue's old key redirects via `issue_key_aliases`; the new key resolves normally.
+- [ ] ADF and wiki-markup Jira fixtures with headings, task lists, tables, code, mentions, issue chips, links, and Japanese text produce schema-valid docs.
+- [ ] 100k-issue Jira fixture shows bounded memory and visible progress.
