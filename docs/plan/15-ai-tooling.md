@@ -1,6 +1,6 @@
 # Project Plan — Part XI: AI-assisted Development and Tooling (section 15)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md). Dev-time tooling only; no runtime dependency and no change to scope or the cut line.*
+*Back to [Part I: Foundations](00-foundations.md). Dev-time tooling only; no runtime dependency and no change to scope or the cut line.*
 
 ## 15. AI-assisted development and tooling
 

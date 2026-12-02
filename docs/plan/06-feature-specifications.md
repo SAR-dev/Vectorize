@@ -1,6 +1,6 @@
 # Project Plan — Part II: Feature Specifications (section 6)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md). Behavior and acceptance criteria for every v1 feature. Sprint tasks in [Part V](09-roadmap.md) reference these ACs by number.*
+*Back to [Part I: Foundations](00-foundations.md). Behavior and acceptance criteria for every v1 feature. Sprint tasks in [Part V](09-roadmap.md) reference these ACs by number.*
 
 ## 6. Feature specifications
 

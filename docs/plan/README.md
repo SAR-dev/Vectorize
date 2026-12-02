@@ -10,7 +10,7 @@ A self-hosted, open source tool for teams of 10–50 that combines issue trackin
 
 | # | Document | What it answers |
 |---|---|---|
-| I | [../../PLAN_v3.md](../../PLAN_v3.md) | What we build, what we do not, stack, repo, conventions, schema |
+| I | [00-foundations.md](00-foundations.md) | What we build, what we do not, stack, repo, conventions, schema |
 | II | [06-feature-specifications.md](06-feature-specifications.md) | How every feature behaves; testable acceptance criteria |
 | III | [07-importers.md](07-importers.md) | How Jira Cloud and Confluence Cloud data comes in — the riskiest part |
 | IV | [08-design-system.md](08-design-system.md) | Final design tokens, typography (incl. Japanese), components, patterns, visual tests |

@@ -1,6 +1,6 @@
 # Project Plan — Part IV: Design System (section 8)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md).*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md).*
 
 **Status: v1.0-final, frozen for Sprint 1.** This section is the design contract. The implementation source of truth is [`docs/design/tokens.css`](../design/tokens.css) (it becomes `packages/ui/src/tokens.css`). Any change goes through a PR that edits both the tokens file and the `/dev/ui` gallery; an ADR is not required for visual polish, but it is required for a new color role, a new component that changes a core flow, or a change to these principles. Page-level wireframes live in [08a-ui-layouts.md](08a-ui-layouts.md); a browsable mockup lives in [`docs/design/mockups.html`](../design/mockups.html).
 

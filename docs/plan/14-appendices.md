@@ -1,6 +1,6 @@
 # Project Plan — Part X: Appendices (section 14)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md). Appendices hold the decision records, the vocabulary, the decision log, and the open questions that must be resolved without changing scope.*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). Appendices hold the decision records, the vocabulary, the decision log, and the open questions that must be resolved without changing scope.*
 
 ## Appendix A — ADRs
 
@@ -138,7 +138,7 @@ None of these change the cut line or the "never cut" list; resolve defaults unle
 ## Appendix E — References
 
 - Full plan index: [README.md](README.md)
-- Foundations: [../../PLAN_v3.md](../../PLAN_v3.md)
+- Foundations: [00-foundations.md](00-foundations.md)
 - Feature specs: [06-feature-specifications.md](06-feature-specifications.md)
 - Importers: [07-importers.md](07-importers.md)
 - Design system: [08-design-system.md](08-design-system.md)

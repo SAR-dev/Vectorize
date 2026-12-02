@@ -1,6 +1,6 @@
 # Project Plan — Part III: Importers — Jira Cloud and Confluence Cloud (section 7)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md). This is the riskiest part of the project: external APIs, hostile data, idempotency, and secrets. Per Part I §15.1, humans review the importer's idempotency and credential handling line by line. Tasks live in [Part V](09-roadmap.md) (Sprints 7–9).*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). This is the riskiest part of the project: external APIs, hostile data, idempotency, and secrets. Per Part I §15.1, humans review the importer's idempotency and credential handling line by line. Tasks live in [Part V](09-roadmap.md) (Sprints 7–9).*
 
 ## 7.0 Goals, non-goals, principles
 

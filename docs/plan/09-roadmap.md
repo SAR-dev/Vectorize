@@ -1,6 +1,6 @@
 # Project Plan — Part V: Roadmap — 11 Sprints, Task by Task
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md). For the stakeholder-level view, read [09a-phase-roadmap.md](09a-phase-roadmap.md) first. Behavior and ACs are in [06-feature-specifications.md](06-feature-specifications.md), importer details in [07-importers.md](07-importers.md), design rules in [08-design-system.md](08-design-system.md), tooling in [15-ai-tooling.md](15-ai-tooling.md).*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). For the stakeholder-level view, read [09a-phase-roadmap.md](09a-phase-roadmap.md) first. Behavior and ACs are in [06-feature-specifications.md](06-feature-specifications.md), importer details in [07-importers.md](07-importers.md), design rules in [08-design-system.md](08-design-system.md), tooling in [15-ai-tooling.md](15-ai-tooling.md).*
 
 ## 9.0 How to read this plan
 

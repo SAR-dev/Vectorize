@@ -6,23 +6,23 @@
 
 | Part | Document | Contains |
 |---|---|---|
-| I | [PLAN_v3.md](PLAN_v3.md) — this file | 0 How to use, 1 Product summary and decisions, 2 Scope, 3 Architecture, 4 Conventions, 5 Data model |
-| II | [06-feature-specifications.md](docs/plan/06-feature-specifications.md) | 6 Feature specifications (behavior and acceptance criteria) |
-| III | [07-importers.md](docs/plan/07-importers.md) | 7 Jira Cloud and Confluence Cloud importers |
-| IV | [08-design-system.md](docs/plan/08-design-system.md) | 8 Design system: tokens, typography, components, patterns |
-| IV-a | [08a-ui-layouts.md](docs/plan/08a-ui-layouts.md) | 8-a Page layouts: routes, wireframes, states, responsive rules |
-| V | [09-roadmap.md](docs/plan/09-roadmap.md) | 9 Roadmap: 11 sprints, task by task |
-| V-a | [09a-phase-roadmap.md](docs/plan/09a-phase-roadmap.md) | Phase-by-phase roadmap, milestones, phase gates |
-| VI | [10-ways-of-working.md](docs/plan/10-ways-of-working.md) | 10 Ways of working and quality |
-| VII | [11-open-source-setup.md](docs/plan/11-open-source-setup.md) | 11 Open source setup |
-| VIII | [12-risks.md](docs/plan/12-risks.md) | 12 Risks |
-| IX | [13-week0-day1.md](docs/plan/13-week0-day1.md) | 13 Week 0 and Day 1 checklist |
-| X | [14-appendices.md](docs/plan/14-appendices.md) | 14 Appendices: ADRs, glossary, decisions, open questions |
-| XI | [15-ai-tooling.md](docs/plan/15-ai-tooling.md) | 15 AI-assisted development and tooling |
+| I | [00-foundations.md](00-foundations.md) — this file | 0 How to use, 1 Product summary and decisions, 2 Scope, 3 Architecture, 4 Conventions, 5 Data model |
+| II | [06-feature-specifications.md](06-feature-specifications.md) | 6 Feature specifications (behavior and acceptance criteria) |
+| III | [07-importers.md](07-importers.md) | 7 Jira Cloud and Confluence Cloud importers |
+| IV | [08-design-system.md](08-design-system.md) | 8 Design system: tokens, typography, components, patterns |
+| IV-a | [08a-ui-layouts.md](08a-ui-layouts.md) | 8-a Page layouts: routes, wireframes, states, responsive rules |
+| V | [09-roadmap.md](09-roadmap.md) | 9 Roadmap: 11 sprints, task by task |
+| V-a | [09a-phase-roadmap.md](09a-phase-roadmap.md) | Phase-by-phase roadmap, milestones, phase gates |
+| VI | [10-ways-of-working.md](10-ways-of-working.md) | 10 Ways of working and quality |
+| VII | [11-open-source-setup.md](11-open-source-setup.md) | 11 Open source setup |
+| VIII | [12-risks.md](12-risks.md) | 12 Risks |
+| IX | [13-week0-day1.md](13-week0-day1.md) | 13 Week 0 and Day 1 checklist |
+| X | [14-appendices.md](14-appendices.md) | 14 Appendices: ADRs, glossary, decisions, open questions |
+| XI | [15-ai-tooling.md](15-ai-tooling.md) | 15 AI-assisted development and tooling |
 
 All parts together are the single source of truth. Change scope only through an ADR (appendix A); update the part you change in the same PR.
 
-**Design artifacts:** [`docs/design/tokens.css`](docs/design/tokens.css) is the canonical token file (it becomes `packages/ui/src/tokens.css`); [`docs/design/mockups.html`](docs/design/mockups.html) is a browsable mockup of every main page, with light/dark and comfortable/compact toggles. These are visual contracts, not extra scope: Part IV and Part IV-a define them, and a UI PR updates the artifact and the spec together.
+**Design artifacts:** [`docs/design/tokens.css`](../design/tokens.css) is the canonical token file (it becomes `packages/ui/src/tokens.css`); [`docs/design/mockups.html`](../design/mockups.html) is a browsable mockup of every main page, with light/dark and comfortable/compact toggles. These are visual contracts, not extra scope: Part IV and Part IV-a define them, and a UI PR updates the artifact and the spec together.
 
 ## Table of Contents — Part I
 

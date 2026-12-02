@@ -1,6 +1,6 @@
 # Project Plan — Part VI: Ways of Working and Quality (section 10)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md). Two developers, async-first, small batches, test-first on risky areas. Part XI §15.7 adds the AI-specific definition-of-done items.*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). Two developers, async-first, small batches, test-first on risky areas. Part XI §15.7 adds the AI-specific definition-of-done items.*
 
 ## 10.1 Sprint cadence (2 weeks)
 

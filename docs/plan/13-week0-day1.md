@@ -1,6 +1,6 @@
 # Project Plan — Part IX: Week 0 and Day 1 Checklist (section 13)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md). The T0 tasks are from Part XI §15.6 (copied verbatim in substance); W0 tasks add the operational and product decisions needed before Sprint 1. Total Week 0: about 5 dev-days of tooling (T0) plus ~3 dev-days of setup/decisions (W0), spread across the two developers.*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). The T0 tasks are from Part XI §15.6 (copied verbatim in substance); W0 tasks add the operational and product decisions needed before Sprint 1. Total Week 0: about 5 dev-days of tooling (T0) plus ~3 dev-days of setup/decisions (W0), spread across the two developers.*
 
 ## 13.1 Week 0 — tooling and agent tasks (T0)
 

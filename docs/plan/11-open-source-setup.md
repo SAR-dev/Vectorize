@@ -1,6 +1,6 @@
 # Project Plan — Part VII: Open Source Setup (section 11)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md). Open source from the start (Part I §1). Nothing here changes scope; it makes the project usable and safe for contributors and self-hosters.*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). Open source from the start (Part I §1). Nothing here changes scope; it makes the project usable and safe for contributors and self-hosters.*
 
 ## 11.1 License
 

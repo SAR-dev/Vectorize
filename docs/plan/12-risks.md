@@ -1,6 +1,6 @@
 # Project Plan — Part VIII: Risks (section 12)
 
-*Back to [Part I: Foundations](../../PLAN_v3.md); index in [README.md](README.md). This register replaces the empty section 12 referenced by Part XI §15.9. Each risk has an early signal, a mitigation, and an owner; gates are in [Part V-a](09a-phase-roadmap.md).*
+*Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md). This register replaces the empty section 12 referenced by Part XI §15.9. Each risk has an early signal, a mitigation, and an owner; gates are in [Part V-a](09a-phase-roadmap.md).*
 
 ## 12.1 Risk register
 
