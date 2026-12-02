@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
@@ -331,4 +332,22 @@ test("the board receives live updates over SSE", async ({ page, request }) => {
   ).toBeVisible({ timeout: 10_000 });
 
   await board.close();
+});
+
+test("key pages have no serious accessibility violations", async ({ page }) => {
+  await page.goto("/login");
+  const login = await new AxeBuilder({ page }).analyze();
+  expect(
+    login.violations.filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    ),
+  ).toEqual([]);
+
+  await page.goto("/dev/ui");
+  const gallery = await new AxeBuilder({ page }).analyze();
+  expect(
+    gallery.violations.filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    ),
+  ).toEqual([]);
 });

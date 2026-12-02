@@ -1,3 +1,4 @@
+import { generateJSON } from "@tiptap/html";
 import { describe, expect, it } from "vitest";
 import {
   docFromText,
@@ -8,6 +9,7 @@ import {
   toPlainText,
   validateDoc,
 } from "./index";
+import { editorExtensions } from "./schema";
 
 describe("editor conversions", () => {
   it("converts plain text and Japanese paragraphs", () => {
@@ -41,6 +43,47 @@ describe("editor conversions", () => {
     validateDoc(doc);
     expect(toMarkdown(doc)).toBe(markdown);
     expect(toPlainText(doc)).toContain("const value = 1;");
+  });
+
+  it("validates callouts, toggles, attachments, macros, and tables", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        { type: "callout", attrs: { type: "warning" }, content: [{ type: "paragraph" }] },
+        { type: "toggle", attrs: { open: true }, content: [{ type: "paragraph" }] },
+        { type: "attachment", attrs: { id: "a1", filename: "請求書.pdf" } },
+        {
+          type: "paragraph",
+          content: [{ type: "unsupportedMacro", attrs: { name: "jira-macro" } }],
+        },
+        {
+          type: "table",
+          content: [
+            {
+              type: "tableRow",
+              content: [
+                { type: "tableHeader", content: [{ type: "paragraph" }] },
+                { type: "tableCell", content: [{ type: "paragraph" }] },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(() => validateDoc(doc)).not.toThrow();
+  });
+
+  it("cleans pasted HTML down to schema nodes", () => {
+    const doc = generateJSON(
+      `<h1>Title</h1><p>Hello <strong>world</strong><script>alert(1)</script></p><marquee>legacy</marquee>`,
+      editorExtensions,
+    );
+    validateDoc(doc);
+    const serialized = JSON.stringify(doc);
+    expect(serialized).not.toContain("script");
+    expect(serialized).not.toContain("marquee");
+    expect(toPlainText(doc)).toContain("world");
   });
 
   it("extracts mentions, issue references, and page links", () => {

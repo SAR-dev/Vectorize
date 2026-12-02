@@ -87,6 +87,7 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - Sprint tasks: `docs/plan/09-roadmap.md`
 - Security and AI workflow: `docs/plan/10-ways-of-working.md`, `docs/plan/15-ai-tooling.md`
 - Design review skill: `.opencode/skills/design-system-review/SKILL.md`
+- Editor extension skill: `.opencode/skills/editor-extension/SKILL.md`
 - Graph report: `GRAPH_REPORT.md`; query with `graphify query "..."`
 
 ## Codebase graph (graphify)

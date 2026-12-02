@@ -5,6 +5,7 @@ import { TRPCClientError } from "@trpc/client";
 import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type {
   IssueDetail,
@@ -35,6 +36,7 @@ type CommentRow = {
   authorName: string | null;
   authorEmail: string | null;
   bodyText: string;
+  body: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -45,6 +47,7 @@ type CommentRow = {
 
 type Patch = {
   title?: string;
+  body?: Record<string, unknown> | null;
   bodyText?: string;
   assigneeId?: string | null;
   priority?: IssuePriority;
@@ -92,6 +95,8 @@ export function IssueDetailPanel({
   const [editingText, setEditingText] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [descriptionDoc, setDescriptionDoc] = useState<JSONContent | null>(null);
+  const descriptionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [estimate, setEstimate] = useState("");
   const [startDate, setStartDate] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -108,6 +113,7 @@ export function IssueDetailPanel({
   const preservedDraft = useRef<{
     title: string;
     description: string;
+    descriptionDoc: JSONContent | null;
     estimate: string;
     startDate: string;
     dueDate: string;
@@ -150,6 +156,7 @@ export function IssueDetailPanel({
         preservedDraft.current = null;
         setTitle(draft?.title ?? nextDetail.title);
         setDescription(draft?.description ?? nextDetail.bodyText);
+        setDescriptionDoc(draft?.descriptionDoc ?? (nextDetail.body as JSONContent | null) ?? null);
         setEstimate(draft?.estimate ?? nextDetail.estimate ?? "");
         setStartDate(draft?.startDate ?? nextDetail.startDate ?? "");
         setDueDate(draft?.dueDate ?? nextDetail.dueDate ?? "");
@@ -177,6 +184,15 @@ export function IssueDetailPanel({
   useEffect(() => {
     setLabelOptions(labels);
   }, [labels]);
+
+  useEffect(
+    () => () => {
+      if (descriptionTimer.current) {
+        clearTimeout(descriptionTimer.current);
+      }
+    },
+    [],
+  );
 
   async function uploadFile(file: File) {
     setSaving(true);
@@ -541,6 +557,7 @@ export function IssueDetailPanel({
                     preservedDraft.current = {
                       title,
                       description,
+                      descriptionDoc,
                       estimate,
                       startDate,
                       dueDate,
@@ -669,27 +686,35 @@ export function IssueDetailPanel({
               </label>
             </div>
 
-            <label
-              className="field"
-              htmlFor="detail-description"
-              style={{ marginTop: "var(--space-5)" }}
-            >
+            <div className="field" style={{ marginTop: "var(--space-5)" }}>
               <span className="label">{t("description")}</span>
-              <textarea
-                className="input textarea"
-                disabled={saving}
-                id="detail-description"
-                onBlur={() => {
-                  if (description !== detail.bodyText) {
-                    void save({ bodyText: description });
+              <RichEditor
+                initialContent={descriptionDoc}
+                onBlur={(doc, text) => {
+                  if (descriptionTimer.current) {
+                    clearTimeout(descriptionTimer.current);
+                    descriptionTimer.current = null;
+                  }
+                  if (text !== detail.bodyText) {
+                    void save({ body: doc, bodyText: text });
                   }
                 }}
-                onChange={(event) => setDescription(event.target.value)}
+                onChange={(doc, text) => {
+                  setDescriptionDoc(doc);
+                  setDescription(text);
+                  if (descriptionTimer.current) {
+                    clearTimeout(descriptionTimer.current);
+                  }
+                  descriptionTimer.current = setTimeout(() => {
+                    descriptionTimer.current = null;
+                    if (text !== detail.bodyText) {
+                      void save({ body: doc, bodyText: text });
+                    }
+                  }, 2000);
+                }}
                 placeholder={t("descriptionPlaceholder")}
-                rows={6}
-                value={description}
               />
-            </label>
+            </div>
 
             <section style={{ marginTop: "var(--space-6)" }}>
               <h3 className="card-title">{t("labels")}</h3>
@@ -948,7 +973,10 @@ export function IssueDetailPanel({
                             </div>
                           </>
                         ) : (
-                          <p className="comment-body">{comment.bodyText}</p>
+                          <RichContent
+                            doc={comment.body as JSONContent | null}
+                            fallback={comment.bodyText}
+                          />
                         )}
 
                         {!comment.deletedAt && editingComment !== comment.id ? (

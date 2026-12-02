@@ -17,11 +17,13 @@
     "@tiptap/extension-placeholder": "3.35.1",
     "@tiptap/extension-task-item": "3.35.1",
     "@tiptap/extension-task-list": "3.35.1",
-    "@tiptap/starter-kit": "3.35.1"
+    "@tiptap/starter-kit": "3.35.1",
+    "@tiptap/extension-table": "3.35.1"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
     "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "@tiptap/html": "3.35.1"
   }
 }

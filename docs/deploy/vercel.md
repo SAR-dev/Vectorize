@@ -1,0 +1,62 @@
+# Vercel deployment
+
+**Production URL:** <https://vectorize-blond.vercel.app>
+
+## What is deployed
+
+- Vercel project `vectorize` (`sayed-rafis-projects`).
+- Root directory `apps/web`, framework `nextjs`, Node 22, build `pnpm build`.
+- Neon Postgres store `neon-emerald-canvas` is connected through Vercel Marketplace.
+- Migrations and seed have been applied to Neon. The initial admin is `admin@example.com`.
+- Production magic-link verification was tested successfully: verify `200`, `auth.me` `200`, and the
+  `__Host-sid` session cookie is set.
+
+## Environment currently set
+
+- `APP_URL=https://vectorize-blond.vercel.app`
+- `APP_SECRET` — generated 32-byte hex secret
+- `MAIL_FROM`, `MAIL_DEV_LOG=true`, `INITIAL_ADMIN_EMAIL=admin@example.com`
+- `STORAGE_LOCAL_PATH=/tmp/vectorize-files` (temporary; see below)
+- `DATABASE_URL` and the Neon variables from the Marketplace connection
+
+## Needs verification/action from the owner
+
+1. **Email delivery.** `MAIL_DEV_LOG=true`, so login links and notification emails are written to
+   Vercel function logs, not sent. Provide an SMTP URL (or an SMTP provider integration), set
+   `SMTP_URL`, and set `MAIL_DEV_LOG=false`.
+2. **File storage.** Local storage under `/tmp` is ephemeral on Vercel. Files disappear on cold
+   starts/redeploys. Choose a durable store:
+   - connect Vercel Blob and add a Blob storage driver, or
+   - provide S3/R2 credentials and finish the S3 driver.
+   Until then, treat uploads as demo-only.
+3. **Worker and scheduled jobs.** `apps/worker` is not deployed to Vercel. Notification email
+   coalescing, rank rebalance, sprint snapshots, trash purge, and future pg-boss jobs need a worker
+   host (Fly/Render/Railway) or Vercel Cron endpoints.
+4. **SSE durability.** `/api/events` uses a long-lived Postgres listener. Vercel functions have
+   duration limits and connection limits; the browser reconnects, but this is not a guaranteed
+   realtime channel at scale.
+5. **GitHub/Vercel connection.** The project is not Git-connected. Deployments are manual:
+   ```bash
+   vercel --prod --yes
+   ```
+   A deploy from a commit authored by `SAR-dev` is blocked because that author is not a Vercel team
+   member. Invite the author or create the deployment commit under the Vercel owner identity.
+6. **Database operations.** Neon backups/retention and connection limits are controlled by the
+   account owner. Confirm the plan is suitable for the pilot.
+
+## Deploy recipe
+
+```bash
+vercel pull --yes --environment production
+vercel build --prod --yes
+vercel deploy --prebuilt --prod --yes
+```
+
+`vercel --prod --yes` also works when the latest commit author is a Vercel team member.
+
+## Known Vercel limitations
+
+- Uploads are stored in `/tmp` and are not durable.
+- The worker is not running, so no outbound notification email jobs.
+- SSE may be recycled by the serverless runtime.
+- The `__Host-sid` cookie requires HTTPS; Vercel provides it.

@@ -37,7 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
       <aside className="sidebar">
-        <Link className="brand" href="/" aria-label="Vectorize home">
+        <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true">
             V
           </span>

@@ -2,9 +2,81 @@ import { mergeAttributes, Node } from "@tiptap/core";
 import Highlight from "@tiptap/extension-highlight";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
+import { TableKit } from "@tiptap/extension-table";
 import TaskItem from "@tiptap/extension-task-item";
 import TaskList from "@tiptap/extension-task-list";
 import StarterKit from "@tiptap/starter-kit";
+
+const Callout = Node.create({
+  name: "callout",
+  group: "block",
+  content: "block+",
+  defining: true,
+  addAttributes() {
+    return { type: { default: "note" } };
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-type="callout"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["div", mergeAttributes(HTMLAttributes, { "data-type": "callout" }), 0];
+  },
+});
+
+const Toggle = Node.create({
+  name: "toggle",
+  group: "block",
+  content: "block+",
+  defining: true,
+  addAttributes() {
+    return { open: { default: true } };
+  },
+  parseHTML() {
+    return [{ tag: 'details[data-type="toggle"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["details", mergeAttributes(HTMLAttributes, { "data-type": "toggle" }), 0];
+  },
+});
+
+const Attachment = Node.create({
+  name: "attachment",
+  group: "block",
+  atom: true,
+  addAttributes() {
+    return { id: { default: null }, filename: { default: null } };
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-type="attachment"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, { "data-type": "attachment" }),
+      String(HTMLAttributes.filename ?? "Attachment"),
+    ];
+  },
+});
+
+const UnsupportedMacro = Node.create({
+  name: "unsupportedMacro",
+  group: "inline",
+  inline: true,
+  atom: true,
+  addAttributes() {
+    return { name: { default: null } };
+  },
+  parseHTML() {
+    return [{ tag: 'span[data-type="macro"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "span",
+      mergeAttributes(HTMLAttributes, { "data-type": "macro" }),
+      String(HTMLAttributes.name ?? "Unsupported macro"),
+    ];
+  },
+});
 
 const Mention = Node.create({
   name: "mention",
@@ -87,4 +159,9 @@ export const editorExtensions = [
   Mention,
   IssueReference,
   PageLink,
+  Callout,
+  Toggle,
+  Attachment,
+  UnsupportedMacro,
+  TableKit.configure({ table: { resizable: false } }),
 ];

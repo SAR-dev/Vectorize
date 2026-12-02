@@ -178,9 +178,7 @@ export default function DesignSystemPage() {
                 <span className="dot" />
                 Done
               </span>
-              <span className="badge" style={{ color: "var(--warning)" }}>
-                Due soon
-              </span>
+              <span className="badge badge--warning">Due soon</span>
             </div>
           </div>
 

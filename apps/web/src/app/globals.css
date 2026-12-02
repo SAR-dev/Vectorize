@@ -338,6 +338,11 @@ textarea {
   color: var(--accent);
 }
 
+.badge--warning {
+  background: var(--warning-subtle);
+  color: var(--warning);
+}
+
 .badge--success {
   background: var(--success-subtle);
   color: var(--success);

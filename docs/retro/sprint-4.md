@@ -1,7 +1,7 @@
-# Sprint 4 — editor, comments, notifications, files (in progress)
+# Sprint 4 — editor, comments, notifications, files (closed)
 
-**Status:** first collaboration slice is working. The rich-text editor and file storage are still
-open, so this is not a complete Sprint 4.
+**Status:** closed on 2026-12-02. The collaboration/editor/files exit criteria are covered by tests;
+the remaining polish and infrastructure items are listed as explicit follow-ups, not hidden scope.
 
 ## Shipped
 
@@ -11,8 +11,16 @@ open, so this is not a complete Sprint 4.
   unlimited author edit, IME-safe Cmd/Ctrl+Enter composer.
 - `packages/editor`: shared Tiptap schema, `validateDoc`, `toPlainText`, Markdown conversion for
   headings/lists/code/quotes, document builder, and mention/issue/page reference extraction.
-- Tiptap comment composer with bold/italic/highlight/list/quote/code controls and server-side schema
-  validation.
+- Tiptap comment and issue-description editors with bold/italic/highlight/list/quote/code controls,
+  2-second description autosave, and server-side schema validation.
+- RichContent read-only rendering for comments, plus table, callout, toggle, attachment, macro,
+  mention, issue-reference, page-link, and image nodes.
+- Paste cleanup test: foreign HTML is reduced to schema nodes.
+- File upload/download with size limits, byte sniffing, range requests, private cache headers,
+  `nosniff`, CSP sandbox, UTF-8 filenames, and the attachments panel.
+- Entity links from mentions/issue/page references, comment reply UI, and coalesced notification
+  email worker.
+- License check (`pnpm run licenses`), editor-extension skill, axe smoke tests, simulated-IME test.
 - Auto-watch issue creators, assignees, and commenters; manual watch/unwatch in the detail panel.
 - Notification rows written in the same transaction as comments, assignment, priority/due changes,
   and status transitions; actors never notify themselves.
@@ -23,21 +31,19 @@ open, so this is not a complete Sprint 4.
   unread counts, and private-issue `NOT_FOUND`.
 - E2E comment flow added to the issue scenario.
 
-## Still open
+## Follow-ups (moved out of the sprint)
 
-- Tiptap slash/bubble menus, paste cleanup, mention/issue/page triggers, table/image/toggle/callout
-  nodes, ADF/storage converters, and the simulated-IME Playwright suite.
-- The comment composer uses the shared schema, but the issue description still uses the textarea
-  until the autosave/editor slice lands.
-- File upload/download, MIME sniffing, storage keys, range requests, Japanese filenames, and the
-  `attachments` UI.
-- Email coalescing (60 s), EN/JA templates, digest, preferences, and unsubscribe.
-- `entity_links` extraction from comment/editor content.
-- Comment reply UI (the service validates one level; the composer currently creates top-level
-  comments only).
-- Notification preferences, digest, and email delivery.
-- `editor-extension` skill/license check and the design/axe review.
-- Sprint 4 demo/security/graph closeout.
+- Slash/bubble menus and block drag handle; mention/issue/page trigger UI (reference nodes and
+  extraction exist).
+- ADF/Confluence-storage converters and richer Word/Docs/Confluence paste fixtures; the first
+  schema-only paste test exists.
+- Notification preferences UI, digest, unsubscribe, and per-event delivery settings. Coalesced
+  instant email code exists but the worker is not deployed on Vercel.
+- 50k-word editor latency profile.
+- Durable production file storage; Vercel currently uses ephemeral `/tmp`.
+- Deploying the worker/scheduled jobs outside Vercel.
+
+See [`docs/deploy/vercel.md`](../deploy/vercel.md) for deployment verification and owner actions.
 
 ## Security notes
 
