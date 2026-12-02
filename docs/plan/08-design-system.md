@@ -2,7 +2,7 @@
 
 *Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md).*
 
-**Status: v1.0-final, frozen for Sprint 1.** This section is the design contract. The implementation source of truth is [`docs/design/tokens.css`](../design/tokens.css) (it becomes `packages/ui/src/tokens.css`). Any change goes through a PR that edits both the tokens file and the `/dev/ui` gallery; an ADR is not required for visual polish, but it is required for a new color role, a new component that changes a core flow, or a change to these principles. Page-level wireframes live in [08a-ui-layouts.md](08a-ui-layouts.md); a browsable mockup lives in [`docs/design/mockups.html`](../design/mockups.html).
+**Status: v1.0-final, frozen for Sprint 1.** This section is the design contract. The implementation source of truth is [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css). Any change goes through a PR that edits both the tokens file and the `/dev/ui` gallery; an ADR is not required for visual polish, but it is required for a new color role, a new component that changes a core flow, or a change to these principles. Page-level wireframes live in [08a-ui-layouts.md](08a-ui-layouts.md).
 
 ## 8.1 Intent
 
@@ -17,7 +17,7 @@ Calm, document-first, Notion-like. The interface recedes; content and status are
 
 ## 8.2 Design tokens
 
-All tokens are defined in [`docs/design/tokens.css`](../design/tokens.css). The tables below are the contract; the CSS file is the implementation.
+All tokens are defined in [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css). The tables below are the contract; the CSS file is the implementation.
 
 ### 8.2.1 Color — neutral ramp
 
@@ -208,7 +208,7 @@ Toolbar 40 px with icon buttons; slash menu 280 px; bubble menu floating; block 
 
 ```
 packages/ui/
-├─ src/tokens.css        # copied from docs/design/tokens.css
+├─ src/tokens.css        # canonical token source
 ├─ src/components/       # themed shadcn/Radix primitives + app variants
 ├─ src/layouts/          # AppShell, SettingsLayout, DocumentLayout
 └─ src/gallery/          # /dev/ui: every component × state × theme × density

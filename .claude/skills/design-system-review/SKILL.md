@@ -11,7 +11,7 @@ Use this skill after any UI change and before a sprint demo.
 1. Read `docs/plan/08-design-system.md` and the relevant layout in
    `docs/plan/08a-ui-layouts.md`.
 2. Check that every color, spacing, radius, shadow, and z-index comes from
-   `docs/design/tokens.css` or `packages/ui/src/tokens.css`. Flag raw hex values, arbitrary pixel
+   `packages/ui/src/tokens.css`. Flag raw hex values, arbitrary pixel
    spacing, and invented z-index values.
 3. Check light and dark mode. Text and icons must meet WCAG AA contrast; status colors must remain
    distinguishable without color alone.

@@ -1,0 +1,162 @@
+# Features
+
+This is the implemented feature inventory. Planned work is separated so the document never implies
+that a stub or a cut-line item is available.
+
+**Status legend:** **Available** means implemented and covered by tests. **Partial** means a usable
+path exists but a planned extension is missing. **Planned** means the plan describes it but the
+shipped build does not provide it.
+
+## Product
+
+Vectorize combines issue tracking and a wiki for teams of roughly 10–50 people. Projects contain
+issues with list, board, and backlog views; spaces contain hierarchical pages. The UI is calm,
+document-first, keyboard-first, token-driven, and available in English and Japanese with light and
+dark themes.
+
+## Accounts and access
+
+| Feature | Status | Notes |
+|---|---|---|
+| Passwordless magic link and six-digit code | Available | Scanner-safe GET; POST consumes the token |
+| Hashed sessions and `__Host-sid` cookie | Available | Sign out current session or all sessions |
+| Invited/active/deactivated users | Available | Instance admin can create/promote users |
+| Project and space roles | Available | Viewer, editor, admin |
+| Default access per resource | Available | Private, everyone can view, everyone can edit |
+| Instance admins | Available | Admin everywhere, including private resources |
+| Last-admin protection | Available | Cannot remove or demote the last project/space admin |
+| Archived resources are read-only | Available | Admins can restore |
+| Interface locale | Available | English and Japanese catalogs |
+
+## Projects and issues
+
+| Feature | Status | Notes |
+|---|---|---|
+| Create project with key and workflow template | Available | Simple, Scrum, and Kanban templates |
+| Project key suggest/validation | Available | 2–10 uppercase letters/digits; reserved keys blocked |
+| Issue create/edit with rich text | Available | Title, description, type, status, assignee, priority, estimate, dates, sprint, labels |
+| Issue hierarchy | Available | Epic → story/task/bug → subtask, max depth three |
+| Workflow editor | Available | Statuses, categories, initial status, transitions |
+| Sprints | Available | Create/start/complete, backlog assignment, daily snapshots |
+| Labels | Available | Create/edit/delete, per-project uniqueness |
+| Issue links | Available | Blocks, relates, duplicates; blocked indicator support |
+| Comments | Available | One-level replies, edit, soft delete, activity feed |
+| Watchers and notifications | Available | Auto-watch on create/assign/comment; manual watch/unwatch |
+| Saved filters | Available | Personal saved queries |
+| Issue trash | Available | Soft delete, restore, admin permanent delete, 30-day purge |
+| Bulk actions | Available | Status, assignee, priority, delete |
+| SSE live updates | Available | Issue and issue-comment mutations over `/api/events` |
+
+### Issue views
+
+| View | Status | What it shows |
+|---|---|---|
+| List | Available | Virtualized table, sorting, grouping, inline edits, bulk actions, filters, detail panel |
+| Board | Available | Status columns, drag and drop, live updates |
+| Backlog | Available | Sprint sections, rank ordering, start/complete sprint |
+| Timeline / Gantt | Planned | Sprint 7 |
+
+### Query language
+
+Issue filters support free text and field operators `:`, `!=`, `>`, `>=`, `<`, `<=` over:
+
+```text
+status, type, priority, assignee, reporter, label, sprint, parent, epic,
+created, updated, due, start, resolved, key, is
+```
+
+`is:` supports open, done, overdue, unassigned, and blocked. Queries are parsed in
+`packages/core/src/query` and compiled to parameterized SQL.
+
+## Spaces and pages
+
+| Feature | Status | Notes |
+|---|---|---|
+| Space create/list/settings | Available | Key, name, description, default access, archive |
+| Space members | Available | Role changes and removal; last-admin protection |
+| Hierarchical page tree | Available | Drag reparent/reorder, indent/outdent, cycle prevention, cross-space subtree move |
+| Page view/edit | Available | Inline title, rich editor, autosave, conflict banner, reading-width toggle |
+| Page versions | Available | Idle/leave/restore snapshots, history, read-only preview, restore |
+| Page trash | Available | Subtree soft delete, admin restore, permanent delete |
+| Built-in templates | Available | Blank, meeting notes, decision record, project brief |
+| Page comments | Available | One-level replies, resolve/unresolve, author/admin delete |
+| Right rail | Available | Heading outline, access-filtered backlinks, comments, attachments |
+| Page watch/unwatch | Available | Creators auto-watch; snapshots notify watchers in-app |
+| Page attachments | Available | Upload, list, access-checked download |
+| Markdown export | Available | Single page |
+| Space ZIP export | Available | `manifest.json`, page Markdown, attachments |
+| PDF | Available | Print stylesheet; use the browser print dialog |
+| Per-space templates | Planned (cut-line) | Uses the `is_template` column later |
+| Inline/anchored comments | Planned (cut-line) | Page-level threads are available |
+
+## Search and navigation
+
+| Feature | Status | Notes |
+|---|---|---|
+| CJK-aware full-text search | Available | NFKC, bigrams, phrase matching, one-character hint |
+| English search | Available | Prefix matching, no stemming |
+| Issue and page results | Available | Weighted ranking, snippets, highlights |
+| Permission-filtered results | Available | Private projects/spaces never leak through results or counts |
+| Filters | Available | Type, project, space, assignee, updated-after |
+| Pagination | Available | Offset pagination without a total-count leak |
+| Command palette | Available | `⌘/Ctrl+K`, live search, recent items, navigation, theme switching |
+| Issue-key jump | Available | Search result opens the issue detail panel |
+| Search reindex | Available | `search:reindex`, idempotent |
+| Daily digest email | Planned (cut-line) | Preferences exist; digest delivery does not |
+| Saved-filter sharing | Planned (cut-line) | Saved filters stay personal in v1 |
+
+## Notifications and email
+
+| Feature | Status | Notes |
+|---|---|---|
+| In-app notification inbox | Available | Bell count, list, mark read, mark all read |
+| Notification preferences | Available | Per event: in-app on/off, email instant/digest/off |
+| Coalesced instant email | Available in code | Worker groups one issue's changes per minute |
+| Page-edit notifications | Available | In-app only, never instant email |
+| Digest email | Planned (cut-line) | Notification rows are retained for it |
+| Unsubscribe links | Planned (cut-line) | Preferences page exists |
+
+## Files and editor
+
+| Feature | Status | Notes |
+|---|---|---|
+| Rich text editor | Available | Tiptap schema, headings, lists, quotes, code, tables, callouts, toggles |
+| Mentions and references | Available as schema/extraction | Mention/reference trigger menus are a follow-up |
+| Issue and page attachments | Available | Upload, list, download, range requests |
+| Editor image/file insertion | Available | Uploads through `/api/files/upload` and inserts image/attachment nodes |
+| Content-type sniffing and safe headers | Available | `nosniff`, CSP sandbox, UTF-8 filenames |
+| Local storage | Available | `STORAGE_DRIVER=local` |
+| S3 storage driver | Planned | Environment fields exist; implementation is a follow-up |
+| Orphan cleanup | Available | `files:orphans` for local storage |
+| 50k-word editor profile | Planned | Sprint 10 |
+
+## Imports and administration
+
+| Feature | Status | Notes |
+|---|---|---|
+| Admin imports page | Stub | Explains that importers arrive in Sprints 7–9 |
+| Confluence Cloud import | Planned | Sprint 9 |
+| Jira Cloud import | Post-v1 | v2 epic in `docs/plan/16-post-v1.md` |
+| Import credentials and run history | Planned | Part III contracts exist |
+| Health endpoint | Available | `/api/healthz` |
+| Design-system gallery | Available | `/dev/ui` |
+| Screenshot script | Available | `pnpm screenshots` |
+
+## Quality and operations
+
+- Permissions are tested at the core-service layer for projects, spaces, pages, comments, files,
+  search, and notifications.
+- Japanese behavior is covered for editor content, search, comments, file names, and page titles.
+- Axe smoke tests run on login, the token gallery, a page, and search in light and dark themes.
+- The command palette, dialogs, and issue/page editors are keyboard-accessible.
+- Migrations are forward-only.
+- `pnpm licenses` checks dependency licenses.
+
+## Explicitly not in v1
+
+- Jira Cloud import (post-v1).
+- Per-space templates, inline comments, page diff, Markdown import, shared saved filters.
+- Daily digest email and unsubscribe links.
+- Image thumbnails and virus scanning.
+- A realtime broker beyond PostgreSQL `LISTEN/NOTIFY`.
+- Durable Vercel file storage and a deployed worker in production.

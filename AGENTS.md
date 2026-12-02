@@ -41,7 +41,7 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - `packages/ui`: shared tokens and primitives.
 - `packages/editor`: ProseMirror/Tiptap schema and pure conversions; no database access.
 - `packages/importers`: Atlassian clients and importers.
-- `docs/design/tokens.css` is the canonical visual token source.
+- `packages/ui/src/tokens.css` is the canonical visual token source.
 
 `core` may import `db`, `editor` (pure functions only), and `config`. `importers` may import `core`,
 `db`, `editor`, and `storage`. `web` and `worker` contain orchestration, not business rules.

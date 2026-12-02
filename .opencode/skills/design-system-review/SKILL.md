@@ -6,7 +6,7 @@ description: Use when reviewing a Vectorize UI change for tokens, contrast, stat
 # Design-system review
 
 Review against `docs/plan/08-design-system.md`, `docs/plan/08a-ui-layouts.md`, and the canonical
-tokens in `docs/design/tokens.css`.
+tokens in `packages/ui/src/tokens.css`.
 
 - No raw colors, spacing, radii, shadows, or z-index values; use tokens.
 - Verify light and dark contrast (WCAG AA) and that status is not conveyed by color alone.

@@ -79,13 +79,16 @@ packages/core   Domain logic: errors, permissions, auth tokens, transactions
 packages/db     Drizzle schema, client, migrations, seed
 packages/ui     Shared tokens and UI primitives
 docs/plan       The reviewed product, architecture, design, and delivery plan
-docs/design     Token source and browsable page mockups
+docs            Architecture, feature, page, deploy, and retro docs
 ```
 
 ## Plan
 
 Start at the [plan index](docs/plan/README.md). The stable Part I is
 [`docs/plan/00-foundations.md`](docs/plan/00-foundations.md). UI contracts live in
-[`docs/plan/08-design-system.md`](docs/plan/08-design-system.md),
-[`docs/plan/08a-ui-layouts.md`](docs/plan/08a-ui-layouts.md), and
-[`docs/design/mockups.html`](docs/design/mockups.html).
+[`docs/plan/08-design-system.md`](docs/plan/08-design-system.md) and
+[`docs/plan/08a-ui-layouts.md`](docs/plan/08a-ui-layouts.md); tokens live in
+[`packages/ui/src/tokens.css`](packages/ui/src/tokens.css) and the live gallery is `/dev/ui`.
+
+Current implementation docs: [architecture](docs/architecture.md), [features](docs/features.md),
+and [pages](docs/pages.md).

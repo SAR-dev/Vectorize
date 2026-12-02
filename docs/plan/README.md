@@ -29,9 +29,8 @@ A self-hosted, open source tool for teams of 10–50 that combines issue trackin
 
 | Artifact | Purpose |
 |---|---|
-| [`../design/tokens.css`](../design/tokens.css) | Canonical token values; becomes `packages/ui/src/tokens.css`. Edit together with Part IV. |
-| [`../design/mockups.html`](../design/mockups.html) | Browsable mockup of every main page; open it in a browser. Screen switcher, light/dark, comfortable/compact. |
-| [`../design/mockups.css`](../design/mockups.css) | Mockup-only layout styles. Product components must use the tokens and component specs, not this file. |
+| [`../../packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css) | Canonical token values. Edit together with Part IV and the `/dev/ui` gallery. |
+| `/dev/ui` | Live gallery for token ramps, type, controls, and shared primitives in light and dark. |
 
 ## Rules that apply across all parts
 

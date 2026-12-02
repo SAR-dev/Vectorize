@@ -23,7 +23,7 @@
 
 All parts together are the single source of truth. Change scope only through an ADR (appendix A); update the part you change in the same PR.
 
-**Design artifacts:** [`docs/design/tokens.css`](../design/tokens.css) is the canonical token file (it becomes `packages/ui/src/tokens.css`); [`docs/design/mockups.html`](../design/mockups.html) is a browsable mockup of every main page, with light/dark and comfortable/compact toggles. These are visual contracts, not extra scope: Part IV and Part IV-a define them, and a UI PR updates the artifact and the spec together.
+**Design artifacts:** [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css) is the canonical token file; `/dev/ui` is the browsable gallery for light and dark themes. These are visual contracts, not extra scope: Part IV and Part IV-a define them, and a UI PR updates the tokens and the gallery together.
 
 ## Table of Contents — Part I
 

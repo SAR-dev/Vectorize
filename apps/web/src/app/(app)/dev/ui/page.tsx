@@ -81,8 +81,8 @@ export default function DesignSystemPage() {
         <div>
           <h1 className="h1">Design system</h1>
           <p className="sub">
-            Canonical tokens from <span className="mono">docs/design/tokens.css</span>. The full
-            page mockup remains in <span className="mono">docs/design/mockups.html</span>.
+            Canonical tokens from <span className="mono">packages/ui/src/tokens.css</span>. This
+            gallery is the browsable contract for light and dark themes.
           </p>
         </div>
         <span className="badge badge--success">Token contract</span>

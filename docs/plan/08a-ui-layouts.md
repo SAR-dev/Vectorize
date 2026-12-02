@@ -1,6 +1,6 @@
 # Project Plan — Part IV-a: UI Layouts for the Main Pages
 
-*Back to [Part IV: Design System](08-design-system.md); index in [README.md](README.md). These are the approved v1 layouts. Tokens come from [`docs/design/tokens.css`](../design/tokens.css); a browsable mockup is in [`docs/design/mockups.html`](../design/mockups.html). Every layout lists its component tree, states, responsive behavior, and keyboard model. Build tasks reference this document from Sprint 1 onward.*
+*Back to [Part IV: Design System](08-design-system.md); index in [README.md](README.md). These are the approved v1 layouts. Tokens come from [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css); the live gallery is `/dev/ui`. Every layout lists its component tree, states, responsive behavior, and keyboard model. Build tasks reference this document from Sprint 1 onward.*
 
 ## 8a.1 Screen inventory
 
@@ -413,4 +413,4 @@ Every shortcut is suppressed during IME composition.
 - [ ] Responsive behavior matches 8a.19 at 360, 768, 1024, 1280 px in Playwright.
 - [ ] Japanese layouts are tested on Home, list, board, issue detail, page, search, and dialog; no clipped text or broken wrap.
 - [ ] Keyboard-only operation passes for list, board, backlog, tree, editor, palette, dialogs, and notifications.
-- [ ] The product surfaces in `docs/design/mockups.html` match these layouts and use the token roles for color, type, and spacing; a few inline layout values (for example Gantt `grid-column`) are mockup scaffolding, not implementation guidance. The design-review bar at the top is not product UI.
+- [ ] Product surfaces match these layouts and use the token roles for color, type, and spacing; inline layout values are implementation details, not new tokens.
