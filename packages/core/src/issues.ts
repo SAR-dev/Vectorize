@@ -1397,3 +1397,47 @@ export async function bulkUpdateIssues(
 
   return { updated: rows.length };
 }
+
+export async function permanentlyDeleteIssue(
+  tx: Transaction,
+  input: { issueId: string; actorId: string; instanceAdmin: boolean },
+): Promise<void> {
+  const [issue] = await tx
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, input.issueId), isNotNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Deleted issue not found");
+  }
+
+  await requireProject(
+    tx,
+    {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "permanent_delete",
+  );
+
+  await tx.delete(issues).where(eq(issues.id, issue.id));
+}
+
+export async function purgeDeletedIssues(
+  tx: Transaction,
+  input: { before: Date },
+): Promise<number> {
+  const rows = await tx
+    .delete(issues)
+    .where(
+      and(
+        isNotNull(issues.deletedAt),
+        sql`${issues.deletedAt} < ${input.before.toISOString()}::timestamptz`,
+      ),
+    )
+    .returning({ id: issues.id });
+
+  return rows.length;
+}

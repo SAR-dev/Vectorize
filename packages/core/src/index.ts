@@ -77,6 +77,8 @@ export {
   listProjectStatuses,
   moveIssue,
   parseIssueKey,
+  permanentlyDeleteIssue,
+  purgeDeletedIssues,
   removeIssueLink,
   restoreIssue,
   softDeleteIssue,

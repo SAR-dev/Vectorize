@@ -46,3 +46,21 @@ Remaining:
 - Inline estimate/date/label edits and column toggles.
 - Server-side group counts across pagination.
 - The 100k-row / 60 fps profile (the virtualizer is in place, but the large seed is still missing).
+
+## Third hardening slice — table polish and trash purge
+
+Closed:
+- Sortable headers and server-side ordering for key, title, status, priority, due, created, updated.
+- Grouping by status, assignee, priority, and sprint with counts.
+- Window virtualization plus automatic keyset loading near the end of the list.
+- Inline status, assignee, and priority edits.
+- Filter autocomplete from fields, statuses, members, labels, and sprints.
+- Quick-create row with an IME guard.
+- Permanent delete from trash and `trash:purge [--days 30]` in the worker.
+- E2E coverage for bulk actions, grouping, quick-create, and two-page conflict drafts.
+
+Still open:
+- Inline estimate/date/label edits, column toggles, and server-side group counts.
+- Large seed + 100k-row/60 fps profile.
+- dnd-kit keyboard/precise board drag, swimlanes, SSE.
+- Burndown chart, sprint edit UI, URL view state, Comments/Activity/All tabs.

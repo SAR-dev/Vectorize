@@ -218,7 +218,13 @@
     "groupStatus": "ステータス",
     "groupAssignee": "担当者",
     "groupPriority": "優先度",
-    "groupSprint": "スプリント"
+    "groupSprint": "スプリント",
+    "quickCreatePlaceholder": "課題をすばやく追加…",
+    "filterSuggestions": "フィルター候補",
+    "deletePermanently": "完全に削除",
+    "confirmPermanentDelete": "完全削除を確認",
+    "permanentlyDeleted": "課題を完全に削除しました。",
+    "issueCount": "{count} 件の課題"
   },
   "workflow": {
     "title": "ワークフロー",

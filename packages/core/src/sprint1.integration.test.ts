@@ -38,6 +38,8 @@ import {
   moveIssue,
   newId,
   peekLoginToken,
+  permanentlyDeleteIssue,
+  purgeDeletedIssues,
   requestLogin,
   resolveSession,
   restoreIssue,
@@ -1568,5 +1570,83 @@ describe("issue sorting", () => {
       limit: 100,
     });
     expect(byKey.items.map((issue) => issue.title)).toEqual(["Low", "High", "Medium"]);
+  });
+});
+
+describe("permanent deletion and purge", () => {
+  it("permanently deletes a trashed issue and purges old trash", async () => {
+    const user = await createUser({ email: "purge@example.com" });
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Purge project",
+        key: "PRG",
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    const first = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Permanent delete",
+        statusId: todo.id,
+      }),
+    );
+    const second = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Old trash",
+        statusId: todo.id,
+      }),
+    );
+
+    await db.transaction((tx) =>
+      softDeleteIssue(tx, {
+        issueId: first.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+    await db.transaction((tx) =>
+      softDeleteIssue(tx, {
+        issueId: second.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    await db
+      .update(issues)
+      .set({ deletedAt: new Date(Date.now() - 40 * 86_400_000) })
+      .where(eq(issues.id, second.id));
+
+    await db.transaction((tx) =>
+      permanentlyDeleteIssue(tx, {
+        issueId: first.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const purged = await db.transaction((tx) =>
+      purgeDeletedIssues(tx, { before: new Date(Date.now() - 30 * 86_400_000) }),
+    );
+    expect(purged).toBe(1);
+
+    const remaining = await db.select().from(issues);
+    expect(remaining.map((row) => row.id)).not.toContain(first.id);
+    expect(remaining.map((row) => row.id)).not.toContain(second.id);
   });
 });

@@ -1,4 +1,4 @@
-import { rebalanceRanks, recordSprintSnapshot } from "@app/core";
+import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot } from "@app/core";
 import { createDatabase, loadRootEnv, projects, sprints, users } from "@app/db";
 import { runMigrations } from "@app/db/migrate";
 import { eq } from "drizzle-orm";
@@ -9,6 +9,7 @@ const COMMANDS = [
   "admin:create --email <email>",
   "ranks:rebalance [--project KEY]",
   "sprints:snapshot",
+  "trash:purge [--days 30]",
   "worker",
   "help",
 ] as const;
@@ -99,6 +100,18 @@ async function snapshotActiveSprints(): Promise<void> {
   }
 }
 
+async function purgeTrash(days: number): Promise<void> {
+  const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
+
+  try {
+    const before = new Date(Date.now() - days * 86_400_000);
+    const count = await db.transaction((tx) => purgeDeletedIssues(tx, { before }));
+    console.log(`Purged ${count} issue(s) deleted before ${before.toISOString().slice(0, 10)}`);
+  } finally {
+    await sql.end();
+  }
+}
+
 async function startWorker(): Promise<void> {
   console.log("Worker started. pg-boss wiring arrives with the background-job tasks.");
   await new Promise<void>((resolve) => {
@@ -137,6 +150,15 @@ async function main(): Promise<void> {
     case "sprints:snapshot":
       await snapshotActiveSprints();
       break;
+    case "trash:purge": {
+      const daysIndex = args.indexOf("--days");
+      const days = daysIndex >= 0 ? Number(args[daysIndex + 1]) : 30;
+      if (!Number.isInteger(days) || days < 1) {
+        throw new Error("trash:purge --days must be a positive integer");
+      }
+      await purgeTrash(days);
+      break;
+    }
     case "worker":
       await startWorker();
       break;

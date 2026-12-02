@@ -74,6 +74,8 @@ export function IssueListPage({
   const [sort, setSort] = useState<SortKey>("updated");
   const [direction, setDirection] = useState<"asc" | "desc">("desc");
   const [groupBy, setGroupBy] = useState<GroupKey>("none");
+  const [quickTitle, setQuickTitle] = useState("");
+  const [quickPending, setQuickPending] = useState(false);
   const tableRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(
@@ -231,6 +233,31 @@ export function IssueListPage({
       setError(bulkError instanceof Error ? bulkError.message : "Could not update the issues");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function quickCreate() {
+    if (!quickTitle.trim() || quickPending) {
+      return;
+    }
+
+    setQuickPending(true);
+    setError(null);
+
+    try {
+      await trpc.issues.create.mutate({
+        projectId: project.id,
+        type: "task",
+        title: quickTitle.trim(),
+        statusId: statuses.find((status) => status.isInitial)?.id,
+        priority: "medium",
+      });
+      setQuickTitle("");
+      await load(appliedQuery, null, false);
+    } catch (createError) {
+      setError(createError instanceof Error ? createError.message : "Could not create the issue");
+    } finally {
+      setQuickPending(false);
     }
   }
 
@@ -522,6 +549,7 @@ export function IssueListPage({
             aria-invalid={Boolean(parseError)}
             className="input"
             id="issue-filter"
+            list="issue-filter-suggestions"
             onChange={(event) => updateQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.nativeEvent.isComposing) {
@@ -747,7 +775,7 @@ export function IssueListPage({
                 <option value="sprint">{t("groupSprint")}</option>
               </select>
             </label>
-            <span className="subtle">{t("bulkSelected", { count: items.length })}</span>
+            <span className="subtle">{t("issueCount", { count: items.length })}</span>
           </div>
 
           <div className="issue-table" ref={tableRef}>
@@ -810,6 +838,30 @@ export function IssueListPage({
           </div>
         </>
       )}
+
+      {groupBy === "none" ? (
+        <div className="quick-create">
+          <Plus className="nav-icon" aria-hidden="true" />
+          <input
+            aria-label={t("quickCreatePlaceholder")}
+            className="input"
+            disabled={quickPending}
+            onChange={(event) => setQuickTitle(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) {
+                return;
+              }
+
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void quickCreate();
+              }
+            }}
+            placeholder={t("quickCreatePlaceholder")}
+            value={quickTitle}
+          />
+        </div>
+      ) : null}
 
       {cursor ? (
         <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
