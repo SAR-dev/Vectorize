@@ -1284,3 +1284,76 @@ export async function listDeletedIssues(
     .orderBy(desc(issues.deletedAt))
     .limit(100);
 }
+
+export async function bulkUpdateIssues(
+  tx: Transaction,
+  input: {
+    issueIds: string[];
+    actorId: string;
+    instanceAdmin: boolean;
+    statusId?: string;
+    assigneeId?: string | null;
+    priority?: IssuePriority;
+    sprintId?: string | null;
+    delete?: boolean;
+  },
+): Promise<{ updated: number }> {
+  const ids = [...new Set(input.issueIds)];
+
+  if (ids.length === 0 || ids.length > 200) {
+    throw new AppError("BAD_REQUEST", "Select between 1 and 200 issues", {
+      reason: "BULK_SIZE",
+    });
+  }
+
+  const rows = await tx
+    .select({ id: issues.id, projectId: issues.projectId, version: issues.version })
+    .from(issues)
+    .where(and(inArray(issues.id, ids), isNull(issues.deletedAt)));
+
+  if (rows.length !== ids.length) {
+    throw new AppError("NOT_FOUND", "One or more issues were not found");
+  }
+
+  const projectIds = new Set(rows.map((row) => row.projectId));
+  if (projectIds.size !== 1) {
+    throw new AppError("BAD_REQUEST", "Bulk actions must stay within one project");
+  }
+
+  if (input.delete) {
+    for (const row of rows) {
+      await softDeleteIssue(tx, {
+        issueId: row.id,
+        actorId: input.actorId,
+        instanceAdmin: input.instanceAdmin,
+      });
+    }
+    return { updated: rows.length };
+  }
+
+  if (input.statusId) {
+    for (const row of rows) {
+      await transitionIssueInProject(tx, {
+        issueId: row.id,
+        toStatusId: input.statusId,
+        actorId: input.actorId,
+        instanceAdmin: input.instanceAdmin,
+      });
+    }
+    return { updated: rows.length };
+  }
+
+  for (const row of rows) {
+    await updateIssue(tx, {
+      issueId: row.id,
+      version: row.version,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+      ...(input.assigneeId !== undefined ? { assigneeId: input.assigneeId } : {}),
+      ...(input.priority !== undefined ? { priority: input.priority } : {}),
+      ...(input.sprintId !== undefined ? { sprintId: input.sprintId } : {}),
+    });
+  }
+
+  return { updated: rows.length };
+}

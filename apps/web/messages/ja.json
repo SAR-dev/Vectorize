@@ -202,7 +202,17 @@
     "sprintCreated": "スプリントを作成しました。",
     "trash": "ゴミ箱",
     "restore": "復元",
-    "emptyTrash": "削除された課題はありません。"
+    "emptyTrash": "削除された課題はありません。",
+    "draftPreserved": "入力中の内容を保持しました。最新版を確認して、もう一度保存してください。",
+    "bulkSelected": "{count} 件選択中",
+    "bulkApply": "適用",
+    "bulkDelete": "選択した課題を削除",
+    "bulkClear": "選択を解除",
+    "bulkStatus": "ステータスを変更",
+    "bulkAssignee": "担当者を変更",
+    "bulkPriority": "優先度を設定",
+    "selectAll": "すべての課題を選択",
+    "bulkNoAction": "操作を選択"
   },
   "workflow": {
     "title": "ワークフロー",

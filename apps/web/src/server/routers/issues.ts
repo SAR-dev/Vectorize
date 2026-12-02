@@ -1,6 +1,7 @@
 import type { IssueDetail } from "@app/core";
 import {
   addIssueLink,
+  bulkUpdateIssues,
   createIssue,
   getIssueDetail,
   listDeletedIssues,
@@ -187,6 +188,39 @@ export const issuesRouter = router({
         resolvedAt: result.resolvedAt?.toISOString() ?? null,
         version: result.version,
       };
+    }),
+
+  bulk: protectedProcedure
+    .input(
+      z
+        .object({
+          issueIds: z.array(z.string().uuid()).min(1).max(200),
+          statusId: z.string().uuid().optional(),
+          assigneeId: z.string().uuid().nullable().optional(),
+          priority: issuePriority.optional(),
+          sprintId: z.string().uuid().nullable().optional(),
+          delete: z.boolean().optional(),
+        })
+        .refine(
+          (value) =>
+            Boolean(
+              value.statusId ||
+                value.assigneeId !== undefined ||
+                value.priority ||
+                value.sprintId !== undefined ||
+                value.delete,
+            ),
+          "Choose a bulk action",
+        ),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        bulkUpdateIssues(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
     }),
 
   move: protectedProcedure

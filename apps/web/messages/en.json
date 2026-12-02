@@ -202,7 +202,17 @@
     "sprintCreated": "Sprint created.",
     "trash": "Trash",
     "restore": "Restore",
-    "emptyTrash": "No deleted issues."
+    "emptyTrash": "No deleted issues.",
+    "draftPreserved": "Draft preserved. Review the latest version, then save again.",
+    "bulkSelected": "{count} selected",
+    "bulkApply": "Apply",
+    "bulkDelete": "Delete selected",
+    "bulkClear": "Clear selection",
+    "bulkStatus": "Change status",
+    "bulkAssignee": "Assign to",
+    "bulkPriority": "Set priority",
+    "selectAll": "Select all issues",
+    "bulkNoAction": "Choose an action"
   },
   "workflow": {
     "title": "Workflow",

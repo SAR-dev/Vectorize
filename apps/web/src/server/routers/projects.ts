@@ -1,10 +1,13 @@
 import {
+  createLabel,
   createProject,
+  deleteLabel,
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
   listProjectStatuses,
   listProjects,
+  updateLabel,
   WORKFLOW_TEMPLATE_LIST,
 } from "@app/core";
 import { z } from "zod";
@@ -64,6 +67,55 @@ export const projectsRouter = router({
     .query(async ({ ctx, input }) => {
       await requireProjectView(ctx, input.projectId);
       return listProjectLabels(ctx.db, input.projectId);
+    }),
+
+  createLabel: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        name: z.string().trim().min(1).max(40),
+        color: z.string().max(32).nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        createLabel(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  updateLabel: protectedProcedure
+    .input(
+      z.object({
+        labelId: z.string().uuid(),
+        name: z.string().trim().min(1).max(40).optional(),
+        color: z.string().max(32).nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        updateLabel(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  deleteLabel: protectedProcedure
+    .input(z.object({ labelId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        deleteLabel(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { ok: true as const };
     }),
 
   members: protectedProcedure
