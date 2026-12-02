@@ -2,8 +2,9 @@
 
 **Production URL:** <https://vectorize-blond.vercel.app>
 
-**Latest verified deployment:** `vectorize-9n5fa4dk8-sayed-rafis-projects.vercel.app`, from commit
-`f4eb4ac` (2026-12-02). Health `200`, magic-link verify `200`, `auth.me` `200`.
+**Latest verified deployment:** `vectorize-2cqbqmynk-sayed-rafis-projects.vercel.app`, from commit
+`e697f51` (2026-12-02). Health `200`, login `200`, spaces `200`; Sprint 5 migrations applied to
+Neon before the deploy.
 
 ## What is deployed
 
@@ -42,12 +43,11 @@
 4. **SSE durability.** `/api/events` uses a long-lived Postgres listener. Vercel functions have
    duration limits and connection limits; the browser reconnects, but this is not a guaranteed
    realtime channel at scale.
-5. **GitHub/Vercel connection.** The project is not Git-connected. Deployments are manual:
+5. **GitHub/Vercel connection.** The project is Git-connected: `main` produces production
+   deployments and `develop` produces previews. Manual deploys still work:
    ```bash
    vercel --prod --yes
    ```
-   A deploy from a commit authored by `SAR-dev` is blocked because that author is not a Vercel team
-   member. Invite the author or create the deployment commit under the Vercel owner identity.
 6. **Database operations.** Neon backups/retention and connection limits are controlled by the
    account owner. Confirm the plan is suitable for the pilot.
 
@@ -63,7 +63,8 @@ vercel deploy --prebuilt --prod --yes
 
 ## Known Vercel limitations
 
-- Uploads are stored in `/tmp` and are not durable.
+- Uploads, including page attachments, are stored in `/tmp` and are not durable. Space ZIP export
+  skips attachments whose stored file is missing.
 - The worker is not running, so no outbound notification email jobs.
 - SSE may be recycled by the serverless runtime.
 - The `__Host-sid` cookie requires HTTPS; Vercel provides it.
