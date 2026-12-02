@@ -627,7 +627,46 @@ export type ListIssuesInput = {
   limit?: number;
   cursor?: { updatedAt: Date; id: string } | null;
   order?: "updated" | "rank";
+  sort?: "updated" | "created" | "key" | "priority" | "due" | "title" | "status";
+  direction?: "asc" | "desc";
 };
+
+function orderByFor(
+  sort: "updated" | "created" | "key" | "priority" | "due" | "title" | "status",
+  direction: "asc" | "desc",
+  byRank: boolean,
+) {
+  if (byRank) {
+    return [sql`${issues.rank} asc`, sql`${issues.id} asc`];
+  }
+
+  const dir = sql.raw(direction);
+  const priority = sql`case lower(${issues.priority}::text)
+    when 'lowest' then 0
+    when 'low' then 1
+    when 'medium' then 2
+    when 'high' then 3
+    when 'highest' then 4
+    else -1
+  end`;
+
+  switch (sort) {
+    case "key":
+      return [sql`${issues.number} ${dir}`, sql`${issues.id} asc`];
+    case "priority":
+      return [sql`${priority} ${dir}`, sql`${issues.id} asc`];
+    case "due":
+      return [sql`${issues.dueDate} ${dir} nulls last`, sql`${issues.id} asc`];
+    case "title":
+      return [sql`lower(${issues.title}) ${dir}`, sql`${issues.id} asc`];
+    case "status":
+      return [sql`${statuses.position} ${dir}`, sql`${issues.id} asc`];
+    case "created":
+      return [sql`${issues.createdAt} ${dir}`, sql`${issues.id} ${dir}`];
+    default:
+      return [sql`${issues.updatedAt} ${dir}`, sql`${issues.id} ${dir}`];
+  }
+}
 
 export async function listIssues(
   db: Database,
@@ -670,7 +709,12 @@ export async function listIssues(
   if (filter) {
     conditions.push(filter);
   }
-  if (input.cursor) {
+  const sort = input.sort ?? "updated";
+  const direction = input.direction ?? "desc";
+  const useCursor =
+    input.cursor && sort === "updated" && direction === "desc" && input.order !== "rank";
+
+  if (useCursor && input.cursor) {
     conditions.push(
       sql`(${issues.updatedAt}, ${issues.id}) < (${input.cursor.updatedAt}, ${input.cursor.id})`,
     );
@@ -702,11 +746,7 @@ export async function listIssues(
     .innerJoin(statuses, eq(issues.statusId, statuses.id))
     .leftJoin(assignee, eq(issues.assigneeId, assignee.id))
     .where(and(...conditions))
-    .orderBy(
-      ...(input.order === "rank"
-        ? [sql`${issues.rank} asc`, sql`${issues.id} asc`]
-        : [desc(issues.updatedAt), desc(issues.id)]),
-    )
+    .orderBy(...orderByFor(sort, direction, input.order === "rank"))
     .limit(limit + 1);
 
   const page = rows.slice(0, limit);

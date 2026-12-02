@@ -212,7 +212,13 @@
     "bulkAssignee": "Assign to",
     "bulkPriority": "Set priority",
     "selectAll": "Select all issues",
-    "bulkNoAction": "Choose an action"
+    "bulkNoAction": "Choose an action",
+    "groupBy": "Group by",
+    "groupNone": "None",
+    "groupStatus": "Status",
+    "groupAssignee": "Assignee",
+    "groupPriority": "Priority",
+    "groupSprint": "Sprint"
   },
   "workflow": {
     "title": "Workflow",

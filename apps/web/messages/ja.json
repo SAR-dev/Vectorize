@@ -212,7 +212,13 @@
     "bulkAssignee": "担当者を変更",
     "bulkPriority": "優先度を設定",
     "selectAll": "すべての課題を選択",
-    "bulkNoAction": "操作を選択"
+    "bulkNoAction": "操作を選択",
+    "groupBy": "グループ化",
+    "groupNone": "なし",
+    "groupStatus": "ステータス",
+    "groupAssignee": "担当者",
+    "groupPriority": "優先度",
+    "groupSprint": "スプリント"
   },
   "workflow": {
     "title": "ワークフロー",
