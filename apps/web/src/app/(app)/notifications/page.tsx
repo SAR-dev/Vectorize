@@ -1,23 +1,113 @@
-import { Bell } from "lucide-react";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { trpc } from "@/lib/trpc";
+
+type NotificationRow = Awaited<ReturnType<typeof trpc.notifications.list.query>>[number];
 
 export default function NotificationsPage() {
+  const t = useTranslations("notifications");
+  const [rows, setRows] = useState<NotificationRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      setRows(await trpc.notifications.list.query({ limit: 100 }));
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : t("signedOut"));
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function markRead(id: string) {
+    await trpc.notifications.markRead.mutate({ notificationId: id });
+    setRows((current) =>
+      current.map((row) => (row.id === id ? { ...row, readAt: new Date().toISOString() } : row)),
+    );
+  }
+
+  async function markAllRead() {
+    await trpc.notifications.markAllRead.mutate();
+    setRows((current) =>
+      current.map((row) => ({ ...row, readAt: row.readAt ?? new Date().toISOString() })),
+    );
+  }
+
   return (
     <>
       <div className="page-head">
         <div>
-          <h1 className="h1">Notifications</h1>
-          <p className="sub">Mentions, assignments, comments, and due-soon reminders.</p>
+          <h1 className="h1">{t("title")}</h1>
+          <p className="sub">{t("subtitle")}</p>
         </div>
+        <button className="btn btn--sm" onClick={() => void markAllRead()} type="button">
+          {t("markAllRead")}
+        </button>
       </div>
-      <div className="empty">
-        <div className="empty-mark">
-          <Bell className="nav-icon" aria-hidden="true" />
-        </div>
-        <strong>Notifications arrive in Sprint 4</strong>
-        <p className="card-copy" style={{ maxWidth: 440, marginInline: "auto" }}>
-          Delivery, preferences, and the SSE live-update path are specified in Part II §6.11.
+
+      {error ? (
+        <p className="notice notice--danger" role="alert">
+          {error}
         </p>
-      </div>
+      ) : null}
+      {loading ? <p className="subtle">{t("loading")}</p> : null}
+
+      {!loading && rows.length === 0 ? (
+        <div className="empty">
+          <strong>{t("noNotifications")}</strong>
+        </div>
+      ) : (
+        <div className="list">
+          {rows.map((row) => {
+            const excerpt =
+              typeof row.payload === "object" &&
+              row.payload !== null &&
+              "excerpt" in row.payload &&
+              typeof row.payload.excerpt === "string"
+                ? row.payload.excerpt
+                : null;
+
+            return (
+              <div
+                className={row.readAt ? "list-row" : "list-row notification-unread"}
+                key={row.id}
+              >
+                <div className="row">
+                  <span className="badge">{row.type.replaceAll("_", " ")}</span>
+                  {row.projectKey && row.issueNumber ? (
+                    <span className="mono subtle">
+                      {row.projectKey}-{row.issueNumber}
+                    </span>
+                  ) : null}
+                  <span>{excerpt ?? row.actorName ?? ""}</span>
+                </div>
+                <div className="row">
+                  <span className="subtle">{row.createdAt.slice(0, 16).replace("T", " ")}</span>
+                  {!row.readAt ? (
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => void markRead(row.id)}
+                      type="button"
+                    >
+                      {t("markRead")}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

@@ -8,6 +8,13 @@
       "when": 1796227497248,
       "tag": "0000_wonderful_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796234956991,
+      "tag": "0001_freezing_deadpool",
+      "breakpoints": true
     }
   ]
 }

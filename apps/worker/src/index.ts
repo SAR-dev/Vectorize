@@ -1,8 +1,10 @@
+import { parseEnv } from "@app/config";
 import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot } from "@app/core";
 import { createDatabase, loadRootEnv, projects, sprints, users } from "@app/db";
 import { runMigrations } from "@app/db/migrate";
 import { eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
+import { sendCoalescedNotifications } from "./notifications";
 
 const COMMANDS = [
   "db:migrate",
@@ -113,12 +115,36 @@ async function purgeTrash(days: number): Promise<void> {
 }
 
 async function startWorker(): Promise<void> {
-  console.log("Worker started. pg-boss wiring arrives with the background-job tasks.");
+  const url = databaseUrl();
+  const env = parseEnv();
+  const { db, sql } = createDatabase(url, { max: 2 });
+  let stopped = false;
+
+  const tick = async () => {
+    try {
+      const sent = await sendCoalescedNotifications(db, env);
+      if (sent > 0) {
+        console.log(`Sent ${sent} coalesced notification email(s)`);
+      }
+    } catch (error) {
+      console.error("[worker] notification email tick failed", error);
+    }
+  };
+
+  await tick();
+  const timer = setInterval(() => {
+    if (!stopped) {
+      void tick();
+    }
+  }, 60_000);
+
   await new Promise<void>((resolve) => {
     const shutdown = (): void => {
+      stopped = true;
+      clearInterval(timer);
       process.off("SIGINT", shutdown);
       process.off("SIGTERM", shutdown);
-      resolve();
+      void sql.end().finally(resolve);
     };
     process.on("SIGINT", shutdown);
     process.on("SIGTERM", shutdown);

@@ -1,9 +1,11 @@
 "use client";
 
+import type { JSONContent } from "@app/editor";
 import { TRPCClientError } from "@trpc/client";
-import { ArrowDownLeft, ArrowUpRight, Link2, Trash2, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { RichEditor } from "@/components/rich-editor";
 import type {
   IssueDetail,
   IssueEvent,
@@ -17,6 +19,29 @@ import { trpc } from "@/lib/trpc";
 type IssueType = IssueDetail["type"];
 type IssuePriority = IssueDetail["priority"];
 type LinkType = "blocks" | "relates" | "duplicates";
+
+type AttachmentRow = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  createdAt: Date;
+};
+
+type CommentRow = {
+  id: string;
+  parentCommentId: string | null;
+  authorId: string | null;
+  authorName: string | null;
+  authorEmail: string | null;
+  bodyText: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  edited: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+};
 
 type Patch = {
   title?: string;
@@ -55,6 +80,16 @@ export function IssueDetailPanel({
   const common = useTranslations("common");
   const [detail, setDetail] = useState<IssueDetail | null>(null);
   const [events, setEvents] = useState<IssueEvent[]>([]);
+  const [comments, setComments] = useState<CommentRow[]>([]);
+  const [attachments, setAttachments] = useState<AttachmentRow[]>([]);
+  const [watchState, setWatchState] = useState(false);
+  const [tab, setTab] = useState<"comments" | "activity" | "all">("comments");
+  const [commentText, setCommentText] = useState("");
+  const [commentBody, setCommentBody] = useState<JSONContent | null>(null);
+  const [composerKey, setComposerKey] = useState(0);
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [editingComment, setEditingComment] = useState<string | null>(null);
+  const [editingText, setEditingText] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [estimate, setEstimate] = useState("");
@@ -87,10 +122,14 @@ export function IssueDetailPanel({
       setError(null);
 
       try {
-        const [nextDetail, nextEvents] = await Promise.all([
-          trpc.issues.get.query({ issueId }),
-          trpc.issues.events.query({ issueId }),
-        ]);
+        const [nextDetail, nextEvents, nextComments, nextWatch, nextAttachments] =
+          await Promise.all([
+            trpc.issues.get.query({ issueId }),
+            trpc.issues.events.query({ issueId }),
+            trpc.comments.list.query({ issueId }),
+            trpc.comments.watchState.query({ issueId }),
+            trpc.attachments.list.query({ issueId }),
+          ]);
 
         if (cancelled) {
           return;
@@ -98,6 +137,14 @@ export function IssueDetailPanel({
 
         setDetail(nextDetail);
         setEvents(nextEvents);
+        setComments(nextComments);
+        setWatchState(nextWatch);
+        setAttachments(
+          nextAttachments.map((attachment) => ({
+            ...attachment,
+            createdAt: new Date(attachment.createdAt),
+          })),
+        );
 
         const draft = preservedDraft.current;
         preservedDraft.current = null;
@@ -130,6 +177,112 @@ export function IssueDetailPanel({
   useEffect(() => {
     setLabelOptions(labels);
   }, [labels]);
+
+  async function uploadFile(file: File) {
+    setSaving(true);
+    setError(null);
+
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("issueId", issueId);
+      const response = await fetch("/api/files/upload", { method: "POST", body: form });
+
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? "Could not upload the file");
+      }
+
+      setNotice(t("saved"));
+      setReloadKey((key) => key + 1);
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Could not upload the file");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function addComment(doc?: JSONContent, text?: string) {
+    const bodyText = (text ?? commentText).trim();
+
+    if (!bodyText || saving) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.comments.create.mutate({
+        issueId,
+        bodyText,
+        body: doc ?? commentBody,
+        parentCommentId: replyTo,
+      });
+      setCommentText("");
+      setCommentBody(null);
+      setReplyTo(null);
+      setComposerKey((key) => key + 1);
+      setNotice(t("commentSaved"));
+      setReloadKey((key) => key + 1);
+    } catch (commentError) {
+      setError(commentError instanceof Error ? commentError.message : "Could not add the comment");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleWatch() {
+    setSaving(true);
+    setError(null);
+
+    try {
+      const next = !watchState;
+      await trpc.comments.watch.mutate({ issueId, watching: next });
+      setWatchState(next);
+    } catch (watchError) {
+      setError(watchError instanceof Error ? watchError.message : "Could not update watching");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveComment(commentId: string) {
+    if (!editingText.trim()) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.comments.update.mutate({ commentId, bodyText: editingText });
+      setEditingComment(null);
+      setEditingText("");
+      setReloadKey((key) => key + 1);
+    } catch (commentError) {
+      setError(commentError instanceof Error ? commentError.message : "Could not edit the comment");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeComment(commentId: string) {
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.comments.delete.mutate({ commentId });
+      setNotice(t("commentDeletedNotice"));
+      setReloadKey((key) => key + 1);
+    } catch (commentError) {
+      setError(
+        commentError instanceof Error ? commentError.message : "Could not delete the comment",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function addLabel() {
     if (!detail || !newLabel.trim()) {
@@ -316,14 +469,29 @@ export function IssueDetailPanel({
       <aside aria-modal="true" className="side-panel" role="dialog">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span className="mono subtle">{detail?.key ?? "…"}</span>
-          <button
-            aria-label={common("cancel")}
-            className="btn btn--ghost btn--sm"
-            onClick={onClose}
-            type="button"
-          >
-            <X className="nav-icon" aria-hidden="true" />
-          </button>
+          <div className="row">
+            <button
+              className="btn btn--ghost btn--sm"
+              disabled={saving}
+              onClick={() => void toggleWatch()}
+              type="button"
+            >
+              {watchState ? (
+                <BellOff className="nav-icon" aria-hidden="true" />
+              ) : (
+                <Bell className="nav-icon" aria-hidden="true" />
+              )}
+              {watchState ? t("unwatch") : t("watch")}
+            </button>
+            <button
+              aria-label={common("cancel")}
+              className="btn btn--ghost btn--sm"
+              onClick={onClose}
+              type="button"
+            >
+              <X className="nav-icon" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         {loading ? <p className="card-copy">{common("loading")}</p> : null}
@@ -640,22 +808,210 @@ export function IssueDetailPanel({
             </section>
 
             <section style={{ marginTop: "var(--space-6)" }}>
-              <h3 className="card-title">{t("activity")}</h3>
+              <h3 className="card-title">{t("attachments")}</h3>
               <div className="stack" style={{ marginTop: "var(--space-3)" }}>
-                {events.map((event) => (
-                  <div className="list-row" key={event.id}>
-                    <span>
-                      <strong>{event.type.replaceAll("_", " ")}</strong>
-                      <span className="subtle">
-                        {" "}
-                        · {event.actorName ?? event.actorEmail ?? "system"}
-                      </span>
-                    </span>
-                    <span className="subtle">{formatDateTime(event.createdAt)}</span>
+                {attachments.map((attachment) => (
+                  <div className="list-row" key={attachment.id}>
+                    <a
+                      className="row"
+                      href={`/api/files/${attachment.id}`}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      <Link2 className="nav-icon" aria-hidden="true" />
+                      <span>{attachment.filename}</span>
+                      <span className="subtle">{formatBytes(attachment.size)}</span>
+                    </a>
                   </div>
                 ))}
-                {events.length === 0 ? <p className="subtle">{t("noActivity")}</p> : null}
+                {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
               </div>
+              <label className="btn btn--sm" style={{ marginTop: "var(--space-3)" }}>
+                <input
+                  className="visually-hidden"
+                  disabled={saving}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      void uploadFile(file);
+                    }
+                    event.target.value = "";
+                  }}
+                  type="file"
+                />
+                {saving ? t("uploading") : t("upload")}
+              </label>
+            </section>
+
+            <section style={{ marginTop: "var(--space-6)" }}>
+              <div className="row" style={{ marginBottom: "var(--space-3)" }}>
+                {(["comments", "activity", "all"] as const).map((value) => (
+                  <button
+                    aria-pressed={tab === value}
+                    className={tab === value ? "btn btn--primary btn--sm" : "btn btn--sm"}
+                    key={value}
+                    onClick={() => setTab(value)}
+                    type="button"
+                  >
+                    {t(value)}
+                  </button>
+                ))}
+              </div>
+
+              {tab !== "activity" ? (
+                <>
+                  {replyTo ? (
+                    <div className="row" style={{ marginBottom: "var(--space-2)" }}>
+                      <span className="badge">
+                        {t("replyingTo", {
+                          name:
+                            comments.find((comment) => comment.id === replyTo)?.authorName ??
+                            "comment",
+                        })}
+                      </span>
+                      <button
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => setReplyTo(null)}
+                        type="button"
+                      >
+                        {common("cancel")}
+                      </button>
+                    </div>
+                  ) : null}
+                  <RichEditor
+                    key={composerKey}
+                    onChange={(doc, text) => {
+                      setCommentBody(doc);
+                      setCommentText(text);
+                    }}
+                    onSubmit={(doc, text) => {
+                      setCommentBody(doc);
+                      setCommentText(text);
+                      void addComment(doc, text);
+                    }}
+                    placeholder={t("commentPlaceholder")}
+                  />
+                  <div
+                    className="row"
+                    style={{ justifyContent: "flex-end", marginTop: "var(--space-2)" }}
+                  >
+                    <button
+                      className="btn btn--primary btn--sm"
+                      disabled={saving || !commentText.trim()}
+                      onClick={() => void addComment()}
+                      type="button"
+                    >
+                      {t("addComment")}
+                    </button>
+                  </div>
+
+                  <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+                    {comments.map((comment) => (
+                      <div
+                        className={comment.parentCommentId ? "comment comment--reply" : "comment"}
+                        key={comment.id}
+                      >
+                        <div className="row" style={{ justifyContent: "space-between" }}>
+                          <strong>
+                            {comment.authorName ?? comment.authorEmail ?? "Unknown"}
+                            {comment.edited ? <span className="subtle"> ({t("edit")})</span> : null}
+                          </strong>
+                          <span className="subtle">{formatDateTime(comment.createdAt)}</span>
+                        </div>
+
+                        {comment.deletedAt ? (
+                          <p className="subtle">{t("commentDeleted")}</p>
+                        ) : editingComment === comment.id ? (
+                          <>
+                            <textarea
+                              className="input textarea"
+                              onChange={(event) => setEditingText(event.target.value)}
+                              rows={3}
+                              value={editingText}
+                            />
+                            <div className="row" style={{ marginTop: "var(--space-2)" }}>
+                              <button
+                                className="btn btn--primary btn--sm"
+                                disabled={saving || !editingText.trim()}
+                                onClick={() => void saveComment(comment.id)}
+                                type="button"
+                              >
+                                {t("save")}
+                              </button>
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => setEditingComment(null)}
+                                type="button"
+                              >
+                                {common("cancel")}
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="comment-body">{comment.bodyText}</p>
+                        )}
+
+                        {!comment.deletedAt && editingComment !== comment.id ? (
+                          <div className="row">
+                            {comment.canEdit ? (
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => {
+                                  setEditingComment(comment.id);
+                                  setEditingText(comment.bodyText);
+                                }}
+                                type="button"
+                              >
+                                {t("edit")}
+                              </button>
+                            ) : null}
+                            {comment.canDelete ? (
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => void removeComment(comment.id)}
+                                type="button"
+                              >
+                                {t("remove")}
+                              </button>
+                            ) : null}
+                            {!comment.parentCommentId ? (
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => {
+                                  setReplyTo(comment.id);
+                                  setComposerKey((key) => key + 1);
+                                }}
+                                type="button"
+                              >
+                                {t("reply")}
+                              </button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                    {comments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+                  </div>
+                </>
+              ) : null}
+
+              {tab !== "comments" ? (
+                <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+                  {events.map((event) => (
+                    <div className="list-row" key={event.id}>
+                      <span>
+                        <strong>{event.type.replaceAll("_", " ")}</strong>
+                        <span className="subtle">
+                          {" "}
+                          · {event.actorName ?? event.actorEmail ?? "system"}
+                        </span>
+                      </span>
+                      <span className="subtle">{formatDateTime(event.createdAt)}</span>
+                    </div>
+                  ))}
+                  {events.length === 0 ? <p className="subtle">{t("noActivity")}</p> : null}
+                </div>
+              ) : null}
             </section>
 
             <div
@@ -681,6 +1037,18 @@ export function IssueDetailPanel({
 
 function typeKey(type: IssueType): string {
   return `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+}
+
+function formatBytes(value: number): string {
+  if (value < 1024) {
+    return `${value} B`;
+  }
+
+  if (value < 1024 * 1024) {
+    return `${(value / 1024).toFixed(1)} KB`;
+  }
+
+  return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }
 
 function formatDateTime(value: string): string {

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
   check,
   customType,
@@ -403,6 +404,120 @@ export const savedFilters = pgTable("saved_filters", {
   view: text("view").notNull().default("list"),
   shared: boolean("shared").notNull().default(false),
 });
+
+export const comments = pgTable(
+  "comments",
+  {
+    id: uuid("id").primaryKey(),
+    issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
+    pageId: uuid("page_id"),
+    parentCommentId: uuid("parent_comment_id").references((): AnyPgColumn => comments.id, {
+      onDelete: "cascade",
+    }),
+    authorId: uuid("author_id").references(() => users.id),
+    body: jsonb("body").$type<Record<string, unknown>>().notNull(),
+    bodyText: text("body_text").notNull().default(""),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
+  },
+  (table) => [
+    check(
+      "comments_parent_check",
+      sql`((${table.issueId} is not null)::int + (${table.pageId} is not null)::int) = 1`,
+    ),
+    index("comments_issue_created_idx").on(table.issueId, table.createdAt),
+    index("comments_page_created_idx").on(table.pageId, table.createdAt),
+  ],
+);
+
+export const attachments = pgTable(
+  "attachments",
+  {
+    id: uuid("id").primaryKey(),
+    issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
+    pageId: uuid("page_id"),
+    uploaderId: uuid("uploader_id").references(() => users.id),
+    filename: text("filename").notNull(),
+    mime: text("mime").notNull(),
+    size: bigint("size", { mode: "number" }).notNull(),
+    storageKey: text("storage_key").notNull(),
+    sha256: bytea("sha256"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
+  },
+  (table) => [
+    check(
+      "attachments_parent_check",
+      sql`((${table.issueId} is not null)::int + (${table.pageId} is not null)::int) = 1`,
+    ),
+    index("attachments_issue_idx").on(table.issueId),
+    index("attachments_page_idx").on(table.pageId),
+  ],
+);
+
+export const entityLinks = pgTable(
+  "entity_links",
+  {
+    sourceType: text("source_type").notNull(),
+    sourceId: uuid("source_id").notNull(),
+    targetType: text("target_type").notNull(),
+    targetId: uuid("target_id").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.sourceType, table.sourceId, table.targetType, table.targetId],
+    }),
+    index("entity_links_target_idx").on(table.targetType, table.targetId),
+  ],
+);
+
+export const watchers = pgTable(
+  "watchers",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
+    pageId: uuid("page_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("watchers_user_issue_unique")
+      .on(table.userId, table.issueId)
+      .where(sql`${table.issueId} is not null`),
+    uniqueIndex("watchers_user_page_unique")
+      .on(table.userId, table.pageId)
+      .where(sql`${table.pageId} is not null`),
+  ],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    actorId: uuid("actor_id").references(() => users.id),
+    issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
+    pageId: uuid("page_id"),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("notifications_user_read_created_idx").on(table.userId, table.readAt, table.createdAt),
+  ],
+);
 
 export type Project = typeof projects.$inferSelect;
 export type Status = typeof statuses.$inferSelect;

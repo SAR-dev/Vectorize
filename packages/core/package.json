@@ -15,7 +15,8 @@
   "dependencies": {
     "@app/db": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "uuidv7": "1.2.1"
+    "uuidv7": "1.2.1",
+    "@app/editor": "workspace:*"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "12.2.2",

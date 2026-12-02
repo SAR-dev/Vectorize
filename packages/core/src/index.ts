@@ -1,4 +1,10 @@
 export {
+  createAttachment,
+  getAttachment,
+  listAttachments,
+  softDeleteAttachment,
+} from "./attachments";
+export {
   type AuthSettings,
   emailDomain,
   invalidLoginError,
@@ -47,6 +53,16 @@ export {
   type ResourceKind,
   type Role,
 } from "./authz";
+export {
+  createComment,
+  deleteComment,
+  getWatchState,
+  listComments,
+  unwatchIssue,
+  updateComment,
+  watchIssue,
+} from "./comments";
+export { syncEntityLinks } from "./entity-links";
 export { AppError, type AppErrorCode, isAppError } from "./errors";
 export { type IssueEventInput, writeIssueEvent } from "./events";
 export {
@@ -88,6 +104,17 @@ export {
   validateHierarchy,
 } from "./issues";
 export { createLabel, deleteLabel, updateLabel } from "./labels";
+export {
+  ensureWatcher,
+  isWatching,
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  notifyIssueWatchers,
+  notifyUser,
+  removeWatcher,
+  unreadNotificationCount,
+} from "./notifications";
 export {
   type CreatedProject,
   type CreateProjectInput,

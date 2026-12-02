@@ -224,7 +224,29 @@
     "deletePermanently": "完全に削除",
     "confirmPermanentDelete": "完全削除を確認",
     "permanentlyDeleted": "課題を完全に削除しました。",
-    "issueCount": "{count} 件の課題"
+    "issueCount": "{count} 件の課題",
+    "comments": "コメント",
+    "addComment": "コメントを追加",
+    "commentPlaceholder": "コメントを入力…（Cmd/Ctrl+Enter で送信）",
+    "comment": "コメント",
+    "edit": "編集",
+    "commentDeleted": "コメントは削除されました",
+    "watch": "ウォッチ",
+    "unwatch": "ウォッチ解除",
+    "all": "すべて",
+    "noComments": "コメントはまだありません。",
+    "commentSaved": "コメントを保存しました。",
+    "commentDeletedNotice": "コメントを削除しました。",
+    "signInToViewNotifications": "通知を見るにはサインインしてください。",
+    "markAllRead": "すべて既読にする",
+    "noNotifications": "通知はありません。",
+    "notificationUnread": "未読 {count} 件",
+    "attachments": "添付ファイル",
+    "upload": "ファイルをアップロード",
+    "noAttachments": "添付ファイルはまだありません。",
+    "uploading": "アップロード中…",
+    "reply": "返信",
+    "replyingTo": "{name} に返信中"
   },
   "workflow": {
     "title": "ワークフロー",
@@ -267,5 +289,15 @@
     "signedOutEverywhere": "すべての端末からサインアウトしました。",
     "signInPrompt": "プロフィールと有効なセッションを表示するにはサインインしてください。",
     "signedInAs": "{email} としてサインイン中"
+  },
+  "notifications": {
+    "title": "通知",
+    "subtitle": "メンション、担当、コメント、ステータス変更。",
+    "markAllRead": "すべて既読にする",
+    "noNotifications": "通知はまだありません。",
+    "markRead": "既読にする",
+    "unread": "未読",
+    "signedOut": "通知を見るにはサインインしてください。",
+    "loading": "読み込み中…"
   }
 }

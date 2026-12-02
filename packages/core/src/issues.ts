@@ -14,12 +14,15 @@ import {
   statuses,
   users,
 } from "@app/db";
+import { type JSONContent, toPlainText, validateDoc } from "@app/editor";
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { assertCan } from "./authz";
+import { syncEntityLinks } from "./entity-links";
 import { AppError, isAppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
+import { ensureWatcher, notifyIssueWatchers, notifyUser } from "./notifications";
 import { type ProjectContext, resolveProjectContext } from "./projects";
 import { parseQuery, QueryParseError } from "./query/parser";
 import { buildIssueFilter } from "./query/sql";
@@ -220,6 +223,10 @@ export async function createIssue(
     throw new AppError("BAD_REQUEST", "Issue title is too long", { reason: "TITLE_TOO_LONG" });
   }
 
+  if (input.body) {
+    validateDoc(input.body);
+  }
+
   const status = await ensureStatus(tx, input.projectId, input.statusId);
   const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
   const labelIds = await ensureLabels(tx, input.projectId, input.labelIds);
@@ -245,7 +252,7 @@ export async function createIssue(
     type: input.type,
     title,
     body: input.body ?? null,
-    bodyText: input.bodyText ?? "",
+    bodyText: input.bodyText ?? (input.body ? toPlainText(input.body) : ""),
     statusId: status.id,
     assigneeId: input.assigneeId ?? null,
     reporterId: input.actorId,
@@ -261,6 +268,17 @@ export async function createIssue(
 
   if (labelIds.length > 0) {
     await tx.insert(issueLabels).values(labelIds.map((labelId) => ({ issueId: id, labelId })));
+  }
+
+  await syncEntityLinks(tx, {
+    sourceType: "issue",
+    sourceId: id,
+    doc: input.body as JSONContent | undefined,
+  });
+
+  await ensureWatcher(tx, id, input.actorId);
+  if (input.assigneeId) {
+    await ensureWatcher(tx, id, input.assigneeId);
   }
 
   await writeIssueEvent(tx, {
@@ -381,6 +399,10 @@ export async function updateIssue(
     }
   }
 
+  if (input.body) {
+    validateDoc(input.body);
+  }
+
   if (input.title !== undefined && !input.title.trim()) {
     throw new AppError("BAD_REQUEST", "Issue title is required", { reason: "TITLE_REQUIRED" });
   }
@@ -406,7 +428,11 @@ export async function updateIssue(
 
   assign("title", "title", input.title?.trim());
   assign("body", "body", input.body);
-  assign("bodyText", "bodyText", input.bodyText);
+  assign(
+    "bodyText",
+    "bodyText",
+    input.bodyText ?? (input.body ? toPlainText(input.body) : undefined),
+  );
   assign("type", "type", input.type);
   assign("assigneeId", "assigneeId", input.assigneeId);
   assign("priority", "priority", input.priority);
@@ -436,6 +462,14 @@ export async function updateIssue(
     });
   }
 
+  if (input.body !== undefined) {
+    await syncEntityLinks(tx, {
+      sourceType: "issue",
+      sourceId: issue.id,
+      doc: input.body as JSONContent | null,
+    });
+  }
+
   if (labelIds !== undefined) {
     await tx.delete(issueLabels).where(eq(issueLabels.issueId, issue.id));
 
@@ -461,6 +495,30 @@ export async function updateIssue(
       issueId: issue.id,
       actorId: input.actorId,
     });
+
+    if (
+      input.assigneeId !== undefined &&
+      input.assigneeId !== issue.assigneeId &&
+      input.assigneeId
+    ) {
+      await ensureWatcher(tx, issue.id, input.assigneeId);
+      await notifyUser(tx, {
+        userId: input.assigneeId,
+        actorId: input.actorId,
+        issueId: issue.id,
+        type: "issue_assigned",
+        payload: { key: null, title: issue.title },
+      });
+    }
+
+    if (changed.some((field) => ["priority", "dueDate", "startDate"].includes(field))) {
+      await notifyIssueWatchers(tx, {
+        issueId: issue.id,
+        actorId: input.actorId,
+        type: "issue_updated",
+        payload: { fields: changed },
+      });
+    }
   }
 
   return updated;
