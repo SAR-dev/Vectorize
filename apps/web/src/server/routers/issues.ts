@@ -3,9 +3,12 @@ import {
   addIssueLink,
   createIssue,
   getIssueDetail,
+  listDeletedIssues,
   listIssueEvents,
   listIssues,
+  moveIssue,
   removeIssueLink,
+  restoreIssue,
   softDeleteIssue,
   transitionIssueInProject,
   updateIssue,
@@ -68,6 +71,7 @@ export const issuesRouter = router({
         projectId: z.string().uuid(),
         query: z.string().max(2000).optional(),
         limit: z.number().int().min(1).max(100).optional(),
+        order: z.enum(["updated", "rank"]).optional(),
         cursor: z
           .object({ updatedAt: z.string().datetime(), id: z.string().uuid() })
           .nullable()
@@ -81,6 +85,7 @@ export const issuesRouter = router({
         instanceAdmin: ctx.auth.user.isAdmin,
         query: input.query,
         limit: input.limit,
+        order: input.order,
         cursor: input.cursor
           ? { updatedAt: new Date(input.cursor.updatedAt), id: input.cursor.id }
           : null,
@@ -184,6 +189,26 @@ export const issuesRouter = router({
       };
     }),
 
+  move: protectedProcedure
+    .input(
+      z.object({
+        issueId: z.string().uuid(),
+        toStatusId: z.string().uuid(),
+        prevIssueId: z.string().uuid().nullable().optional(),
+        nextIssueId: z.string().uuid().nullable().optional(),
+        hasComment: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        moveIssue(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
   addLink: protectedProcedure
     .input(
       z.object({
@@ -237,6 +262,34 @@ export const issuesRouter = router({
     .mutation(async ({ ctx, input }) => {
       await ctx.db.transaction((tx) =>
         softDeleteIssue(tx, {
+          issueId: input.issueId,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { ok: true as const };
+    }),
+
+  deleted: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const rows = await listDeletedIssues(ctx.db, {
+        projectId: input.projectId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+
+      return rows.map((row) => ({
+        ...row,
+        deletedAt: row.deletedAt?.toISOString() ?? null,
+      }));
+    }),
+
+  restore: protectedProcedure
+    .input(z.object({ issueId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        restoreIssue(tx, {
           issueId: input.issueId,
           actorId: ctx.auth.user.id,
           instanceAdmin: ctx.auth.user.isAdmin,

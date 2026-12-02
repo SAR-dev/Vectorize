@@ -71,6 +71,7 @@ export default async function ProjectListPage({ params }: PageProps) {
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),
       }))}
+      canRestore={can(context.access, "restore")}
       labels={labels}
       members={members}
       project={{

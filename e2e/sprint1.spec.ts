@@ -200,4 +200,20 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByRole("link", { name: "Workflow" }).click();
   await expect(page.getByText("Transition matrix")).toBeVisible();
   await expect(page.getByText("To Do", { exact: true }).first()).toBeVisible();
+
+  await page.goto(`/p/${key}/board`);
+  const boardCard = page.locator(".board-card").filter({ hasText: "E2E updated 請求書" });
+  await expect(boardCard).toBeVisible();
+  await boardCard.locator("select").selectOption({ label: "In Progress" });
+  await expect(
+    page
+      .locator(".board-column")
+      .filter({ hasText: "In Progress" })
+      .getByText("E2E updated 請求書"),
+  ).toBeVisible();
+
+  await page.goto(`/p/${key}/backlog`);
+  await page.getByPlaceholder("Sprint name").fill("E2E sprint");
+  await page.getByRole("button", { name: "Create sprint" }).click();
+  await expect(page.getByRole("heading", { name: "E2E sprint" })).toBeVisible();
 });

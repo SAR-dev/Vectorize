@@ -1,8 +1,17 @@
-import { createDatabase, loadRootEnv, users } from "@app/db";
+import { rebalanceRanks, recordSprintSnapshot } from "@app/core";
+import { createDatabase, loadRootEnv, projects, sprints, users } from "@app/db";
 import { runMigrations } from "@app/db/migrate";
+import { eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 
-const COMMANDS = ["db:migrate", "admin:create --email <email>", "worker", "help"] as const;
+const COMMANDS = [
+  "db:migrate",
+  "admin:create --email <email>",
+  "ranks:rebalance [--project KEY]",
+  "sprints:snapshot",
+  "worker",
+  "help",
+] as const;
 
 function printHelp(): void {
   console.log("Usage: pnpm app <command>");
@@ -54,6 +63,42 @@ async function createAdmin(email: string): Promise<void> {
   }
 }
 
+async function rebalanceProjectRanks(projectKey?: string): Promise<void> {
+  const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
+
+  try {
+    const rows = projectKey
+      ? await db.select().from(projects).where(eq(projects.key, projectKey.toUpperCase()))
+      : await db.select().from(projects);
+
+    if (rows.length === 0) {
+      throw new Error(projectKey ? `Project ${projectKey} not found` : "No projects found");
+    }
+
+    for (const project of rows) {
+      const count = await db.transaction((tx) => rebalanceRanks(tx, project.id));
+      console.log(`Rebalanced ${count} issue ranks in ${project.key}`);
+    }
+  } finally {
+    await sql.end();
+  }
+}
+
+async function snapshotActiveSprints(): Promise<void> {
+  const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
+
+  try {
+    const rows = await db.select().from(sprints).where(eq(sprints.state, "active"));
+
+    for (const sprint of rows) {
+      await db.transaction((tx) => recordSprintSnapshot(tx, sprint.id));
+      console.log(`Recorded snapshot for ${sprint.name}`);
+    }
+  } finally {
+    await sql.end();
+  }
+}
+
 async function startWorker(): Promise<void> {
   console.log("Worker started. pg-boss wiring arrives with the background-job tasks.");
   await new Promise<void>((resolve) => {
@@ -83,6 +128,15 @@ async function main(): Promise<void> {
       await createAdmin(email);
       break;
     }
+    case "ranks:rebalance": {
+      const projectIndex = args.indexOf("--project");
+      const projectKey = projectIndex >= 0 ? args[projectIndex + 1] : undefined;
+      await rebalanceProjectRanks(projectKey);
+      break;
+    }
+    case "sprints:snapshot":
+      await snapshotActiveSprints();
+      break;
     case "worker":
       await startWorker();
       break;

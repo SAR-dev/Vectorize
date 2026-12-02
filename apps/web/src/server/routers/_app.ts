@@ -3,6 +3,7 @@ import { authRouter } from "./auth";
 import { filtersRouter } from "./filters";
 import { issuesRouter } from "./issues";
 import { projectsRouter } from "./projects";
+import { sprintsRouter } from "./sprints";
 import { workflowsRouter } from "./workflows";
 
 export const appRouter = router({
@@ -10,6 +11,7 @@ export const appRouter = router({
   filters: filtersRouter,
   issues: issuesRouter,
   projects: projectsRouter,
+  sprints: sprintsRouter,
   workflows: workflowsRouter,
   system: router({
     health: publicProcedure.query(() => ({

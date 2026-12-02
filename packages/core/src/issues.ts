@@ -14,15 +14,16 @@ import {
   statuses,
   users,
 } from "@app/db";
-import { and, desc, eq, inArray, isNull, or, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { assertCan } from "./authz";
-import { AppError } from "./errors";
+import { AppError, isAppError } from "./errors";
 import { writeIssueEvent } from "./events";
 import { newId } from "./ids";
 import { type ProjectContext, resolveProjectContext } from "./projects";
 import { parseQuery, QueryParseError } from "./query/parser";
 import { buildIssueFilter } from "./query/sql";
+import { generateKeyBetween, nextRankForProject, rebalanceRanks } from "./rank";
 import type { Transaction } from "./transaction";
 import { transitionIssue } from "./workflows";
 
@@ -84,7 +85,14 @@ type ReadExecutor = Pick<Database, "select">;
 async function requireProject(
   executor: ReadExecutor,
   input: { projectId: string; actorId: string; instanceAdmin: boolean },
-  action: "view" | "create_content" | "edit_content" | "delete_content",
+  action:
+    | "view"
+    | "create_content"
+    | "edit_content"
+    | "move_content"
+    | "delete_content"
+    | "restore"
+    | "permanent_delete",
 ): Promise<ProjectContext> {
   const context = await resolveProjectContext(executor, {
     projectId: input.projectId,
@@ -228,6 +236,7 @@ export async function createIssue(
 
   const id = newId();
   const number = counter.issueCounter;
+  const rank = await nextRankForProject(tx, input.projectId);
 
   await tx.insert(issues).values({
     id,
@@ -247,7 +256,7 @@ export async function createIssue(
     dueDate: input.dueDate ?? null,
     parentId: parent?.id ?? null,
     sprintId: input.sprintId ?? null,
-    rank: id,
+    rank,
   });
 
   if (labelIds.length > 0) {
@@ -445,6 +454,116 @@ export async function updateIssue(
   return updated;
 }
 
+export async function moveIssue(
+  tx: Transaction,
+  input: {
+    issueId: string;
+    toStatusId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    prevIssueId?: string | null;
+    nextIssueId?: string | null;
+    hasComment?: boolean;
+  },
+): Promise<{ statusId: string; rank: string; version: number }> {
+  const [issue] = await tx
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, input.issueId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  const currentIssue = issue;
+  const projectId = currentIssue.projectId;
+
+  await requireProject(
+    tx,
+    {
+      projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "move_content",
+  );
+
+  if (input.toStatusId !== currentIssue.statusId) {
+    await transitionIssue(tx, {
+      issueId: currentIssue.id,
+      toStatusId: input.toStatusId,
+      actorId: input.actorId,
+      hasComment: input.hasComment,
+    });
+  }
+
+  async function neighbours() {
+    const rows = await tx
+      .select({ id: issues.id, rank: issues.rank })
+      .from(issues)
+      .where(
+        and(
+          eq(issues.projectId, projectId),
+          isNull(issues.deletedAt),
+          or(
+            input.prevIssueId ? eq(issues.id, input.prevIssueId) : undefined,
+            input.nextIssueId ? eq(issues.id, input.nextIssueId) : undefined,
+          ),
+        ),
+      );
+
+    const map = new Map(rows.map((row) => [row.id, row.rank]));
+    return {
+      prev: input.prevIssueId ? (map.get(input.prevIssueId) ?? null) : null,
+      next: input.nextIssueId ? (map.get(input.nextIssueId) ?? null) : null,
+    };
+  }
+
+  let pair = await neighbours();
+  let rank: string;
+
+  try {
+    rank = generateKeyBetween(pair.prev, pair.next);
+  } catch (error) {
+    if (!isAppError(error) && !(error instanceof Error)) {
+      throw error;
+    }
+
+    await rebalanceRanks(tx, projectId);
+    pair = await neighbours();
+    rank = generateKeyBetween(pair.prev, pair.next);
+  }
+
+  const [updated] = await tx
+    .update(issues)
+    .set({
+      rank,
+      updatedAt: new Date(),
+      version: sql`${issues.version} + 1`,
+    })
+    .where(eq(issues.id, currentIssue.id))
+    .returning({ statusId: issues.statusId, rank: issues.rank, version: issues.version });
+
+  if (!updated) {
+    throw new AppError("CONFLICT", "The issue changed while you were moving it");
+  }
+
+  await writeIssueEvent(tx, {
+    issueId: issue.id,
+    actorId: input.actorId,
+    type: "issue_moved",
+    payload: {
+      toStatusId: input.toStatusId,
+      prevIssueId: input.prevIssueId ?? null,
+      nextIssueId: input.nextIssueId ?? null,
+      rank: updated.rank,
+    },
+  });
+
+  return updated;
+}
+
 export async function softDeleteIssue(
   tx: Transaction,
   input: { issueId: string; actorId: string; instanceAdmin: boolean },
@@ -495,6 +614,8 @@ export type IssueListItem = {
   dueDate: string | null;
   updatedAt: Date;
   version: number;
+  sprintId: string | null;
+  rank: string;
   labels: Array<{ id: string; name: string; color: string | null }>;
 };
 
@@ -505,6 +626,7 @@ export type ListIssuesInput = {
   query?: string;
   limit?: number;
   cursor?: { updatedAt: Date; id: string } | null;
+  order?: "updated" | "rank";
 };
 
 export async function listIssues(
@@ -573,12 +695,18 @@ export async function listIssues(
       dueDate: issues.dueDate,
       updatedAt: issues.updatedAt,
       version: issues.version,
+      sprintId: issues.sprintId,
+      rank: issues.rank,
     })
     .from(issues)
     .innerJoin(statuses, eq(issues.statusId, statuses.id))
     .leftJoin(assignee, eq(issues.assigneeId, assignee.id))
     .where(and(...conditions))
-    .orderBy(desc(issues.updatedAt), desc(issues.id))
+    .orderBy(
+      ...(input.order === "rank"
+        ? [sql`${issues.rank} asc`, sql`${issues.id} asc`]
+        : [desc(issues.updatedAt), desc(issues.id)]),
+    )
     .limit(limit + 1);
 
   const page = rows.slice(0, limit);
@@ -627,6 +755,8 @@ export async function listIssues(
     dueDate: row.dueDate,
     updatedAt: row.updatedAt,
     version: row.version,
+    sprintId: row.sprintId,
+    rank: row.rank,
     labels: labelsByIssue.get(row.id) ?? [],
   }));
 
@@ -1086,4 +1216,71 @@ export async function transitionIssueInProject(
     actorId: input.actorId,
     hasComment: input.hasComment,
   });
+}
+
+export async function restoreIssue(
+  tx: Transaction,
+  input: { issueId: string; actorId: string; instanceAdmin: boolean },
+): Promise<void> {
+  const [issue] = await tx
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, input.issueId), isNotNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Deleted issue not found");
+  }
+
+  await requireProject(
+    tx,
+    {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "restore",
+  );
+
+  await tx
+    .update(issues)
+    .set({ deletedAt: null, updatedAt: new Date(), version: sql`${issues.version} + 1` })
+    .where(eq(issues.id, issue.id));
+
+  await writeIssueEvent(tx, {
+    issueId: issue.id,
+    actorId: input.actorId,
+    type: "issue_restored",
+    payload: { number: issue.number },
+  });
+}
+
+export async function listDeletedIssues(
+  db: Database,
+  input: { projectId: string; actorId: string; instanceAdmin: boolean },
+) {
+  await requireProject(
+    db,
+    {
+      projectId: input.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "restore",
+  );
+
+  return db
+    .select({
+      id: issues.id,
+      number: issues.number,
+      title: issues.title,
+      type: issues.type,
+      deletedAt: issues.deletedAt,
+      statusName: statuses.name,
+    })
+    .from(issues)
+    .innerJoin(statuses, eq(issues.statusId, statuses.id))
+    .where(and(eq(issues.projectId, input.projectId), isNotNull(issues.deletedAt)))
+    .orderBy(desc(issues.deletedAt))
+    .limit(100);
 }
