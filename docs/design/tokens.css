@@ -144,6 +144,8 @@
   --reading-wide-w: 1040px;
   --content-max-w: 1600px;
   --form-max-w: 880px;
+  --dialog-w: 560px;
+  --palette-w: 640px;
 
   /* ---- z-index ------------------------------------------------------ */
   --z-sticky: 10;

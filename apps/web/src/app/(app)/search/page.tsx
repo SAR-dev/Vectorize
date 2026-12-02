@@ -1,6 +1,12 @@
 import { Search } from "lucide-react";
 
-export default function SearchPage() {
+type PageProps = {
+  searchParams: Promise<{ q?: string }>;
+};
+
+export default async function SearchPage({ searchParams }: PageProps) {
+  const { q } = await searchParams;
+
   return (
     <>
       <div className="page-head">
@@ -14,7 +20,9 @@ export default function SearchPage() {
           <span className="label">Search query</span>
           <input
             className="input"
+            defaultValue={q ?? ""}
             id="search-page-input"
+            key={q ?? ""}
             placeholder="Try “請求書”, “login”, or project:DEMO"
             type="search"
           />

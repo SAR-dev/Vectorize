@@ -1,0 +1,46 @@
+/*
+ * Tailwind theme bridge for the canonical design tokens.
+ *
+ * Tokens live in `tokens.css` and stay the source of truth. This file only
+ * exposes semantic roles under Tailwind's `--color-*` namespace so primitives
+ * can be written as `bg-surface`, `text-fg-muted`, `border-line-subtle`.
+ *
+ * Do not redeclare token variables here. `--text-*`, `--spacing-*`, and
+ * `--radius-*` already exist in `tokens.css`; redefining them under `@theme`
+ * would shadow the real values.
+ */
+@source "./";
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-muted: var(--bg-muted);
+  --color-inverse: var(--bg-inverse);
+
+  --color-fg: var(--fg-default);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-inverse: var(--fg-inverse);
+
+  --color-line: var(--border-default);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-subtle-hover: var(--accent-subtle-hover);
+  --color-on-accent: var(--accent-fg);
+
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-on-danger: var(--fg-on-danger);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+}

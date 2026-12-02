@@ -89,7 +89,7 @@ Never signal meaning by color alone: pair status with a text label or an icon.
 
 ### 8.2.5 Fixed dimensions
 
-`--topbar-h` 48, `--sidebar-w` 240, `--sidebar-collapsed-w` 56, `--row-height` 36 (compact 28), `--control-sm/md/lg` 28/32/40, `--panel-w` 480, `--tree-w` 280, `--rail-w` 280, `--reading-w` 720, `--reading-wide-w` 1040, `--content-max-w` 1600, `--form-max-w` 880.
+`--topbar-h` 48, `--sidebar-w` 240, `--sidebar-collapsed-w` 56, `--row-height` 36 (compact 28), `--control-sm/md/lg` 28/32/40, `--panel-w` 480, `--tree-w` 280, `--rail-w` 280, `--reading-w` 720, `--reading-wide-w` 1040, `--content-max-w` 1600, `--form-max-w` 880, `--dialog-w` 560, `--palette-w` 640.
 
 ### 8.2.6 Motion
 

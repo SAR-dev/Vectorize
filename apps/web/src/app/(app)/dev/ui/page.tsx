@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { PrimitivesGallery } from "@/components/primitives-gallery";
 
 const neutralTokens = [
   "gray-0",
@@ -196,6 +197,11 @@ export default function DesignSystemPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="gallery-section">
+        <h2 className="h2">Primitives</h2>
+        <PrimitivesGallery />
       </section>
 
       <section className="gallery-section">
