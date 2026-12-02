@@ -37,6 +37,7 @@ export default async function SpacePageView({ params }: PageProps) {
 
   return (
     <PageEditor
+      canComment={can(result.access.access, "comment")}
       canDelete={can(result.access.access, "delete_content")}
       canEdit={can(result.access.access, "edit_content")}
       page={{

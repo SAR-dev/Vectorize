@@ -1218,6 +1218,70 @@ textarea {
   border-bottom: 2px solid var(--accent);
 }
 
+.page-layout {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .page-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.page-rail {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: var(--space-4);
+}
+
+.comment {
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-3);
+}
+
+.comment--resolved {
+  opacity: 0.7;
+}
+
+.comment--reply {
+  margin-left: var(--space-4);
+  border-left: 2px solid var(--border-subtle);
+  padding-left: var(--space-3);
+}
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.comment-body {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}
+
+.comment-form {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.comment-form .row {
+  justify-content: flex-end;
+}
+
 .page-body {
   max-width: 720px;
 }

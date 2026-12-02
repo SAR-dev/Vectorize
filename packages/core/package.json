@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./page-templates": "./src/page-templates.ts",
     "./project-key": "./src/project-key.ts",
     "./query": "./src/query/parser.ts"
   },

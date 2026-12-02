@@ -34,16 +34,31 @@ type VersionRow = {
   authorId: string | null;
 };
 
+type CommentRow = {
+  id: string;
+  parentCommentId: string | null;
+  authorId: string | null;
+  authorName: string | null;
+  authorEmail: string | null;
+  bodyText: string;
+  resolvedAt: string | null;
+  createdAt: string;
+  canDelete: boolean;
+  canResolve: boolean;
+};
+
 export function PageEditor({
   space,
   page,
   canEdit,
   canDelete,
+  canComment,
 }: {
   space: { key: string; name: string };
   page: PageData;
   canEdit: boolean;
   canDelete: boolean;
+  canComment: boolean;
 }) {
   const t = useTranslations("spaces");
   const router = useRouter();
@@ -56,6 +71,11 @@ export function PageEditor({
   const [notice, setNotice] = useState<string | null>(null);
   const [versions, setVersions] = useState<VersionRow[]>([]);
   const [showVersions, setShowVersions] = useState(false);
+  const [comments, setComments] = useState<CommentRow[]>([]);
+  const [commentText, setCommentText] = useState("");
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [commentError, setCommentError] = useState<string | null>(null);
   const [snapshotPending, setSnapshotPending] = useState(false);
   const [wide, setWide] = useState(false);
   const [conflictVersion, setConflictVersion] = useState<number | null>(null);
@@ -77,6 +97,18 @@ export function PageEditor({
   useEffect(() => {
     void loadVersions();
   }, [loadVersions]);
+
+  const loadComments = useCallback(async () => {
+    try {
+      setComments(await trpc.pages.comments.query({ pageId: page.id }));
+    } catch {
+      // A viewer without comment access still sees the page itself.
+    }
+  }, [page.id]);
+
+  useEffect(() => {
+    void loadComments();
+  }, [loadComments]);
 
   const save = useCallback(
     async (nextTitle = title, nextBody = body, baseVersion = version) => {
@@ -234,6 +266,66 @@ export function PageEditor({
     }
   }
 
+  async function addComment(parentCommentId: string | null, text: string) {
+    if (!text.trim()) {
+      return;
+    }
+
+    setCommentError(null);
+
+    try {
+      await trpc.pages.comment.mutate({
+        pageId: page.id,
+        bodyText: text.trim(),
+        parentCommentId,
+      });
+      if (parentCommentId) {
+        setReplyText("");
+        setReplyTo(null);
+      } else {
+        setCommentText("");
+      }
+      await loadComments();
+    } catch (commentFailure) {
+      setCommentError(
+        commentFailure instanceof Error ? commentFailure.message : "Could not add the comment",
+      );
+    }
+  }
+
+  async function toggleResolved(comment: CommentRow) {
+    setCommentError(null);
+
+    try {
+      await trpc.pages.resolveComment.mutate({
+        commentId: comment.id,
+        resolved: !comment.resolvedAt,
+      });
+      await loadComments();
+    } catch (resolveFailure) {
+      setCommentError(
+        resolveFailure instanceof Error ? resolveFailure.message : "Could not update the comment",
+      );
+    }
+  }
+
+  async function removeComment(commentId: string) {
+    setCommentError(null);
+
+    try {
+      await trpc.pages.deleteComment.mutate({ commentId });
+      await loadComments();
+    } catch (deleteFailure) {
+      setCommentError(
+        deleteFailure instanceof Error ? deleteFailure.message : "Could not delete the comment",
+      );
+    }
+  }
+
+  const rootComments = comments.filter((comment) => !comment.parentCommentId);
+  const repliesFor = (commentId: string) =>
+    comments.filter((comment) => comment.parentCommentId === commentId);
+
   return (
     <>
       <div className="page-head">
@@ -352,18 +444,162 @@ export function PageEditor({
         </section>
       ) : null}
 
-      <div className={wide ? "page-body page-body--wide" : "page-body"}>
-        <RichEditor
-          editable={canEdit}
-          initialContent={page.body as JSONContent}
-          onBlur={() => void save()}
-          onChange={(nextBody) => {
-            setBody(nextBody);
-            revisionRef.current += 1;
-            setDirty(true);
-          }}
-          placeholder={t("untitled")}
-        />
+      <div className="page-layout">
+        <div className={wide ? "page-body page-body--wide" : "page-body"}>
+          <RichEditor
+            editable={canEdit}
+            initialContent={page.body as JSONContent}
+            onBlur={() => void save()}
+            onChange={(nextBody) => {
+              setBody(nextBody);
+              revisionRef.current += 1;
+              setDirty(true);
+            }}
+            placeholder={t("untitled")}
+          />
+        </div>
+
+        <aside aria-label={t("comments")} className="page-rail">
+          <h2 className="card-title">{t("comments")}</h2>
+
+          {commentError ? (
+            <p className="notice notice--danger" role="alert">
+              {commentError}
+            </p>
+          ) : null}
+
+          {rootComments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+
+          <div className="stack">
+            {rootComments.map((comment) => (
+              <article
+                className={`comment${comment.resolvedAt ? " comment--resolved" : ""}`}
+                key={comment.id}
+              >
+                <div className="comment-head">
+                  <strong>{comment.authorName ?? comment.authorEmail ?? t("unknownAuthor")}</strong>
+                  <span className="subtle">
+                    {new Date(comment.createdAt).toLocaleString()}
+                    {comment.resolvedAt ? ` · ${t("resolved")}` : ""}
+                  </span>
+                </div>
+                {comment.bodyText ? (
+                  <p className="comment-body">{comment.bodyText}</p>
+                ) : (
+                  <p className="subtle">{t("commentDeleted")}</p>
+                )}
+
+                <div className="row">
+                  {canComment && !comment.resolvedAt ? (
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => {
+                        setReplyTo(comment.id);
+                        setReplyText("");
+                      }}
+                      type="button"
+                    >
+                      {t("reply")}
+                    </button>
+                  ) : null}
+                  {comment.canResolve ? (
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => void toggleResolved(comment)}
+                      type="button"
+                    >
+                      {comment.resolvedAt ? t("unresolve") : t("resolve")}
+                    </button>
+                  ) : null}
+                  {comment.canDelete ? (
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => void removeComment(comment.id)}
+                      type="button"
+                    >
+                      {t("deleteComment")}
+                    </button>
+                  ) : null}
+                </div>
+
+                {repliesFor(comment.id).map((reply) => (
+                  <div className="comment comment--reply" key={reply.id}>
+                    <div className="comment-head">
+                      <strong>{reply.authorName ?? reply.authorEmail ?? t("unknownAuthor")}</strong>
+                      <span className="subtle">{new Date(reply.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p className="comment-body">{reply.bodyText}</p>
+                    {reply.canDelete ? (
+                      <button
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => void removeComment(reply.id)}
+                        type="button"
+                      >
+                        {t("deleteComment")}
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+
+                {replyTo === comment.id ? (
+                  <form
+                    className="comment-form"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void addComment(comment.id, replyText);
+                    }}
+                  >
+                    <textarea
+                      aria-label={`${t("reply")}: ${comment.bodyText.slice(0, 40)}`}
+                      className="input"
+                      onChange={(event) => setReplyText(event.target.value)}
+                      rows={2}
+                      value={replyText}
+                    />
+                    <div className="row">
+                      <button
+                        className="btn btn--sm"
+                        onClick={() => setReplyTo(null)}
+                        type="button"
+                      >
+                        {t("cancel")}
+                      </button>
+                      <button className="btn btn--primary btn--sm" type="submit">
+                        {t("post")}
+                      </button>
+                    </div>
+                  </form>
+                ) : null}
+              </article>
+            ))}
+          </div>
+
+          {canComment ? (
+            <form
+              className="comment-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void addComment(null, commentText);
+              }}
+            >
+              <textarea
+                aria-label={t("addComment")}
+                className="input"
+                onChange={(event) => setCommentText(event.target.value)}
+                placeholder={t("commentPlaceholder")}
+                rows={3}
+                value={commentText}
+              />
+              <button
+                className="btn btn--primary btn--sm"
+                disabled={!commentText.trim()}
+                type="submit"
+              >
+                {t("post")}
+              </button>
+            </form>
+          ) : null}
+        </aside>
       </div>
     </>
   );

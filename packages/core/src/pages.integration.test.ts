@@ -5,21 +5,30 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   AppError,
+  addSpaceMember,
   createPage,
+  createPageComment,
   createSpace,
   deletePage,
+  deletePageComment,
   isAppError,
   listDeletedPages,
+  listPageComments,
   listPages,
   listPageVersions,
   listSpaces,
   movePage,
   newId,
   permanentlyDeletePage,
+  removeSpaceMember,
   restorePage,
   restorePageVersion,
+  setPageCommentResolved,
+  setSpaceArchived,
   snapshotPage,
   updatePage,
+  updateSpace,
+  updateSpaceMember,
 } from "./index";
 
 let container: StartedPostgreSqlContainer;
@@ -147,6 +156,100 @@ describe("spaces", () => {
       listPages(db, { spaceId: space.id, ...access(outsider.id) }),
     );
     expect(outsiderError.code).toBe("NOT_FOUND");
+  });
+
+  it("updates, archives, and protects the last space admin", async () => {
+    const admin = await createUser({ email: "admin@example.com" });
+    const editor = await createUser({ email: "editor@example.com" });
+    const space = await db.transaction((tx) =>
+      createSpace(tx, {
+        key: "ops",
+        name: "Operations",
+        defaultRole: null,
+        creatorId: admin.id,
+      }),
+    );
+    await db.transaction((tx) =>
+      addSpaceMember(tx, {
+        spaceId: space.id,
+        userId: editor.id,
+        role: "editor",
+        actorId: admin.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const denied = await captureError(() =>
+      db.transaction((tx) =>
+        updateSpace(tx, {
+          spaceId: space.id,
+          name: "Hijacked",
+          ...access(editor.id),
+        }),
+      ),
+    );
+    expect(denied.code).toBe("FORBIDDEN");
+
+    const updated = await db.transaction((tx) =>
+      updateSpace(tx, {
+        spaceId: space.id,
+        name: "Operations handbook",
+        defaultRole: "viewer",
+        ...access(admin.id),
+      }),
+    );
+    expect(updated?.name).toBe("Operations handbook");
+    expect(updated?.defaultRole).toBe("viewer");
+
+    const lastAdmin = await captureError(() =>
+      db.transaction((tx) =>
+        updateSpaceMember(tx, {
+          spaceId: space.id,
+          userId: admin.id,
+          role: "editor",
+          ...access(admin.id),
+        }),
+      ),
+    );
+    expect(lastAdmin.reason).toBe("LAST_ADMIN");
+
+    const removeLast = await captureError(() =>
+      db.transaction((tx) =>
+        removeSpaceMember(tx, {
+          spaceId: space.id,
+          userId: admin.id,
+          ...access(admin.id),
+        }),
+      ),
+    );
+    expect(removeLast.reason).toBe("LAST_ADMIN");
+
+    await db.transaction((tx) =>
+      updateSpaceMember(tx, {
+        spaceId: space.id,
+        userId: editor.id,
+        role: "admin",
+        ...access(admin.id),
+      }),
+    );
+    await db.transaction((tx) =>
+      updateSpaceMember(tx, {
+        spaceId: space.id,
+        userId: admin.id,
+        role: "editor",
+        ...access(admin.id),
+      }),
+    );
+
+    await db.transaction((tx) =>
+      setSpaceArchived(tx, { spaceId: space.id, archived: true, ...access(editor.id) }),
+    );
+    expect(await listSpaces(db, { userId: admin.id, instanceAdmin: false })).toHaveLength(0);
+
+    await db.transaction((tx) =>
+      setSpaceArchived(tx, { spaceId: space.id, archived: false, ...access(editor.id) }),
+    );
+    expect(await listSpaces(db, { userId: admin.id, instanceAdmin: false })).toHaveLength(1);
   });
 
   it("lets a default viewer read pages but not create them", async () => {
@@ -431,5 +534,94 @@ describe("page versions", () => {
 
     const remaining = await db.select().from(pages).where(eq(pages.id, page.id));
     expect(remaining).toHaveLength(0);
+  });
+});
+
+describe("page comments", () => {
+  async function setup() {
+    const admin = await createUser({ email: "admin@example.com" });
+    const editor = await createUser({ email: "editor@example.com" });
+    const viewer = await createUser({ email: "viewer@example.com" });
+    const space = await db.transaction((tx) =>
+      createSpace(tx, {
+        key: "kb",
+        name: "Knowledge",
+        defaultRole: null,
+        creatorId: admin.id,
+      }),
+    );
+    await addMember(editor.id, space.id, "editor");
+    await addMember(viewer.id, space.id, "viewer");
+    const page = await db.transaction((tx) =>
+      createPage(tx, { spaceId: space.id, title: "Discuss", ...access(admin.id) }),
+    );
+    return { admin, editor, viewer, space, page };
+  }
+
+  it("allows one-level replies and resolve without leaking to outsiders", async () => {
+    const { admin, editor, viewer, page } = await setup();
+    const outsider = await createUser({ email: "outsider@example.com" });
+
+    const root = await db.transaction((tx) =>
+      createPageComment(tx, {
+        pageId: page.id,
+        bodyText: "Please review 日本語",
+        ...access(editor.id),
+      }),
+    );
+    const reply = await db.transaction((tx) =>
+      createPageComment(tx, {
+        pageId: page.id,
+        bodyText: "Looks good",
+        parentCommentId: root.id,
+        ...access(editor.id),
+      }),
+    );
+
+    const nested = await captureError(() =>
+      db.transaction((tx) =>
+        createPageComment(tx, {
+          pageId: page.id,
+          bodyText: "Too deep",
+          parentCommentId: reply.id,
+          ...access(editor.id),
+        }),
+      ),
+    );
+    expect(nested.code).toBe("BAD_REQUEST");
+
+    const viewerDenied = await captureError(() =>
+      db.transaction((tx) =>
+        createPageComment(tx, {
+          pageId: page.id,
+          bodyText: "Viewer cannot comment",
+          ...access(viewer.id),
+        }),
+      ),
+    );
+    expect(viewerDenied.code).toBe("FORBIDDEN");
+
+    const outsiderDenied = await captureError(() =>
+      listPageComments(db, { pageId: page.id, ...access(outsider.id) }),
+    );
+    expect(outsiderDenied.code).toBe("NOT_FOUND");
+
+    const resolved = await db.transaction((tx) =>
+      setPageCommentResolved(tx, {
+        commentId: root.id,
+        resolved: true,
+        ...access(editor.id),
+      }),
+    );
+    expect(resolved?.resolvedAt).not.toBeNull();
+
+    const rows = await listPageComments(db, { pageId: page.id, ...access(viewer.id) });
+    expect(rows.map((row) => row.id).sort()).toEqual([root.id, reply.id].sort());
+
+    await db.transaction((tx) =>
+      deletePageComment(tx, { commentId: reply.id, ...access(admin.id) }),
+    );
+    const afterDelete = await listPageComments(db, { pageId: page.id, ...access(admin.id) });
+    expect(afterDelete.find((row) => row.id === reply.id)?.bodyText).toBe("");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { findPageTemplate, PAGE_TEMPLATES, type PageTemplateId } from "@app/core/page-templates";
 import {
   ChevronDown,
   ChevronUp,
@@ -57,6 +58,7 @@ export function SpaceHome({
   const [error, setError] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [showTrash, setShowTrash] = useState(false);
+  const [templateId, setTemplateId] = useState<PageTemplateId>("blank");
 
   const childrenOf = (parentId: string | null) =>
     pages
@@ -65,15 +67,20 @@ export function SpaceHome({
 
   const byId = new Map(pages.map((page) => [page.id, page]));
 
-  async function createPage(parentId: string | null) {
+  async function createPage(
+    parentId: string | null,
+    template: PageTemplateId = parentId ? "blank" : templateId,
+  ) {
     setPending(true);
     setError(null);
 
     try {
+      const selected = findPageTemplate(template);
       const page = await trpc.pages.create.mutate({
         spaceId: space.id,
         parentId,
-        title: t("untitled"),
+        title: parentId ? t("untitled") : t(selected.titleKey),
+        body: template === "blank" ? null : (selected.body as unknown as Record<string, unknown>),
       });
       router.push(`/s/${space.key}/${page.id}`);
     } catch (createError) {
@@ -305,17 +312,41 @@ export function SpaceHome({
           </div>
           <p className="sub">{space.description ?? t("subtitle")}</p>
         </div>
-        {canCreate ? (
-          <button
-            className="btn btn--primary"
-            disabled={pending}
-            onClick={() => void createPage(null)}
-            type="button"
-          >
-            <Plus className="nav-icon" aria-hidden="true" />
-            {t("newPage")}
-          </button>
-        ) : null}
+        <div className="row">
+          {canManage ? (
+            <Link className="btn btn--sm" href={`/s/${space.key}/settings`}>
+              {t("settings")}
+            </Link>
+          ) : null}
+          {canCreate ? (
+            <>
+              <label className="sr-only" htmlFor="page-template">
+                {t("template")}
+              </label>
+              <select
+                className="input"
+                id="page-template"
+                onChange={(event) => setTemplateId(event.target.value as PageTemplateId)}
+                value={templateId}
+              >
+                {PAGE_TEMPLATES.map((template) => (
+                  <option key={template.id} value={template.id}>
+                    {t(template.titleKey)}
+                  </option>
+                ))}
+              </select>
+              <button
+                className="btn btn--primary"
+                disabled={pending}
+                onClick={() => void createPage(null)}
+                type="button"
+              >
+                <Plus className="nav-icon" aria-hidden="true" />
+                {t("newPage")}
+              </button>
+            </>
+          ) : null}
+        </div>
       </div>
 
       {canManage && deletedPages.length > 0 ? (

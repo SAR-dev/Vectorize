@@ -116,6 +116,12 @@ export {
   unreadNotificationCount,
 } from "./notifications";
 export {
+  createPageComment,
+  deletePageComment,
+  listPageComments,
+  setPageCommentResolved,
+} from "./page-comments";
+export {
   createPage,
   deletePage,
   exportPageMarkdown,
@@ -180,13 +186,19 @@ export {
   type RateLimitResult,
 } from "./rate-limit";
 export {
+  addSpaceMember,
   createSpace,
   getSpaceByKey,
   listSpaceMembers,
   listSpaces,
+  removeSpaceMember,
   resolveSpaceContext,
   type SpaceContext,
   type SpaceSummary,
+  setSpaceArchived,
+  setSpaceHomePage,
+  updateSpace,
+  updateSpaceMember,
 } from "./spaces";
 export {
   completeSprint,

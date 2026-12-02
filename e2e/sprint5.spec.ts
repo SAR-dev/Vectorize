@@ -100,12 +100,21 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
     ),
   ).toEqual([]);
 
+  await page.getByLabel("Add a comment").fill("Reviewed in Japanese: 確認しました。");
+  await page.getByRole("button", { name: "Post" }).click();
+  await expect(page.getByText("Reviewed in Japanese: 確認しました。")).toBeVisible();
+
   await page.getByRole("button", { name: "Delete page" }).click();
   await expect(page).toHaveURL(new RegExp(`/s/${key}$`));
 
   await page.getByRole("button", { name: /Trash \(1\)/ }).click();
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByRole("link", { name: /Release checklist 日本語/ })).toBeVisible();
+
+  await page.locator("#main").getByRole("link", { name: "Settings" }).click();
+  await page.getByLabel("Name").fill(`${spaceName} updated`);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved")).toBeVisible();
 });
 
 test("the page tree can nest a child page", async ({ page, request }) => {

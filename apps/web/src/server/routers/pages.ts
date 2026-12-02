@@ -1,15 +1,19 @@
 import {
   createPage,
+  createPageComment,
   deletePage,
+  deletePageComment,
   exportPageMarkdown,
   getPage,
   listDeletedPages,
+  listPageComments,
   listPages,
   listPageVersions,
   movePage,
   permanentlyDeletePage,
   restorePage,
   restorePageVersion,
+  setPageCommentResolved,
   snapshotPage,
   updatePage,
 } from "@app/core";
@@ -194,5 +198,57 @@ export const pagesRouter = router({
         actorId: ctx.auth.user.id,
         instanceAdmin: ctx.auth.user.isAdmin,
       });
+    }),
+
+  comments: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return listPageComments(ctx.db, {
+        pageId: input.pageId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  comment: protectedProcedure
+    .input(
+      z.object({
+        pageId: z.string().uuid(),
+        bodyText: z.string().trim().min(1).max(10_000),
+        parentCommentId: z.string().uuid().nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        createPageComment(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  resolveComment: protectedProcedure
+    .input(z.object({ commentId: z.string().uuid(), resolved: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        setPageCommentResolved(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  deleteComment: protectedProcedure
+    .input(z.object({ commentId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        deletePageComment(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
     }),
 });
