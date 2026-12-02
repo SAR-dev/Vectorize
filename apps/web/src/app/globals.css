@@ -1012,6 +1012,23 @@ textarea {
   padding: var(--space-6);
 }
 
+.notification-unread {
+  background: var(--accent-subtle);
+}
+
+.comment {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  padding: var(--space-4);
+}
+
+.comment-body {
+  margin: var(--space-3) 0;
+  white-space: pre-wrap;
+  line-height: var(--leading-ui);
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

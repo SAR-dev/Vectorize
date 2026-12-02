@@ -224,7 +224,23 @@
     "deletePermanently": "Delete permanently",
     "confirmPermanentDelete": "Confirm permanent delete",
     "permanentlyDeleted": "Issue permanently deleted.",
-    "issueCount": "{count} issues"
+    "issueCount": "{count} issues",
+    "comments": "Comments",
+    "addComment": "Add comment",
+    "commentPlaceholder": "Write a comment… (Cmd/Ctrl+Enter to send)",
+    "comment": "Comment",
+    "edit": "Edit",
+    "commentDeleted": "Comment deleted",
+    "watch": "Watch",
+    "unwatch": "Unwatch",
+    "all": "All",
+    "noComments": "No comments yet.",
+    "commentSaved": "Comment saved.",
+    "commentDeletedNotice": "Comment deleted.",
+    "signInToViewNotifications": "Sign in to view notifications.",
+    "markAllRead": "Mark all read",
+    "noNotifications": "No notifications.",
+    "notificationUnread": "{count} unread"
   },
   "workflow": {
     "title": "Workflow",
@@ -267,5 +283,15 @@
     "signedOutEverywhere": "Signed out everywhere.",
     "signInPrompt": "Sign in to see your profile and active sessions.",
     "signedInAs": "Signed in as {email}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Mentions, assignments, comments, and status changes.",
+    "markAllRead": "Mark all read",
+    "noNotifications": "No notifications yet.",
+    "markRead": "Mark read",
+    "unread": "Unread",
+    "signedOut": "Sign in to view notifications.",
+    "loading": "Loading…"
   }
 }

@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { NotificationBell } from "./notification-bell";
 
 const primaryNav = [
   { href: "/", labelKey: "home", icon: Home },
@@ -75,10 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="kbd">⌘K</span>
           </Link>
           <div className="topbar-actions">
-            <Link className="btn btn--ghost btn--sm" href="/notifications">
-              <Bell className="nav-icon" aria-hidden="true" />
-              {t("notifications")}
-            </Link>
+            <NotificationBell />
             <Link className="btn btn--primary btn--sm" href="/login">
               {tAuth("signIn")}
             </Link>

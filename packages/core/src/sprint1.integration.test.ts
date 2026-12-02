@@ -23,18 +23,25 @@ import {
   addIssueLink,
   bulkUpdateIssues,
   completeSprint,
+  createComment,
   createIssue,
   createLabel,
   createSprint,
   createStatus,
+  deleteComment,
   deleteLabel,
   deleteStatus,
   getIssueDetail,
+  getWatchState,
   isAppError,
+  listComments,
   listDeletedIssues,
   listIssues,
+  listNotifications,
   listProjects,
   listSessions,
+  markAllNotificationsRead,
+  markNotificationRead,
   moveIssue,
   newId,
   peekLoginToken,
@@ -49,11 +56,14 @@ import {
   softDeleteIssue,
   startSprint,
   transitionIssue,
+  unreadNotificationCount,
+  updateComment,
   updateIssue,
   updateLabel,
   updateStatus,
   verifyLoginCode,
   verifyLoginToken,
+  watchIssue,
 } from "./index";
 import { createProject } from "./projects";
 
@@ -1648,5 +1658,162 @@ describe("permanent deletion and purge", () => {
     const remaining = await db.select().from(issues);
     expect(remaining.map((row) => row.id)).not.toContain(first.id);
     expect(remaining.map((row) => row.id)).not.toContain(second.id);
+  });
+});
+
+describe("comments and notifications", () => {
+  it("writes comments, watcher notifications, and enforces comment permissions", async () => {
+    const owner = await createUser({ email: "comment-owner@example.com" });
+    const editor = await createUser({ email: "comment-editor@example.com" });
+    const outsider = await createUser({ email: "comment-outsider@example.com" });
+
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Comment project",
+        key: "CMT",
+        workflow: "simple",
+        access: "private",
+        creatorId: owner.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    await db.insert(memberships).values({
+      id: newId(),
+      userId: editor.id,
+      resourceType: "project",
+      resourceId: project.project.id,
+      role: "editor",
+    });
+
+    const issue = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: owner.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Discuss this",
+        statusId: todo.id,
+      }),
+    );
+
+    const comment = await db.transaction((tx) =>
+      createComment(tx, {
+        issueId: issue.id,
+        actorId: editor.id,
+        instanceAdmin: false,
+        bodyText: "First comment 請求書",
+      }),
+    );
+
+    const byOwner = await listComments(db, {
+      issueId: issue.id,
+      actorId: owner.id,
+      instanceAdmin: false,
+    });
+    expect(byOwner).toHaveLength(1);
+    expect(byOwner[0]?.bodyText).toBe("First comment 請求書");
+    expect(byOwner[0]?.canEdit).toBe(false);
+
+    const ownerNotifications = await listNotifications(db, { userId: owner.id });
+    expect(ownerNotifications.some((row) => row.type === "comment_added")).toBe(true);
+    expect(await unreadNotificationCount(db, owner.id)).toBeGreaterThan(0);
+
+    const editorForbidden = await captureError(() =>
+      db.transaction((tx) =>
+        updateComment(tx, {
+          commentId: comment.id,
+          actorId: owner.id,
+          instanceAdmin: false,
+          bodyText: "Owner edit",
+        }),
+      ),
+    );
+    expect(editorForbidden.code).toBe("FORBIDDEN");
+
+    const edited = await db.transaction((tx) =>
+      updateComment(tx, {
+        commentId: comment.id,
+        actorId: editor.id,
+        instanceAdmin: false,
+        bodyText: "Edited comment",
+      }),
+    );
+    expect(edited?.bodyText).toBe("Edited comment");
+
+    const hidden = await captureError(() =>
+      listComments(db, {
+        issueId: issue.id,
+        actorId: outsider.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(hidden.code).toBe("NOT_FOUND");
+
+    await db.transaction((tx) =>
+      deleteComment(tx, {
+        commentId: comment.id,
+        actorId: owner.id,
+        instanceAdmin: false,
+      }),
+    );
+    const afterDelete = await listComments(db, {
+      issueId: issue.id,
+      actorId: owner.id,
+      instanceAdmin: false,
+    });
+    expect(afterDelete[0]?.deletedAt).not.toBeNull();
+
+    const hiddenWatch = await captureError(() =>
+      db.transaction((tx) =>
+        watchIssue(tx, {
+          issueId: issue.id,
+          actorId: outsider.id,
+          instanceAdmin: false,
+        }),
+      ),
+    );
+    expect(hiddenWatch.code).toBe("NOT_FOUND");
+
+    await db.transaction((tx) =>
+      watchIssue(tx, {
+        issueId: issue.id,
+        actorId: editor.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(
+      await getWatchState(db, {
+        issueId: issue.id,
+        actorId: editor.id,
+        instanceAdmin: false,
+      }),
+    ).toBe(true);
+
+    await db.transaction((tx) =>
+      updateIssue(tx, {
+        issueId: issue.id,
+        actorId: owner.id,
+        instanceAdmin: false,
+        version: 1,
+        assigneeId: editor.id,
+      }),
+    );
+
+    const assigned = await listNotifications(db, { userId: editor.id });
+    expect(assigned.some((row) => row.type === "issue_assigned")).toBe(true);
+
+    const first = assigned[0];
+    if (first) {
+      await db.transaction((tx) =>
+        markNotificationRead(tx, { notificationId: first.id, userId: editor.id }),
+      );
+    }
+    await db.transaction((tx) => markAllNotificationsRead(tx, editor.id));
+    expect(await unreadNotificationCount(db, editor.id)).toBe(0);
   });
 });

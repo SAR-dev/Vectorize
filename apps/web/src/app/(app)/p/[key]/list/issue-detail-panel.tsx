@@ -1,7 +1,7 @@
 "use client";
 
 import { TRPCClientError } from "@trpc/client";
-import { ArrowDownLeft, ArrowUpRight, Link2, Trash2, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -17,6 +17,21 @@ import { trpc } from "@/lib/trpc";
 type IssueType = IssueDetail["type"];
 type IssuePriority = IssueDetail["priority"];
 type LinkType = "blocks" | "relates" | "duplicates";
+
+type CommentRow = {
+  id: string;
+  parentCommentId: string | null;
+  authorId: string | null;
+  authorName: string | null;
+  authorEmail: string | null;
+  bodyText: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  edited: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+};
 
 type Patch = {
   title?: string;
@@ -55,6 +70,12 @@ export function IssueDetailPanel({
   const common = useTranslations("common");
   const [detail, setDetail] = useState<IssueDetail | null>(null);
   const [events, setEvents] = useState<IssueEvent[]>([]);
+  const [comments, setComments] = useState<CommentRow[]>([]);
+  const [watchState, setWatchState] = useState(false);
+  const [tab, setTab] = useState<"comments" | "activity" | "all">("comments");
+  const [commentText, setCommentText] = useState("");
+  const [editingComment, setEditingComment] = useState<string | null>(null);
+  const [editingText, setEditingText] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [estimate, setEstimate] = useState("");
@@ -87,9 +108,11 @@ export function IssueDetailPanel({
       setError(null);
 
       try {
-        const [nextDetail, nextEvents] = await Promise.all([
+        const [nextDetail, nextEvents, nextComments, nextWatch] = await Promise.all([
           trpc.issues.get.query({ issueId }),
           trpc.issues.events.query({ issueId }),
+          trpc.comments.list.query({ issueId }),
+          trpc.comments.watchState.query({ issueId }),
         ]);
 
         if (cancelled) {
@@ -98,6 +121,8 @@ export function IssueDetailPanel({
 
         setDetail(nextDetail);
         setEvents(nextEvents);
+        setComments(nextComments);
+        setWatchState(nextWatch);
 
         const draft = preservedDraft.current;
         preservedDraft.current = null;
@@ -130,6 +155,78 @@ export function IssueDetailPanel({
   useEffect(() => {
     setLabelOptions(labels);
   }, [labels]);
+
+  async function addComment() {
+    if (!commentText.trim() || saving) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.comments.create.mutate({ issueId, bodyText: commentText });
+      setCommentText("");
+      setNotice(t("commentSaved"));
+      setReloadKey((key) => key + 1);
+    } catch (commentError) {
+      setError(commentError instanceof Error ? commentError.message : "Could not add the comment");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleWatch() {
+    setSaving(true);
+    setError(null);
+
+    try {
+      const next = !watchState;
+      await trpc.comments.watch.mutate({ issueId, watching: next });
+      setWatchState(next);
+    } catch (watchError) {
+      setError(watchError instanceof Error ? watchError.message : "Could not update watching");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveComment(commentId: string) {
+    if (!editingText.trim()) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.comments.update.mutate({ commentId, bodyText: editingText });
+      setEditingComment(null);
+      setEditingText("");
+      setReloadKey((key) => key + 1);
+    } catch (commentError) {
+      setError(commentError instanceof Error ? commentError.message : "Could not edit the comment");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeComment(commentId: string) {
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.comments.delete.mutate({ commentId });
+      setNotice(t("commentDeletedNotice"));
+      setReloadKey((key) => key + 1);
+    } catch (commentError) {
+      setError(
+        commentError instanceof Error ? commentError.message : "Could not delete the comment",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function addLabel() {
     if (!detail || !newLabel.trim()) {
@@ -316,14 +413,29 @@ export function IssueDetailPanel({
       <aside aria-modal="true" className="side-panel" role="dialog">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span className="mono subtle">{detail?.key ?? "…"}</span>
-          <button
-            aria-label={common("cancel")}
-            className="btn btn--ghost btn--sm"
-            onClick={onClose}
-            type="button"
-          >
-            <X className="nav-icon" aria-hidden="true" />
-          </button>
+          <div className="row">
+            <button
+              className="btn btn--ghost btn--sm"
+              disabled={saving}
+              onClick={() => void toggleWatch()}
+              type="button"
+            >
+              {watchState ? (
+                <BellOff className="nav-icon" aria-hidden="true" />
+              ) : (
+                <Bell className="nav-icon" aria-hidden="true" />
+              )}
+              {watchState ? t("unwatch") : t("watch")}
+            </button>
+            <button
+              aria-label={common("cancel")}
+              className="btn btn--ghost btn--sm"
+              onClick={onClose}
+              type="button"
+            >
+              <X className="nav-icon" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         {loading ? <p className="card-copy">{common("loading")}</p> : null}
@@ -640,22 +752,146 @@ export function IssueDetailPanel({
             </section>
 
             <section style={{ marginTop: "var(--space-6)" }}>
-              <h3 className="card-title">{t("activity")}</h3>
-              <div className="stack" style={{ marginTop: "var(--space-3)" }}>
-                {events.map((event) => (
-                  <div className="list-row" key={event.id}>
-                    <span>
-                      <strong>{event.type.replaceAll("_", " ")}</strong>
-                      <span className="subtle">
-                        {" "}
-                        · {event.actorName ?? event.actorEmail ?? "system"}
-                      </span>
-                    </span>
-                    <span className="subtle">{formatDateTime(event.createdAt)}</span>
-                  </div>
+              <div className="row" style={{ marginBottom: "var(--space-3)" }}>
+                {(["comments", "activity", "all"] as const).map((value) => (
+                  <button
+                    aria-pressed={tab === value}
+                    className={tab === value ? "btn btn--primary btn--sm" : "btn btn--sm"}
+                    key={value}
+                    onClick={() => setTab(value)}
+                    type="button"
+                  >
+                    {t(value)}
+                  </button>
                 ))}
-                {events.length === 0 ? <p className="subtle">{t("noActivity")}</p> : null}
               </div>
+
+              {tab !== "activity" ? (
+                <>
+                  <textarea
+                    className="input textarea"
+                    disabled={saving}
+                    onChange={(event) => setCommentText(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (
+                        !event.nativeEvent.isComposing &&
+                        (event.metaKey || event.ctrlKey) &&
+                        event.key === "Enter"
+                      ) {
+                        event.preventDefault();
+                        void addComment();
+                      }
+                    }}
+                    placeholder={t("commentPlaceholder")}
+                    rows={3}
+                    value={commentText}
+                  />
+                  <div
+                    className="row"
+                    style={{ justifyContent: "flex-end", marginTop: "var(--space-2)" }}
+                  >
+                    <button
+                      className="btn btn--primary btn--sm"
+                      disabled={saving || !commentText.trim()}
+                      onClick={() => void addComment()}
+                      type="button"
+                    >
+                      {t("addComment")}
+                    </button>
+                  </div>
+
+                  <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+                    {comments.map((comment) => (
+                      <div className="comment" key={comment.id}>
+                        <div className="row" style={{ justifyContent: "space-between" }}>
+                          <strong>
+                            {comment.authorName ?? comment.authorEmail ?? "Unknown"}
+                            {comment.edited ? <span className="subtle"> ({t("edit")})</span> : null}
+                          </strong>
+                          <span className="subtle">{formatDateTime(comment.createdAt)}</span>
+                        </div>
+
+                        {comment.deletedAt ? (
+                          <p className="subtle">{t("commentDeleted")}</p>
+                        ) : editingComment === comment.id ? (
+                          <>
+                            <textarea
+                              className="input textarea"
+                              onChange={(event) => setEditingText(event.target.value)}
+                              rows={3}
+                              value={editingText}
+                            />
+                            <div className="row" style={{ marginTop: "var(--space-2)" }}>
+                              <button
+                                className="btn btn--primary btn--sm"
+                                disabled={saving || !editingText.trim()}
+                                onClick={() => void saveComment(comment.id)}
+                                type="button"
+                              >
+                                {t("save")}
+                              </button>
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => setEditingComment(null)}
+                                type="button"
+                              >
+                                {common("cancel")}
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="comment-body">{comment.bodyText}</p>
+                        )}
+
+                        {!comment.deletedAt && editingComment !== comment.id ? (
+                          <div className="row">
+                            {comment.canEdit ? (
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => {
+                                  setEditingComment(comment.id);
+                                  setEditingText(comment.bodyText);
+                                }}
+                                type="button"
+                              >
+                                {t("edit")}
+                              </button>
+                            ) : null}
+                            {comment.canDelete ? (
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => void removeComment(comment.id)}
+                                type="button"
+                              >
+                                {t("remove")}
+                              </button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                    {comments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+                  </div>
+                </>
+              ) : null}
+
+              {tab !== "comments" ? (
+                <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+                  {events.map((event) => (
+                    <div className="list-row" key={event.id}>
+                      <span>
+                        <strong>{event.type.replaceAll("_", " ")}</strong>
+                        <span className="subtle">
+                          {" "}
+                          · {event.actorName ?? event.actorEmail ?? "system"}
+                        </span>
+                      </span>
+                      <span className="subtle">{formatDateTime(event.createdAt)}</span>
+                    </div>
+                  ))}
+                  {events.length === 0 ? <p className="subtle">{t("noActivity")}</p> : null}
+                </div>
+              ) : null}
             </section>
 
             <div

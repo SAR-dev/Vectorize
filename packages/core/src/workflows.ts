@@ -13,6 +13,7 @@ import { assertCan } from "./authz";
 import { AppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
+import { notifyIssueWatchers } from "./notifications";
 import type { Transaction } from "./transaction";
 
 export type WorkflowTemplateId = "simple" | "dev" | "bug_triage";
@@ -361,6 +362,17 @@ export async function transitionIssue(
       viaAnyTransition: choice.isAny,
     },
   });
+  if (input.actorId) {
+    await notifyIssueWatchers(tx, {
+      issueId: issue.id,
+      actorId: input.actorId,
+      type: "issue_status_changed",
+      payload: {
+        fromStatus: fromStatus.name,
+        toStatus: toStatus.name,
+      },
+    });
+  }
 
   await publishProjectEvent(tx, {
     projectId: issue.projectId,

@@ -20,6 +20,7 @@ import { assertCan } from "./authz";
 import { AppError, isAppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
+import { ensureWatcher, notifyIssueWatchers, notifyUser } from "./notifications";
 import { type ProjectContext, resolveProjectContext } from "./projects";
 import { parseQuery, QueryParseError } from "./query/parser";
 import { buildIssueFilter } from "./query/sql";
@@ -263,6 +264,11 @@ export async function createIssue(
     await tx.insert(issueLabels).values(labelIds.map((labelId) => ({ issueId: id, labelId })));
   }
 
+  await ensureWatcher(tx, id, input.actorId);
+  if (input.assigneeId) {
+    await ensureWatcher(tx, id, input.assigneeId);
+  }
+
   await writeIssueEvent(tx, {
     issueId: id,
     actorId: input.actorId,
@@ -461,6 +467,30 @@ export async function updateIssue(
       issueId: issue.id,
       actorId: input.actorId,
     });
+
+    if (
+      input.assigneeId !== undefined &&
+      input.assigneeId !== issue.assigneeId &&
+      input.assigneeId
+    ) {
+      await ensureWatcher(tx, issue.id, input.assigneeId);
+      await notifyUser(tx, {
+        userId: input.assigneeId,
+        actorId: input.actorId,
+        issueId: issue.id,
+        type: "issue_assigned",
+        payload: { key: null, title: issue.title },
+      });
+    }
+
+    if (changed.some((field) => ["priority", "dueDate", "startDate"].includes(field))) {
+      await notifyIssueWatchers(tx, {
+        issueId: issue.id,
+        actorId: input.actorId,
+        type: "issue_updated",
+        payload: { fields: changed },
+      });
+    }
   }
 
   return updated;
