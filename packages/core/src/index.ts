@@ -66,6 +66,7 @@ export {
   type IssueLinkSummary,
   type IssueListItem,
   type ListIssuesInput,
+  listDeletedIssues,
   listIssueEvents,
   listIssueLinks,
   listIssues,
@@ -73,8 +74,10 @@ export {
   listProjectMembers,
   listProjectSprints,
   listProjectStatuses,
+  moveIssue,
   parseIssueKey,
   removeIssueLink,
+  restoreIssue,
   softDeleteIssue,
   transitionIssueInProject,
   type UpdateIssueInput,
@@ -117,10 +120,28 @@ export {
   type IssueFilterContext,
 } from "./query/sql";
 export {
+  generateKeyBetween,
+  generateNKeysBetween,
+  isValidRank,
+  nextRankForProject,
+  rankToValue,
+  rebalanceRanks,
+  valueToRank,
+} from "./rank";
+export {
   consumeRateLimit,
   type RateLimitInput,
   type RateLimitResult,
 } from "./rate-limit";
+export {
+  completeSprint,
+  createSprint,
+  deleteSprint,
+  getActiveSprint,
+  recordSprintSnapshot,
+  startSprint,
+  updateSprint,
+} from "./sprints";
 export { type Transaction, withTransaction } from "./transaction";
 export {
   assertValidWorkflowTemplate,

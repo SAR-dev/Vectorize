@@ -9,6 +9,7 @@ import {
   memberships,
   projects,
   type Sql,
+  sprintDailyStats,
   statuses,
   transitions,
   users,
@@ -20,22 +21,28 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   type AuthSettings,
   addIssueLink,
+  completeSprint,
   createIssue,
+  createSprint,
   createStatus,
   deleteStatus,
   getIssueDetail,
   isAppError,
+  listDeletedIssues,
   listIssues,
   listProjects,
   listSessions,
+  moveIssue,
   newId,
   peekLoginToken,
   requestLogin,
   resolveSession,
+  restoreIssue,
   revokeAllSessions,
   setInitialStatus,
   setTransition,
   softDeleteIssue,
+  startSprint,
   transitionIssue,
   updateIssue,
   updateStatus,
@@ -1155,5 +1162,187 @@ describe("issue authorization", () => {
       ),
     );
     expect(workflowForbidden.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("ranks, sprints, and trash", () => {
+  it("reorders issues with fractional ranks and supports sprint completion", async () => {
+    const user = await createUser({ email: "board@example.com" });
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Board project",
+        key: "BRD",
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    const first = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "First",
+        statusId: todo.id,
+      }),
+    );
+    await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Second",
+        statusId: todo.id,
+      }),
+    );
+    const third = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Third",
+        statusId: todo.id,
+      }),
+    );
+
+    const ranked = async () =>
+      (
+        await listIssues(db, {
+          projectId: project.project.id,
+          actorId: user.id,
+          instanceAdmin: false,
+          order: "rank",
+          limit: 100,
+        })
+      ).items.map((issue) => issue.title);
+
+    expect(await ranked()).toEqual(["First", "Second", "Third"]);
+
+    await db.transaction((tx) =>
+      moveIssue(tx, {
+        issueId: third.id,
+        toStatusId: todo.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        prevIssueId: null,
+        nextIssueId: first.id,
+      }),
+    );
+    expect(await ranked()).toEqual(["Third", "First", "Second"]);
+
+    const sprint = await db.transaction((tx) =>
+      createSprint(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        name: "Sprint 1",
+      }),
+    );
+
+    await db.transaction((tx) =>
+      updateIssue(tx, {
+        issueId: first.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        version: 1,
+        sprintId: sprint.id,
+      }),
+    );
+
+    const started = await db.transaction((tx) =>
+      startSprint(tx, {
+        sprintId: sprint.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(started.state).toBe("active");
+
+    const completed = await db.transaction((tx) =>
+      completeSprint(tx, {
+        sprintId: sprint.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        destination: "backlog",
+      }),
+    );
+    expect(completed.sprint?.state).toBe("closed");
+
+    const [moved] = await db.select().from(issues).where(eq(issues.id, first.id));
+    expect(moved?.sprintId).toBeNull();
+
+    const snapshots = await db
+      .select()
+      .from(sprintDailyStats)
+      .where(eq(sprintDailyStats.sprintId, sprint.id));
+    expect(snapshots.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("lists and restores soft-deleted issues", async () => {
+    const user = await createUser({ email: "trash@example.com" });
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Trash project",
+        key: "TRSH",
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    const issue = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Delete me",
+        statusId: todo.id,
+      }),
+    );
+
+    await db.transaction((tx) =>
+      softDeleteIssue(tx, {
+        issueId: issue.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const deleted = await listDeletedIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+    });
+    expect(deleted.map((row) => row.id)).toContain(issue.id);
+
+    await db.transaction((tx) =>
+      restoreIssue(tx, {
+        issueId: issue.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const restored = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+    });
+    expect(restored.items.map((row) => row.id)).toContain(issue.id);
   });
 });

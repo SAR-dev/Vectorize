@@ -27,6 +27,7 @@ export function IssueListPage({
   sprints,
   initialIssues,
   initialCursor,
+  canRestore,
 }: {
   project: ProjectHeader;
   statuses: ProjectStatus[];
@@ -35,6 +36,7 @@ export function IssueListPage({
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
   initialCursor: Cursor;
+  canRestore: boolean;
 }) {
   const t = useTranslations("issues");
   const [items, setItems] = useState(initialIssues);
@@ -187,6 +189,11 @@ export function IssueListPage({
           <Link className="btn btn--sm" href={`/p/${project.key}/settings/workflow`}>
             {t("workflowSettings")}
           </Link>
+          {canRestore ? (
+            <Link className="btn btn--sm" href={`/p/${project.key}/trash`}>
+              {t("trash")}
+            </Link>
+          ) : null}
           <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
             <Plus className="nav-icon" aria-hidden="true" />
             {t("createIssue")}
