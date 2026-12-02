@@ -21,10 +21,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   type AuthSettings,
   addIssueLink,
+  bulkUpdateIssues,
   completeSprint,
   createIssue,
+  createLabel,
   createSprint,
   createStatus,
+  deleteLabel,
   deleteStatus,
   getIssueDetail,
   isAppError,
@@ -45,6 +48,7 @@ import {
   startSprint,
   transitionIssue,
   updateIssue,
+  updateLabel,
   updateStatus,
   verifyLoginCode,
   verifyLoginToken,
@@ -1344,5 +1348,167 @@ describe("ranks, sprints, and trash", () => {
       instanceAdmin: false,
     });
     expect(restored.items.map((row) => row.id)).toContain(issue.id);
+  });
+});
+
+describe("labels and bulk actions", () => {
+  it("creates, updates, and deletes labels with issue-label cleanup", async () => {
+    const user = await createUser({ email: "labels@example.com" });
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Label project",
+        key: "LBL",
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+
+    const label = await db.transaction((tx) =>
+      createLabel(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        name: "frontend",
+      }),
+    );
+    expect(label?.name).toBe("frontend");
+
+    const renamed = await db.transaction((tx) =>
+      updateLabel(tx, {
+        labelId: label.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        name: "ux",
+      }),
+    );
+    expect(renamed?.name).toBe("ux");
+
+    const todo = project.statuses.find((status) => status.name === "To Do");
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    const issue = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Labelled issue",
+        statusId: todo.id,
+        labelIds: [label.id],
+      }),
+    );
+
+    const detail = await getIssueDetail(db, {
+      issueId: issue.id,
+      actorId: user.id,
+      instanceAdmin: false,
+    });
+    expect(detail.labels.map((item) => item.name)).toEqual(["ux"]);
+
+    await db.transaction((tx) =>
+      deleteLabel(tx, {
+        labelId: label.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const afterDelete = await getIssueDetail(db, {
+      issueId: issue.id,
+      actorId: user.id,
+      instanceAdmin: false,
+    });
+    expect(afterDelete.labels).toEqual([]);
+  });
+
+  it("bulk-updates priority, status, and deletes in one transaction", async () => {
+    const user = await createUser({ email: "bulk@example.com" });
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Bulk project",
+        key: "BULK",
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+    const inProgress = project.statuses.find((status) => status.name === "In Progress");
+
+    if (!todo || !inProgress) {
+      throw new Error("Missing statuses");
+    }
+
+    const created = await Promise.all(
+      ["One", "Two", "Three"].map((title) =>
+        db.transaction((tx) =>
+          createIssue(tx, {
+            projectId: project.project.id,
+            actorId: user.id,
+            instanceAdmin: false,
+            type: "task",
+            title,
+            statusId: todo.id,
+          }),
+        ),
+      ),
+    );
+    const ids = created.map((issue) => issue.id);
+
+    await db.transaction((tx) =>
+      bulkUpdateIssues(tx, {
+        issueIds: ids,
+        actorId: user.id,
+        instanceAdmin: false,
+        priority: "high",
+      }),
+    );
+
+    const afterPriority = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      query: "priority:high",
+      limit: 100,
+    });
+    expect(afterPriority.items).toHaveLength(3);
+
+    await db.transaction((tx) =>
+      bulkUpdateIssues(tx, {
+        issueIds: ids,
+        actorId: user.id,
+        instanceAdmin: false,
+        statusId: inProgress.id,
+      }),
+    );
+
+    const afterStatus = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      query: 'status:"In Progress"',
+      limit: 100,
+    });
+    expect(afterStatus.items).toHaveLength(3);
+
+    await db.transaction((tx) =>
+      bulkUpdateIssues(tx, {
+        issueIds: ids,
+        actorId: user.id,
+        instanceAdmin: false,
+        delete: true,
+      }),
+    );
+
+    const afterDelete = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      limit: 100,
+    });
+    expect(afterDelete.items).toEqual([]);
   });
 });

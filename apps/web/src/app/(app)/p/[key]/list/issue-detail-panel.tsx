@@ -3,7 +3,7 @@
 import { TRPCClientError } from "@trpc/client";
 import { ArrowDownLeft, ArrowUpRight, Link2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   IssueDetail,
   IssueEvent,
@@ -68,6 +68,15 @@ export function IssueDetailPanel({
   const [reloadKey, setReloadKey] = useState(0);
   const [linkKey, setLinkKey] = useState("");
   const [linkType, setLinkType] = useState<LinkType>("relates");
+  const [labelOptions, setLabelOptions] = useState(labels);
+  const [newLabel, setNewLabel] = useState("");
+  const preservedDraft = useRef<{
+    title: string;
+    description: string;
+    estimate: string;
+    startDate: string;
+    dueDate: string;
+  } | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey intentionally retriggers the fetch.
   useEffect(() => {
@@ -89,11 +98,18 @@ export function IssueDetailPanel({
 
         setDetail(nextDetail);
         setEvents(nextEvents);
-        setTitle(nextDetail.title);
-        setDescription(nextDetail.bodyText);
-        setEstimate(nextDetail.estimate ?? "");
-        setStartDate(nextDetail.startDate ?? "");
-        setDueDate(nextDetail.dueDate ?? "");
+
+        const draft = preservedDraft.current;
+        preservedDraft.current = null;
+        setTitle(draft?.title ?? nextDetail.title);
+        setDescription(draft?.description ?? nextDetail.bodyText);
+        setEstimate(draft?.estimate ?? nextDetail.estimate ?? "");
+        setStartDate(draft?.startDate ?? nextDetail.startDate ?? "");
+        setDueDate(draft?.dueDate ?? nextDetail.dueDate ?? "");
+
+        if (draft) {
+          setConflict(false);
+        }
       } catch (loadError) {
         if (!cancelled) {
           setError(loadError instanceof Error ? loadError.message : "Could not load the issue");
@@ -110,6 +126,53 @@ export function IssueDetailPanel({
       cancelled = true;
     };
   }, [issueId, reloadKey]);
+
+  useEffect(() => {
+    setLabelOptions(labels);
+  }, [labels]);
+
+  async function addLabel() {
+    if (!detail || !newLabel.trim()) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      const created = await trpc.projects.createLabel.mutate({
+        projectId: detail.project.id,
+        name: newLabel.trim(),
+      });
+
+      setLabelOptions((current) => [...current, created]);
+      setNewLabel("");
+      await save({
+        labelIds: [...detail.labels.map((label) => label.id), created.id],
+      });
+      setReloadKey((key) => key + 1);
+    } catch (labelError) {
+      setError(labelError instanceof Error ? labelError.message : "Could not create the label");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeLabel(labelId: string) {
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.projects.deleteLabel.mutate({ labelId });
+      setLabelOptions((current) => current.filter((label) => label.id !== labelId));
+      setReloadKey((key) => key + 1);
+      onChanged();
+    } catch (labelError) {
+      setError(labelError instanceof Error ? labelError.message : "Could not delete the label");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -307,7 +370,14 @@ export function IssueDetailPanel({
                 <button
                   className="btn btn--sm"
                   onClick={() => {
-                    setConflict(false);
+                    preservedDraft.current = {
+                      title,
+                      description,
+                      estimate,
+                      startDate,
+                      dueDate,
+                    };
+                    setNotice(t("draftPreserved"));
                     setReloadKey((key) => key + 1);
                   }}
                   type="button"
@@ -456,28 +526,55 @@ export function IssueDetailPanel({
             <section style={{ marginTop: "var(--space-6)" }}>
               <h3 className="card-title">{t("labels")}</h3>
               <div className="row" style={{ marginTop: "var(--space-3)" }}>
-                {labels.map((label) => {
+                {labelOptions.map((label) => {
                   const selected = detail.labels.some((item) => item.id === label.id);
                   return (
-                    <label className="chip" key={label.id}>
-                      <input
-                        checked={selected}
+                    <span className="row" key={label.id}>
+                      <label className="chip">
+                        <input
+                          checked={selected}
+                          disabled={saving}
+                          onChange={() => {
+                            const ids = selected
+                              ? detail.labels
+                                  .filter((item) => item.id !== label.id)
+                                  .map((item) => item.id)
+                              : [...detail.labels.map((item) => item.id), label.id];
+                            void save({ labelIds: ids });
+                          }}
+                          type="checkbox"
+                        />
+                        {label.name}
+                      </label>
+                      <button
+                        aria-label={`${t("remove")} ${label.name}`}
+                        className="chip-action"
                         disabled={saving}
-                        onChange={() => {
-                          const ids = selected
-                            ? detail.labels
-                                .filter((item) => item.id !== label.id)
-                                .map((item) => item.id)
-                            : [...detail.labels.map((item) => item.id), label.id];
-                          void save({ labelIds: ids });
-                        }}
-                        type="checkbox"
-                      />
-                      {label.name}
-                    </label>
+                        onClick={() => void removeLabel(label.id)}
+                        type="button"
+                      >
+                        <X className="nav-icon" aria-hidden="true" />
+                      </button>
+                    </span>
                   );
                 })}
-                {labels.length === 0 ? <span className="subtle">{t("none")}</span> : null}
+                {labelOptions.length === 0 ? <span className="subtle">{t("none")}</span> : null}
+              </div>
+              <div className="row" style={{ marginTop: "var(--space-3)" }}>
+                <input
+                  className="input"
+                  onChange={(event) => setNewLabel(event.target.value)}
+                  placeholder={t("labels")}
+                  value={newLabel}
+                />
+                <button
+                  className="btn btn--sm"
+                  disabled={saving || !newLabel.trim()}
+                  onClick={() => void addLabel()}
+                  type="button"
+                >
+                  {t("create")}
+                </button>
               </div>
             </section>
 

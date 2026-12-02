@@ -53,6 +53,10 @@ export function IssueListPage({
     Array<{ id: string; name: string; query: string }>
   >([]);
   const [filterName, setFilterName] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkStatus, setBulkStatus] = useState("");
+  const [bulkAssignee, setBulkAssignee] = useState("");
+  const [bulkPriority, setBulkPriority] = useState("");
 
   async function load(query: string, nextCursor: Cursor, append: boolean) {
     setLoading(true);
@@ -69,6 +73,9 @@ export function IssueListPage({
       setItems((current) => (append ? [...current, ...result.items] : result.items));
       setCursor(result.nextCursor);
       setAppliedQuery(query);
+      if (!append) {
+        setSelectedIds(new Set());
+      }
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Could not load issues");
     } finally {
@@ -167,6 +174,36 @@ export function IssueListPage({
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  async function runBulk(patch: {
+    statusId?: string;
+    assigneeId?: string | null;
+    priority?: "lowest" | "low" | "medium" | "high" | "highest";
+    delete?: boolean;
+  }) {
+    if (selectedIds.size === 0) {
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      await trpc.issues.bulk.mutate({
+        issueIds: [...selectedIds],
+        ...patch,
+      });
+      setSelectedIds(new Set());
+      setBulkStatus("");
+      setBulkAssignee("");
+      setBulkPriority("");
+      await load(appliedQuery, null, false);
+    } catch (bulkError) {
+      setError(bulkError instanceof Error ? bulkError.message : "Could not update the issues");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   function onIssueCreated(issueId: string, open: boolean) {
     void load(appliedQuery, null, false);
@@ -322,6 +359,104 @@ export function IssueListPage({
         </p>
       ) : null}
 
+      {selectedIds.size > 0 ? (
+        <div className="bulk-bar">
+          <strong>{t("bulkSelected", { count: selectedIds.size })}</strong>
+          <select
+            aria-label={t("bulkStatus")}
+            className="input"
+            onChange={(event) => setBulkStatus(event.target.value)}
+            value={bulkStatus}
+          >
+            <option value="">{t("bulkStatus")}</option>
+            {statuses.map((status) => (
+              <option key={status.id} value={status.id}>
+                {status.name}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn btn--sm"
+            disabled={loading || !bulkStatus}
+            onClick={() => void runBulk({ statusId: bulkStatus })}
+            type="button"
+          >
+            {t("bulkApply")}
+          </button>
+          <select
+            aria-label={t("bulkAssignee")}
+            className="input"
+            onChange={(event) => setBulkAssignee(event.target.value)}
+            value={bulkAssignee}
+          >
+            <option value="">{t("bulkAssignee")}</option>
+            <option value="__none__">{t("unassigned")}</option>
+            {members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.name}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn btn--sm"
+            disabled={loading || !bulkAssignee}
+            onClick={() =>
+              void runBulk({
+                assigneeId: bulkAssignee === "__none__" ? null : bulkAssignee,
+              })
+            }
+            type="button"
+          >
+            {t("bulkApply")}
+          </button>
+          <select
+            aria-label={t("bulkPriority")}
+            className="input"
+            onChange={(event) => setBulkPriority(event.target.value)}
+            value={bulkPriority}
+          >
+            <option value="">{t("bulkPriority")}</option>
+            <option value="lowest">{t("priorityLowest")}</option>
+            <option value="low">{t("priorityLow")}</option>
+            <option value="medium">{t("priorityMedium")}</option>
+            <option value="high">{t("priorityHigh")}</option>
+            <option value="highest">{t("priorityHighest")}</option>
+          </select>
+          <button
+            className="btn btn--sm"
+            disabled={loading || !bulkPriority}
+            onClick={() =>
+              void runBulk({
+                priority: bulkPriority as "lowest" | "low" | "medium" | "high" | "highest",
+              })
+            }
+            type="button"
+          >
+            {t("bulkApply")}
+          </button>
+          <button
+            className="btn btn--ghost btn--sm"
+            disabled={loading}
+            onClick={() => void runBulk({ delete: true })}
+            type="button"
+          >
+            {t("bulkDelete")}
+          </button>
+          <button
+            className="btn btn--ghost btn--sm"
+            onClick={() => {
+              setSelectedIds(new Set());
+              setBulkStatus("");
+              setBulkAssignee("");
+              setBulkPriority("");
+            }}
+            type="button"
+          >
+            {t("bulkClear")}
+          </button>
+        </div>
+      ) : null}
+
       {items.length === 0 ? (
         <div className="empty">
           <div className="empty-mark">
@@ -335,6 +470,18 @@ export function IssueListPage({
       ) : (
         <div className="issue-table">
           <div className="issue-table-head">
+            <span className="row-check">
+              <input
+                aria-label={t("selectAll")}
+                checked={items.length > 0 && items.every((issue) => selectedIds.has(issue.id))}
+                onChange={(event) => {
+                  setSelectedIds(
+                    event.target.checked ? new Set(items.map((issue) => issue.id)) : new Set(),
+                  );
+                }}
+                type="checkbox"
+              />
+            </span>
             <span>{t("key")}</span>
             <span>{t("type")}</span>
             <span>{t("title")}</span>
@@ -346,55 +493,74 @@ export function IssueListPage({
           </div>
 
           {items.map((issue) => (
-            <button
-              className="issue-table-row"
-              key={issue.id}
-              onClick={() => setSelectedIssueId(issue.id)}
-              type="button"
-            >
-              <span className="mono subtle">{issue.key}</span>
-              <span>
-                <span className="type-chip" title={t(typeKey(issue.type))}>
-                  <TypeIcon type={issue.type} />
-                  {t(typeKey(issue.type))}
-                </span>
+            <div className="issue-table-row" key={issue.id}>
+              <span className="row-check">
+                <input
+                  aria-label={issue.key}
+                  checked={selectedIds.has(issue.id)}
+                  onChange={(event) => {
+                    setSelectedIds((current) => {
+                      const next = new Set(current);
+                      if (event.target.checked) {
+                        next.add(issue.id);
+                      } else {
+                        next.delete(issue.id);
+                      }
+                      return next;
+                    });
+                  }}
+                  type="checkbox"
+                />
               </span>
-              <span className="issue-title-cell">
-                {issue.title}
-                {issue.labels.length > 0 ? (
-                  <span
-                    className="row"
-                    style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}
-                  >
-                    {issue.labels.slice(0, 3).map((label) => (
-                      <span
-                        className="badge"
-                        key={label.id}
-                        style={{ color: label.color ?? undefined }}
-                      >
-                        {label.name}
-                      </span>
-                    ))}
+              <button
+                className="issue-row-main"
+                onClick={() => setSelectedIssueId(issue.id)}
+                type="button"
+              >
+                <span className="mono subtle">{issue.key}</span>
+                <span>
+                  <span className="type-chip" title={t(typeKey(issue.type))}>
+                    <TypeIcon type={issue.type} />
+                    {t(typeKey(issue.type))}
                   </span>
-                ) : null}
-              </span>
-              <span>
-                <span className="badge badge--accent">
-                  <span className="dot" />
-                  {issue.status.name}
                 </span>
-              </span>
-              <span className={issue.assignee ? "" : "subtle"}>
-                {issue.assignee?.name ?? t("unassigned")}
-              </span>
-              <span>
-                <span className="badge">{t(priorityKey(issue.priority))}</span>
-              </span>
-              <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
-                {issue.dueDate ?? "—"}
-              </span>
-              <span className="subtle">{formatDate(issue.updatedAt)}</span>
-            </button>
+                <span className="issue-title-cell">
+                  {issue.title}
+                  {issue.labels.length > 0 ? (
+                    <span
+                      className="row"
+                      style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}
+                    >
+                      {issue.labels.slice(0, 3).map((label) => (
+                        <span
+                          className="badge"
+                          key={label.id}
+                          style={{ color: label.color ?? undefined }}
+                        >
+                          {label.name}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
+                </span>
+                <span>
+                  <span className="badge badge--accent">
+                    <span className="dot" />
+                    {issue.status.name}
+                  </span>
+                </span>
+                <span className={issue.assignee ? "" : "subtle"}>
+                  {issue.assignee?.name ?? t("unassigned")}
+                </span>
+                <span>
+                  <span className="badge">{t(priorityKey(issue.priority))}</span>
+                </span>
+                <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
+                  {issue.dueDate ?? "—"}
+                </span>
+                <span className="subtle">{formatDate(issue.updatedAt)}</span>
+              </button>
+            </div>
           ))}
         </div>
       )}

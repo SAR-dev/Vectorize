@@ -57,6 +57,7 @@ export {
 export { newId } from "./ids";
 export {
   addIssueLink,
+  bulkUpdateIssues,
   type CreateIssueInput,
   createIssue,
   formatIssueKey,
@@ -84,6 +85,7 @@ export {
   updateIssue,
   validateHierarchy,
 } from "./issues";
+export { createLabel, deleteLabel, updateLabel } from "./labels";
 export {
   type CreatedProject,
   type CreateProjectInput,

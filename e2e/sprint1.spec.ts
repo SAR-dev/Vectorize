@@ -216,4 +216,58 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByPlaceholder("Sprint name").fill("E2E sprint");
   await page.getByRole("button", { name: "Create sprint" }).click();
   await expect(page.getByRole("heading", { name: "E2E sprint" })).toBeVisible();
+
+  await page.goto(`/p/${key}/list`);
+  await page.locator(".issue-table-row input[type=checkbox]").first().check();
+  await page.getByLabel("Set priority").selectOption("high");
+  await page.locator(".bulk-bar").getByRole("button", { name: "Apply" }).nth(2).click();
+  await expect(page.getByText("High", { exact: true }).first()).toBeVisible();
+
+  await page.locator(".issue-table-row input[type=checkbox]").first().check();
+  await page.getByRole("button", { name: "Delete selected" }).click();
+  await expect(page.getByText("E2E updated 請求書")).toHaveCount(0);
+});
+
+test("a version conflict keeps the draft after refresh", async ({ page, request }) => {
+  const login = await beginLogin(page, request, "conflict");
+  await signInWithCode(page, login);
+
+  const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+  const key = `CFL${suffix}`;
+  const projectName = `Conflict project ${suffix}`;
+  const issueTitle = "Conflict issue";
+
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByLabel("Name").fill(projectName);
+  await page.getByLabel("Key").fill(key);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByText(projectName).click();
+
+  await page.getByRole("button", { name: "Create issue" }).click();
+  await page.getByLabel("Title").fill(issueTitle);
+  await page.getByLabel("Title").press("Enter");
+  await page.getByText(issueTitle).click();
+
+  const page2 = await page.context().newPage();
+  await page2.goto(`/p/${key}/list`);
+  await page2.getByText(issueTitle).click();
+
+  await page.getByLabel("Title").fill("First save");
+  await page.getByLabel("Title").press("Tab");
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+
+  await page2.getByLabel("Title").fill("My draft");
+  await page2.getByLabel("Title").press("Tab");
+  await expect(page2.getByText("Someone else changed this issue.")).toBeVisible();
+  await expect(page2.getByLabel("Title")).toHaveValue("My draft");
+
+  await page2.getByRole("button", { name: "Refresh" }).click();
+  await expect(page2.getByText("Someone else changed this issue.")).not.toBeVisible();
+  await expect(page2.getByLabel("Title")).toHaveValue("My draft");
+
+  await page2.getByLabel("Title").fill("My draft");
+  await page2.getByLabel("Title").press("Tab");
+  await expect(page2.getByText("Saved", { exact: true })).toBeVisible();
+  await page2.close();
 });
