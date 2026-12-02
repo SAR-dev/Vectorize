@@ -1,0 +1,465 @@
+"use client";
+
+import { type IssueQuery, parseQuery, QueryParseError, serializeQuery } from "@app/core/query";
+import { Bug, CheckSquare, Layers, ListTree, Plus, Search, X } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import type {
+  IssueRow,
+  ProjectHeader,
+  ProjectLabel,
+  ProjectMember,
+  ProjectSprint,
+  ProjectStatus,
+} from "@/lib/issue-types";
+import { trpc } from "@/lib/trpc";
+import { IssueDetailPanel } from "./issue-detail-panel";
+import { NewIssueDialog } from "./new-issue-dialog";
+
+type Cursor = { updatedAt: string; id: string } | null;
+
+export function IssueListPage({
+  project,
+  statuses,
+  members,
+  labels,
+  sprints,
+  initialIssues,
+  initialCursor,
+}: {
+  project: ProjectHeader;
+  statuses: ProjectStatus[];
+  members: ProjectMember[];
+  labels: ProjectLabel[];
+  sprints: ProjectSprint[];
+  initialIssues: IssueRow[];
+  initialCursor: Cursor;
+}) {
+  const t = useTranslations("issues");
+  const [items, setItems] = useState(initialIssues);
+  const [cursor, setCursor] = useState(initialCursor);
+  const [queryText, setQueryText] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
+  const [ast, setAst] = useState<IssueQuery>({ terms: [] });
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [savedFilters, setSavedFilters] = useState<
+    Array<{ id: string; name: string; query: string }>
+  >([]);
+  const [filterName, setFilterName] = useState("");
+
+  async function load(query: string, nextCursor: Cursor, append: boolean) {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await trpc.issues.list.query({
+        projectId: project.id,
+        query: query || undefined,
+        limit: 50,
+        cursor: nextCursor,
+      });
+
+      setItems((current) => (append ? [...current, ...result.items] : result.items));
+      setCursor(result.nextCursor);
+      setAppliedQuery(query);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load issues");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function updateQuery(value: string) {
+    setQueryText(value);
+
+    try {
+      setAst(parseQuery(value));
+      setParseError(null);
+    } catch (queryError) {
+      setAst({ terms: [] });
+      setParseError(queryError instanceof QueryParseError ? queryError.message : "Invalid filter");
+    }
+  }
+
+  function applyQuery() {
+    if (parseError) {
+      return;
+    }
+
+    void load(queryText, null, false);
+  }
+
+  function removeTerm(index: number) {
+    const next = { terms: ast.terms.filter((_, termIndex) => termIndex !== index) };
+    const text = serializeQuery(next);
+    setAst(next);
+    setQueryText(text);
+    setParseError(null);
+    void load(text, null, false);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void trpc.filters.list
+      .query({ projectId: project.id })
+      .then((rows) => {
+        if (!cancelled) {
+          setSavedFilters(rows);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id]);
+
+  async function saveCurrentFilter() {
+    if (!filterName.trim()) {
+      return;
+    }
+
+    try {
+      await trpc.filters.create.mutate({
+        projectId: project.id,
+        name: filterName,
+        query: queryText,
+      });
+      setFilterName("");
+      setSavedFilters(await trpc.filters.list.query({ projectId: project.id }));
+    } catch (filterError) {
+      setError(filterError instanceof Error ? filterError.message : "Could not save the filter");
+    }
+  }
+
+  async function removeSavedFilter(id: string) {
+    try {
+      await trpc.filters.delete.mutate({ id });
+      setSavedFilters(await trpc.filters.list.query({ projectId: project.id }));
+    } catch (filterError) {
+      setError(filterError instanceof Error ? filterError.message : "Could not remove the filter");
+    }
+  }
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
+
+      if (event.key === "c" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        setCreateOpen(true);
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function onIssueCreated(issueId: string, open: boolean) {
+    void load(appliedQuery, null, false);
+    if (open) {
+      setSelectedIssueId(issueId);
+    }
+  }
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <div className="row" style={{ gap: "var(--space-3)" }}>
+            <span className="badge badge--accent mono">{project.key}</span>
+            <h1 className="h1">{project.name}</h1>
+          </div>
+          <p className="sub">{project.description ?? ""}</p>
+        </div>
+        <div className="row">
+          <Link className="btn btn--sm" href={`/p/${project.key}/settings/workflow`}>
+            {t("workflowSettings")}
+          </Link>
+          <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
+            <Plus className="nav-icon" aria-hidden="true" />
+            {t("createIssue")}
+          </button>
+        </div>
+      </div>
+
+      <nav className="tabs" aria-label={project.name}>
+        <Link className="tab" href={`/p/${project.key}/list`} aria-current="page">
+          {t("list")}
+        </Link>
+        <Link className="tab" href={`/p/${project.key}/board`}>
+          {t("board")}
+        </Link>
+        <Link className="tab" href={`/p/${project.key}/backlog`}>
+          {t("backlog")}
+        </Link>
+        <Link className="tab" href={`/p/${project.key}/timeline`}>
+          {t("timeline")}
+        </Link>
+      </nav>
+
+      <div className="filter-bar">
+        <label className="filter-input" htmlFor="issue-filter">
+          <Search className="nav-icon" aria-hidden="true" />
+          <input
+            aria-invalid={Boolean(parseError)}
+            className="input"
+            id="issue-filter"
+            onChange={(event) => updateQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                applyQuery();
+              }
+            }}
+            placeholder={t("filterPlaceholder")}
+            value={queryText}
+          />
+        </label>
+        <button
+          className="btn btn--sm"
+          disabled={loading || Boolean(parseError)}
+          onClick={applyQuery}
+          type="button"
+        >
+          {t("apply")}
+        </button>
+        <button
+          className="btn btn--ghost btn--sm"
+          onClick={() => {
+            updateQuery("");
+            void load("", null, false);
+          }}
+          type="button"
+        >
+          {t("clear")}
+        </button>
+      </div>
+
+      {parseError ? (
+        <p className="notice notice--danger" role="alert">
+          {parseError}
+        </p>
+      ) : null}
+
+      {ast.terms.length > 0 && !parseError ? (
+        <div className="chips">
+          {ast.terms.map((term, index) => (
+            <button
+              className="chip"
+              key={`${term.kind}-${serializeQuery({ terms: [term] })}`}
+              onClick={() => removeTerm(index)}
+              type="button"
+            >
+              {serializeQuery({ terms: [term] })}
+              <X className="nav-icon" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="saved-filters">
+        <span className="label">{t("savedFilters")}</span>
+        {savedFilters.map((filter) => (
+          <span className="chip" key={filter.id}>
+            <button
+              className="chip-action"
+              onClick={() => {
+                updateQuery(filter.query);
+                void load(filter.query, null, false);
+              }}
+              type="button"
+            >
+              {filter.name}
+            </button>
+            <button
+              aria-label={t("remove")}
+              className="chip-action"
+              onClick={() => void removeSavedFilter(filter.id)}
+              type="button"
+            >
+              <X className="nav-icon" aria-hidden="true" />
+            </button>
+          </span>
+        ))}
+        <input
+          className="input"
+          onChange={(event) => setFilterName(event.target.value)}
+          placeholder={t("filterName")}
+          value={filterName}
+        />
+        <button
+          className="btn btn--sm"
+          disabled={!filterName.trim() || Boolean(parseError)}
+          onClick={() => void saveCurrentFilter()}
+          type="button"
+        >
+          {t("saveFilter")}
+        </button>
+      </div>
+
+      {error ? (
+        <p className="notice notice--danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {items.length === 0 ? (
+        <div className="empty">
+          <div className="empty-mark">
+            <ListTree className="nav-icon" aria-hidden="true" />
+          </div>
+          <strong>{appliedQuery ? t("noMatches") : t("noIssues")}</strong>
+          <p className="card-copy" style={{ maxWidth: 420, marginInline: "auto" }}>
+            {appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
+          </p>
+        </div>
+      ) : (
+        <div className="issue-table">
+          <div className="issue-table-head">
+            <span>{t("key")}</span>
+            <span>{t("type")}</span>
+            <span>{t("title")}</span>
+            <span>{t("status")}</span>
+            <span>{t("assignee")}</span>
+            <span>{t("priority")}</span>
+            <span>{t("due")}</span>
+            <span>{t("updated")}</span>
+          </div>
+
+          {items.map((issue) => (
+            <button
+              className="issue-table-row"
+              key={issue.id}
+              onClick={() => setSelectedIssueId(issue.id)}
+              type="button"
+            >
+              <span className="mono subtle">{issue.key}</span>
+              <span>
+                <span className="type-chip" title={t(typeKey(issue.type))}>
+                  <TypeIcon type={issue.type} />
+                  {t(typeKey(issue.type))}
+                </span>
+              </span>
+              <span className="issue-title-cell">
+                {issue.title}
+                {issue.labels.length > 0 ? (
+                  <span
+                    className="row"
+                    style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}
+                  >
+                    {issue.labels.slice(0, 3).map((label) => (
+                      <span
+                        className="badge"
+                        key={label.id}
+                        style={{ color: label.color ?? undefined }}
+                      >
+                        {label.name}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
+              </span>
+              <span>
+                <span className="badge badge--accent">
+                  <span className="dot" />
+                  {issue.status.name}
+                </span>
+              </span>
+              <span className={issue.assignee ? "" : "subtle"}>
+                {issue.assignee?.name ?? t("unassigned")}
+              </span>
+              <span>
+                <span className="badge">{t(priorityKey(issue.priority))}</span>
+              </span>
+              <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
+                {issue.dueDate ?? "—"}
+              </span>
+              <span className="subtle">{formatDate(issue.updatedAt)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {cursor ? (
+        <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
+          <button
+            className="btn"
+            disabled={loading}
+            onClick={() => void load(appliedQuery, cursor, true)}
+            type="button"
+          >
+            {t("loadMore")}
+          </button>
+        </div>
+      ) : null}
+
+      <NewIssueDialog
+        members={members}
+        onClose={() => setCreateOpen(false)}
+        onCreated={onIssueCreated}
+        open={createOpen}
+        projectId={project.id}
+        statuses={statuses}
+      />
+
+      {selectedIssueId ? (
+        <IssueDetailPanel
+          labels={labels}
+          members={members}
+          onChanged={() => void load(appliedQuery, null, false)}
+          onClose={() => setSelectedIssueId(null)}
+          issueId={selectedIssueId}
+          sprints={sprints}
+          statuses={statuses}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function TypeIcon({ type }: { type: IssueRow["type"] }) {
+  if (type === "bug") {
+    return <Bug className="nav-icon" aria-hidden="true" />;
+  }
+  if (type === "epic") {
+    return <Layers className="nav-icon" aria-hidden="true" />;
+  }
+  if (type === "subtask") {
+    return <ListTree className="nav-icon" aria-hidden="true" />;
+  }
+  return <CheckSquare className="nav-icon" aria-hidden="true" />;
+}
+
+function typeKey(type: IssueRow["type"]): string {
+  return `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+}
+
+function priorityKey(priority: IssueRow["priority"]): string {
+  return `priority${priority.charAt(0).toUpperCase()}${priority.slice(1)}`;
+}
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
+    new Date(value),
+  );
+}
+
+function isOverdue(value: string | null): boolean {
+  if (!value) {
+    return false;
+  }
+
+  return new Date(`${value}T23:59:59`).getTime() < Date.now();
+}

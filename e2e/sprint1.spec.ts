@@ -158,3 +158,46 @@ test("a signed-in user can create a project with the default workflow", async ({
   await expect(page.getByText(name)).toBeVisible();
   await expect(page.getByText(key, { exact: true })).toBeVisible();
 });
+
+test("an issue can be created, filtered, and edited in the detail panel", async ({
+  page,
+  request,
+}) => {
+  const login = await beginLogin(page, request, "issues");
+  await signInWithCode(page, login);
+
+  const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+  const key = `ISS${suffix}`;
+  const projectName = `Issue project ${suffix}`;
+
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByLabel("Name").fill(projectName);
+  await page.getByLabel("Key").fill(key);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page.getByText(projectName)).toBeVisible();
+
+  await page.getByText(projectName).click();
+  await expect(page).toHaveURL((url) => url.pathname === `/p/${key}/list`);
+
+  await page.getByRole("button", { name: "Create issue" }).click();
+  await page.getByLabel("Title").fill("E2E issue 請求書");
+  await page.getByLabel("Title").press("Enter");
+  await expect(page.getByText("E2E issue 請求書")).toBeVisible();
+
+  await page.getByPlaceholder(/status:/).fill("請求書");
+  await page.getByPlaceholder(/status:/).press("Enter");
+  await expect(page.getByText("E2E issue 請求書")).toBeVisible();
+
+  await page.getByText("E2E issue 請求書").click();
+  await page.getByLabel("Title").fill("E2E updated 請求書");
+  await page.getByLabel("Title").press("Tab");
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("E2E updated 請求書")).toBeVisible();
+
+  await page.getByRole("link", { name: "Workflow" }).click();
+  await expect(page.getByText("Transition matrix")).toBeVisible();
+  await expect(page.getByText("To Do", { exact: true }).first()).toBeVisible();
+});

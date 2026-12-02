@@ -49,23 +49,73 @@ export {
 } from "./authz";
 export { AppError, type AppErrorCode, isAppError } from "./errors";
 export { type IssueEventInput, writeIssueEvent } from "./events";
+export {
+  createSavedFilter,
+  deleteSavedFilter,
+  listSavedFilters,
+} from "./filters";
 export { newId } from "./ids";
+export {
+  addIssueLink,
+  type CreateIssueInput,
+  createIssue,
+  formatIssueKey,
+  getIssueDetail,
+  type IssueDetail,
+  type IssueKey,
+  type IssueLinkSummary,
+  type IssueListItem,
+  type ListIssuesInput,
+  listIssueEvents,
+  listIssueLinks,
+  listIssues,
+  listProjectLabels,
+  listProjectMembers,
+  listProjectSprints,
+  listProjectStatuses,
+  parseIssueKey,
+  removeIssueLink,
+  softDeleteIssue,
+  transitionIssueInProject,
+  type UpdateIssueInput,
+  updateIssue,
+  validateHierarchy,
+} from "./issues";
 export {
   type CreatedProject,
   type CreateProjectInput,
   createProject,
   defaultRoleForAccess,
+  getProjectByKey,
   listProjects,
   normalizeProjectKey,
   PROJECT_KEY_PATTERN,
   type ProjectAccess,
+  type ProjectContext,
   type ProjectKeyError,
   type ProjectSummary,
   projectInitialStatusName,
   projectKeyError,
   RESERVED_PROJECT_KEYS,
+  resolveProjectContext,
   suggestProjectKey,
 } from "./projects";
+export {
+  type IssueQuery,
+  parseQuery,
+  QUERY_FIELDS,
+  QUERY_OPERATORS,
+  type QueryField,
+  type QueryOperator,
+  QueryParseError,
+  type QueryParseErrorCode,
+  type QueryTerm,
+  serializeQuery,
+} from "./query/parser";
+export {
+  buildIssueFilter,
+  type IssueFilterContext,
+} from "./query/sql";
 export {
   consumeRateLimit,
   type RateLimitInput,
@@ -75,13 +125,19 @@ export { type Transaction, withTransaction } from "./transaction";
 export {
   assertValidWorkflowTemplate,
   chooseTransition,
+  createStatus,
+  deleteStatus,
   initialStatusName,
   isWorkflowTemplateId,
+  listWorkflow,
   resolvedAtForMove,
+  setInitialStatus,
+  setTransition,
   type TransitionChoice,
   type TransitionIssueInput,
   type TransitionIssueResult,
   transitionIssue,
+  updateStatus,
   WORKFLOW_TEMPLATE_LIST,
   WORKFLOW_TEMPLATES,
   type WorkflowStatusDefinition,

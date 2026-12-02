@@ -48,7 +48,7 @@ export default async function ProjectsPage() {
       {rows.length > 0 ? (
         <div className="list">
           {rows.map((project) => (
-            <div className="list-row" key={project.id}>
+            <Link className="list-row" href={`/p/${project.key}/list`} key={project.id}>
               <div className="row">
                 <span className="badge badge--accent mono">{project.key}</span>
                 <div>
@@ -57,7 +57,7 @@ export default async function ProjectsPage() {
                 </div>
               </div>
               <span className="subtle">{project.description ?? ""}</span>
-            </div>
+            </Link>
           ))}
         </div>
       ) : null}

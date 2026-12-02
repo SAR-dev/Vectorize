@@ -1,0 +1,1089 @@
+import {
+  type Database,
+  type IssuePriority,
+  type IssueType,
+  issueEvents,
+  issueLabels,
+  issueLinks,
+  issues,
+  labels,
+  memberships,
+  projects,
+  type StatusCategory,
+  sprints,
+  statuses,
+  users,
+} from "@app/db";
+import { and, desc, eq, inArray, isNull, or, type SQL, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { assertCan } from "./authz";
+import { AppError } from "./errors";
+import { writeIssueEvent } from "./events";
+import { newId } from "./ids";
+import { type ProjectContext, resolveProjectContext } from "./projects";
+import { parseQuery, QueryParseError } from "./query/parser";
+import { buildIssueFilter } from "./query/sql";
+import type { Transaction } from "./transaction";
+import { transitionIssue } from "./workflows";
+
+const hierarchyParents: Record<IssueType, IssueType[]> = {
+  epic: [],
+  story: ["epic"],
+  task: ["epic"],
+  bug: ["epic"],
+  subtask: ["story", "task", "bug"],
+};
+
+export type IssueKey = {
+  projectKey: string;
+  number: number;
+};
+
+export function formatIssueKey(projectKey: string, number: number): string {
+  return `${projectKey}-${number}`;
+}
+
+export function parseIssueKey(key: string): IssueKey | null {
+  const match = /^([A-Z0-9]+)-(\d+)$/i.exec(key.trim());
+  if (!match) {
+    return null;
+  }
+
+  const projectKey = (match[1] ?? "").toUpperCase();
+  const number = Number(match[2]);
+
+  if (!projectKey || !Number.isInteger(number) || number < 1) {
+    return null;
+  }
+
+  return { projectKey, number };
+}
+
+export function validateHierarchy(type: IssueType, parentType: IssueType | null): void {
+  if (type === "epic" && parentType) {
+    throw new AppError("BAD_REQUEST", "An epic cannot have a parent", {
+      reason: "HIERARCHY",
+    });
+  }
+
+  if (type === "subtask" && !parentType) {
+    throw new AppError("BAD_REQUEST", "A subtask needs a parent issue", {
+      reason: "HIERARCHY",
+    });
+  }
+
+  if (parentType && !hierarchyParents[type].includes(parentType)) {
+    throw new AppError("BAD_REQUEST", `A ${type} cannot be a child of a ${parentType}`, {
+      reason: "HIERARCHY",
+    });
+  }
+}
+
+type ReadExecutor = Pick<Database, "select">;
+
+async function requireProject(
+  executor: ReadExecutor,
+  input: { projectId: string; actorId: string; instanceAdmin: boolean },
+  action: "view" | "create_content" | "edit_content" | "delete_content",
+): Promise<ProjectContext> {
+  const context = await resolveProjectContext(executor, {
+    projectId: input.projectId,
+    userId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+
+  if (!context) {
+    throw new AppError("NOT_FOUND", "Project not found");
+  }
+
+  assertCan(context.access, action);
+  return context;
+}
+
+async function ensureStatus(tx: Transaction, projectId: string, statusId: string | undefined) {
+  const [status] = statusId
+    ? await tx
+        .select()
+        .from(statuses)
+        .where(and(eq(statuses.id, statusId), eq(statuses.projectId, projectId)))
+        .limit(1)
+    : await tx
+        .select()
+        .from(statuses)
+        .where(and(eq(statuses.projectId, projectId), eq(statuses.isInitial, true)))
+        .limit(1);
+
+  if (!status) {
+    throw new AppError("BAD_REQUEST", "Choose a status for this project", {
+      reason: "STATUS_REQUIRED",
+    });
+  }
+
+  return status;
+}
+
+async function ensureParent(
+  tx: Transaction,
+  projectId: string,
+  parentId: string | null | undefined,
+  childType: IssueType,
+) {
+  if (!parentId) {
+    validateHierarchy(childType, null);
+    return null;
+  }
+
+  const [parent] = await tx
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, parentId), eq(issues.projectId, projectId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!parent) {
+    throw new AppError("BAD_REQUEST", "Parent issue not found", { reason: "PARENT_NOT_FOUND" });
+  }
+
+  validateHierarchy(childType, parent.type);
+  return parent;
+}
+
+async function ensureLabels(
+  tx: Transaction,
+  projectId: string,
+  labelIds: string[] | undefined,
+): Promise<string[]> {
+  if (!labelIds || labelIds.length === 0) {
+    return [];
+  }
+
+  const unique = [...new Set(labelIds)];
+  const rows = await tx
+    .select({ id: labels.id })
+    .from(labels)
+    .where(and(eq(labels.projectId, projectId), inArray(labels.id, unique)));
+
+  if (rows.length !== unique.length) {
+    throw new AppError("BAD_REQUEST", "One or more labels are invalid", {
+      reason: "LABEL_INVALID",
+    });
+  }
+
+  return unique;
+}
+
+export type CreateIssueInput = {
+  projectId: string;
+  actorId: string;
+  instanceAdmin: boolean;
+  type: IssueType;
+  title: string;
+  body?: Record<string, unknown> | null;
+  bodyText?: string;
+  statusId?: string;
+  assigneeId?: string | null;
+  priority?: IssuePriority;
+  estimate?: string | number | null;
+  startDate?: string | null;
+  dueDate?: string | null;
+  parentId?: string | null;
+  sprintId?: string | null;
+  labelIds?: string[];
+};
+
+export async function createIssue(
+  tx: Transaction,
+  input: CreateIssueInput,
+): Promise<{ id: string; number: number; key: string }> {
+  const context = await requireProject(
+    tx,
+    {
+      projectId: input.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "create_content",
+  );
+
+  const title = input.title.trim();
+  if (!title) {
+    throw new AppError("BAD_REQUEST", "Issue title is required", { reason: "TITLE_REQUIRED" });
+  }
+  if (title.length > 255) {
+    throw new AppError("BAD_REQUEST", "Issue title is too long", { reason: "TITLE_TOO_LONG" });
+  }
+
+  const status = await ensureStatus(tx, input.projectId, input.statusId);
+  const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
+  const labelIds = await ensureLabels(tx, input.projectId, input.labelIds);
+
+  const [counter] = await tx
+    .update(projects)
+    .set({ issueCounter: sql`${projects.issueCounter} + 1` })
+    .where(eq(projects.id, input.projectId))
+    .returning({ issueCounter: projects.issueCounter });
+
+  if (!counter) {
+    throw new AppError("INTERNAL", "Could not allocate an issue number");
+  }
+
+  const id = newId();
+  const number = counter.issueCounter;
+
+  await tx.insert(issues).values({
+    id,
+    projectId: input.projectId,
+    number,
+    type: input.type,
+    title,
+    body: input.body ?? null,
+    bodyText: input.bodyText ?? "",
+    statusId: status.id,
+    assigneeId: input.assigneeId ?? null,
+    reporterId: input.actorId,
+    priority: input.priority ?? "medium",
+    estimate:
+      input.estimate === null || input.estimate === undefined ? null : String(input.estimate),
+    startDate: input.startDate ?? null,
+    dueDate: input.dueDate ?? null,
+    parentId: parent?.id ?? null,
+    sprintId: input.sprintId ?? null,
+    rank: id,
+  });
+
+  if (labelIds.length > 0) {
+    await tx.insert(issueLabels).values(labelIds.map((labelId) => ({ issueId: id, labelId })));
+  }
+
+  await writeIssueEvent(tx, {
+    issueId: id,
+    actorId: input.actorId,
+    type: "issue_created",
+    payload: {
+      key: formatIssueKey(context.project.key, number),
+      title,
+      status: status.name,
+      type: input.type,
+    },
+  });
+
+  return {
+    id,
+    number,
+    key: formatIssueKey(context.project.key, number),
+  };
+}
+
+export type UpdateIssueInput = {
+  issueId: string;
+  actorId: string;
+  instanceAdmin: boolean;
+  version: number;
+  title?: string;
+  body?: Record<string, unknown> | null;
+  bodyText?: string;
+  type?: IssueType;
+  assigneeId?: string | null;
+  priority?: IssuePriority;
+  estimate?: string | number | null;
+  startDate?: string | null;
+  dueDate?: string | null;
+  parentId?: string | null;
+  sprintId?: string | null;
+  labelIds?: string[];
+};
+
+async function assertNoParentCycle(
+  tx: Transaction,
+  issueId: string,
+  parentId: string | null,
+): Promise<void> {
+  let current = parentId;
+  const seen = new Set<string>();
+
+  while (current) {
+    if (current === issueId) {
+      throw new AppError("BAD_REQUEST", "An issue cannot be its own ancestor", {
+        reason: "HIERARCHY_CYCLE",
+      });
+    }
+
+    if (seen.has(current)) {
+      throw new AppError("BAD_REQUEST", "The parent chain has a cycle", {
+        reason: "HIERARCHY_CYCLE",
+      });
+    }
+
+    seen.add(current);
+
+    const [row] = await tx
+      .select({ parentId: issues.parentId })
+      .from(issues)
+      .where(eq(issues.id, current))
+      .limit(1);
+
+    current = row?.parentId ?? null;
+  }
+}
+
+export async function updateIssue(
+  tx: Transaction,
+  input: UpdateIssueInput,
+): Promise<{ version: number; updatedAt: Date }> {
+  const [issue] = await tx
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, input.issueId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  await requireProject(
+    tx,
+    {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "edit_content",
+  );
+
+  const finalType = input.type ?? issue.type;
+  const finalParentId = input.parentId === undefined ? issue.parentId : input.parentId;
+
+  if (input.type !== undefined || input.parentId !== undefined) {
+    const parent =
+      finalParentId === null
+        ? null
+        : await ensureParent(tx, issue.projectId, finalParentId, finalType);
+
+    if (finalParentId !== null) {
+      await assertNoParentCycle(tx, issue.id, finalParentId);
+      validateHierarchy(finalType, parent?.type ?? null);
+    } else {
+      validateHierarchy(finalType, null);
+    }
+  }
+
+  if (input.title !== undefined && !input.title.trim()) {
+    throw new AppError("BAD_REQUEST", "Issue title is required", { reason: "TITLE_REQUIRED" });
+  }
+
+  const labelIds =
+    input.labelIds === undefined
+      ? undefined
+      : await ensureLabels(tx, issue.projectId, input.labelIds);
+
+  const now = new Date();
+  const changed: string[] = [];
+  const updates: Record<string, unknown> = {
+    updatedAt: now,
+    version: sql`${issues.version} + 1`,
+  };
+
+  const assign = <K extends keyof UpdateIssueInput>(key: K, column: string, value: unknown) => {
+    if (value !== undefined) {
+      updates[column] = value;
+      changed.push(key);
+    }
+  };
+
+  assign("title", "title", input.title?.trim());
+  assign("body", "body", input.body);
+  assign("bodyText", "bodyText", input.bodyText);
+  assign("type", "type", input.type);
+  assign("assigneeId", "assigneeId", input.assigneeId);
+  assign("priority", "priority", input.priority);
+  assign(
+    "estimate",
+    "estimate",
+    input.estimate === undefined
+      ? undefined
+      : input.estimate === null
+        ? null
+        : String(input.estimate),
+  );
+  assign("startDate", "startDate", input.startDate);
+  assign("dueDate", "dueDate", input.dueDate);
+  assign("parentId", "parentId", input.parentId);
+  assign("sprintId", "sprintId", input.sprintId);
+
+  const [updated] = await tx
+    .update(issues)
+    .set(updates)
+    .where(and(eq(issues.id, issue.id), eq(issues.version, input.version)))
+    .returning({ version: issues.version, updatedAt: issues.updatedAt });
+
+  if (!updated) {
+    throw new AppError("CONFLICT", "Someone else changed this issue", {
+      reason: "VERSION_CONFLICT",
+    });
+  }
+
+  if (labelIds !== undefined) {
+    await tx.delete(issueLabels).where(eq(issueLabels.issueId, issue.id));
+
+    if (labelIds.length > 0) {
+      await tx
+        .insert(issueLabels)
+        .values(labelIds.map((labelId) => ({ issueId: issue.id, labelId })));
+    }
+
+    changed.push("labelIds");
+  }
+
+  if (changed.length > 0) {
+    await writeIssueEvent(tx, {
+      issueId: issue.id,
+      actorId: input.actorId,
+      type: "issue_updated",
+      payload: { fields: changed },
+    });
+  }
+
+  return updated;
+}
+
+export async function softDeleteIssue(
+  tx: Transaction,
+  input: { issueId: string; actorId: string; instanceAdmin: boolean },
+): Promise<void> {
+  const [issue] = await tx
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, input.issueId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  await requireProject(
+    tx,
+    {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "delete_content",
+  );
+
+  await tx
+    .update(issues)
+    .set({ deletedAt: new Date(), updatedAt: new Date(), version: sql`${issues.version} + 1` })
+    .where(eq(issues.id, issue.id));
+
+  await writeIssueEvent(tx, {
+    issueId: issue.id,
+    actorId: input.actorId,
+    type: "issue_deleted",
+    payload: { key: null },
+  });
+}
+
+export type IssueListItem = {
+  id: string;
+  key: string;
+  number: number;
+  type: IssueType;
+  title: string;
+  status: { id: string; name: string; category: StatusCategory; color: string | null };
+  assignee: { id: string; name: string; email: string } | null;
+  priority: IssuePriority;
+  estimate: string | null;
+  dueDate: string | null;
+  updatedAt: Date;
+  version: number;
+  labels: Array<{ id: string; name: string; color: string | null }>;
+};
+
+export type ListIssuesInput = {
+  projectId: string;
+  actorId: string;
+  instanceAdmin: boolean;
+  query?: string;
+  limit?: number;
+  cursor?: { updatedAt: Date; id: string } | null;
+};
+
+export async function listIssues(
+  db: Database,
+  input: ListIssuesInput,
+): Promise<{ items: IssueListItem[]; nextCursor: { updatedAt: Date; id: string } | null }> {
+  const context = await requireProject(
+    db,
+    {
+      projectId: input.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "view",
+  );
+
+  const limit = Math.min(Math.max(input.limit ?? 50, 1), 100);
+  let parsed: ReturnType<typeof parseQuery> = { terms: [] };
+
+  if (input.query) {
+    try {
+      parsed = parseQuery(input.query);
+    } catch (error) {
+      if (error instanceof QueryParseError) {
+        throw new AppError("BAD_REQUEST", error.message, {
+          reason: "QUERY_PARSE",
+          details: { position: error.position, length: error.length, code: error.code },
+        });
+      }
+
+      throw error;
+    }
+  }
+  const filter = buildIssueFilter(parsed, {
+    projectId: context.project.id,
+    projectKey: context.project.key,
+    actorId: input.actorId,
+  });
+
+  const conditions: SQL[] = [eq(issues.projectId, context.project.id), isNull(issues.deletedAt)];
+  if (filter) {
+    conditions.push(filter);
+  }
+  if (input.cursor) {
+    conditions.push(
+      sql`(${issues.updatedAt}, ${issues.id}) < (${input.cursor.updatedAt}, ${input.cursor.id})`,
+    );
+  }
+
+  const assignee = alias(users, "assignee");
+  const rows = await db
+    .select({
+      id: issues.id,
+      number: issues.number,
+      type: issues.type,
+      title: issues.title,
+      statusId: statuses.id,
+      statusName: statuses.name,
+      statusCategory: statuses.category,
+      statusColor: statuses.color,
+      assigneeId: assignee.id,
+      assigneeName: assignee.name,
+      assigneeEmail: assignee.email,
+      priority: issues.priority,
+      estimate: issues.estimate,
+      dueDate: issues.dueDate,
+      updatedAt: issues.updatedAt,
+      version: issues.version,
+    })
+    .from(issues)
+    .innerJoin(statuses, eq(issues.statusId, statuses.id))
+    .leftJoin(assignee, eq(issues.assigneeId, assignee.id))
+    .where(and(...conditions))
+    .orderBy(desc(issues.updatedAt), desc(issues.id))
+    .limit(limit + 1);
+
+  const page = rows.slice(0, limit);
+  const ids = page.map((row) => row.id);
+  const labelRows =
+    ids.length > 0
+      ? await db
+          .select({
+            issueId: issueLabels.issueId,
+            id: labels.id,
+            name: labels.name,
+            color: labels.color,
+          })
+          .from(issueLabels)
+          .innerJoin(labels, eq(issueLabels.labelId, labels.id))
+          .where(inArray(issueLabels.issueId, ids))
+      : [];
+
+  const labelsByIssue = new Map<
+    string,
+    Array<{ id: string; name: string; color: string | null }>
+  >();
+  for (const row of labelRows) {
+    const list = labelsByIssue.get(row.issueId) ?? [];
+    list.push({ id: row.id, name: row.name, color: row.color });
+    labelsByIssue.set(row.issueId, list);
+  }
+
+  const items = page.map((row) => ({
+    id: row.id,
+    key: formatIssueKey(context.project.key, row.number),
+    number: row.number,
+    type: row.type,
+    title: row.title,
+    status: {
+      id: row.statusId,
+      name: row.statusName,
+      category: row.statusCategory,
+      color: row.statusColor,
+    },
+    assignee: row.assigneeId
+      ? { id: row.assigneeId, name: row.assigneeName ?? "", email: row.assigneeEmail ?? "" }
+      : null,
+    priority: row.priority,
+    estimate: row.estimate,
+    dueDate: row.dueDate,
+    updatedAt: row.updatedAt,
+    version: row.version,
+    labels: labelsByIssue.get(row.id) ?? [],
+  }));
+
+  const last = page.at(-1);
+  return {
+    items,
+    nextCursor: rows.length > limit && last ? { updatedAt: last.updatedAt, id: last.id } : null,
+  };
+}
+
+export type IssueDetail = {
+  id: string;
+  key: string;
+  number: number;
+  project: { id: string; key: string; name: string };
+  type: IssueType;
+  title: string;
+  body: Record<string, unknown> | null;
+  bodyText: string;
+  status: { id: string; name: string; category: StatusCategory; color: string | null };
+  assignee: { id: string; name: string; email: string } | null;
+  reporter: { id: string; name: string; email: string } | null;
+  priority: IssuePriority;
+  estimate: string | null;
+  startDate: string | null;
+  dueDate: string | null;
+  parent: { id: string; key: string; title: string } | null;
+  sprintId: string | null;
+  resolvedAt: Date | null;
+  version: number;
+  createdAt: Date;
+  updatedAt: Date;
+  labels: Array<{ id: string; name: string; color: string | null }>;
+  links: IssueLinkSummary[];
+};
+
+export type IssueLinkSummary = {
+  id: string;
+  type: "blocks" | "relates" | "duplicates";
+  direction: "outgoing" | "incoming";
+  issue: { id: string; key: string; title: string; status: string };
+};
+
+export async function getIssueDetail(
+  db: Database,
+  input: {
+    issueId?: string;
+    issueKey?: string;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+): Promise<IssueDetail> {
+  let issueId = input.issueId;
+
+  if (!issueId && input.issueKey) {
+    const parsed = parseIssueKey(input.issueKey);
+    if (!parsed) {
+      throw new AppError("NOT_FOUND", "Issue not found");
+    }
+
+    const [project] = await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(eq(projects.key, parsed.projectKey))
+      .limit(1);
+
+    if (!project) {
+      throw new AppError("NOT_FOUND", "Issue not found");
+    }
+
+    const [row] = await db
+      .select({ id: issues.id })
+      .from(issues)
+      .where(
+        and(
+          eq(issues.projectId, project.id),
+          eq(issues.number, parsed.number),
+          isNull(issues.deletedAt),
+        ),
+      )
+      .limit(1);
+
+    issueId = row?.id;
+  }
+
+  if (!issueId) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  const [issue] = await db
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, issueId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  const context = await requireProject(
+    db,
+    {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "view",
+  );
+
+  const [status] = await db.select().from(statuses).where(eq(statuses.id, issue.statusId)).limit(1);
+
+  if (!status) {
+    throw new AppError("INTERNAL", "Issue points at a missing status");
+  }
+
+  const [assigneeRow] = issue.assigneeId
+    ? await db
+        .select({ id: users.id, name: users.name, email: users.email })
+        .from(users)
+        .where(eq(users.id, issue.assigneeId))
+        .limit(1)
+    : [];
+
+  const [reporterRow] = issue.reporterId
+    ? await db
+        .select({ id: users.id, name: users.name, email: users.email })
+        .from(users)
+        .where(eq(users.id, issue.reporterId))
+        .limit(1)
+    : [];
+
+  const labelRows = await db
+    .select({ id: labels.id, name: labels.name, color: labels.color })
+    .from(issueLabels)
+    .innerJoin(labels, eq(issueLabels.labelId, labels.id))
+    .where(eq(issueLabels.issueId, issue.id));
+
+  let parent: IssueDetail["parent"] = null;
+  if (issue.parentId) {
+    const [parentRow] = await db
+      .select({ id: issues.id, number: issues.number, title: issues.title })
+      .from(issues)
+      .where(eq(issues.id, issue.parentId))
+      .limit(1);
+
+    if (parentRow) {
+      parent = {
+        id: parentRow.id,
+        key: formatIssueKey(context.project.key, parentRow.number),
+        title: parentRow.title,
+      };
+    }
+  }
+
+  return {
+    id: issue.id,
+    key: formatIssueKey(context.project.key, issue.number),
+    number: issue.number,
+    project: { id: context.project.id, key: context.project.key, name: context.project.name },
+    type: issue.type,
+    title: issue.title,
+    body: issue.body,
+    bodyText: issue.bodyText,
+    status: {
+      id: status.id,
+      name: status.name,
+      category: status.category,
+      color: status.color,
+    },
+    assignee: assigneeRow ?? null,
+    reporter: reporterRow ?? null,
+    priority: issue.priority,
+    estimate: issue.estimate,
+    startDate: issue.startDate,
+    dueDate: issue.dueDate,
+    parent,
+    sprintId: issue.sprintId,
+    resolvedAt: issue.resolvedAt,
+    version: issue.version,
+    createdAt: issue.createdAt,
+    updatedAt: issue.updatedAt,
+    labels: labelRows,
+    links: await listIssueLinks(db, issue.id),
+  };
+}
+
+export async function listIssueLinks(db: Database, issueId: string): Promise<IssueLinkSummary[]> {
+  const rows = await db
+    .select()
+    .from(issueLinks)
+    .where(or(eq(issueLinks.sourceIssueId, issueId), eq(issueLinks.targetIssueId, issueId)));
+
+  const otherIds = rows.map((row) =>
+    row.sourceIssueId === issueId ? row.targetIssueId : row.sourceIssueId,
+  );
+
+  if (otherIds.length === 0) {
+    return [];
+  }
+
+  const otherIssues = await db
+    .select({
+      id: issues.id,
+      number: issues.number,
+      title: issues.title,
+      projectKey: projects.key,
+      statusName: statuses.name,
+    })
+    .from(issues)
+    .innerJoin(projects, eq(issues.projectId, projects.id))
+    .innerJoin(statuses, eq(issues.statusId, statuses.id))
+    .where(inArray(issues.id, otherIds));
+
+  const issueMap = new Map(otherIssues.map((row) => [row.id, row]));
+
+  return rows.flatMap((row) => {
+    const otherId = row.sourceIssueId === issueId ? row.targetIssueId : row.sourceIssueId;
+    const other = issueMap.get(otherId);
+    if (!other) {
+      return [];
+    }
+
+    return [
+      {
+        id: row.id,
+        type: row.type,
+        direction: row.sourceIssueId === issueId ? ("outgoing" as const) : ("incoming" as const),
+        issue: {
+          id: other.id,
+          key: formatIssueKey(other.projectKey, other.number),
+          title: other.title,
+          status: other.statusName,
+        },
+      },
+    ];
+  });
+}
+
+export async function addIssueLink(
+  tx: Transaction,
+  input: {
+    sourceIssueId: string;
+    targetIssueId: string;
+    type: "blocks" | "relates" | "duplicates";
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+): Promise<{ id: string }> {
+  if (input.sourceIssueId === input.targetIssueId) {
+    throw new AppError("BAD_REQUEST", "An issue cannot link to itself");
+  }
+
+  const [source] = await tx
+    .select()
+    .from(issues)
+    .where(and(eq(issues.id, input.sourceIssueId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!source) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  await requireProject(
+    tx,
+    {
+      projectId: source.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "edit_content",
+  );
+
+  const [target] = await tx
+    .select({ id: issues.id })
+    .from(issues)
+    .where(and(eq(issues.id, input.targetIssueId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!target) {
+    throw new AppError("BAD_REQUEST", "Linked issue not found");
+  }
+
+  const id = newId();
+
+  try {
+    await tx.insert(issueLinks).values({
+      id,
+      sourceIssueId: input.sourceIssueId,
+      targetIssueId: input.targetIssueId,
+      type: input.type,
+      createdBy: input.actorId,
+    });
+  } catch {
+    throw new AppError("CONFLICT", "That link already exists");
+  }
+
+  await writeIssueEvent(tx, {
+    issueId: input.sourceIssueId,
+    actorId: input.actorId,
+    type: "issue_link_added",
+    payload: { targetIssueId: input.targetIssueId, linkType: input.type },
+  });
+
+  return { id };
+}
+
+export async function removeIssueLink(
+  tx: Transaction,
+  input: { linkId: string; actorId: string; instanceAdmin: boolean },
+): Promise<void> {
+  const [link] = await tx.select().from(issueLinks).where(eq(issueLinks.id, input.linkId)).limit(1);
+
+  if (!link) {
+    throw new AppError("NOT_FOUND", "Link not found");
+  }
+
+  const [source] = await tx.select().from(issues).where(eq(issues.id, link.sourceIssueId)).limit(1);
+
+  if (!source) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  await requireProject(
+    tx,
+    {
+      projectId: source.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "edit_content",
+  );
+
+  await tx.delete(issueLinks).where(eq(issueLinks.id, input.linkId));
+
+  await writeIssueEvent(tx, {
+    issueId: link.sourceIssueId,
+    actorId: input.actorId,
+    type: "issue_link_removed",
+    payload: { targetIssueId: link.targetIssueId, linkType: link.type },
+  });
+}
+
+export async function listIssueEvents(
+  db: Database,
+  input: { issueId: string; actorId: string; instanceAdmin: boolean },
+) {
+  const [issue] = await db
+    .select({ projectId: issues.projectId })
+    .from(issues)
+    .where(eq(issues.id, input.issueId))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  await requireProject(
+    db,
+    {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "view",
+  );
+
+  const actor = alias(users, "actor");
+  return db
+    .select({
+      id: issueEvents.id,
+      type: issueEvents.type,
+      payload: issueEvents.payload,
+      createdAt: issueEvents.createdAt,
+      actorName: actor.name,
+      actorEmail: actor.email,
+    })
+    .from(issueEvents)
+    .leftJoin(actor, eq(issueEvents.actorId, actor.id))
+    .where(eq(issueEvents.issueId, input.issueId))
+    .orderBy(desc(issueEvents.createdAt))
+    .limit(100);
+}
+
+export async function listProjectStatuses(db: Database, projectId: string) {
+  return db
+    .select()
+    .from(statuses)
+    .where(eq(statuses.projectId, projectId))
+    .orderBy(statuses.position);
+}
+
+export async function listProjectLabels(db: Database, projectId: string) {
+  return db.select().from(labels).where(eq(labels.projectId, projectId)).orderBy(labels.name);
+}
+
+export async function listProjectMembers(db: Database, projectId: string) {
+  return db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: memberships.role,
+    })
+    .from(memberships)
+    .innerJoin(users, eq(memberships.userId, users.id))
+    .where(
+      and(
+        eq(memberships.resourceType, "project"),
+        eq(memberships.resourceId, projectId),
+        eq(users.status, "active"),
+      ),
+    )
+    .orderBy(users.name);
+}
+
+export async function listProjectSprints(db: Database, projectId: string) {
+  return db
+    .select()
+    .from(sprints)
+    .where(eq(sprints.projectId, projectId))
+    .orderBy(desc(sprints.startDate));
+}
+
+export async function transitionIssueInProject(
+  tx: Transaction,
+  input: {
+    issueId: string;
+    toStatusId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    hasComment?: boolean;
+  },
+) {
+  const [issue] = await tx
+    .select({ projectId: issues.projectId })
+    .from(issues)
+    .where(and(eq(issues.id, input.issueId), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (!issue) {
+    throw new AppError("NOT_FOUND", "Issue not found");
+  }
+
+  await requireProject(
+    tx,
+    {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "edit_content",
+  );
+
+  return transitionIssue(tx, {
+    issueId: input.issueId,
+    toStatusId: input.toStatusId,
+    actorId: input.actorId,
+    hasComment: input.hasComment,
+  });
+}

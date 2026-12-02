@@ -1,7 +1,18 @@
-import { issues, type StatusCategory, statuses, type TransitionRules, transitions } from "@app/db";
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import {
+  type Database,
+  issues,
+  memberships,
+  projects,
+  type StatusCategory,
+  statuses,
+  type TransitionRules,
+  transitions,
+} from "@app/db";
+import { and, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
+import { assertCan } from "./authz";
 import { AppError } from "./errors";
 import { writeIssueEvent } from "./events";
+import { newId } from "./ids";
 import type { Transaction } from "./transaction";
 
 export type WorkflowTemplateId = "simple" | "dev" | "bug_triage";
@@ -356,4 +367,380 @@ export async function transitionIssue(
     resolvedAt: updated.resolvedAt,
     version: updated.version,
   };
+}
+
+type WorkflowExecutor = Pick<Transaction, "select" | "update" | "insert" | "delete">;
+
+async function requireWorkflowAccess(
+  tx: WorkflowExecutor,
+  input: { projectId: string; actorId: string; instanceAdmin: boolean },
+) {
+  const [project] = await tx
+    .select()
+    .from(projects)
+    .where(eq(projects.id, input.projectId))
+    .limit(1);
+
+  if (!project) {
+    throw new AppError("NOT_FOUND", "Project not found");
+  }
+
+  const [membership] = await tx
+    .select({ role: memberships.role })
+    .from(memberships)
+    .where(
+      and(
+        eq(memberships.userId, input.actorId),
+        eq(memberships.resourceType, "project"),
+        eq(memberships.resourceId, project.id),
+      ),
+    )
+    .limit(1);
+
+  assertCan(
+    {
+      kind: "project",
+      exists: true,
+      archived: project.archivedAt !== null,
+      defaultRole: project.defaultRole,
+      membershipRole: membership?.role ?? null,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "manage_workflow",
+  );
+
+  return project;
+}
+
+export async function listWorkflow(db: Database, projectId: string) {
+  const statusRows = await db
+    .select()
+    .from(statuses)
+    .where(eq(statuses.projectId, projectId))
+    .orderBy(statuses.position);
+  const transitionRows = await db
+    .select()
+    .from(transitions)
+    .where(eq(transitions.projectId, projectId));
+
+  return { statuses: statusRows, transitions: transitionRows };
+}
+
+export async function createStatus(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    name: string;
+    category: StatusCategory;
+    color?: string | null;
+  },
+) {
+  await requireWorkflowAccess(tx, input);
+  const name = input.name.trim();
+
+  if (!name) {
+    throw new AppError("BAD_REQUEST", "Status name is required", {
+      reason: "STATUS_NAME_REQUIRED",
+    });
+  }
+
+  const [duplicate] = await tx
+    .select({ id: statuses.id })
+    .from(statuses)
+    .where(and(eq(statuses.projectId, input.projectId), eq(statuses.name, name)))
+    .limit(1);
+
+  if (duplicate) {
+    throw new AppError("CONFLICT", "That status already exists", { reason: "STATUS_NAME_TAKEN" });
+  }
+
+  const [last] = await tx
+    .select({ position: statuses.position })
+    .from(statuses)
+    .where(eq(statuses.projectId, input.projectId))
+    .orderBy(desc(statuses.position))
+    .limit(1);
+
+  const [created] = await tx
+    .insert(statuses)
+    .values({
+      id: newId(),
+      projectId: input.projectId,
+      name,
+      category: input.category,
+      color: input.color ?? null,
+      position: (last?.position ?? -1) + 1,
+      isInitial: false,
+    })
+    .returning();
+
+  if (!created) {
+    throw new AppError("INTERNAL", "Could not create the status");
+  }
+
+  return created;
+}
+
+export async function updateStatus(
+  tx: Transaction,
+  input: {
+    statusId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    name?: string;
+    category?: StatusCategory;
+    color?: string | null;
+  },
+) {
+  const [status] = await tx.select().from(statuses).where(eq(statuses.id, input.statusId)).limit(1);
+
+  if (!status) {
+    throw new AppError("NOT_FOUND", "Status not found");
+  }
+
+  await requireWorkflowAccess(tx, {
+    projectId: status.projectId,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+
+  if (input.category && input.category !== status.category) {
+    const sameCategory = await tx
+      .select({ id: statuses.id })
+      .from(statuses)
+      .where(
+        and(
+          eq(statuses.projectId, status.projectId),
+          eq(statuses.category, status.category),
+          ne(statuses.id, status.id),
+        ),
+      )
+      .limit(1);
+
+    if (sameCategory.length === 0) {
+      throw new AppError("BAD_REQUEST", "Keep at least one status in each category", {
+        reason: "CATEGORY_REQUIRED",
+      });
+    }
+  }
+
+  if (input.name !== undefined) {
+    const name = input.name.trim();
+    if (!name) {
+      throw new AppError("BAD_REQUEST", "Status name is required", {
+        reason: "STATUS_NAME_REQUIRED",
+      });
+    }
+
+    const [duplicate] = await tx
+      .select({ id: statuses.id })
+      .from(statuses)
+      .where(
+        and(
+          eq(statuses.projectId, status.projectId),
+          eq(statuses.name, name),
+          ne(statuses.id, status.id),
+        ),
+      )
+      .limit(1);
+
+    if (duplicate) {
+      throw new AppError("CONFLICT", "That status already exists", {
+        reason: "STATUS_NAME_TAKEN",
+      });
+    }
+  }
+
+  const [updated] = await tx
+    .update(statuses)
+    .set({
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.category !== undefined ? { category: input.category } : {}),
+      ...(input.color !== undefined ? { color: input.color } : {}),
+    })
+    .where(eq(statuses.id, status.id))
+    .returning();
+
+  return updated;
+}
+
+export async function deleteStatus(
+  tx: Transaction,
+  input: {
+    statusId: string;
+    replacementStatusId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+) {
+  const [status] = await tx.select().from(statuses).where(eq(statuses.id, input.statusId)).limit(1);
+
+  if (!status) {
+    throw new AppError("NOT_FOUND", "Status not found");
+  }
+
+  if (input.statusId === input.replacementStatusId) {
+    throw new AppError("BAD_REQUEST", "Choose a different replacement status");
+  }
+
+  await requireWorkflowAccess(tx, {
+    projectId: status.projectId,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+
+  const [replacement] = await tx
+    .select()
+    .from(statuses)
+    .where(
+      and(eq(statuses.id, input.replacementStatusId), eq(statuses.projectId, status.projectId)),
+    )
+    .limit(1);
+
+  if (!replacement) {
+    throw new AppError("BAD_REQUEST", "Replacement status not found");
+  }
+
+  const [sameCategory] = await tx
+    .select({ id: statuses.id })
+    .from(statuses)
+    .where(
+      and(
+        eq(statuses.projectId, status.projectId),
+        eq(statuses.category, status.category),
+        ne(statuses.id, status.id),
+      ),
+    )
+    .limit(1);
+
+  if (!sameCategory) {
+    throw new AppError("BAD_REQUEST", "Keep at least one status in each category", {
+      reason: "CATEGORY_REQUIRED",
+    });
+  }
+
+  const now = new Date();
+  const movedIssues = await tx
+    .update(issues)
+    .set({
+      statusId: replacement.id,
+      resolvedAt:
+        replacement.category === "done"
+          ? sql`coalesce(${issues.resolvedAt}, ${now.toISOString()}::timestamptz)`
+          : null,
+      updatedAt: now,
+      version: sql`${issues.version} + 1`,
+    })
+    .where(eq(issues.statusId, status.id))
+    .returning({ id: issues.id });
+
+  for (const moved of movedIssues) {
+    await writeIssueEvent(tx, {
+      issueId: moved.id,
+      actorId: input.actorId,
+      type: "status_changed",
+      payload: {
+        fromStatusId: status.id,
+        fromStatusName: status.name,
+        toStatusId: replacement.id,
+        toStatusName: replacement.name,
+        reason: "status_deleted",
+      },
+    });
+  }
+
+  await tx
+    .delete(transitions)
+    .where(
+      and(
+        eq(transitions.projectId, status.projectId),
+        or(eq(transitions.fromStatusId, status.id), eq(transitions.toStatusId, status.id)),
+      ),
+    );
+
+  await tx.delete(statuses).where(eq(statuses.id, status.id));
+
+  if (status.isInitial) {
+    await tx.update(statuses).set({ isInitial: true }).where(eq(statuses.id, replacement.id));
+  }
+
+  return { replacementStatusId: replacement.id };
+}
+
+export async function setInitialStatus(
+  tx: Transaction,
+  input: { statusId: string; actorId: string; instanceAdmin: boolean },
+) {
+  const [status] = await tx.select().from(statuses).where(eq(statuses.id, input.statusId)).limit(1);
+
+  if (!status) {
+    throw new AppError("NOT_FOUND", "Status not found");
+  }
+
+  await requireWorkflowAccess(tx, {
+    projectId: status.projectId,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+
+  await tx
+    .update(statuses)
+    .set({ isInitial: false })
+    .where(eq(statuses.projectId, status.projectId));
+  await tx.update(statuses).set({ isInitial: true }).where(eq(statuses.id, status.id));
+
+  return { statusId: status.id };
+}
+
+export async function setTransition(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    fromStatusId: string | null;
+    toStatusId: string;
+    enabled: boolean;
+    rules?: TransitionRules;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+) {
+  await requireWorkflowAccess(tx, input);
+
+  if (input.fromStatusId === input.toStatusId) {
+    throw new AppError("BAD_REQUEST", "A status cannot transition to itself");
+  }
+
+  if (!input.enabled) {
+    await tx
+      .delete(transitions)
+      .where(
+        and(
+          eq(transitions.projectId, input.projectId),
+          eq(transitions.toStatusId, input.toStatusId),
+          input.fromStatusId === null
+            ? isNull(transitions.fromStatusId)
+            : eq(transitions.fromStatusId, input.fromStatusId),
+        ),
+      );
+    return { enabled: false };
+  }
+
+  await tx
+    .insert(transitions)
+    .values({
+      id: newId(),
+      projectId: input.projectId,
+      name: null,
+      fromStatusId: input.fromStatusId,
+      toStatusId: input.toStatusId,
+      rules: input.rules ?? {},
+    })
+    .onConflictDoUpdate({
+      target: [transitions.projectId, transitions.fromStatusId, transitions.toStatusId],
+      set: { rules: input.rules ?? {} },
+    });
+
+  return { enabled: true };
 }
