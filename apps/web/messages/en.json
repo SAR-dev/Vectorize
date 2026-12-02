@@ -240,7 +240,11 @@
     "signInToViewNotifications": "Sign in to view notifications.",
     "markAllRead": "Mark all read",
     "noNotifications": "No notifications.",
-    "notificationUnread": "{count} unread"
+    "notificationUnread": "{count} unread",
+    "attachments": "Attachments",
+    "upload": "Upload file",
+    "noAttachments": "No attachments yet.",
+    "uploading": "Uploading…"
   },
   "workflow": {
     "title": "Workflow",

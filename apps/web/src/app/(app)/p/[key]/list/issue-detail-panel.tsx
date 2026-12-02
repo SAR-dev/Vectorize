@@ -20,6 +20,14 @@ type IssueType = IssueDetail["type"];
 type IssuePriority = IssueDetail["priority"];
 type LinkType = "blocks" | "relates" | "duplicates";
 
+type AttachmentRow = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  createdAt: Date;
+};
+
 type CommentRow = {
   id: string;
   parentCommentId: string | null;
@@ -73,6 +81,7 @@ export function IssueDetailPanel({
   const [detail, setDetail] = useState<IssueDetail | null>(null);
   const [events, setEvents] = useState<IssueEvent[]>([]);
   const [comments, setComments] = useState<CommentRow[]>([]);
+  const [attachments, setAttachments] = useState<AttachmentRow[]>([]);
   const [watchState, setWatchState] = useState(false);
   const [tab, setTab] = useState<"comments" | "activity" | "all">("comments");
   const [commentText, setCommentText] = useState("");
@@ -112,12 +121,14 @@ export function IssueDetailPanel({
       setError(null);
 
       try {
-        const [nextDetail, nextEvents, nextComments, nextWatch] = await Promise.all([
-          trpc.issues.get.query({ issueId }),
-          trpc.issues.events.query({ issueId }),
-          trpc.comments.list.query({ issueId }),
-          trpc.comments.watchState.query({ issueId }),
-        ]);
+        const [nextDetail, nextEvents, nextComments, nextWatch, nextAttachments] =
+          await Promise.all([
+            trpc.issues.get.query({ issueId }),
+            trpc.issues.events.query({ issueId }),
+            trpc.comments.list.query({ issueId }),
+            trpc.comments.watchState.query({ issueId }),
+            trpc.attachments.list.query({ issueId }),
+          ]);
 
         if (cancelled) {
           return;
@@ -127,6 +138,12 @@ export function IssueDetailPanel({
         setEvents(nextEvents);
         setComments(nextComments);
         setWatchState(nextWatch);
+        setAttachments(
+          nextAttachments.map((attachment) => ({
+            ...attachment,
+            createdAt: new Date(attachment.createdAt),
+          })),
+        );
 
         const draft = preservedDraft.current;
         preservedDraft.current = null;
@@ -159,6 +176,30 @@ export function IssueDetailPanel({
   useEffect(() => {
     setLabelOptions(labels);
   }, [labels]);
+
+  async function uploadFile(file: File) {
+    setSaving(true);
+    setError(null);
+
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("issueId", issueId);
+      const response = await fetch("/api/files/upload", { method: "POST", body: form });
+
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? "Could not upload the file");
+      }
+
+      setNotice(t("saved"));
+      setReloadKey((key) => key + 1);
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Could not upload the file");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function addComment(doc?: JSONContent, text?: string) {
     const bodyText = (text ?? commentText).trim();
@@ -764,6 +805,42 @@ export function IssueDetailPanel({
             </section>
 
             <section style={{ marginTop: "var(--space-6)" }}>
+              <h3 className="card-title">{t("attachments")}</h3>
+              <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+                {attachments.map((attachment) => (
+                  <div className="list-row" key={attachment.id}>
+                    <a
+                      className="row"
+                      href={`/api/files/${attachment.id}`}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      <Link2 className="nav-icon" aria-hidden="true" />
+                      <span>{attachment.filename}</span>
+                      <span className="subtle">{formatBytes(attachment.size)}</span>
+                    </a>
+                  </div>
+                ))}
+                {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
+              </div>
+              <label className="btn btn--sm" style={{ marginTop: "var(--space-3)" }}>
+                <input
+                  className="visually-hidden"
+                  disabled={saving}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      void uploadFile(file);
+                    }
+                    event.target.value = "";
+                  }}
+                  type="file"
+                />
+                {saving ? t("uploading") : t("upload")}
+              </label>
+            </section>
+
+            <section style={{ marginTop: "var(--space-6)" }}>
               <div className="row" style={{ marginBottom: "var(--space-3)" }}>
                 {(["comments", "activity", "all"] as const).map((value) => (
                   <button
@@ -924,6 +1001,18 @@ export function IssueDetailPanel({
 
 function typeKey(type: IssueType): string {
   return `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+}
+
+function formatBytes(value: number): string {
+  if (value < 1024) {
+    return `${value} B`;
+  }
+
+  if (value < 1024 * 1024) {
+    return `${(value / 1024).toFixed(1)} KB`;
+  }
+
+  return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }
 
 function formatDateTime(value: string): string {

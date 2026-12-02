@@ -1,4 +1,5 @@
 import { publicProcedure, router } from "../trpc";
+import { attachmentsRouter } from "./attachments";
 import { authRouter } from "./auth";
 import { commentsRouter } from "./comments";
 import { filtersRouter } from "./filters";
@@ -9,6 +10,7 @@ import { sprintsRouter } from "./sprints";
 import { workflowsRouter } from "./workflows";
 
 export const appRouter = router({
+  attachments: attachmentsRouter,
   auth: authRouter,
   comments: commentsRouter,
   filters: filtersRouter,

@@ -1,4 +1,10 @@
 export {
+  createAttachment,
+  getAttachment,
+  listAttachments,
+  softDeleteAttachment,
+} from "./attachments";
+export {
   type AuthSettings,
   emailDomain,
   invalidLoginError,

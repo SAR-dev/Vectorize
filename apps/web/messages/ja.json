@@ -240,7 +240,11 @@
     "signInToViewNotifications": "通知を見るにはサインインしてください。",
     "markAllRead": "すべて既読にする",
     "noNotifications": "通知はありません。",
-    "notificationUnread": "未読 {count} 件"
+    "notificationUnread": "未読 {count} 件",
+    "attachments": "添付ファイル",
+    "upload": "ファイルをアップロード",
+    "noAttachments": "添付ファイルはまだありません。",
+    "uploading": "アップロード中…"
   },
   "workflow": {
     "title": "ワークフロー",
