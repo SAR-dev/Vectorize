@@ -33,6 +33,7 @@ export const commentsRouter = router({
       z.object({
         issueId: z.string().uuid(),
         bodyText: z.string().trim().min(1).max(10_000),
+        body: z.record(z.string(), z.unknown()).nullable().optional(),
         parentCommentId: z.string().uuid().nullable().optional(),
       }),
     )
@@ -51,6 +52,7 @@ export const commentsRouter = router({
       z.object({
         commentId: z.string().uuid(),
         bodyText: z.string().trim().min(1).max(10_000),
+        body: z.record(z.string(), z.unknown()).nullable().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {

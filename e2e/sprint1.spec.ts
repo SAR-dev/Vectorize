@@ -194,7 +194,7 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByLabel("Title").press("Tab");
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 
-  await page.getByPlaceholder(/Write a comment/).fill("E2E comment 請求書");
+  await page.getByLabel(/Write a comment/).fill("E2E comment 請求書");
   await page.getByRole("button", { name: "Add comment" }).click();
   await expect(page.getByText("E2E comment 請求書")).toBeVisible();
 

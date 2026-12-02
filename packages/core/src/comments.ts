@@ -1,4 +1,5 @@
 import { comments, type Database, issues, users } from "@app/db";
+import { docFromText, toPlainText, validateDoc } from "@app/editor";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { assertCan, can } from "./authz";
 import { AppError } from "./errors";
@@ -37,18 +38,6 @@ async function requireCommentAccess(
 
   assertCan(project.access, action);
   return { issue, project };
-}
-
-function docFromText(text: string): Record<string, unknown> {
-  return {
-    type: "doc",
-    content: [
-      {
-        type: "paragraph",
-        content: [{ type: "text", text }],
-      },
-    ],
-  };
 }
 
 export async function listComments(
@@ -92,11 +81,17 @@ export async function createComment(
     actorId: string;
     instanceAdmin: boolean;
     bodyText: string;
+    body?: Record<string, unknown> | null;
     parentCommentId?: string | null;
   },
 ) {
   const { issue } = await requireCommentAccess(tx, input, "comment");
-  const bodyText = input.bodyText.trim();
+
+  if (input.body) {
+    validateDoc(input.body);
+  }
+
+  const bodyText = (input.body ? toPlainText(input.body) : input.bodyText).trim();
 
   if (!bodyText) {
     throw new AppError("BAD_REQUEST", "Comment cannot be empty", { reason: "COMMENT_EMPTY" });
@@ -134,7 +129,7 @@ export async function createComment(
       issueId: issue.id,
       parentCommentId: input.parentCommentId ?? null,
       authorId: input.actorId,
-      body: docFromText(bodyText),
+      body: input.body ?? docFromText(bodyText),
       bodyText,
     })
     .returning();
@@ -173,6 +168,7 @@ export async function updateComment(
     actorId: string;
     instanceAdmin: boolean;
     bodyText: string;
+    body?: Record<string, unknown> | null;
   },
 ) {
   const [comment] = await tx
@@ -199,14 +195,22 @@ export async function updateComment(
     "comment",
   );
 
-  const bodyText = input.bodyText.trim();
+  if (input.body) {
+    validateDoc(input.body);
+  }
+
+  const bodyText = (input.body ? toPlainText(input.body) : input.bodyText).trim();
   if (!bodyText) {
     throw new AppError("BAD_REQUEST", "Comment cannot be empty");
   }
 
   const [updated] = await tx
     .update(comments)
-    .set({ body: docFromText(bodyText), bodyText, updatedAt: new Date() })
+    .set({
+      body: input.body ?? docFromText(bodyText),
+      bodyText,
+      updatedAt: new Date(),
+    })
     .where(eq(comments.id, comment.id))
     .returning();
 

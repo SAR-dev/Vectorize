@@ -9,6 +9,10 @@ open, so this is not a complete Sprint 4.
   `notifications` (issue scope first; page columns are present and will get FKs with Sprint 5 pages).
 - Comments service: list/create/edit/soft-delete, one-level reply validation, author/admin delete,
   unlimited author edit, IME-safe Cmd/Ctrl+Enter composer.
+- `packages/editor`: shared Tiptap schema, `validateDoc`, `toPlainText`, Markdown conversion for
+  headings/lists/code/quotes, document builder, and mention/issue/page reference extraction.
+- Tiptap comment composer with bold/italic/highlight/list/quote/code controls and server-side schema
+  validation.
 - Auto-watch issue creators, assignees, and commenters; manual watch/unwatch in the detail panel.
 - Notification rows written in the same transaction as comments, assignment, priority/due changes,
   and status transitions; actors never notify themselves.
@@ -21,8 +25,10 @@ open, so this is not a complete Sprint 4.
 
 ## Still open
 
-- Tiptap `packages/editor` schema, `validateDoc`, `toPlainText`, references, paste cleanup, slash and
-  bubble menus, mention/issue/page triggers, and the IME Playwright suite.
+- Tiptap slash/bubble menus, paste cleanup, mention/issue/page triggers, table/image/toggle/callout
+  nodes, ADF/storage converters, and the simulated-IME Playwright suite.
+- The comment composer uses the shared schema, but the issue description still uses the textarea
+  until the autosave/editor slice lands.
 - File upload/download, MIME sniffing, storage keys, range requests, Japanese filenames, and the
   `attachments` UI.
 - Email coalescing (60 s), EN/JA templates, digest, preferences, and unsubscribe.

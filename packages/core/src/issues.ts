@@ -14,6 +14,7 @@ import {
   statuses,
   users,
 } from "@app/db";
+import { toPlainText, validateDoc } from "@app/editor";
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { assertCan } from "./authz";
@@ -221,6 +222,10 @@ export async function createIssue(
     throw new AppError("BAD_REQUEST", "Issue title is too long", { reason: "TITLE_TOO_LONG" });
   }
 
+  if (input.body) {
+    validateDoc(input.body);
+  }
+
   const status = await ensureStatus(tx, input.projectId, input.statusId);
   const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
   const labelIds = await ensureLabels(tx, input.projectId, input.labelIds);
@@ -246,7 +251,7 @@ export async function createIssue(
     type: input.type,
     title,
     body: input.body ?? null,
-    bodyText: input.bodyText ?? "",
+    bodyText: input.bodyText ?? (input.body ? toPlainText(input.body) : ""),
     statusId: status.id,
     assigneeId: input.assigneeId ?? null,
     reporterId: input.actorId,
@@ -387,6 +392,10 @@ export async function updateIssue(
     }
   }
 
+  if (input.body) {
+    validateDoc(input.body);
+  }
+
   if (input.title !== undefined && !input.title.trim()) {
     throw new AppError("BAD_REQUEST", "Issue title is required", { reason: "TITLE_REQUIRED" });
   }
@@ -412,7 +421,11 @@ export async function updateIssue(
 
   assign("title", "title", input.title?.trim());
   assign("body", "body", input.body);
-  assign("bodyText", "bodyText", input.bodyText);
+  assign(
+    "bodyText",
+    "bodyText",
+    input.bodyText ?? (input.body ? toPlainText(input.body) : undefined),
+  );
   assign("type", "type", input.type);
   assign("assigneeId", "assigneeId", input.assigneeId);
   assign("priority", "priority", input.priority);

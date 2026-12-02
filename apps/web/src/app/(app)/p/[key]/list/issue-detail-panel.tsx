@@ -1,9 +1,11 @@
 "use client";
 
+import type { JSONContent } from "@app/editor";
 import { TRPCClientError } from "@trpc/client";
 import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { RichEditor } from "@/components/rich-editor";
 import type {
   IssueDetail,
   IssueEvent,
@@ -74,6 +76,8 @@ export function IssueDetailPanel({
   const [watchState, setWatchState] = useState(false);
   const [tab, setTab] = useState<"comments" | "activity" | "all">("comments");
   const [commentText, setCommentText] = useState("");
+  const [commentBody, setCommentBody] = useState<JSONContent | null>(null);
+  const [composerKey, setComposerKey] = useState(0);
   const [editingComment, setEditingComment] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
   const [title, setTitle] = useState("");
@@ -156,8 +160,10 @@ export function IssueDetailPanel({
     setLabelOptions(labels);
   }, [labels]);
 
-  async function addComment() {
-    if (!commentText.trim() || saving) {
+  async function addComment(doc?: JSONContent, text?: string) {
+    const bodyText = (text ?? commentText).trim();
+
+    if (!bodyText || saving) {
       return;
     }
 
@@ -165,8 +171,14 @@ export function IssueDetailPanel({
     setError(null);
 
     try {
-      await trpc.comments.create.mutate({ issueId, bodyText: commentText });
+      await trpc.comments.create.mutate({
+        issueId,
+        bodyText,
+        body: doc ?? commentBody,
+      });
       setCommentText("");
+      setCommentBody(null);
+      setComposerKey((key) => key + 1);
       setNotice(t("commentSaved"));
       setReloadKey((key) => key + 1);
     } catch (commentError) {
@@ -768,23 +780,18 @@ export function IssueDetailPanel({
 
               {tab !== "activity" ? (
                 <>
-                  <textarea
-                    className="input textarea"
-                    disabled={saving}
-                    onChange={(event) => setCommentText(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (
-                        !event.nativeEvent.isComposing &&
-                        (event.metaKey || event.ctrlKey) &&
-                        event.key === "Enter"
-                      ) {
-                        event.preventDefault();
-                        void addComment();
-                      }
+                  <RichEditor
+                    key={composerKey}
+                    onChange={(doc, text) => {
+                      setCommentBody(doc);
+                      setCommentText(text);
+                    }}
+                    onSubmit={(doc, text) => {
+                      setCommentBody(doc);
+                      setCommentText(text);
+                      void addComment(doc, text);
                     }}
                     placeholder={t("commentPlaceholder")}
-                    rows={3}
-                    value={commentText}
                   />
                   <div
                     className="row"
