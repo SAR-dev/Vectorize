@@ -15,7 +15,8 @@
       "!**/migrations",
       "!**/next-env.d.ts",
       "!packages/ui/src/tokens.css",
-      "!docs"
+      "!docs",
+      "!**/.opencode"
     ]
   },
   "formatter": {

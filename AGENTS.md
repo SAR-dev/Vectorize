@@ -85,3 +85,32 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - Page layouts: `docs/plan/08a-ui-layouts.md`
 - Sprint tasks: `docs/plan/09-roadmap.md`
 - Security and AI workflow: `docs/plan/10-ways-of-working.md`, `docs/plan/15-ai-tooling.md`
+
+## Codebase graph (graphify)
+
+Graphify is installed and the code-only graph exists at `graphify-out/`. The committed architecture
+summary is [`GRAPH_REPORT.md`](GRAPH_REPORT.md); generated graph data stays ignored until the
+Sprint 2 decision in Part XI §15.2.
+
+Use the graph before broad exploration:
+
+- `graphify query "where is project visibility decided?"` for a focused subgraph.
+- `graphify path "authRouter" "createProject()"` for relationships.
+- `graphify explain "AuthSettings"` for a concept.
+- `graphify section "6.4 Issues"` to print a plan section without opening the file.
+- Put the same "query graphify first" instruction in every code-exploring subagent prompt.
+
+Read `GRAPH_REPORT.md` for broad architecture context. Read raw source only for lines the graph or
+an earlier read already located. If `graphify` is not on `PATH`, use `~/.local/bin/graphify` or run
+`uv tool update-shell`.
+
+Keep it current:
+
+- After code changes: `graphify update .` (AST-only, no API cost).
+- At sprint end: `graphify update .`, then
+  `graphify cluster-only . --no-label --no-viz` and copy `graphify-out/GRAPH_REPORT.md` into the
+  committed `GRAPH_REPORT.md`. The graph is code-only until an LLM backend key is configured, so it
+  does not model the plan prose semantically.
+- Do not commit `graphify-out/` or `.claude/settings.json` (machine-specific hook paths). Run
+  `graphify opencode install` and `graphify claude install` once per developer machine.
+- Dirty files under `graphify-out/` are expected. A stale graph is the only reason to skip it.

@@ -25,21 +25,26 @@
 
 **Setup (task T0-03)**
 ```bash
-uv tool install graphifyy      # PyPI name is graphifyy; the command is graphify (Python 3.10+)
-graphify install               # registers the /graphify skill with your assistant
-graphify claude install        # CLAUDE.md note + hook: read the graph report before grepping
-# then, inside Claude Code, at the repo root:
-/graphify .
-/graphify . --update           # re-extract only changed files (run per sprint, or use --watch)
+uv tool install graphifyy          # PyPI name is graphifyy; the command is graphify (Python 3.10+)
+graphify opencode install          # AGENTS.md note + OpenCode hook (this repo's agent harness)
+graphify claude install            # CLAUDE.md note + Claude Code hooks (per developer machine)
 ```
-Handy queries: `graphify query "..."`, `graphify path "A" "B"`, `graphify explain "name"`.
+Build the first graph with the local AST extractor (no API key or token cost):
+```bash
+graphify extract . --code-only     # code only; semantic docs need an LLM backend
+graphify cluster-only . --no-label --no-viz
+cp graphify-out/GRAPH_REPORT.md GRAPH_REPORT.md
+```
+After code changes run `graphify update .` (AST only). At sprint end rerun the cluster/report copy
+above. Handy queries: `graphify query "..."`, `graphify path "A" "B"`, `graphify explain "name"`,
+`graphify section "6.4 Issues"`.
 
 **Rules for using it**
 - Build the first graph at the end of Sprint 1, when `packages/core` and `packages/db` have real code; before that it only maps the plan.
 - Exclude `node_modules`, `.next`, `dist`, `coverage`, and large fixture folders (check graphify's ignore options in its README for the exact mechanism).
-- Add `graphify-out/` to `.gitignore` at first. After two sprints, decide whether to commit only `GRAPH_REPORT.md` for contributors.
+- `graphify-out/` is ignored; `GRAPH_REPORT.md` is committed. `.claude/settings.json` is machine-specific and ignored; each developer runs the two install commands above. After two sprints, decide whether to commit generated graph data for contributors.
 - Expect docs and code to be only loosely connected: semantic (doc) nodes and AST (code) nodes link only where extraction found an explicit relationship. Treat the graph as a map for navigation, not as proof. Verify important findings in the code.
-- Graph building of docs uses model tokens. Run it per sprint, not on every commit.
+- Code-only extraction is free and runs on every update. Semantic doc extraction uses model tokens; run it per sprint, not on every commit.
 - Use it before refactors (`graphify affected`/`path`-style questions) and when onboarding, not as a replacement for tests.
 
 ### 15.3 Recommended developer tools
