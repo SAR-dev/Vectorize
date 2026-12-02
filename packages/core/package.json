@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./page-templates": "./src/page-templates.ts",
     "./project-key": "./src/project-key.ts",
-    "./query": "./src/query/parser.ts"
+    "./query": "./src/query/parser.ts",
+    "./search-tokenize": "./src/search/tokenize.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -15,13 +16,14 @@
   },
   "dependencies": {
     "@app/db": "workspace:*",
+    "@app/editor": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "uuidv7": "1.2.1",
-    "@app/editor": "workspace:*"
+    "uuidv7": "1.2.1"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "12.2.2",
     "@types/node": "26.6.11",
+    "fast-check": "^4.11.0",
     "testcontainers": "12.2.2",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

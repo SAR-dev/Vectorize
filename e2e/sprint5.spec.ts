@@ -178,3 +178,64 @@ test("the page tree can nest a child page", async ({ page, request }) => {
   await expect(page.getByRole("link", { name: "Parent" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Child" })).toBeVisible();
 });
+
+test("search finds Japanese pages and reports the one-character hint", async ({
+  page,
+  request,
+}) => {
+  await signIn(page, request);
+
+  const suffix = uniqueSuffix();
+  const key = `S${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+  const title = `システム設計書の更新 ${suffix}`;
+
+  await page.goto("/spaces");
+  await page.getByRole("button", { name: "New space" }).click();
+  await page.getByLabel("Name").fill(`Search space ${suffix}`);
+  await page.getByLabel("Key").fill(key);
+  await page.getByRole("button", { name: "Create space" }).click();
+  await page.getByRole("link", { name: new RegExp(`Search space ${suffix}`) }).click();
+
+  await page.getByRole("button", { name: "New page" }).click();
+  await page.getByLabel("Page title").fill(title);
+  await page.locator(".rich-editor-content").fill("設計方針とシステム境界のメモ。");
+  await page.waitForTimeout(2_600);
+
+  await page.goto(`/search?q=${encodeURIComponent("設計")}`);
+  await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
+
+  await page.getByLabel("Search query").fill("ｼｽﾃﾑ");
+  await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
+
+  await page.getByLabel("Search query").fill("設書");
+  await expect(page.getByText("No matches")).toBeVisible();
+
+  await page.getByLabel("Search query").fill("設");
+  await expect(page.getByText(/single Japanese character/)).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
+
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(
+    accessibility.violations.filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    ),
+  ).toEqual([]);
+
+  await page.keyboard.press("Control+k");
+  const paletteInput = page.getByPlaceholder(/Search or jump to/);
+  await paletteInput.fill("設計");
+  await expect(page.getByText(new RegExp(title)).first()).toBeVisible();
+});
+
+test("notification preferences can be changed and survive a reload", async ({ page, request }) => {
+  await signIn(page, request);
+
+  await page.goto("/settings/profile");
+  const inApp = page.getByLabel("In-app: Comments");
+  await inApp.uncheck();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText("Notification preferences saved.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("In-app: Comments")).not.toBeChecked();
+});

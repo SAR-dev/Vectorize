@@ -1,4 +1,5 @@
 import {
+  getNotificationPreferences,
   invalidLoginError,
   listSessions,
   requestLogin,
@@ -6,6 +7,7 @@ import {
   revokeSession,
   type SessionResult,
   setUserLocale,
+  updateNotificationPreferences,
   verifyLoginCode,
   verifyLoginToken,
 } from "@app/core";
@@ -21,6 +23,17 @@ const codeInput = z
   .string()
   .trim()
   .regex(/^\d{6}$/, "Enter the six-digit code");
+const notificationPreference = z.object({
+  inApp: z.boolean(),
+  email: z.enum(["instant", "digest", "off"]),
+});
+const notificationPreferencesInput = z.object({
+  assigned: notificationPreference,
+  mentioned: notificationPreference,
+  comment: notificationPreference,
+  issueUpdated: notificationPreference,
+  pageEdited: notificationPreference,
+});
 
 function toPublicUser(user: User) {
   return {
@@ -136,6 +149,21 @@ export const authRouter = router({
       sessionId: ctx.auth.session.id,
     };
   }),
+
+  notificationPreferences: protectedProcedure.query(async ({ ctx }) => {
+    return getNotificationPreferences(ctx.db, ctx.auth.user.id);
+  }),
+
+  updateNotificationPreferences: protectedProcedure
+    .input(z.object({ preferences: notificationPreferencesInput }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        updateNotificationPreferences(tx, {
+          userId: ctx.auth.user.id,
+          preferences: input.preferences,
+        }),
+      );
+    }),
 
   sessions: protectedProcedure.query(async ({ ctx }) => {
     const rows = await listSessions(ctx.db, ctx.auth.user.id, ctx.auth.session.id);

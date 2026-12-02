@@ -19,9 +19,11 @@
     "boundaries": "depcruise --config dependency-cruiser.cjs apps packages",
     "db:generate": "pnpm --filter @app/db db:generate",
     "db:migrate": "pnpm --filter @app/worker cli db:migrate",
-    "db:seed": "pnpm --filter @app/db db:seed",
-    "db:seed:large": "pnpm --filter @app/db db:seed:large",
-    "licenses": "node scripts/check-licenses.mjs"
+    "db:seed": "pnpm --filter @app/db db:seed && pnpm --filter @app/worker cli search:reindex",
+    "db:seed:large": "pnpm --filter @app/db db:seed:large && pnpm --filter @app/worker cli search:reindex",
+    "licenses": "node scripts/check-licenses.mjs",
+    "screenshots": "pnpm --filter @app/worker exec tsx ../../scripts/screenshots.ts",
+    "screenshots:seed": "pnpm db:seed && pnpm screenshots"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

@@ -37,22 +37,37 @@ through Mailpit instead; the E2E suite uses the Mailpit path.
 
 ## Commands
 
-| Command            | Purpose                                                   |
-| ------------------ | --------------------------------------------------------- |
-| `pnpm dev`         | Run web and worker in watch mode                          |
-| `pnpm build`       | Build all packages and apps                               |
-| `pnpm typecheck`   | Type-check every workspace                                |
-| `pnpm test`        | Run unit and disposable-Postgres integration tests        |
-| `pnpm test:e2e`    | Run the Playwright Sprint 1 flows                         |
-| `pnpm lint`        | Run Biome checks                                          |
-| `pnpm boundaries`  | Enforce package dependency rules                          |
-| `pnpm db:generate` | Generate a forward-only migration from the Drizzle schema |
-| `pnpm db:migrate`  | Apply migrations                                          |
-| `pnpm db:seed`     | Seed the first admin and demo data                        |
+| Command                 | Purpose                                                    |
+| ----------------------- | ---------------------------------------------------------- |
+| `pnpm dev`              | Run web and worker in watch mode                           |
+| `pnpm build`            | Build all packages and apps                                |
+| `pnpm typecheck`        | Type-check every workspace                                 |
+| `pnpm test`             | Run unit and disposable-Postgres integration tests         |
+| `pnpm test:e2e`         | Run the Playwright browser flows                           |
+| `pnpm lint`             | Run Biome checks                                           |
+| `pnpm boundaries`       | Enforce package dependency rules                           |
+| `pnpm db:generate`      | Generate a forward-only migration from the Drizzle schema  |
+| `pnpm db:migrate`       | Apply migrations                                           |
+| `pnpm db:seed`          | Seed the first admin, demo project/space, and search index |
+| `pnpm screenshots`      | Capture the main pages using the seeded demo data          |
+| `pnpm screenshots:seed` | Seed/reindex, then capture the main pages                  |
 
 The integration tests start their own PostgreSQL container, so Docker must be running. For the
 Playwright suite install the browser once with `pnpm exec playwright install chromium`; the suite
 starts its own Next.js server on port 3100 and expects the Compose Mailpit service on port 8025.
+
+`pnpm screenshots` writes full-page PNGs to `screenshots/` (gitignored). It seeds the demo data,
+starts the web app on port 3000 when needed, signs in as `INITIAL_ADMIN_EMAIL`, and captures the
+home, projects, issue list/detail, board, backlog, spaces, Japanese page, search, notifications,
+profile, design-system, and mobile list pages. Set `SCREENSHOT_BASE_URL` to use a running app,
+`SCREENSHOT_THEME=dark` for a dark capture, or `SCREENSHOT_SKIP_SEED=1` to skip seeding.
+
+Search maintenance commands:
+
+```bash
+pnpm --filter @app/worker cli search:reindex --batch 1000
+pnpm --filter @app/worker cli files:orphans --hours 24
+```
 
 ## Layout
 

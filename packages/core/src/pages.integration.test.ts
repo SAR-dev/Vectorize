@@ -10,6 +10,7 @@ import {
   createPage,
   createPageComment,
   createSpace,
+  defaultNotificationPreferences,
   deletePage,
   deletePageComment,
   isAppError,
@@ -31,6 +32,8 @@ import {
   setPageCommentResolved,
   setSpaceArchived,
   snapshotPage,
+  unreadNotificationCount,
+  updateNotificationPreferences,
   updatePage,
   updateSpace,
   updateSpaceMember,
@@ -607,6 +610,33 @@ describe("page versions", () => {
 
     const actorRows = await listNotifications(db, { userId: admin.id });
     expect(actorRows).toHaveLength(0);
+  });
+
+  it("hides in-app notifications for events turned off", async () => {
+    const { admin, space, page } = await setupPage();
+    const watcher = await createUser({ email: "prefs@example.com" });
+    await db.transaction((tx) =>
+      addSpaceMember(tx, {
+        spaceId: space.id,
+        userId: watcher.id,
+        role: "viewer",
+        ...access(admin.id),
+      }),
+    );
+    await db.transaction((tx) =>
+      watchPage(tx, { pageId: page.id, watching: true, ...access(watcher.id) }),
+    );
+
+    const preferences = defaultNotificationPreferences();
+    preferences.pageEdited = { inApp: false, email: "digest" };
+    await db.transaction((tx) =>
+      updateNotificationPreferences(tx, { userId: watcher.id, preferences }),
+    );
+
+    await db.transaction((tx) => snapshotPage(tx, { pageId: page.id, ...access(admin.id) }));
+
+    expect(await listNotifications(db, { userId: watcher.id })).toHaveLength(0);
+    expect(await unreadNotificationCount(db, watcher.id)).toBe(0);
   });
 
   it("restores an old version as a new version without losing the current one", async () => {

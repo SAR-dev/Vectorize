@@ -27,6 +27,7 @@ import { type ProjectContext, resolveProjectContext } from "./projects";
 import { parseQuery, QueryParseError } from "./query/parser";
 import { buildIssueFilter } from "./query/sql";
 import { generateKeyBetween, nextRankForProject, rebalanceRanks } from "./rank";
+import { tokenizeForSearch } from "./search/tokenize";
 import type { Transaction } from "./transaction";
 import { transitionIssue } from "./workflows";
 
@@ -244,6 +245,7 @@ export async function createIssue(
   const id = newId();
   const number = counter.issueCounter;
   const rank = await nextRankForProject(tx, input.projectId);
+  const bodyText = input.bodyText ?? (input.body ? toPlainText(input.body) : "");
 
   await tx.insert(issues).values({
     id,
@@ -252,7 +254,9 @@ export async function createIssue(
     type: input.type,
     title,
     body: input.body ?? null,
-    bodyText: input.bodyText ?? (input.body ? toPlainText(input.body) : ""),
+    bodyText,
+    searchTitle: tokenizeForSearch(title),
+    searchBody: tokenizeForSearch(bodyText),
     statusId: status.id,
     assigneeId: input.assigneeId ?? null,
     reporterId: input.actorId,
@@ -433,6 +437,14 @@ export async function updateIssue(
     "bodyText",
     input.bodyText ?? (input.body ? toPlainText(input.body) : undefined),
   );
+
+  if (input.title !== undefined) {
+    updates.searchTitle = tokenizeForSearch(input.title.trim());
+  }
+  if (input.bodyText !== undefined || input.body !== undefined) {
+    const bodyText = input.bodyText ?? (input.body ? toPlainText(input.body) : "");
+    updates.searchBody = tokenizeForSearch(bodyText);
+  }
   assign("type", "type", input.type);
   assign("assigneeId", "assigneeId", input.assigneeId);
   assign("priority", "priority", input.priority);

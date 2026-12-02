@@ -619,6 +619,7 @@ export function PageEditor({
           <RichEditor
             editable={canEdit}
             initialContent={page.body as JSONContent}
+            uploadTarget={{ pageId: page.id }}
             onBlur={() => void save()}
             onChange={(nextBody) => {
               setBody(nextBody);

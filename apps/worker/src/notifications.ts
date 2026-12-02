@@ -1,4 +1,5 @@
 import type { Env } from "@app/config";
+import { emailModeForNotificationTypes, normalizeNotificationPreferences } from "@app/core";
 import { type Database, issues, notifications, projects, users } from "@app/db";
 import { and, eq, inArray, isNotNull, isNull, lte } from "drizzle-orm";
 import { createTransport, type Transporter } from "nodemailer";
@@ -15,6 +16,7 @@ type PendingNotification = {
   issueNumber: number | null;
   issueTitle: string | null;
   projectKey: string | null;
+  prefs: Record<string, unknown>;
 };
 
 let transporter: Transporter | null = null;
@@ -38,6 +40,7 @@ export async function sendCoalescedNotifications(
       issueNumber: issues.number,
       issueTitle: issues.title,
       projectKey: projects.key,
+      prefs: users.prefs,
     })
     .from(notifications)
     .innerJoin(users, eq(notifications.userId, users.id))
@@ -67,6 +70,23 @@ export async function sendCoalescedNotifications(
   for (const group of groups.values()) {
     const first = group[0];
     if (!first?.projectKey || first.issueNumber === null || !first.issueTitle) {
+      continue;
+    }
+
+    const emailMode = emailModeForNotificationTypes(normalizeNotificationPreferences(first.prefs), [
+      ...new Set(group.map((row) => row.type)),
+    ]);
+
+    if (emailMode !== "instant") {
+      await db
+        .update(notifications)
+        .set({ emailedAt: now })
+        .where(
+          inArray(
+            notifications.id,
+            group.map((row) => row.id),
+          ),
+        );
       continue;
     }
 

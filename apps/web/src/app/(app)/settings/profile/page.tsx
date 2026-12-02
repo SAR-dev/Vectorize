@@ -1,4 +1,9 @@
-import { listSessions, resolveSession, SESSION_COOKIE_NAME } from "@app/core";
+import {
+  getNotificationPreferences,
+  listSessions,
+  resolveSession,
+  SESSION_COOKIE_NAME,
+} from "@app/core";
 import { Settings } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -6,6 +11,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { getAuthSettings, getEnv } from "@/server/env";
 import { LocaleSelector } from "./locale-selector";
+import { NotificationPreferences } from "./notification-preferences";
 import { SessionList } from "./session-list";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +51,7 @@ export default async function ProfileSettingsPage() {
   }
 
   const sessions = await listSessions(db, auth.user.id, auth.session.id);
+  const notificationPreferences = await getNotificationPreferences(db, auth.user.id);
   const formatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -66,6 +73,8 @@ export default async function ProfileSettingsPage() {
           <p className="card-copy">{t("languageCopy")}</p>
           <LocaleSelector />
         </section>
+
+        <NotificationPreferences initial={notificationPreferences} />
 
         <section className="card card--wide">
           <div className="row" style={{ justifyContent: "space-between" }}>

@@ -3,14 +3,25 @@
 import { docFromText, editorExtensions, type JSONContent } from "@app/editor";
 import type { Editor } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { Bold, Code, Highlighter, Italic, List, ListOrdered, Quote } from "lucide-react";
+import {
+  Bold,
+  Code,
+  Highlighter,
+  Image as ImageIcon,
+  Italic,
+  List,
+  ListOrdered,
+  Paperclip,
+  Quote,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 export function RichEditor({
   initialContent,
   placeholder,
   editable = true,
+  uploadTarget,
   onChange,
   onBlur,
   onSubmit,
@@ -18,12 +29,16 @@ export function RichEditor({
   initialContent?: JSONContent | null;
   placeholder?: string;
   editable?: boolean;
+  uploadTarget?: { issueId?: string; pageId?: string };
   onChange?: (doc: JSONContent, text: string) => void;
   onBlur?: (doc: JSONContent, text: string) => void;
   onSubmit?: (doc: JSONContent, text: string) => void;
 }) {
   const common = useTranslations("common");
   const editorRef = useRef<Editor | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
   const editor = useEditor({
     extensions: editorExtensions,
     content: initialContent ?? docFromText(""),
@@ -59,6 +74,57 @@ export function RichEditor({
       onBlur?.(current.getJSON(), current.getText());
     },
   });
+
+  async function uploadFile(file: File, kind: "image" | "file") {
+    if (!uploadTarget || uploading) {
+      return;
+    }
+
+    setUploading(true);
+    const body = new FormData();
+    body.append("file", file);
+    if (uploadTarget.pageId) {
+      body.append("pageId", uploadTarget.pageId);
+    } else if (uploadTarget.issueId) {
+      body.append("issueId", uploadTarget.issueId);
+    }
+
+    try {
+      const response = await fetch("/api/files/upload", { method: "POST", body });
+      if (!response.ok) {
+        throw new Error("Upload failed");
+      }
+
+      const attachment = (await response.json()) as {
+        id: string;
+        filename: string;
+        mime: string;
+      };
+      const current = editorRef.current;
+      if (!current) {
+        return;
+      }
+
+      if (kind === "image" && attachment.mime.startsWith("image/")) {
+        current
+          .chain()
+          .focus()
+          .setImage({ src: `/api/files/${attachment.id}`, alt: attachment.filename })
+          .run();
+      } else {
+        current
+          .chain()
+          .focus()
+          .insertContent({
+            type: "attachment",
+            attrs: { id: attachment.id, filename: attachment.filename },
+          })
+          .run();
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
 
   if (!editor) {
     return <div className="rich-editor-loading" />;
@@ -124,6 +190,53 @@ export function RichEditor({
           >
             <Code className="nav-icon" aria-hidden="true" />
           </button>
+          {uploadTarget ? (
+            <>
+              <button
+                aria-label="Insert image"
+                disabled={uploading}
+                onClick={() => imageInputRef.current?.click()}
+                type="button"
+              >
+                <ImageIcon className="nav-icon" aria-hidden="true" />
+              </button>
+              <button
+                aria-label="Attach file"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                type="button"
+              >
+                <Paperclip className="nav-icon" aria-hidden="true" />
+              </button>
+              <input
+                accept="image/*"
+                aria-label="Image upload"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) {
+                    void uploadFile(file, "image");
+                    event.target.value = "";
+                  }
+                }}
+                ref={imageInputRef}
+                type="file"
+              />
+              <input
+                aria-label="File upload"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) {
+                    void uploadFile(file, "file");
+                    event.target.value = "";
+                  }
+                }}
+                ref={fileInputRef}
+                type="file"
+              />
+            </>
+          ) : null}
         </div>
       ) : null}
       <EditorContent editor={editor} />

@@ -690,6 +690,7 @@ export function IssueDetailPanel({
               <span className="label">{t("description")}</span>
               <RichEditor
                 initialContent={descriptionDoc}
+                uploadTarget={{ issueId }}
                 onBlur={(doc, text) => {
                   if (descriptionTimer.current) {
                     clearTimeout(descriptionTimer.current);

@@ -8,9 +8,13 @@ import {
   users,
   watchers,
 } from "@app/db";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, notInArray, sql } from "drizzle-orm";
 import { AppError } from "./errors";
 import { newId } from "./ids";
+import {
+  disabledInAppNotificationTypes,
+  getNotificationPreferences,
+} from "./notification-preferences";
 import type { Transaction } from "./transaction";
 
 export async function ensureWatcher(
@@ -151,6 +155,11 @@ export async function listNotifications(
   if (input.unreadOnly) {
     conditions.push(isNull(notifications.readAt));
   }
+  const preferences = await getNotificationPreferences(db, input.userId);
+  const disabledTypes = disabledInAppNotificationTypes(preferences);
+  if (disabledTypes.length > 0) {
+    conditions.push(notInArray(notifications.type, disabledTypes));
+  }
 
   const actor = users;
   return db
@@ -180,10 +189,17 @@ export async function listNotifications(
 }
 
 export async function unreadNotificationCount(db: Database, userId: string): Promise<number> {
+  const preferences = await getNotificationPreferences(db, userId);
+  const disabledTypes = disabledInAppNotificationTypes(preferences);
+  const conditions = [eq(notifications.userId, userId), isNull(notifications.readAt)];
+  if (disabledTypes.length > 0) {
+    conditions.push(notInArray(notifications.type, disabledTypes));
+  }
+
   const [row] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(notifications)
-    .where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
+    .where(and(...conditions));
 
   return row?.count ?? 0;
 }

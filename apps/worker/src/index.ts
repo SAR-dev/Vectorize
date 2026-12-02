@@ -1,10 +1,11 @@
 import { parseEnv } from "@app/config";
-import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot } from "@app/core";
+import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot, reindexSearch } from "@app/core";
 import { createDatabase, projects, sprints, users } from "@app/db";
 import { loadRootEnv } from "@app/db/load-env";
 import { runMigrations } from "@app/db/migrate";
 import { eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
+import { purgeOrphanFiles } from "./files";
 import { sendCoalescedNotifications } from "./notifications";
 
 const COMMANDS = [
@@ -12,6 +13,8 @@ const COMMANDS = [
   "admin:create --email <email>",
   "ranks:rebalance [--project KEY]",
   "sprints:snapshot",
+  "search:reindex [--batch 1000]",
+  "files:orphans [--hours 24]",
   "trash:purge [--days 30]",
   "worker",
   "help",
@@ -103,6 +106,39 @@ async function snapshotActiveSprints(): Promise<void> {
   }
 }
 
+async function reindexAllSearch(batchSize: number): Promise<void> {
+  const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
+
+  try {
+    const started = Date.now();
+    const result = await reindexSearch(db, {
+      batchSize,
+      onProgress: (progress) =>
+        console.log(`Reindexed ${progress.issues} issues and ${progress.pages} pages`),
+    });
+    console.log(
+      `Search reindex complete: ${result.issues} issues, ${result.pages} pages in ${Math.round(
+        (Date.now() - started) / 1000,
+      )}s`,
+    );
+  } finally {
+    await sql.end();
+  }
+}
+
+async function purgeOrphanStorage(hours: number): Promise<void> {
+  loadRootEnv();
+  const env = parseEnv(process.env);
+  const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
+
+  try {
+    const removed = await purgeOrphanFiles(db, env, new Date(), hours);
+    console.log(`Removed ${removed} unreferenced storage file(s)`);
+  } finally {
+    await sql.end();
+  }
+}
+
 async function purgeTrash(days: number): Promise<void> {
   const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
 
@@ -177,6 +213,24 @@ async function main(): Promise<void> {
     case "sprints:snapshot":
       await snapshotActiveSprints();
       break;
+    case "search:reindex": {
+      const batchIndex = args.indexOf("--batch");
+      const batch = batchIndex >= 0 ? Number(args[batchIndex + 1]) : 1_000;
+      if (!Number.isInteger(batch) || batch < 1) {
+        throw new Error("search:reindex --batch must be a positive integer");
+      }
+      await reindexAllSearch(batch);
+      break;
+    }
+    case "files:orphans": {
+      const hoursIndex = args.indexOf("--hours");
+      const hours = hoursIndex >= 0 ? Number(args[hoursIndex + 1]) : 24;
+      if (!Number.isInteger(hours) || hours < 1) {
+        throw new Error("files:orphans --hours must be a positive integer");
+      }
+      await purgeOrphanStorage(hours);
+      break;
+    }
     case "trash:purge": {
       const daysIndex = args.indexOf("--days");
       const days = daysIndex >= 0 ? Number(args[daysIndex + 1]) : 30;

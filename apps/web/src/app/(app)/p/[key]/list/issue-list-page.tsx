@@ -42,6 +42,7 @@ export function IssueListPage({
   sprints,
   initialIssues,
   initialCursor,
+  initialIssueId,
   canRestore,
 }: {
   project: ProjectHeader;
@@ -51,6 +52,7 @@ export function IssueListPage({
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
   initialCursor: Cursor;
+  initialIssueId?: string | null;
   canRestore: boolean;
 }) {
   const t = useTranslations("issues");
@@ -63,7 +65,7 @@ export function IssueListPage({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(initialIssueId ?? null);
   const [savedFilters, setSavedFilters] = useState<
     Array<{ id: string; name: string; query: string }>
   >([]);

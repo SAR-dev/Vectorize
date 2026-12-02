@@ -50,10 +50,20 @@ const Attachment = Node.create({
     return [{ tag: 'div[data-type="attachment"]' }];
   },
   renderHTML({ HTMLAttributes }) {
+    const id = HTMLAttributes.id ? String(HTMLAttributes.id) : "";
+    const label = String(HTMLAttributes.filename ?? "Attachment");
+
+    if (!id) {
+      return ["span", mergeAttributes(HTMLAttributes, { "data-type": "attachment" }), label];
+    }
+
     return [
-      "div",
-      mergeAttributes(HTMLAttributes, { "data-type": "attachment" }),
-      String(HTMLAttributes.filename ?? "Attachment"),
+      "a",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "attachment",
+        href: `/api/files/${encodeURIComponent(id)}`,
+      }),
+      label,
     ];
   },
 });

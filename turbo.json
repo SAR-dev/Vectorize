@@ -1,6 +1,17 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["CI", "DATABASE_URL", "E2E_BASE_URL", "MAILPIT_URL"],
+  "globalPassThroughEnv": [
+    "CI",
+    "DATABASE_URL",
+    "E2E_BASE_URL",
+    "MAILPIT_URL",
+    "SCREENSHOT_BASE_URL",
+    "SCREENSHOT_EMAIL",
+    "SCREENSHOT_THEME",
+    "SCREENSHOT_SKIP_SEED",
+    "SCREENSHOT_MAIL_DEV_LOG",
+    "INITIAL_ADMIN_EMAIL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

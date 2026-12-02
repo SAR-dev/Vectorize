@@ -1,0 +1,370 @@
+"use client";
+
+import { Search } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { trpc } from "@/lib/trpc";
+
+type SearchResult = Awaited<ReturnType<typeof trpc.search.run.query>>["items"][number];
+type ProjectOption = Awaited<ReturnType<typeof trpc.projects.list.query>>[number];
+type SpaceOption = Awaited<ReturnType<typeof trpc.spaces.list.query>>[number];
+type MemberOption = Awaited<ReturnType<typeof trpc.projects.members.query>>[number];
+
+const SEARCH_DEBOUNCE_MS = 150;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function Highlighted({ text, terms }: { text: string; terms: string[] }) {
+  const pattern = useMemo(() => {
+    const cleaned = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].sort(
+      (left, right) => right.length - left.length,
+    );
+    if (cleaned.length === 0) {
+      return null;
+    }
+
+    const source = cleaned.map(escapeRegExp).join("|");
+    return {
+      splitter: new RegExp(`(${source})`, "giu"),
+      tester: new RegExp(`^(?:${source})$`, "iu"),
+    };
+  }, [terms]);
+
+  const parts = useMemo(() => {
+    if (!pattern) {
+      return [{ key: "all", text, matched: false }];
+    }
+
+    let offset = 0;
+    return text.split(pattern.splitter).map((part) => {
+      const key = `${offset}:${part}`;
+      offset += part.length;
+      return { key, text: part, matched: pattern.tester.test(part) };
+    });
+  }, [pattern, text]);
+
+  return (
+    <>
+      {parts.map((part) =>
+        part.matched ? (
+          <mark key={part.key}>{part.text}</mark>
+        ) : (
+          <span key={part.key}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
+  const t = useTranslations("search");
+  const [query, setQuery] = useState(initialQuery);
+  const [type, setType] = useState<"all" | "issue" | "page">("all");
+  const [projectId, setProjectId] = useState("");
+  const [spaceId, setSpaceId] = useState("");
+  const [assigneeId, setAssigneeId] = useState("");
+  const [updatedAfter, setUpdatedAfter] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [items, setItems] = useState<SearchResult[]>([]);
+  const [nextOffset, setNextOffset] = useState<number | null>(null);
+  const [highlightTerms, setHighlightTerms] = useState<string[]>([]);
+  const [oneCharacterCjk, setOneCharacterCjk] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [projects, setProjects] = useState<ProjectOption[]>([]);
+  const [spaces, setSpaces] = useState<SpaceOption[]>([]);
+  const [members, setMembers] = useState<MemberOption[]>([]);
+
+  useEffect(() => {
+    void Promise.all([trpc.projects.list.query(), trpc.spaces.list.query()]).then(
+      ([projectRows, spaceRows]) => {
+        setProjects(projectRows);
+        setSpaces(spaceRows);
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!projectId) {
+      setMembers([]);
+      setAssigneeId("");
+      return;
+    }
+
+    let cancelled = false;
+    void trpc.projects.members
+      .query({ projectId })
+      .then((rows) => {
+        if (!cancelled) {
+          setMembers(rows);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setMembers([]);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
+
+  const runSearch = useCallback(async () => {
+    if (!query.trim()) {
+      setItems([]);
+      setNextOffset(null);
+      setHighlightTerms([]);
+      setOneCharacterCjk(false);
+      setError(null);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await trpc.search.run.query({
+        query,
+        types: type === "all" ? undefined : [type],
+        projectId: projectId || null,
+        spaceId: spaceId || null,
+        assigneeId: assigneeId || null,
+        updatedAfter: updatedAfter ? `${updatedAfter}T00:00:00.000Z` : null,
+        limit: 20,
+        offset,
+      });
+
+      setItems(result.items);
+      setNextOffset(result.nextOffset);
+      setHighlightTerms(result.highlightTerms);
+      setOneCharacterCjk(result.oneCharacterCjk);
+    } catch (searchError) {
+      setError(searchError instanceof Error ? searchError.message : t("error"));
+      setItems([]);
+      setNextOffset(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [assigneeId, offset, projectId, query, spaceId, t, type, updatedAfter]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void runSearch();
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [runSearch]);
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    setOffset(0);
+  }
+
+  function resultHref(result: SearchResult): string | null {
+    if (result.type === "issue" && result.projectKey) {
+      return `/p/${result.projectKey}/list?issue=${result.id}`;
+    }
+    if (result.type === "page" && result.spaceKey) {
+      return `/s/${result.spaceKey}/${result.id}`;
+    }
+    return null;
+  }
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1 className="h1">{t("title")}</h1>
+          <p className="sub">{t("subtitle")}</p>
+        </div>
+      </div>
+
+      <section className="card card--wide">
+        <label className="field" htmlFor="search-query">
+          <span className="label">{t("query")}</span>
+          <div className="row">
+            <Search aria-hidden="true" className="nav-icon" />
+            <input
+              className="input"
+              id="search-query"
+              onChange={(event) => updateQuery(event.target.value)}
+              placeholder={t("placeholder")}
+              type="search"
+              value={query}
+            />
+          </div>
+        </label>
+
+        <div className="grid search-filters">
+          <label className="field" htmlFor="search-type">
+            <span className="label">{t("type")}</span>
+            <select
+              className="input"
+              id="search-type"
+              onChange={(event) => {
+                setType(event.target.value as "all" | "issue" | "page");
+                setOffset(0);
+              }}
+              value={type}
+            >
+              <option value="all">{t("all")}</option>
+              <option value="issue">{t("issues")}</option>
+              <option value="page">{t("pages")}</option>
+            </select>
+          </label>
+
+          <label className="field" htmlFor="search-project">
+            <span className="label">{t("project")}</span>
+            <select
+              className="input"
+              id="search-project"
+              onChange={(event) => {
+                setProjectId(event.target.value);
+                setSpaceId("");
+                setOffset(0);
+              }}
+              value={projectId}
+            >
+              <option value="">{t("anyProject")}</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.key} · {project.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field" htmlFor="search-space">
+            <span className="label">{t("space")}</span>
+            <select
+              className="input"
+              disabled={Boolean(projectId)}
+              id="search-space"
+              onChange={(event) => {
+                setSpaceId(event.target.value);
+                setOffset(0);
+              }}
+              value={spaceId}
+            >
+              <option value="">{t("anySpace")}</option>
+              {spaces.map((space) => (
+                <option key={space.id} value={space.id}>
+                  {space.key} · {space.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field" htmlFor="search-assignee">
+            <span className="label">{t("assignee")}</span>
+            <select
+              className="input"
+              disabled={!projectId}
+              id="search-assignee"
+              onChange={(event) => {
+                setAssigneeId(event.target.value);
+                setOffset(0);
+              }}
+              value={assigneeId}
+            >
+              <option value="">{t("anyone")}</option>
+              {members.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name ?? member.email}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field" htmlFor="search-updated">
+            <span className="label">{t("updatedAfter")}</span>
+            <input
+              className="input"
+              id="search-updated"
+              onChange={(event) => {
+                setUpdatedAfter(event.target.value);
+                setOffset(0);
+              }}
+              type="date"
+              value={updatedAfter}
+            />
+          </label>
+        </div>
+
+        {oneCharacterCjk ? <p className="notice">{t("oneCharacterHint")}</p> : null}
+        {error ? (
+          <p className="notice notice--danger" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </section>
+
+      {loading ? <p className="subtle">{t("searching")}</p> : null}
+
+      {!loading && query.trim() && items.length === 0 && !error ? (
+        <div className="empty">
+          <strong>{t("empty")}</strong>
+          <p className="card-copy">{t("emptyCopy")}</p>
+        </div>
+      ) : null}
+
+      {items.length > 0 ? (
+        <div className="list">
+          {items.map((result) => {
+            const href = resultHref(result);
+            return (
+              <div className="list-row search-result" key={`${result.type}-${result.id}`}>
+                <div className="search-result-main">
+                  <div className="row">
+                    <span className="badge">{t(result.type)}</span>
+                    {result.issueKey ? (
+                      <span className="mono subtle">{result.issueKey}</span>
+                    ) : null}
+                    {href ? (
+                      <Link className="search-result-title" href={href}>
+                        {result.title}
+                      </Link>
+                    ) : (
+                      <strong>{result.title}</strong>
+                    )}
+                  </div>
+                  <p className="subtle search-snippet">
+                    <Highlighted text={result.snippet} terms={highlightTerms} />
+                  </p>
+                </div>
+                <div className="search-result-meta">
+                  <span className="subtle">{result.containerName}</span>
+                  <span className="subtle">{new Date(result.updatedAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {items.length > 0 || offset > 0 ? (
+        <div className="row" style={{ justifyContent: "flex-end", marginTop: "var(--space-4)" }}>
+          <button
+            className="btn btn--sm"
+            disabled={offset === 0 || loading}
+            onClick={() => setOffset(Math.max(0, offset - 20))}
+            type="button"
+          >
+            {t("previous")}
+          </button>
+          <button
+            className="btn btn--sm"
+            disabled={nextOffset === null || loading}
+            onClick={() => setOffset(nextOffset ?? offset)}
+            type="button"
+          >
+            {t("next")}
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+}

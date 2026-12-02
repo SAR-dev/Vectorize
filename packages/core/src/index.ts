@@ -107,6 +107,22 @@ export {
 } from "./issues";
 export { createLabel, deleteLabel, updateLabel } from "./labels";
 export {
+  defaultNotificationPreferences,
+  disabledInAppNotificationTypes,
+  type EmailMode,
+  emailModeForNotificationTypes,
+  getNotificationPreferences,
+  NOTIFICATION_EVENTS,
+  type NotificationEvent,
+  type NotificationPreference,
+  type NotificationPreferences,
+  normalizeNotificationPreferences,
+  notificationEventForType,
+  notificationPrefForType,
+  notificationTypesForEvent,
+  updateNotificationPreferences,
+} from "./notification-preferences";
+export {
   ensureWatcher,
   isWatching,
   listNotifications,
@@ -191,6 +207,19 @@ export {
   type RateLimitInput,
   type RateLimitResult,
 } from "./rate-limit";
+export { type ReindexResult, reindexSearch } from "./search/reindex";
+export {
+  type SearchInput,
+  type SearchResponse,
+  type SearchResult,
+  type SearchType,
+  search,
+} from "./search/search";
+export {
+  buildSearchQuery,
+  type SearchQuery,
+  tokenizeForSearch,
+} from "./search/tokenize";
 export {
   addSpaceMember,
   createSpace,

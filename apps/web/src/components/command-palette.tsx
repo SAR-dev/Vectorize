@@ -13,8 +13,10 @@ import {
 import {
   Bell,
   BookOpen,
+  FileText,
   FolderKanban,
   Home,
+  ListChecks,
   Monitor,
   Moon,
   Search,
@@ -25,7 +27,8 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trpc } from "@/lib/trpc";
 import { useTheme } from "./theme-provider";
 
 export type PaletteProject = {
@@ -33,6 +36,57 @@ export type PaletteProject = {
   key: string;
   name: string;
 };
+
+type PaletteSearchResult = Awaited<ReturnType<typeof trpc.search.run.query>>["items"][number];
+
+type RecentItem = {
+  id: string;
+  type: "issue" | "page";
+  title: string;
+  url: string;
+  container: string | null;
+};
+
+const RECENT_KEY = "vectorize-recent";
+
+function readRecent(): RecentItem[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as unknown;
+    if (!Array.isArray(value)) {
+      return [];
+    }
+    return value.filter(
+      (item): item is RecentItem =>
+        typeof item === "object" &&
+        item !== null &&
+        "id" in item &&
+        "url" in item &&
+        "title" in item &&
+        "type" in item,
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writeRecent(item: RecentItem): void {
+  const next = [item, ...readRecent().filter((row) => row.id !== item.id)].slice(0, 8);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // Private browsing or a full quota must not block navigation.
+  }
+}
+
+function resultHref(result: PaletteSearchResult): string | null {
+  if (result.type === "issue" && result.projectKey) {
+    return `/p/${result.projectKey}/list?issue=${result.id}`;
+  }
+  if (result.type === "page" && result.spaceKey) {
+    return `/s/${result.spaceKey}/${result.id}`;
+  }
+  return null;
+}
 
 export function CommandPalette({
   open,
@@ -49,6 +103,45 @@ export function CommandPalette({
   const router = useRouter();
   const { setTheme } = useTheme();
   const [search, setSearch] = useState("");
+  const [results, setResults] = useState<PaletteSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [recent, setRecent] = useState<RecentItem[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      setRecent(readRecent());
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !search.trim()) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setSearching(true);
+      void trpc.search.run
+        .query({ query: search.trim(), limit: 8 })
+        .then((response) => setResults(response.items))
+        .catch(() => setResults([]))
+        .finally(() => setSearching(false));
+    }, 150);
+
+    return () => clearTimeout(timer);
+  }, [open, search]);
+
+  function openResult(result: PaletteSearchResult, href: string) {
+    writeRecent({
+      id: result.id,
+      type: result.type,
+      title: result.title,
+      url: href,
+      container: result.containerName,
+    });
+    go(href);
+  }
 
   function go(path: string) {
     onOpenChange(false);
@@ -84,6 +177,55 @@ export function CommandPalette({
       <CommandList>
         <CommandEmpty>{t("commandEmpty")}</CommandEmpty>
 
+        {search.trim() && results.length > 0 ? (
+          <>
+            <CommandGroup heading={t("commandResults")}>
+              {results.map((result) => {
+                const href = resultHref(result);
+                if (!href) {
+                  return null;
+                }
+                const Icon = result.type === "issue" ? ListChecks : FileText;
+                return (
+                  <CommandItem
+                    key={`${result.type}-${result.id}`}
+                    onSelect={() => openResult(result, href)}
+                    value={`${result.title} ${result.containerName ?? ""} ${result.issueKey ?? ""}`}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span className="truncate">{result.title}</span>
+                    <CommandShortcut>
+                      {(result.issueKey ?? result.type === "page") ? t("page") : t("issue")}
+                    </CommandShortcut>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        ) : null}
+
+        {!search.trim() && recent.length > 0 ? (
+          <>
+            <CommandGroup heading={t("commandRecent")}>
+              {recent.map((item) => {
+                const Icon = item.type === "issue" ? ListChecks : FileText;
+                return (
+                  <CommandItem
+                    key={item.id}
+                    onSelect={() => go(item.url)}
+                    value={`recent ${item.title} ${item.container ?? ""}`}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span className="truncate">{item.title}</span>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        ) : null}
+
         {search.trim() ? (
           <>
             <CommandGroup heading={t("commandSearchGroup")}>
@@ -92,7 +234,9 @@ export function CommandPalette({
                 value={`search ${search}`}
               >
                 <Search aria-hidden="true" />
-                <span className="truncate">{t("commandSearch", { query: search.trim() })}</span>
+                <span className="truncate">
+                  {searching ? t("commandSearching") : t("commandSearch", { query: search.trim() })}
+                </span>
                 <CommandShortcut>↵</CommandShortcut>
               </CommandItem>
             </CommandGroup>

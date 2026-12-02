@@ -17,10 +17,12 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ key: string }>;
+  searchParams: Promise<{ issue?: string }>;
 };
 
-export default async function ProjectListPage({ params }: PageProps) {
+export default async function ProjectListPage({ params, searchParams }: PageProps) {
   const { key } = await params;
+  const { issue: initialIssueId } = await searchParams;
   const auth = await getSessionAuth();
 
   if (!auth) {
@@ -67,6 +69,7 @@ export default async function ProjectListPage({ params }: PageProps) {
             }
           : null
       }
+      initialIssueId={initialIssueId ?? null}
       initialIssues={issuePage.items.map((issue) => ({
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),

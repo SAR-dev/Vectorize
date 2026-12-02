@@ -21,6 +21,7 @@ import {
   removePageWatcher,
 } from "./notifications";
 import { generateKeyBetween } from "./rank";
+import { tokenizeForSearch } from "./search/tokenize";
 import { resolveSpaceContext, type SpaceContext } from "./spaces";
 import type { Transaction } from "./transaction";
 
@@ -195,6 +196,8 @@ export async function createPage(
       title,
       body,
       bodyText,
+      searchTitle: tokenizeForSearch(title),
+      searchBody: tokenizeForSearch(bodyText),
       rank,
       createdBy: input.actorId,
       updatedBy: input.actorId,
@@ -240,6 +243,8 @@ export async function updatePage(
       title,
       body,
       bodyText,
+      searchTitle: tokenizeForSearch(title),
+      searchBody: tokenizeForSearch(bodyText),
       ...(input.tags !== undefined ? { tags: input.tags } : {}),
       version: page.version + 1,
       updatedBy: input.actorId,
@@ -666,6 +671,8 @@ export async function restorePageVersion(
       title: version.title,
       body: version.body,
       bodyText: toPlainText(version.body as JSONContent),
+      searchTitle: tokenizeForSearch(version.title),
+      searchBody: tokenizeForSearch(toPlainText(version.body as JSONContent)),
       version: page.version + 1,
       updatedBy: input.actorId,
       updatedAt: new Date(),
