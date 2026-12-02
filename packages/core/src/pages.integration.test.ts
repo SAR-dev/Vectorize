@@ -6,13 +6,17 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   AppError,
   addSpaceMember,
+  createAttachment,
   createPage,
   createPageComment,
   createSpace,
   deletePage,
   deletePageComment,
   isAppError,
+  listAttachmentsForPages,
   listDeletedPages,
+  listNotifications,
+  listPageAttachments,
   listPageBacklinks,
   listPageComments,
   listPages,
@@ -30,6 +34,7 @@ import {
   updatePage,
   updateSpace,
   updateSpaceMember,
+  watchPage,
 } from "./index";
 
 let container: StartedPostgreSqlContainer;
@@ -330,6 +335,39 @@ describe("page tree", () => {
     expect(error.reason).toBe("PAGE_CYCLE");
   });
 
+  it("stores page attachments and hides them from users without access", async () => {
+    const { admin, editor, space } = await setupSpace();
+    const page = await db.transaction((tx) =>
+      createPage(tx, { spaceId: space.id, title: "Files", ...access(admin.id) }),
+    );
+    await db.transaction((tx) =>
+      createAttachment(tx, {
+        pageId: page.id,
+        uploaderId: admin.id,
+        filename: "設計-日本語.txt",
+        mime: "text/plain",
+        size: 5,
+        storageKey: "2026/12/attachment",
+        sha256: new Uint8Array(32),
+      }),
+    );
+
+    const visible = await listPageAttachments(db, {
+      pageId: page.id,
+      ...access(editor.id),
+    });
+    expect(visible.map((row) => row.filename)).toEqual(["設計-日本語.txt"]);
+
+    const batch = await listAttachmentsForPages(db, [page.id]);
+    expect(batch).toHaveLength(1);
+
+    const outsider = await createUser({ email: "outsider@example.com" });
+    const denied = await captureError(() =>
+      listPageAttachments(db, { pageId: page.id, ...access(outsider.id) }),
+    );
+    expect(denied.code).toBe("NOT_FOUND");
+  });
+
   it("restores a deleted parent with its descendants and original order", async () => {
     const { admin, editor, space } = await setupSpace();
     const parent = await db.transaction((tx) =>
@@ -541,6 +579,34 @@ describe("page versions", () => {
 
     const versions = await listPageVersions(db, { pageId: page.id, ...access(admin.id) });
     expect(versions).toHaveLength(1);
+  });
+
+  it("notifies page watchers on snapshot without notifying the actor", async () => {
+    const { admin, space, page } = await setupPage();
+    const watcher = await createUser({ email: "watcher@example.com" });
+
+    await db.transaction((tx) =>
+      addSpaceMember(tx, {
+        spaceId: space.id,
+        userId: watcher.id,
+        role: "viewer",
+        ...access(admin.id),
+      }),
+    );
+
+    await db.transaction((tx) =>
+      watchPage(tx, { pageId: page.id, watching: true, ...access(watcher.id) }),
+    );
+    await db.transaction((tx) => snapshotPage(tx, { pageId: page.id, ...access(admin.id) }));
+
+    const watcherRows = await listNotifications(db, { userId: watcher.id });
+    expect(watcherRows).toHaveLength(1);
+    expect(watcherRows[0]?.type).toBe("page.edited");
+    expect(watcherRows[0]?.pageId).toBe(page.id);
+    expect(watcherRows[0]?.pageTitle).toBe("Draft");
+
+    const actorRows = await listNotifications(db, { userId: admin.id });
+    expect(actorRows).toHaveLength(0);
   });
 
   it("restores an old version as a new version without losing the current one", async () => {

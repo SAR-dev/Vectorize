@@ -86,6 +86,7 @@ export function IssueListPage({
       append: boolean,
       nextSort: SortKey = sort,
       nextDirection: "asc" | "desc" = direction,
+      preserveSelection = false,
     ) => {
       setLoading(true);
       setError(null);
@@ -103,7 +104,7 @@ export function IssueListPage({
         setItems((current) => (append ? [...current, ...result.items] : result.items));
         setCursor(result.nextCursor);
         setAppliedQuery(query);
-        if (!append) {
+        if (!append && !preserveSelection) {
           setSelectedIds(new Set());
         }
       } catch (loadError) {
@@ -116,7 +117,7 @@ export function IssueListPage({
   );
 
   useProjectEvents(project.id, () => {
-    void load(appliedQuery, null, false);
+    void load(appliedQuery, null, false, sort, direction, true);
   });
 
   function updateQuery(value: string) {

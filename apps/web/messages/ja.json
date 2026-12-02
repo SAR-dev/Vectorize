@@ -403,6 +403,12 @@
     "outline": "このページ",
     "preview": "表示",
     "close": "閉じる",
-    "backlinks": "リンク元"
+    "backlinks": "リンク元",
+    "attachments": "添付ファイル",
+    "noAttachments": "添付ファイルはまだありません。",
+    "uploadAttachment": "ファイルをアップロード",
+    "exportSpace": "ZIP をエクスポート",
+    "watch": "ウォッチ",
+    "unwatch": "ウォッチ解除"
   }
 }

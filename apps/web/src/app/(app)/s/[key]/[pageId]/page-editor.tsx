@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSONContent } from "@app/editor";
-import { ArrowLeft, Download, History, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, Download, History, Save, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -81,6 +81,13 @@ type BacklinkRow = {
   spaceName: string;
 };
 
+type AttachmentRow = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+};
+
 type CommentRow = {
   id: string;
   parentCommentId: string | null;
@@ -121,6 +128,8 @@ export function PageEditor({
   const [viewingVersion, setViewingVersion] = useState<VersionRow | null>(null);
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [backlinks, setBacklinks] = useState<BacklinkRow[]>([]);
+  const [attachments, setAttachments] = useState<AttachmentRow[]>([]);
+  const [watching, setWatching] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
@@ -170,6 +179,64 @@ export function PageEditor({
   useEffect(() => {
     void loadBacklinks();
   }, [loadBacklinks]);
+
+  const loadAttachments = useCallback(async () => {
+    try {
+      setAttachments(await trpc.pages.attachments.query({ pageId: page.id }));
+    } catch {
+      // Attachments are additive; a failure must not block the page.
+    }
+  }, [page.id]);
+
+  useEffect(() => {
+    void loadAttachments();
+  }, [loadAttachments]);
+
+  const loadWatchState = useCallback(async () => {
+    try {
+      const state = await trpc.pages.watchState.query({ pageId: page.id });
+      setWatching(state.watching);
+    } catch {
+      // Watching is additive; failure leaves the button in its default state.
+    }
+  }, [page.id]);
+
+  useEffect(() => {
+    void loadWatchState();
+  }, [loadWatchState]);
+
+  async function toggleWatch() {
+    try {
+      const state = await trpc.pages.watch.mutate({ pageId: page.id, watching: !watching });
+      setWatching(state.watching);
+    } catch (watchError) {
+      setError(watchError instanceof Error ? watchError.message : "Could not update watching");
+    }
+  }
+
+  async function uploadAttachment(file: File) {
+    if (!file) {
+      return;
+    }
+
+    setCommentError(null);
+    const body = new FormData();
+    body.append("file", file);
+    body.append("pageId", page.id);
+
+    try {
+      const response = await fetch("/api/files/upload", { method: "POST", body });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error ?? "Could not upload the file");
+      }
+      await loadAttachments();
+    } catch (uploadError) {
+      setCommentError(
+        uploadError instanceof Error ? uploadError.message : "Could not upload the file",
+      );
+    }
+  }
 
   const save = useCallback(
     async (nextTitle = title, nextBody = body, baseVersion = version) => {
@@ -417,6 +484,14 @@ export function PageEditor({
           />
         </div>
         <div className="row">
+          <button className="btn btn--sm" onClick={() => void toggleWatch()} type="button">
+            {watching ? (
+              <BellOff className="nav-icon" aria-hidden="true" />
+            ) : (
+              <Bell className="nav-icon" aria-hidden="true" />
+            )}
+            {watching ? t("unwatch") : t("watch")}
+          </button>
           <button
             aria-pressed={wide}
             className="btn btn--sm"
@@ -583,6 +658,43 @@ export function PageEditor({
                   </li>
                 ))}
               </ul>
+            </section>
+          ) : null}
+
+          {attachments.length > 0 || canEdit ? (
+            <section className="rail-section">
+              <h2 className="card-title">{t("attachments")}</h2>
+              {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
+              <ul className="outline">
+                {attachments.map((attachment) => (
+                  <li className="outline-item" key={attachment.id}>
+                    <a href={`/api/files/${attachment.id}`}>
+                      {attachment.filename}
+                      <span className="subtle">
+                        {" "}
+                        · {Math.max(1, Math.ceil(attachment.size / 1024))} KB
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {canEdit ? (
+                <label className="field">
+                  <span className="label">{t("uploadAttachment")}</span>
+                  <input
+                    aria-label={t("uploadAttachment")}
+                    className="input"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) {
+                        void uploadAttachment(file);
+                        event.target.value = "";
+                      }
+                    }}
+                    type="file"
+                  />
+                </label>
+              ) : null}
             </section>
           ) : null}
 

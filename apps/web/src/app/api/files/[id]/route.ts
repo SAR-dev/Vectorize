@@ -1,4 +1,4 @@
-import { getAttachment, getIssueDetail } from "@app/core";
+import { getAttachment, getIssueDetail, getPage } from "@app/core";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
 import { contentDisposition, readStoredBuffer } from "@/server/files";
@@ -47,15 +47,23 @@ export async function GET(request: Request, { params }: RouteProps) {
   const db = getDb();
   const attachment = await getAttachment(db, id);
 
-  if (!attachment?.issueId) {
+  if (!attachment || Boolean(attachment.issueId) === Boolean(attachment.pageId)) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  await getIssueDetail(db, {
-    issueId: attachment.issueId,
-    actorId: auth.user.id,
-    instanceAdmin: auth.user.isAdmin,
-  });
+  if (attachment.pageId) {
+    await getPage(db, {
+      pageId: attachment.pageId,
+      actorId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+    });
+  } else if (attachment.issueId) {
+    await getIssueDetail(db, {
+      issueId: attachment.issueId,
+      actorId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+    });
+  }
 
   const buffer = await readStoredBuffer(attachment.storageKey);
   const range = parseRange(request.headers.get("range"), buffer.byteLength);

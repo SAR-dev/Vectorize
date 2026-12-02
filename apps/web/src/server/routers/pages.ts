@@ -6,17 +6,20 @@ import {
   exportPageMarkdown,
   getPage,
   listDeletedPages,
+  listPageAttachments,
   listPageBacklinks,
   listPageComments,
   listPages,
   listPageVersions,
   movePage,
+  pageWatchState,
   permanentlyDeletePage,
   restorePage,
   restorePageVersion,
   setPageCommentResolved,
   snapshotPage,
   updatePage,
+  watchPage,
 } from "@app/core";
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
@@ -195,6 +198,38 @@ export const pagesRouter = router({
     .input(z.object({ pageId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       return exportPageMarkdown(ctx.db, {
+        pageId: input.pageId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  watchState: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return pageWatchState(ctx.db, {
+        pageId: input.pageId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  watch: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid(), watching: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        watchPage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  attachments: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return listPageAttachments(ctx.db, {
         pageId: input.pageId,
         actorId: ctx.auth.user.id,
         instanceAdmin: ctx.auth.user.isAdmin,

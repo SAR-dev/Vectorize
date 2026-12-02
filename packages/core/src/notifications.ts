@@ -1,4 +1,13 @@
-import { type Database, issues, notifications, projects, users, watchers } from "@app/db";
+import {
+  type Database,
+  issues,
+  notifications,
+  pages,
+  projects,
+  spaces,
+  users,
+  watchers,
+} from "@app/db";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { AppError } from "./errors";
 import { newId } from "./ids";
@@ -68,6 +77,72 @@ export async function notifyIssueWatchers(
   return recipients.length;
 }
 
+export async function ensurePageWatcher(
+  tx: Transaction,
+  pageId: string,
+  userId: string,
+): Promise<void> {
+  await tx.insert(watchers).values({ id: newId(), pageId, userId }).onConflictDoNothing();
+}
+
+export async function removePageWatcher(
+  tx: Transaction,
+  pageId: string,
+  userId: string,
+): Promise<void> {
+  await tx.delete(watchers).where(and(eq(watchers.pageId, pageId), eq(watchers.userId, userId)));
+}
+
+export async function isWatchingPage(
+  db: Database,
+  pageId: string,
+  userId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: watchers.id })
+    .from(watchers)
+    .where(and(eq(watchers.pageId, pageId), eq(watchers.userId, userId)))
+    .limit(1);
+
+  return Boolean(row);
+}
+
+export async function notifyPageWatchers(
+  tx: Transaction,
+  input: {
+    pageId: string;
+    actorId: string;
+    type: string;
+    payload?: Record<string, unknown>;
+  },
+): Promise<number> {
+  const rows = await tx
+    .select({ userId: watchers.userId })
+    .from(watchers)
+    .where(eq(watchers.pageId, input.pageId));
+
+  const recipients = [...new Set(rows.map((row) => row.userId))].filter(
+    (userId) => userId !== input.actorId,
+  );
+
+  if (recipients.length === 0) {
+    return 0;
+  }
+
+  await tx.insert(notifications).values(
+    recipients.map((userId) => ({
+      id: newId(),
+      userId,
+      type: input.type,
+      actorId: input.actorId,
+      pageId: input.pageId,
+      payload: input.payload ?? {},
+    })),
+  );
+
+  return recipients.length;
+}
+
 export async function listNotifications(
   db: Database,
   input: { userId: string; unreadOnly?: boolean; limit?: number },
@@ -88,11 +163,16 @@ export async function listNotifications(
       issueId: notifications.issueId,
       issueNumber: issues.number,
       projectKey: projects.key,
+      pageId: notifications.pageId,
+      pageTitle: pages.title,
+      spaceKey: spaces.key,
       actorName: actor.name,
     })
     .from(notifications)
     .leftJoin(issues, eq(notifications.issueId, issues.id))
     .leftJoin(projects, eq(issues.projectId, projects.id))
+    .leftJoin(pages, eq(notifications.pageId, pages.id))
+    .leftJoin(spaces, eq(pages.spaceId, spaces.id))
     .leftJoin(actor, eq(notifications.actorId, actor.id))
     .where(and(...conditions))
     .orderBy(desc(notifications.createdAt))

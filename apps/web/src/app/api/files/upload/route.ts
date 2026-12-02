@@ -1,4 +1,10 @@
-import { assertCan, createAttachment, getIssueDetail, resolveProjectContext } from "@app/core";
+import {
+  assertCan,
+  createAttachment,
+  getIssueDetail,
+  getPage,
+  resolveProjectContext,
+} from "@app/core";
 import { fileTypeFromBuffer } from "file-type";
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
@@ -18,9 +24,13 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const file = form.get("file");
   const issueId = String(form.get("issueId") ?? "");
+  const pageId = String(form.get("pageId") ?? "");
 
-  if (!(file instanceof File) || !issueId) {
-    return NextResponse.json({ error: "A file and issueId are required" }, { status: 400 });
+  if (!(file instanceof File) || Boolean(issueId) === Boolean(pageId)) {
+    return NextResponse.json(
+      { error: "A file and exactly one of issueId or pageId are required" },
+      { status: 400 },
+    );
   }
 
   const env = getEnv();
@@ -34,22 +44,33 @@ export async function POST(request: Request) {
   }
 
   const db = getDb();
-  const detail = await getIssueDetail(db, {
-    issueId,
-    actorId: auth.user.id,
-    instanceAdmin: auth.user.isAdmin,
-  });
-  const project = await resolveProjectContext(db, {
-    projectId: detail.project.id,
-    userId: auth.user.id,
-    instanceAdmin: auth.user.isAdmin,
-  });
 
-  if (!project) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (pageId) {
+    const page = await getPage(db, {
+      pageId,
+      actorId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+    });
+
+    assertCan(page.access.access, "edit_content");
+  } else {
+    const detail = await getIssueDetail(db, {
+      issueId,
+      actorId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+    });
+    const project = await resolveProjectContext(db, {
+      projectId: detail.project.id,
+      userId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+    });
+
+    if (!project) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    assertCan(project.access, "edit_content");
   }
-
-  assertCan(project.access, "edit_content");
 
   const buffer = new Uint8Array(await file.arrayBuffer());
   const detected = await fileTypeFromBuffer(buffer);
@@ -61,7 +82,8 @@ export async function POST(request: Request) {
   const storageKey = await storeBuffer(buffer);
   const attachment = await db.transaction((tx) =>
     createAttachment(tx, {
-      issueId,
+      issueId: issueId || null,
+      pageId: pageId || null,
       uploaderId: auth.user.id,
       filename: file.name,
       mime,

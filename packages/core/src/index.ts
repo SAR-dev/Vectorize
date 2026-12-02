@@ -2,6 +2,8 @@ export {
   createAttachment,
   getAttachment,
   listAttachments,
+  listAttachmentsForPages,
+  listPageAttachments,
   softDeleteAttachment,
 } from "./attachments";
 export {
@@ -130,12 +132,15 @@ export {
   listPageBacklinks,
   listPages,
   listPageVersions,
+  listSpaceExportPages,
   movePage,
+  pageWatchState,
   permanentlyDeletePage,
   restorePage,
   restorePageVersion,
   snapshotPage,
   updatePage,
+  watchPage,
 } from "./pages";
 export {
   type CreatedProject,

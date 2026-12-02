@@ -403,6 +403,12 @@
     "outline": "On this page",
     "preview": "View",
     "close": "Close",
-    "backlinks": "Linked from"
+    "backlinks": "Linked from",
+    "attachments": "Attachments",
+    "noAttachments": "No attachments yet.",
+    "uploadAttachment": "Upload file",
+    "exportSpace": "Export zip",
+    "watch": "Watch",
+    "unwatch": "Unwatch"
   }
 }

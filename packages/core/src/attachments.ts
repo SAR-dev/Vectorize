@@ -1,11 +1,14 @@
 import { attachments, type Database } from "@app/db";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { assertCan } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
+import { getPage } from "./pages";
 import type { Transaction } from "./transaction";
 
 export type CreateAttachmentInput = {
-  issueId: string;
+  issueId?: string | null;
+  pageId?: string | null;
   uploaderId: string;
   filename: string;
   mime: string;
@@ -19,7 +22,8 @@ export async function createAttachment(tx: Transaction, input: CreateAttachmentI
     .insert(attachments)
     .values({
       id: newId(),
-      issueId: input.issueId,
+      issueId: input.issueId ?? null,
+      pageId: input.pageId ?? null,
       uploaderId: input.uploaderId,
       filename: input.filename,
       mime: input.mime,
@@ -41,6 +45,32 @@ export async function listAttachments(db: Database, issueId: string) {
     .select()
     .from(attachments)
     .where(and(eq(attachments.issueId, issueId), isNull(attachments.deletedAt)))
+    .orderBy(desc(attachments.createdAt));
+}
+
+export async function listPageAttachments(
+  db: Database,
+  input: { pageId: string; actorId: string; instanceAdmin: boolean },
+) {
+  const { access } = await getPage(db, input);
+  assertCan(access.access, "view");
+
+  return db
+    .select()
+    .from(attachments)
+    .where(and(eq(attachments.pageId, input.pageId), isNull(attachments.deletedAt)))
+    .orderBy(desc(attachments.createdAt));
+}
+
+export async function listAttachmentsForPages(db: Database, pageIds: string[]) {
+  if (pageIds.length === 0) {
+    return [];
+  }
+
+  return db
+    .select()
+    .from(attachments)
+    .where(and(inArray(attachments.pageId, pageIds), isNull(attachments.deletedAt)))
     .orderBy(desc(attachments.createdAt));
 }
 

@@ -92,6 +92,9 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
   await page.reload();
   await expect(page.getByLabel("Page title")).toHaveValue("Release checklist 日本語");
   await expect(page.locator(".rich-editor-content")).toContainText("日本語も保存する。");
+  await expect(page.getByRole("button", { name: "Unwatch" })).toBeVisible();
+  await page.getByRole("button", { name: "Unwatch" }).click();
+  await expect(page.getByRole("button", { name: "Watch" })).toBeVisible();
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(
@@ -99,6 +102,16 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
       ["serious", "critical"].includes(violation.impact ?? ""),
     ),
   ).toEqual([]);
+
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await page.waitForTimeout(400);
+  const darkAccessibility = await new AxeBuilder({ page }).analyze();
+  expect(
+    darkAccessibility.violations.filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    ),
+  ).toEqual([]);
+  await page.getByRole("button", { name: "Toggle theme" }).click();
 
   await page.getByLabel("Add a comment").fill("Reviewed in Japanese: 確認しました。");
   await page.getByRole("button", { name: "Post" }).click();
@@ -111,6 +124,13 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
     page.getByRole("heading", { name: /v\d+ · Release checklist 日本語/ }),
   ).toBeVisible();
 
+  await page.getByLabel("Upload file").setInputFiles({
+    name: "note-日本語.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("attachment body"),
+  });
+  await expect(page.getByRole("link", { name: /note-日本語\.txt/ })).toBeVisible();
+
   await page.getByRole("button", { name: "Delete page" }).click();
   await expect(page).toHaveURL(new RegExp(`/s/${key}$`));
 
@@ -122,6 +142,14 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
   await page.getByLabel("Name").fill(`${spaceName} updated`);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved")).toBeVisible();
+
+  const exported = await page.request.get(`/api/spaces/${key}/export`);
+  expect(exported.ok()).toBeTruthy();
+  expect(exported.headers()["content-type"]).toContain("application/zip");
+  const zip = await exported.body();
+  expect(zip.subarray(0, 2).toString()).toBe("PK");
+  expect(zip.toString("utf8")).toContain("note-日本語.txt");
+  expect(zip.toString("utf8")).toContain("manifest.json");
 });
 
 test("the page tree can nest a child page", async ({ page, request }) => {

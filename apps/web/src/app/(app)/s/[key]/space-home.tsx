@@ -313,6 +313,9 @@ export function SpaceHome({
           <p className="sub">{space.description ?? t("subtitle")}</p>
         </div>
         <div className="row">
+          <a className="btn btn--sm" href={`/api/spaces/${space.key}/export`}>
+            {t("exportSpace")}
+          </a>
           {canManage ? (
             <Link className="btn btn--sm" href={`/s/${space.key}/settings`}>
               {t("settings")}

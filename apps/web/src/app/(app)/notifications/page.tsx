@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -88,6 +89,11 @@ export default function NotificationsPage() {
                     <span className="mono subtle">
                       {row.projectKey}-{row.issueNumber}
                     </span>
+                  ) : null}
+                  {row.pageId && row.spaceKey && row.pageTitle ? (
+                    <Link className="subtle" href={`/s/${row.spaceKey}/${row.pageId}`}>
+                      {row.pageTitle}
+                    </Link>
                   ) : null}
                   <span>{excerpt ?? row.actorName ?? ""}</span>
                 </div>

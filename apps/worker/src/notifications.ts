@@ -1,6 +1,6 @@
 import type { Env } from "@app/config";
 import { type Database, issues, notifications, projects, users } from "@app/db";
-import { and, eq, inArray, isNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lte } from "drizzle-orm";
 import { createTransport, type Transporter } from "nodemailer";
 
 type PendingNotification = {
@@ -43,7 +43,13 @@ export async function sendCoalescedNotifications(
     .innerJoin(users, eq(notifications.userId, users.id))
     .leftJoin(issues, eq(notifications.issueId, issues.id))
     .leftJoin(projects, eq(issues.projectId, projects.id))
-    .where(and(isNull(notifications.emailedAt), lte(notifications.createdAt, cutoff)));
+    .where(
+      and(
+        isNotNull(notifications.issueId),
+        isNull(notifications.emailedAt),
+        lte(notifications.createdAt, cutoff),
+      ),
+    );
 
   const groups = new Map<string, PendingNotification[]>();
   for (const row of rows) {

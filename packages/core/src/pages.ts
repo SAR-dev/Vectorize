@@ -14,6 +14,12 @@ import { assertCan } from "./authz";
 import { syncEntityLinks } from "./entity-links";
 import { AppError } from "./errors";
 import { newId } from "./ids";
+import {
+  ensurePageWatcher,
+  isWatchingPage,
+  notifyPageWatchers,
+  removePageWatcher,
+} from "./notifications";
 import { generateKeyBetween } from "./rank";
 import { resolveSpaceContext, type SpaceContext } from "./spaces";
 import type { Transaction } from "./transaction";
@@ -200,6 +206,7 @@ export async function createPage(
     throw new AppError("INTERNAL", "Could not create the page");
   }
 
+  await ensurePageWatcher(tx, id, input.actorId);
   await syncEntityLinks(tx, { sourceType: "page", sourceId: id, doc: body as JSONContent });
   return created;
 }
@@ -574,7 +581,44 @@ export async function snapshotPage(
     .onConflictDoNothing()
     .returning();
 
+  if (created) {
+    await notifyPageWatchers(tx, {
+      pageId: page.id,
+      actorId: input.actorId,
+      type: "page.edited",
+      payload: { pageId: page.id, title: page.title },
+    });
+  }
+
   return created ?? null;
+}
+
+export async function watchPage(
+  tx: Transaction,
+  input: {
+    pageId: string;
+    watching: boolean;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+) {
+  await requirePageAccess(tx, input, "view");
+
+  if (input.watching) {
+    await ensurePageWatcher(tx, input.pageId, input.actorId);
+  } else {
+    await removePageWatcher(tx, input.pageId, input.actorId);
+  }
+
+  return { watching: input.watching };
+}
+
+export async function pageWatchState(
+  db: Database,
+  input: { pageId: string; actorId: string; instanceAdmin: boolean },
+) {
+  await requirePageAccess(db, input, "view");
+  return { watching: await isWatchingPage(db, input.pageId, input.actorId) };
 }
 
 export async function listPageVersions(
@@ -640,6 +684,26 @@ export async function restorePageVersion(
   });
 
   return updated;
+}
+
+export async function listSpaceExportPages(
+  db: Database,
+  input: { spaceId: string; actorId: string; instanceAdmin: boolean },
+) {
+  await requireSpaceAccess(db, input, "view");
+
+  return db
+    .select({
+      id: pages.id,
+      parentId: pages.parentId,
+      title: pages.title,
+      body: pages.body,
+      rank: pages.rank,
+      updatedAt: pages.updatedAt,
+    })
+    .from(pages)
+    .where(and(eq(pages.spaceId, input.spaceId), isNull(pages.deletedAt)))
+    .orderBy(asc(pages.rank));
 }
 
 export async function listPageBacklinks(
