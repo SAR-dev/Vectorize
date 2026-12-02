@@ -40,7 +40,7 @@ export default async function SpacePage({ params }: PageProps) {
     actorId: auth.user.id,
     instanceAdmin: auth.user.isAdmin,
   });
-  const canManage = can(context.access, "restore");
+  const canManage = can(context.access, "restore") || can(context.access, "manage_access");
   const deletedPages = canManage
     ? await listDeletedPages(db, {
         spaceId: space.id,

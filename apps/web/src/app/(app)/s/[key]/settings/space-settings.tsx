@@ -103,6 +103,7 @@ export function SpaceSettings({
             <span className="label">{t("name")}</span>
             <input
               className="input"
+              disabled={space.archived}
               id="space-name"
               onChange={(event) => setName(event.target.value)}
               value={name}
@@ -112,6 +113,7 @@ export function SpaceSettings({
             <span className="label">{t("description")}</span>
             <textarea
               className="input"
+              disabled={space.archived}
               id="space-description"
               onChange={(event) => setDescription(event.target.value)}
               rows={3}
@@ -122,6 +124,7 @@ export function SpaceSettings({
             <span className="label">{t("access")}</span>
             <select
               className="input"
+              disabled={space.archived}
               id="space-access"
               onChange={(event) => setAccess(event.target.value as Access)}
               value={access}
@@ -131,7 +134,7 @@ export function SpaceSettings({
               <option value="edit">{t("edit")}</option>
             </select>
           </label>
-          <button className="btn btn--primary" disabled={pending} type="submit">
+          <button className="btn btn--primary" disabled={pending || space.archived} type="submit">
             {t("save")}
           </button>
         </form>
@@ -150,7 +153,7 @@ export function SpaceSettings({
                 <select
                   aria-label={`${t("role")}: ${member.email}`}
                   className="input"
-                  disabled={pending}
+                  disabled={pending || space.archived}
                   onChange={(event) => {
                     const role = event.target.value as Member["role"];
                     void run(
@@ -171,7 +174,7 @@ export function SpaceSettings({
                 </select>
                 <button
                   className="btn btn--ghost btn--sm"
-                  disabled={pending}
+                  disabled={pending || space.archived}
                   onClick={() =>
                     void run(
                       () =>

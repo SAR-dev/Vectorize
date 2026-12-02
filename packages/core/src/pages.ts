@@ -1,6 +1,15 @@
-import { type Database, type Page, type PageVersion, pages, pageVersions } from "@app/db";
+import {
+  type Database,
+  entityLinks,
+  memberships,
+  type Page,
+  type PageVersion,
+  pages,
+  pageVersions,
+  spaces,
+} from "@app/db";
 import { docFromText, type JSONContent, toMarkdown, toPlainText, validateDoc } from "@app/editor";
-import { and, asc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
 import { assertCan } from "./authz";
 import { syncEntityLinks } from "./entity-links";
 import { AppError } from "./errors";
@@ -631,6 +640,45 @@ export async function restorePageVersion(
   });
 
   return updated;
+}
+
+export async function listPageBacklinks(
+  db: Database,
+  input: { pageId: string; actorId: string; instanceAdmin: boolean },
+) {
+  await requirePageAccess(db, input, "view");
+
+  const visibility = input.instanceAdmin
+    ? undefined
+    : or(isNotNull(memberships.id), isNotNull(spaces.defaultRole));
+
+  return db
+    .select({
+      id: pages.id,
+      title: pages.title,
+      spaceKey: spaces.key,
+      spaceName: spaces.name,
+    })
+    .from(entityLinks)
+    .innerJoin(pages, and(eq(pages.id, entityLinks.sourceId), eq(entityLinks.sourceType, "page")))
+    .innerJoin(spaces, eq(spaces.id, pages.spaceId))
+    .leftJoin(
+      memberships,
+      and(
+        eq(memberships.resourceType, "space"),
+        eq(memberships.resourceId, spaces.id),
+        eq(memberships.userId, input.actorId),
+      ),
+    )
+    .where(
+      and(
+        eq(entityLinks.targetType, "page"),
+        eq(entityLinks.targetId, input.pageId),
+        isNull(pages.deletedAt),
+        visibility,
+      ),
+    )
+    .limit(50);
 }
 
 export async function exportPageMarkdown(

@@ -127,6 +127,7 @@ export {
   exportPageMarkdown,
   getPage,
   listDeletedPages,
+  listPageBacklinks,
   listPages,
   listPageVersions,
   movePage,

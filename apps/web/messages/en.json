@@ -399,6 +399,10 @@
     "archiveCopy": "Archiving hides the space from default lists and makes it read-only.",
     "archivedCopy": "This space is archived and read-only.",
     "archive": "Archive space",
-    "unarchive": "Unarchive space"
+    "unarchive": "Unarchive space",
+    "outline": "On this page",
+    "preview": "View",
+    "close": "Close",
+    "backlinks": "Linked from"
   }
 }

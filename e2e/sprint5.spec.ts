@@ -104,6 +104,13 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
   await page.getByRole("button", { name: "Post" }).click();
   await expect(page.getByText("Reviewed in Japanese: 確認しました。")).toBeVisible();
 
+  await page.getByRole("button", { name: "Save version" }).click();
+  await page.getByRole("button", { name: "History" }).click();
+  await page.getByRole("button", { name: "View" }).click();
+  await expect(
+    page.getByRole("heading", { name: /v\d+ · Release checklist 日本語/ }),
+  ).toBeVisible();
+
   await page.getByRole("button", { name: "Delete page" }).click();
   await expect(page).toHaveURL(new RegExp(`/s/${key}$`));
 

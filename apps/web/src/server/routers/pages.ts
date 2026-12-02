@@ -6,6 +6,7 @@ import {
   exportPageMarkdown,
   getPage,
   listDeletedPages,
+  listPageBacklinks,
   listPageComments,
   listPages,
   listPageVersions,
@@ -194,6 +195,16 @@ export const pagesRouter = router({
     .input(z.object({ pageId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       return exportPageMarkdown(ctx.db, {
+        pageId: input.pageId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  backlinks: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return listPageBacklinks(ctx.db, {
         pageId: input.pageId,
         actorId: ctx.auth.user.id,
         instanceAdmin: ctx.auth.user.isAdmin,

@@ -1240,6 +1240,40 @@ textarea {
   padding: var(--space-4);
 }
 
+.rail-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.outline {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.outline-item {
+  color: var(--fg-muted);
+}
+
+.outline-item--2 {
+  padding-left: var(--space-3);
+}
+
+.outline-item--3 {
+  padding-left: var(--space-6);
+}
+
+.version-preview {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-4);
+}
+
 .comment {
   display: grid;
   gap: var(--space-2);
@@ -1391,5 +1425,31 @@ textarea {
   .type-row {
     grid-template-columns: 1fr;
     gap: var(--space-2);
+  }
+}
+
+@media print {
+  #app-sidebar,
+  header.sticky,
+  .page-rail,
+  .rich-editor-toolbar,
+  .page-head .row,
+  .notice,
+  .btn {
+    display: none;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .page-body,
+  .page-body--wide {
+    max-width: none;
   }
 }

@@ -399,6 +399,10 @@
     "archiveCopy": "アーカイブすると既定の一覧から非表示になり、読み取り専用になります。",
     "archivedCopy": "このスペースはアーカイブされ、読み取り専用です。",
     "archive": "スペースをアーカイブ",
-    "unarchive": "アーカイブを解除"
+    "unarchive": "アーカイブを解除",
+    "outline": "このページ",
+    "preview": "表示",
+    "close": "閉じる",
+    "backlinks": "リンク元"
   }
 }

@@ -13,6 +13,7 @@ import {
   deletePageComment,
   isAppError,
   listDeletedPages,
+  listPageBacklinks,
   listPageComments,
   listPages,
   listPageVersions,
@@ -369,6 +370,70 @@ describe("page tree", () => {
       first.id,
       second.id,
     ]);
+  });
+
+  it("lists backlinks only from pages the actor can see", async () => {
+    const { admin, editor, space } = await setupSpace();
+    const target = await db.transaction((tx) =>
+      createPage(tx, { spaceId: space.id, title: "Target", ...access(editor.id) }),
+    );
+    const source = await db.transaction((tx) =>
+      createPage(tx, { spaceId: space.id, title: "Source", ...access(editor.id) }),
+    );
+    const privateSpace = await db.transaction((tx) =>
+      createSpace(tx, {
+        key: "secret",
+        name: "Secret",
+        defaultRole: null,
+        creatorId: admin.id,
+      }),
+    );
+    const privateSource = await db.transaction((tx) =>
+      createPage(tx, {
+        spaceId: privateSpace.id,
+        title: "Private source",
+        ...access(admin.id),
+      }),
+    );
+
+    const linkedDoc = (pageId: string, title: string) => ({
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [{ type: "pageLink", attrs: { pageId, title } }],
+        },
+      ],
+    });
+
+    await db.transaction((tx) =>
+      updatePage(tx, {
+        pageId: source.id,
+        version: source.version,
+        body: linkedDoc(target.id, target.title),
+        ...access(editor.id),
+      }),
+    );
+    await db.transaction((tx) =>
+      updatePage(tx, {
+        pageId: privateSource.id,
+        version: privateSource.version,
+        body: linkedDoc(target.id, target.title),
+        ...access(admin.id),
+      }),
+    );
+
+    const visible = await listPageBacklinks(db, {
+      pageId: target.id,
+      ...access(editor.id),
+    });
+    expect(visible.map((row) => row.id)).toEqual([source.id]);
+
+    const all = await listPageBacklinks(db, {
+      pageId: target.id,
+      ...access(admin.id, true),
+    });
+    expect(all.map((row) => row.id).sort()).toEqual([source.id, privateSource.id].sort());
   });
 
   it("moves a subtree to another space only when the destination allows it", async () => {

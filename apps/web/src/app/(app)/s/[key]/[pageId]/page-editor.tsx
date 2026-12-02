@@ -30,8 +30,55 @@ type VersionRow = {
   id: string;
   version: number;
   title: string;
+  body: Record<string, unknown>;
   createdAt: string;
   authorId: string | null;
+};
+
+type Heading = {
+  key: string;
+  level: number;
+  text: string;
+};
+
+function nodeText(node: JSONContent): string {
+  const own = typeof node.text === "string" ? node.text : "";
+  return `${own}${(node.content ?? []).map(nodeText).join("")}`;
+}
+
+function collectHeadings(doc: JSONContent | null): Heading[] {
+  const headings: Heading[] = [];
+
+  function visit(node: JSONContent) {
+    if (node.type === "heading") {
+      const text = nodeText(node).trim();
+      if (text) {
+        headings.push({
+          key: `heading-${headings.length}`,
+          level: Number(node.attrs?.level ?? 1),
+          text,
+        });
+      }
+      return;
+    }
+
+    for (const child of node.content ?? []) {
+      visit(child);
+    }
+  }
+
+  if (doc) {
+    visit(doc);
+  }
+
+  return headings;
+}
+
+type BacklinkRow = {
+  id: string;
+  title: string;
+  spaceKey: string;
+  spaceName: string;
 };
 
 type CommentRow = {
@@ -71,7 +118,9 @@ export function PageEditor({
   const [notice, setNotice] = useState<string | null>(null);
   const [versions, setVersions] = useState<VersionRow[]>([]);
   const [showVersions, setShowVersions] = useState(false);
+  const [viewingVersion, setViewingVersion] = useState<VersionRow | null>(null);
   const [comments, setComments] = useState<CommentRow[]>([]);
+  const [backlinks, setBacklinks] = useState<BacklinkRow[]>([]);
   const [commentText, setCommentText] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
@@ -109,6 +158,18 @@ export function PageEditor({
   useEffect(() => {
     void loadComments();
   }, [loadComments]);
+
+  const loadBacklinks = useCallback(async () => {
+    try {
+      setBacklinks(await trpc.pages.backlinks.query({ pageId: page.id }));
+    } catch {
+      // Backlinks are additive; a failure must not block the page.
+    }
+  }, [page.id]);
+
+  useEffect(() => {
+    void loadBacklinks();
+  }, [loadBacklinks]);
 
   const save = useCallback(
     async (nextTitle = title, nextBody = body, baseVersion = version) => {
@@ -322,6 +383,7 @@ export function PageEditor({
     }
   }
 
+  const headings = collectHeadings((body ?? page.body) as JSONContent);
   const rootComments = comments.filter((comment) => !comment.parentCommentId);
   const repliesFor = (commentId: string) =>
     comments.filter((comment) => comment.parentCommentId === commentId);
@@ -428,19 +490,52 @@ export function PageEditor({
             {versions.map((row) => (
               <div className="list-row" key={row.id}>
                 <span>
-                  v{row.version} · {row.title}
+                  v{row.version} · {row.title} · {new Date(row.createdAt).toLocaleString()}
                 </span>
-                <button
-                  className="btn btn--sm"
-                  onClick={() => void restore(row.version)}
-                  type="button"
-                >
-                  {t("save")}
-                </button>
+                <div className="row">
+                  <button
+                    className="btn btn--sm"
+                    onClick={() => setViewingVersion(row)}
+                    type="button"
+                  >
+                    {t("preview")}
+                  </button>
+                  {canEdit ? (
+                    <button
+                      className="btn btn--sm"
+                      onClick={() => void restore(row.version)}
+                      type="button"
+                    >
+                      {t("restore")}
+                    </button>
+                  ) : null}
+                </div>
               </div>
             ))}
             {versions.length === 0 ? <p className="subtle">{t("emptyPages")}</p> : null}
           </div>
+
+          {viewingVersion ? (
+            <div className="version-preview">
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <h3 className="card-title">
+                  v{viewingVersion.version} · {viewingVersion.title}
+                </h3>
+                <button
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => setViewingVersion(null)}
+                  type="button"
+                >
+                  {t("close")}
+                </button>
+              </div>
+              <RichEditor
+                editable={false}
+                initialContent={viewingVersion.body as JSONContent}
+                key={viewingVersion.id}
+              />
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -460,145 +555,182 @@ export function PageEditor({
         </div>
 
         <aside aria-label={t("comments")} className="page-rail">
-          <h2 className="card-title">{t("comments")}</h2>
-
-          {commentError ? (
-            <p className="notice notice--danger" role="alert">
-              {commentError}
-            </p>
+          {headings.length > 0 ? (
+            <section className="rail-section">
+              <h2 className="card-title">{t("outline")}</h2>
+              <ul className="outline">
+                {headings.map((heading) => (
+                  <li
+                    className={`outline-item outline-item--${Math.min(heading.level, 3)}`}
+                    key={heading.key}
+                  >
+                    {heading.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
 
-          {rootComments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+          {backlinks.length > 0 ? (
+            <section className="rail-section">
+              <h2 className="card-title">{t("backlinks")}</h2>
+              <ul className="outline">
+                {backlinks.map((link) => (
+                  <li className="outline-item" key={link.id}>
+                    <Link href={`/s/${link.spaceKey}/${link.id}`}>
+                      {link.title} · {link.spaceName}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-          <div className="stack">
-            {rootComments.map((comment) => (
-              <article
-                className={`comment${comment.resolvedAt ? " comment--resolved" : ""}`}
-                key={comment.id}
-              >
-                <div className="comment-head">
-                  <strong>{comment.authorName ?? comment.authorEmail ?? t("unknownAuthor")}</strong>
-                  <span className="subtle">
-                    {new Date(comment.createdAt).toLocaleString()}
-                    {comment.resolvedAt ? ` · ${t("resolved")}` : ""}
-                  </span>
-                </div>
-                {comment.bodyText ? (
-                  <p className="comment-body">{comment.bodyText}</p>
-                ) : (
-                  <p className="subtle">{t("commentDeleted")}</p>
-                )}
+          <section className="rail-section">
+            <h2 className="card-title">{t("comments")}</h2>
 
-                <div className="row">
-                  {canComment && !comment.resolvedAt ? (
-                    <button
-                      className="btn btn--ghost btn--sm"
-                      onClick={() => {
-                        setReplyTo(comment.id);
-                        setReplyText("");
-                      }}
-                      type="button"
-                    >
-                      {t("reply")}
-                    </button>
-                  ) : null}
-                  {comment.canResolve ? (
-                    <button
-                      className="btn btn--ghost btn--sm"
-                      onClick={() => void toggleResolved(comment)}
-                      type="button"
-                    >
-                      {comment.resolvedAt ? t("unresolve") : t("resolve")}
-                    </button>
-                  ) : null}
-                  {comment.canDelete ? (
-                    <button
-                      className="btn btn--ghost btn--sm"
-                      onClick={() => void removeComment(comment.id)}
-                      type="button"
-                    >
-                      {t("deleteComment")}
-                    </button>
-                  ) : null}
-                </div>
+            {commentError ? (
+              <p className="notice notice--danger" role="alert">
+                {commentError}
+              </p>
+            ) : null}
 
-                {repliesFor(comment.id).map((reply) => (
-                  <div className="comment comment--reply" key={reply.id}>
-                    <div className="comment-head">
-                      <strong>{reply.authorName ?? reply.authorEmail ?? t("unknownAuthor")}</strong>
-                      <span className="subtle">{new Date(reply.createdAt).toLocaleString()}</span>
-                    </div>
-                    <p className="comment-body">{reply.bodyText}</p>
-                    {reply.canDelete ? (
+            {rootComments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+
+            <div className="stack">
+              {rootComments.map((comment) => (
+                <article
+                  className={`comment${comment.resolvedAt ? " comment--resolved" : ""}`}
+                  key={comment.id}
+                >
+                  <div className="comment-head">
+                    <strong>
+                      {comment.authorName ?? comment.authorEmail ?? t("unknownAuthor")}
+                    </strong>
+                    <span className="subtle">
+                      {new Date(comment.createdAt).toLocaleString()}
+                      {comment.resolvedAt ? ` · ${t("resolved")}` : ""}
+                    </span>
+                  </div>
+                  {comment.bodyText ? (
+                    <p className="comment-body">{comment.bodyText}</p>
+                  ) : (
+                    <p className="subtle">{t("commentDeleted")}</p>
+                  )}
+
+                  <div className="row">
+                    {canComment && !comment.resolvedAt ? (
                       <button
                         className="btn btn--ghost btn--sm"
-                        onClick={() => void removeComment(reply.id)}
+                        onClick={() => {
+                          setReplyTo(comment.id);
+                          setReplyText("");
+                        }}
+                        type="button"
+                      >
+                        {t("reply")}
+                      </button>
+                    ) : null}
+                    {comment.canResolve ? (
+                      <button
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => void toggleResolved(comment)}
+                        type="button"
+                      >
+                        {comment.resolvedAt ? t("unresolve") : t("resolve")}
+                      </button>
+                    ) : null}
+                    {comment.canDelete ? (
+                      <button
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => void removeComment(comment.id)}
                         type="button"
                       >
                         {t("deleteComment")}
                       </button>
                     ) : null}
                   </div>
-                ))}
 
-                {replyTo === comment.id ? (
-                  <form
-                    className="comment-form"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      void addComment(comment.id, replyText);
-                    }}
-                  >
-                    <textarea
-                      aria-label={`${t("reply")}: ${comment.bodyText.slice(0, 40)}`}
-                      className="input"
-                      onChange={(event) => setReplyText(event.target.value)}
-                      rows={2}
-                      value={replyText}
-                    />
-                    <div className="row">
-                      <button
-                        className="btn btn--sm"
-                        onClick={() => setReplyTo(null)}
-                        type="button"
-                      >
-                        {t("cancel")}
-                      </button>
-                      <button className="btn btn--primary btn--sm" type="submit">
-                        {t("post")}
-                      </button>
+                  {repliesFor(comment.id).map((reply) => (
+                    <div className="comment comment--reply" key={reply.id}>
+                      <div className="comment-head">
+                        <strong>
+                          {reply.authorName ?? reply.authorEmail ?? t("unknownAuthor")}
+                        </strong>
+                        <span className="subtle">{new Date(reply.createdAt).toLocaleString()}</span>
+                      </div>
+                      <p className="comment-body">{reply.bodyText}</p>
+                      {reply.canDelete ? (
+                        <button
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => void removeComment(reply.id)}
+                          type="button"
+                        >
+                          {t("deleteComment")}
+                        </button>
+                      ) : null}
                     </div>
-                  </form>
-                ) : null}
-              </article>
-            ))}
-          </div>
+                  ))}
 
-          {canComment ? (
-            <form
-              className="comment-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void addComment(null, commentText);
-              }}
-            >
-              <textarea
-                aria-label={t("addComment")}
-                className="input"
-                onChange={(event) => setCommentText(event.target.value)}
-                placeholder={t("commentPlaceholder")}
-                rows={3}
-                value={commentText}
-              />
-              <button
-                className="btn btn--primary btn--sm"
-                disabled={!commentText.trim()}
-                type="submit"
+                  {replyTo === comment.id ? (
+                    <form
+                      className="comment-form"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void addComment(comment.id, replyText);
+                      }}
+                    >
+                      <textarea
+                        aria-label={`${t("reply")}: ${comment.bodyText.slice(0, 40)}`}
+                        className="input"
+                        onChange={(event) => setReplyText(event.target.value)}
+                        rows={2}
+                        value={replyText}
+                      />
+                      <div className="row">
+                        <button
+                          className="btn btn--sm"
+                          onClick={() => setReplyTo(null)}
+                          type="button"
+                        >
+                          {t("cancel")}
+                        </button>
+                        <button className="btn btn--primary btn--sm" type="submit">
+                          {t("post")}
+                        </button>
+                      </div>
+                    </form>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+
+            {canComment ? (
+              <form
+                className="comment-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void addComment(null, commentText);
+                }}
               >
-                {t("post")}
-              </button>
-            </form>
-          ) : null}
+                <textarea
+                  aria-label={t("addComment")}
+                  className="input"
+                  onChange={(event) => setCommentText(event.target.value)}
+                  placeholder={t("commentPlaceholder")}
+                  rows={3}
+                  value={commentText}
+                />
+                <button
+                  className="btn btn--primary btn--sm"
+                  disabled={!commentText.trim()}
+                  type="submit"
+                >
+                  {t("post")}
+                </button>
+              </form>
+            ) : null}
+          </section>
         </aside>
       </div>
     </>

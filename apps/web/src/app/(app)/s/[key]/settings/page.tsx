@@ -35,7 +35,7 @@ export default async function SpaceSettingsPage({ params }: PageProps) {
     notFound();
   }
 
-  if (!can(context.access, "manage_access")) {
+  if (!can(context.access, "manage_access") && !can(context.access, "restore")) {
     redirect(`/s/${space.key}`);
   }
 
