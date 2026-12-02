@@ -226,6 +226,14 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.locator(".issue-table-row input[type=checkbox]").first().check();
   await page.getByRole("button", { name: "Delete selected" }).click();
   await expect(page.getByText("E2E updated 請求書")).toHaveCount(0);
+
+  await page.getByLabel("Quick add an issue…").fill("Quick issue");
+  await page.getByLabel("Quick add an issue…").press("Enter");
+  await expect(page.getByText("Quick issue", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Group by").selectOption("status");
+  await expect(page.locator(".issue-group-head").first()).toBeVisible();
+  await page.getByLabel("Group by").selectOption("none");
 });
 
 test("a version conflict keeps the draft after refresh", async ({ page, request }) => {

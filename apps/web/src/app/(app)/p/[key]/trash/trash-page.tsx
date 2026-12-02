@@ -25,6 +25,7 @@ export function TrashPage({
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
   const [pending, setPending] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function restore(issueId: string) {
@@ -38,6 +39,21 @@ export function TrashPage({
       setError(
         restoreError instanceof Error ? restoreError.message : "Could not restore the issue",
       );
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function permanentlyDelete(issueId: string) {
+    setPending(issueId);
+    setError(null);
+
+    try {
+      await trpc.issues.permanentDelete.mutate({ issueId });
+      setIssues((current) => current.filter((issue) => issue.id !== issueId));
+      setConfirming(null);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Could not delete the issue");
     } finally {
       setPending(null);
     }
@@ -90,6 +106,25 @@ export function TrashPage({
                 >
                   {t("restore")}
                 </button>
+                {confirming === issue.id ? (
+                  <button
+                    className="btn btn--sm"
+                    disabled={pending !== null}
+                    onClick={() => void permanentlyDelete(issue.id)}
+                    type="button"
+                  >
+                    {t("confirmPermanentDelete")}
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn--ghost btn--sm"
+                    disabled={pending !== null}
+                    onClick={() => setConfirming(issue.id)}
+                    type="button"
+                  >
+                    {t("deletePermanently")}
+                  </button>
+                )}
               </div>
             </div>
           ))}

@@ -8,6 +8,7 @@ import {
   listIssueEvents,
   listIssues,
   moveIssue,
+  permanentlyDeleteIssue,
   removeIssueLink,
   restoreIssue,
   softDeleteIssue,
@@ -330,6 +331,19 @@ export const issuesRouter = router({
     .mutation(async ({ ctx, input }) => {
       await ctx.db.transaction((tx) =>
         restoreIssue(tx, {
+          issueId: input.issueId,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { ok: true as const };
+    }),
+
+  permanentDelete: protectedProcedure
+    .input(z.object({ issueId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        permanentlyDeleteIssue(tx, {
           issueId: input.issueId,
           actorId: ctx.auth.user.id,
           instanceAdmin: ctx.auth.user.isAdmin,

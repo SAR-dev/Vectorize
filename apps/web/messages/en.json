@@ -218,7 +218,13 @@
     "groupStatus": "Status",
     "groupAssignee": "Assignee",
     "groupPriority": "Priority",
-    "groupSprint": "Sprint"
+    "groupSprint": "Sprint",
+    "quickCreatePlaceholder": "Quick add an issue…",
+    "filterSuggestions": "Filter suggestions",
+    "deletePermanently": "Delete permanently",
+    "confirmPermanentDelete": "Confirm permanent delete",
+    "permanentlyDeleted": "Issue permanently deleted.",
+    "issueCount": "{count} issues"
   },
   "workflow": {
     "title": "Workflow",
