@@ -1,6 +1,7 @@
 import { parseEnv } from "@app/config";
 import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot } from "@app/core";
-import { createDatabase, loadRootEnv, projects, sprints, users } from "@app/db";
+import { createDatabase, projects, sprints, users } from "@app/db";
+import { loadRootEnv } from "@app/db/load-env";
 import { runMigrations } from "@app/db/migrate";
 import { eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";

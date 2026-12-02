@@ -5,20 +5,20 @@ import { newId } from "@app/core";
 import { getEnv } from "./env";
 
 function rootPath(): string {
-  return path.resolve(process.cwd(), getEnv().STORAGE_LOCAL_PATH);
+  return path.resolve(/* turbopackIgnore: true */ process.cwd(), getEnv().STORAGE_LOCAL_PATH);
 }
 
 export async function storeBuffer(buffer: Uint8Array): Promise<string> {
   const now = new Date();
   const key = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${newId()}`;
-  const target = path.join(rootPath(), key);
+  const target = path.join(/* turbopackIgnore: true */ rootPath(), key);
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, buffer);
   return key;
 }
 
 export async function readStoredBuffer(key: string): Promise<Uint8Array> {
-  return readFile(path.join(rootPath(), key));
+  return readFile(path.join(/* turbopackIgnore: true */ rootPath(), key));
 }
 
 export function sha256(buffer: Uint8Array): Uint8Array {

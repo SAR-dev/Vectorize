@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
-    "./migrate": "./src/migrate.ts"
+    "./migrate": "./src/migrate.ts",
+    "./load-env": "./src/load-env.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
