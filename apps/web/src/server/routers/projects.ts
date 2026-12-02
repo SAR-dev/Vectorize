@@ -1,5 +1,14 @@
-import { createProject, listProjects, WORKFLOW_TEMPLATE_LIST } from "@app/core";
+import {
+  createProject,
+  listProjectLabels,
+  listProjectMembers,
+  listProjectSprints,
+  listProjectStatuses,
+  listProjects,
+  WORKFLOW_TEMPLATE_LIST,
+} from "@app/core";
 import { z } from "zod";
+import { requireProjectView } from "../access";
 import { protectedProcedure, publicProcedure, router } from "../trpc";
 
 const createProjectInput = z.object({
@@ -33,6 +42,48 @@ export const projectsRouter = router({
   }),
 
   templates: publicProcedure.query(() => WORKFLOW_TEMPLATE_LIST),
+
+  statuses: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const project = await requireProjectView(ctx, input.projectId);
+      return {
+        project: {
+          id: project.project.id,
+          key: project.project.key,
+          name: project.project.name,
+          description: project.project.description,
+          defaultRole: project.project.defaultRole,
+        },
+        statuses: await listProjectStatuses(ctx.db, input.projectId),
+      };
+    }),
+
+  labels: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      return listProjectLabels(ctx.db, input.projectId);
+    }),
+
+  members: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      return listProjectMembers(ctx.db, input.projectId);
+    }),
+
+  sprints: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      const rows = await listProjectSprints(ctx.db, input.projectId);
+      return rows.map((sprint) => ({
+        ...sprint,
+        startedAt: sprint.startedAt?.toISOString() ?? null,
+        closedAt: sprint.closedAt?.toISOString() ?? null,
+      }));
+    }),
 
   create: protectedProcedure.input(createProjectInput).mutation(async ({ ctx, input }) => {
     const created = await ctx.db.transaction((tx) =>

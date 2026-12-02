@@ -1,0 +1,596 @@
+"use client";
+
+import { TRPCClientError } from "@trpc/client";
+import { ArrowDownLeft, ArrowUpRight, Link2, Trash2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import type {
+  IssueDetail,
+  IssueEvent,
+  ProjectLabel,
+  ProjectMember,
+  ProjectSprint,
+  ProjectStatus,
+} from "@/lib/issue-types";
+import { trpc } from "@/lib/trpc";
+
+type IssueType = IssueDetail["type"];
+type IssuePriority = IssueDetail["priority"];
+type LinkType = "blocks" | "relates" | "duplicates";
+
+type Patch = {
+  title?: string;
+  bodyText?: string;
+  assigneeId?: string | null;
+  priority?: IssuePriority;
+  estimate?: string | null;
+  startDate?: string | null;
+  dueDate?: string | null;
+  sprintId?: string | null;
+  labelIds?: string[];
+};
+
+function isConflict(error: unknown): boolean {
+  return error instanceof TRPCClientError && error.data?.code === "CONFLICT";
+}
+
+export function IssueDetailPanel({
+  issueId,
+  statuses,
+  members,
+  labels,
+  sprints,
+  onClose,
+  onChanged,
+}: {
+  issueId: string;
+  statuses: ProjectStatus[];
+  members: ProjectMember[];
+  labels: ProjectLabel[];
+  sprints: ProjectSprint[];
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const t = useTranslations("issues");
+  const common = useTranslations("common");
+  const [detail, setDetail] = useState<IssueDetail | null>(null);
+  const [events, setEvents] = useState<IssueEvent[]>([]);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [estimate, setEstimate] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [conflict, setConflict] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [linkKey, setLinkKey] = useState("");
+  const [linkType, setLinkType] = useState<LinkType>("relates");
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey intentionally retriggers the fetch.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const [nextDetail, nextEvents] = await Promise.all([
+          trpc.issues.get.query({ issueId }),
+          trpc.issues.events.query({ issueId }),
+        ]);
+
+        if (cancelled) {
+          return;
+        }
+
+        setDetail(nextDetail);
+        setEvents(nextEvents);
+        setTitle(nextDetail.title);
+        setDescription(nextDetail.bodyText);
+        setEstimate(nextDetail.estimate ?? "");
+        setStartDate(nextDetail.startDate ?? "");
+        setDueDate(nextDetail.dueDate ?? "");
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Could not load the issue");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [issueId, reloadKey]);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  async function save(patch: Patch) {
+    if (!detail || saving) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const result = await trpc.issues.update.mutate({
+        issueId: detail.id,
+        version: detail.version,
+        ...patch,
+      });
+
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              ...patch,
+              version: result.version,
+              updatedAt: result.updatedAt,
+            }
+          : current,
+      );
+      setConflict(false);
+      setNotice(t("saved"));
+      onChanged();
+    } catch (saveError) {
+      if (isConflict(saveError)) {
+        setConflict(true);
+      } else {
+        setError(saveError instanceof Error ? saveError.message : "Could not save the issue");
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function transition(statusId: string) {
+    if (!detail || statusId === detail.status.id) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.issues.transition.mutate({ issueId: detail.id, toStatusId: statusId });
+      setReloadKey((key) => key + 1);
+      onChanged();
+    } catch (transitionError) {
+      setError(
+        transitionError instanceof Error ? transitionError.message : "Could not move the issue",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function addLink() {
+    if (!detail || !linkKey.trim()) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      const target = await trpc.issues.get.query({ issueKey: linkKey.trim() });
+      await trpc.issues.addLink.mutate({
+        sourceIssueId: detail.id,
+        targetIssueId: target.id,
+        type: linkType,
+      });
+      setLinkKey("");
+      setNotice(t("linkAdded"));
+      setReloadKey((key) => key + 1);
+      onChanged();
+    } catch (linkError) {
+      setError(linkError instanceof Error ? linkError.message : t("invalidKey"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeLink(linkId: string) {
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.issues.removeLink.mutate({ linkId });
+      setNotice(t("linkRemoved"));
+      setReloadKey((key) => key + 1);
+      onChanged();
+    } catch (linkError) {
+      setError(linkError instanceof Error ? linkError.message : "Could not remove the link");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeIssue() {
+    if (!detail) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+
+    try {
+      await trpc.issues.remove.mutate({ issueId: detail.id });
+      onChanged();
+      onClose();
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : "Could not delete the issue");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const blockedBy = detail?.links.filter(
+    (link) => link.type === "blocks" && link.direction === "incoming",
+  );
+
+  return (
+    <div className="panel-backdrop" role="presentation">
+      <aside aria-modal="true" className="side-panel" role="dialog">
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <span className="mono subtle">{detail?.key ?? "…"}</span>
+          <button
+            aria-label={common("cancel")}
+            className="btn btn--ghost btn--sm"
+            onClick={onClose}
+            type="button"
+          >
+            <X className="nav-icon" aria-hidden="true" />
+          </button>
+        </div>
+
+        {loading ? <p className="card-copy">{common("loading")}</p> : null}
+
+        {detail ? (
+          <>
+            <div className="row" style={{ marginTop: "var(--space-4)" }}>
+              <select
+                aria-label={t("status")}
+                className="input"
+                disabled={saving}
+                onChange={(event) => void transition(event.target.value)}
+                value={detail.status.id}
+              >
+                {statuses.map((status) => (
+                  <option key={status.id} value={status.id}>
+                    {status.name}
+                  </option>
+                ))}
+              </select>
+              <span className="badge">{t(typeKey(detail.type))}</span>
+            </div>
+
+            <label className="field" htmlFor="detail-title" style={{ marginTop: "var(--space-5)" }}>
+              <span className="label">{t("title")}</span>
+              <input
+                className="input"
+                disabled={saving}
+                id="detail-title"
+                onBlur={() => {
+                  if (title.trim() && title !== detail.title) {
+                    void save({ title });
+                  }
+                }}
+                onChange={(event) => setTitle(event.target.value)}
+                value={title}
+              />
+            </label>
+
+            {conflict ? (
+              <div className="notice notice--danger" role="alert">
+                <strong>{t("conflict")}</strong>
+                <p style={{ margin: "var(--space-2) 0" }}>{t("conflictCopy")}</p>
+                <button
+                  className="btn btn--sm"
+                  onClick={() => {
+                    setConflict(false);
+                    setReloadKey((key) => key + 1);
+                  }}
+                  type="button"
+                >
+                  {t("refresh")}
+                </button>
+              </div>
+            ) : null}
+
+            {error ? (
+              <p className="notice notice--danger" role="alert">
+                {error}
+              </p>
+            ) : null}
+            {notice && !error ? (
+              <p className="badge badge--success" role="status">
+                {notice}
+              </p>
+            ) : null}
+
+            <div className="detail-grid">
+              <label className="field" htmlFor="detail-assignee">
+                <span className="label">{t("assignee")}</span>
+                <select
+                  className="input"
+                  disabled={saving}
+                  id="detail-assignee"
+                  onChange={(event) => void save({ assigneeId: event.target.value || null })}
+                  value={detail.assignee?.id ?? ""}
+                >
+                  <option value="">{t("unassigned")}</option>
+                  {members.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field" htmlFor="detail-priority">
+                <span className="label">{t("priority")}</span>
+                <select
+                  className="input"
+                  disabled={saving}
+                  id="detail-priority"
+                  onChange={(event) => void save({ priority: event.target.value as IssuePriority })}
+                  value={detail.priority}
+                >
+                  <option value="lowest">{t("priorityLowest")}</option>
+                  <option value="low">{t("priorityLow")}</option>
+                  <option value="medium">{t("priorityMedium")}</option>
+                  <option value="high">{t("priorityHigh")}</option>
+                  <option value="highest">{t("priorityHighest")}</option>
+                </select>
+              </label>
+
+              <label className="field" htmlFor="detail-estimate">
+                <span className="label">{t("estimate")}</span>
+                <input
+                  className="input"
+                  disabled={saving}
+                  id="detail-estimate"
+                  inputMode="decimal"
+                  onBlur={() => {
+                    const next = estimate.trim();
+                    if (next !== (detail.estimate ?? "")) {
+                      void save({ estimate: next || null });
+                    }
+                  }}
+                  onChange={(event) => setEstimate(event.target.value)}
+                  value={estimate}
+                />
+              </label>
+
+              <label className="field" htmlFor="detail-start">
+                <span className="label">{t("startDate")}</span>
+                <input
+                  className="input"
+                  disabled={saving}
+                  id="detail-start"
+                  onChange={(event) => {
+                    setStartDate(event.target.value);
+                    void save({ startDate: event.target.value || null });
+                  }}
+                  type="date"
+                  value={startDate}
+                />
+              </label>
+
+              <label className="field" htmlFor="detail-due">
+                <span className="label">{t("dueDate")}</span>
+                <input
+                  className="input"
+                  disabled={saving}
+                  id="detail-due"
+                  onChange={(event) => {
+                    setDueDate(event.target.value);
+                    void save({ dueDate: event.target.value || null });
+                  }}
+                  type="date"
+                  value={dueDate}
+                />
+              </label>
+
+              <label className="field" htmlFor="detail-sprint">
+                <span className="label">Sprint</span>
+                <select
+                  className="input"
+                  disabled={saving}
+                  id="detail-sprint"
+                  onChange={(event) => void save({ sprintId: event.target.value || null })}
+                  value={detail.sprintId ?? ""}
+                >
+                  <option value="">{t("none")}</option>
+                  {sprints.map((sprint) => (
+                    <option key={sprint.id} value={sprint.id}>
+                      {sprint.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <label
+              className="field"
+              htmlFor="detail-description"
+              style={{ marginTop: "var(--space-5)" }}
+            >
+              <span className="label">{t("description")}</span>
+              <textarea
+                className="input textarea"
+                disabled={saving}
+                id="detail-description"
+                onBlur={() => {
+                  if (description !== detail.bodyText) {
+                    void save({ bodyText: description });
+                  }
+                }}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder={t("descriptionPlaceholder")}
+                rows={6}
+                value={description}
+              />
+            </label>
+
+            <section style={{ marginTop: "var(--space-6)" }}>
+              <h3 className="card-title">{t("labels")}</h3>
+              <div className="row" style={{ marginTop: "var(--space-3)" }}>
+                {labels.map((label) => {
+                  const selected = detail.labels.some((item) => item.id === label.id);
+                  return (
+                    <label className="chip" key={label.id}>
+                      <input
+                        checked={selected}
+                        disabled={saving}
+                        onChange={() => {
+                          const ids = selected
+                            ? detail.labels
+                                .filter((item) => item.id !== label.id)
+                                .map((item) => item.id)
+                            : [...detail.labels.map((item) => item.id), label.id];
+                          void save({ labelIds: ids });
+                        }}
+                        type="checkbox"
+                      />
+                      {label.name}
+                    </label>
+                  );
+                })}
+                {labels.length === 0 ? <span className="subtle">{t("none")}</span> : null}
+              </div>
+            </section>
+
+            <section style={{ marginTop: "var(--space-6)" }}>
+              <h3 className="card-title">{t("links")}</h3>
+              {blockedBy && blockedBy.length > 0 ? (
+                <p className="notice notice--danger" style={{ marginTop: "var(--space-3)" }}>
+                  Blocked by {blockedBy.map((link) => link.issue.key).join(", ")}
+                </p>
+              ) : null}
+
+              <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+                {detail.links.map((link) => (
+                  <div className="list-row" key={link.id}>
+                    <div className="row">
+                      {link.direction === "incoming" ? (
+                        <ArrowDownLeft className="nav-icon" aria-hidden="true" />
+                      ) : (
+                        <ArrowUpRight className="nav-icon" aria-hidden="true" />
+                      )}
+                      <span className="mono subtle">{link.issue.key}</span>
+                      <span>{link.issue.title}</span>
+                      <span className="badge">{t(link.type)}</span>
+                    </div>
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      disabled={saving}
+                      onClick={() => void removeLink(link.id)}
+                      type="button"
+                    >
+                      {t("remove")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="row" style={{ marginTop: "var(--space-3)" }}>
+                <input
+                  className="input mono"
+                  onChange={(event) => setLinkKey(event.target.value.toUpperCase())}
+                  placeholder="PROJ-12"
+                  value={linkKey}
+                />
+                <select
+                  className="input"
+                  onChange={(event) => setLinkType(event.target.value as LinkType)}
+                  value={linkType}
+                >
+                  <option value="relates">{t("relates")}</option>
+                  <option value="blocks">{t("blocks")}</option>
+                  <option value="duplicates">{t("duplicates")}</option>
+                </select>
+                <button
+                  className="btn btn--sm"
+                  disabled={saving || !linkKey.trim()}
+                  onClick={() => void addLink()}
+                  type="button"
+                >
+                  <Link2 className="nav-icon" aria-hidden="true" />
+                  {t("addLink")}
+                </button>
+              </div>
+            </section>
+
+            <section style={{ marginTop: "var(--space-6)" }}>
+              <h3 className="card-title">{t("activity")}</h3>
+              <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+                {events.map((event) => (
+                  <div className="list-row" key={event.id}>
+                    <span>
+                      <strong>{event.type.replaceAll("_", " ")}</strong>
+                      <span className="subtle">
+                        {" "}
+                        · {event.actorName ?? event.actorEmail ?? "system"}
+                      </span>
+                    </span>
+                    <span className="subtle">{formatDateTime(event.createdAt)}</span>
+                  </div>
+                ))}
+                {events.length === 0 ? <p className="subtle">{t("noActivity")}</p> : null}
+              </div>
+            </section>
+
+            <div
+              className="row"
+              style={{ marginTop: "var(--space-7)", justifyContent: "flex-end" }}
+            >
+              <button
+                className="btn btn--ghost"
+                disabled={saving}
+                onClick={() => void removeIssue()}
+                type="button"
+              >
+                <Trash2 className="nav-icon" aria-hidden="true" />
+                {t("delete")}
+              </button>
+            </div>
+          </>
+        ) : null}
+      </aside>
+    </div>
+  );
+}
+
+function typeKey(type: IssueType): string {
+  return `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+}
+
+function formatDateTime(value: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
+}

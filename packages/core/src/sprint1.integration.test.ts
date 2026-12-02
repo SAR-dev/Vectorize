@@ -2,11 +2,14 @@ import {
   createDatabase,
   type Database,
   issueEvents,
+  issueLabels as issueLabelsTable,
   issues,
+  labels,
   loginTokens,
   memberships,
   projects,
   type Sql,
+  statuses,
   transitions,
   users,
 } from "@app/db";
@@ -16,7 +19,13 @@ import { and, eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   type AuthSettings,
+  addIssueLink,
+  createIssue,
+  createStatus,
+  deleteStatus,
+  getIssueDetail,
   isAppError,
+  listIssues,
   listProjects,
   listSessions,
   newId,
@@ -24,7 +33,12 @@ import {
   requestLogin,
   resolveSession,
   revokeAllSessions,
+  setInitialStatus,
+  setTransition,
+  softDeleteIssue,
   transitionIssue,
+  updateIssue,
+  updateStatus,
   verifyLoginCode,
   verifyLoginToken,
 } from "./index";
@@ -122,7 +136,7 @@ async function captureError(callback: () => Promise<unknown>) {
   throw new Error("Expected the callback to throw");
 }
 
-async function createIssue(input: {
+async function insertTestIssue(input: {
   projectId: string;
   statusId: string;
   reporterId: string;
@@ -495,7 +509,7 @@ describe("projects and workflows", () => {
       throw new Error("Missing simple statuses");
     }
 
-    const issue = await createIssue({
+    const issue = await insertTestIssue({
       projectId: created.project.id,
       statusId: todo.id,
       reporterId: creator.id,
@@ -590,7 +604,7 @@ describe("projects and workflows", () => {
       throw new Error("Missing dev statuses");
     }
 
-    const issue = await createIssue({
+    const issue = await insertTestIssue({
       projectId: created.project.id,
       statusId: backlog.id,
       reporterId: creator.id,
@@ -608,5 +622,538 @@ describe("projects and workflows", () => {
 
     expect(error.code).toBe("BAD_REQUEST");
     expect(error.reason).toBe("NO_TRANSITION");
+  });
+});
+
+describe("issues and query language", () => {
+  async function setupIssueProject(email: string) {
+    const user = await createUser({ email });
+    const created = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Issue project",
+        key: `I${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+
+    const todo = created.statuses.find((status) => status.name === "To Do");
+    const inProgress = created.statuses.find((status) => status.name === "In Progress");
+    const done = created.statuses.find((status) => status.name === "Done");
+
+    if (!todo || !inProgress || !done) {
+      throw new Error("Missing simple workflow statuses");
+    }
+
+    return { user, project: created.project, todo, inProgress, done };
+  }
+
+  async function makeIssue(input: {
+    projectId: string;
+    actorId: string;
+    statusId: string;
+    title: string;
+    type?: "epic" | "story" | "task" | "bug" | "subtask";
+    priority?: "lowest" | "low" | "medium" | "high" | "highest";
+    assigneeId?: string | null;
+    dueDate?: string | null;
+    parentId?: string | null;
+  }) {
+    return db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: input.projectId,
+        actorId: input.actorId,
+        instanceAdmin: false,
+        type: input.type ?? "task",
+        title: input.title,
+        statusId: input.statusId,
+        priority: input.priority,
+        assigneeId: input.assigneeId,
+        dueDate: input.dueDate,
+        parentId: input.parentId,
+      }),
+    );
+  }
+
+  it("allocates consecutive numbers under 50 parallel creates", async () => {
+    const { user, project, todo } = await setupIssueProject("parallel@example.com");
+
+    const created = await Promise.all(
+      Array.from({ length: 50 }, (_, index) =>
+        makeIssue({
+          projectId: project.id,
+          actorId: user.id,
+          statusId: todo.id,
+          title: `Parallel issue ${index + 1}`,
+        }),
+      ),
+    );
+
+    expect(created.map((issue) => issue.number).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 50 }, (_, index) => index + 1),
+    );
+  });
+
+  it("rejects hierarchy violations", async () => {
+    const { user, project, todo } = await setupIssueProject("hierarchy@example.com");
+    const epic = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: todo.id,
+      title: "Epic",
+      type: "epic",
+    });
+    const task = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: todo.id,
+      title: "Task",
+      type: "task",
+      parentId: epic.id,
+    });
+
+    await expect(
+      makeIssue({
+        projectId: project.id,
+        actorId: user.id,
+        statusId: todo.id,
+        title: "Bad subtask",
+        type: "subtask",
+      }),
+    ).rejects.toMatchObject({ reason: "HIERARCHY" });
+
+    await expect(
+      makeIssue({
+        projectId: project.id,
+        actorId: user.id,
+        statusId: todo.id,
+        title: "Task under task",
+        type: "task",
+        parentId: task.id,
+      }),
+    ).rejects.toMatchObject({ reason: "HIERARCHY" });
+
+    await expect(
+      makeIssue({
+        projectId: project.id,
+        actorId: user.id,
+        statusId: todo.id,
+        title: "Epic under task",
+        type: "epic",
+        parentId: task.id,
+      }),
+    ).rejects.toMatchObject({ reason: "HIERARCHY" });
+  });
+
+  it("uses optimistic locking and keeps exactly one event per write", async () => {
+    const { user, project, todo } = await setupIssueProject("versions@example.com");
+    const issue = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: todo.id,
+      title: "Versioned issue",
+    });
+
+    const first = await db.transaction((tx) =>
+      updateIssue(tx, {
+        issueId: issue.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        version: 1,
+        title: "Updated once",
+      }),
+    );
+    expect(first.version).toBe(2);
+
+    const conflict = await captureError(() =>
+      db.transaction((tx) =>
+        updateIssue(tx, {
+          issueId: issue.id,
+          actorId: user.id,
+          instanceAdmin: false,
+          version: 1,
+          title: "Stale update",
+        }),
+      ),
+    );
+    expect(conflict.code).toBe("CONFLICT");
+
+    const [row] = await db.select().from(issues).where(eq(issues.id, issue.id));
+    expect(row?.title).toBe("Updated once");
+    expect(row?.version).toBe(2);
+
+    const events = await db.select().from(issueEvents).where(eq(issueEvents.issueId, issue.id));
+    expect(events).toHaveLength(2);
+  });
+
+  it("filters issues with the query language, including Japanese and injection text", async () => {
+    const { user, project, todo, inProgress, done } = await setupIssueProject("query@example.com");
+
+    const [alpha] = await db
+      .insert(labels)
+      .values({ id: newId(), projectId: project.id, name: "alpha", color: null })
+      .returning();
+
+    if (!alpha) {
+      throw new Error("Missing label");
+    }
+
+    const login = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: todo.id,
+      title: "Login error 請求書",
+      type: "task",
+      priority: "high",
+      assigneeId: user.id,
+      dueDate: "2020-01-01",
+    });
+    const crash = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: inProgress.id,
+      title: "Crash on export",
+      type: "bug",
+      priority: "low",
+    });
+    const finished = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: done.id,
+      title: "Finished thing",
+      type: "task",
+      priority: "medium",
+    });
+
+    await db.insert(issueLabelsTable).values({ issueId: login.id, labelId: alpha.id });
+
+    const search = async (query: string) =>
+      (
+        await listIssues(db, {
+          projectId: project.id,
+          actorId: user.id,
+          instanceAdmin: false,
+          query,
+          limit: 100,
+        })
+      ).items.map((item) => item.id);
+
+    expect(await search('status:"In Progress"')).toEqual([crash.id]);
+    expect((await search("type:task")).sort()).toEqual([login.id, finished.id].sort());
+    expect(await search("priority>=high")).toEqual([login.id]);
+    expect(await search("assignee:me")).toEqual([login.id]);
+    expect(await search("label:alpha")).toEqual([login.id]);
+    expect((await search("is:open")).sort()).toEqual([login.id, crash.id].sort());
+    expect(await search("is:done")).toEqual([finished.id]);
+    expect(await search("is:overdue")).toEqual([login.id]);
+    expect(await search("請求書")).toEqual([login.id]);
+    expect(await search('"\'"; drop table issues; --"')).toEqual([]);
+
+    const stillThere = await db.select().from(issues);
+    expect(stillThere.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("links issues, reports blocked-by, and soft-deletes", async () => {
+    const { user, project, todo, done } = await setupIssueProject("links@example.com");
+    const blocker = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: todo.id,
+      title: "Blocker",
+    });
+    const blocked = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: todo.id,
+      title: "Blocked",
+    });
+
+    await db.transaction((tx) =>
+      addIssueLink(tx, {
+        sourceIssueId: blocker.id,
+        targetIssueId: blocked.id,
+        type: "blocks",
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const blockedSearch = await listIssues(db, {
+      projectId: project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      query: "is:blocked",
+    });
+    expect(blockedSearch.items.map((item) => item.id)).toEqual([blocked.id]);
+
+    const detail = await getIssueDetail(db, {
+      issueId: blocked.id,
+      actorId: user.id,
+      instanceAdmin: false,
+    });
+    expect(detail.links[0]?.direction).toBe("incoming");
+    expect(detail.links[0]?.issue.id).toBe(blocker.id);
+
+    await db.transaction((tx) =>
+      transitionIssue(tx, {
+        issueId: blocker.id,
+        toStatusId: done.id,
+        actorId: user.id,
+      }),
+    );
+
+    const afterResolve = await listIssues(db, {
+      projectId: project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      query: "is:blocked",
+    });
+    expect(afterResolve.items).toEqual([]);
+
+    await db.transaction((tx) =>
+      softDeleteIssue(tx, {
+        issueId: blocked.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const afterDelete = await listIssues(db, {
+      projectId: project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+    });
+    expect(afterDelete.items.map((item) => item.id)).not.toContain(blocked.id);
+  });
+});
+
+describe("workflow editor", () => {
+  it("creates statuses, edits transitions, enforces rules, and deletes with replacement", async () => {
+    const user = await createUser({ email: "workflow-editor@example.com" });
+    const created = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Workflow editor",
+        key: "WFE",
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+    const todo = created.statuses.find((status) => status.name === "To Do");
+    const done = created.statuses.find((status) => status.name === "Done");
+
+    if (!todo || !done) {
+      throw new Error("Missing simple statuses");
+    }
+
+    const review = await db.transaction((tx) =>
+      createStatus(tx, {
+        projectId: created.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        name: "Review",
+        category: "in_progress",
+      }),
+    );
+
+    const renamed = await db.transaction((tx) =>
+      updateStatus(tx, {
+        statusId: review.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        name: "Code review",
+      }),
+    );
+    expect(renamed?.name).toBe("Code review");
+
+    await db.transaction((tx) =>
+      setTransition(tx, {
+        projectId: created.project.id,
+        fromStatusId: todo.id,
+        toStatusId: review.id,
+        enabled: true,
+        rules: { requireAssignee: true },
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    await db.transaction((tx) =>
+      setTransition(tx, {
+        projectId: created.project.id,
+        fromStatusId: todo.id,
+        toStatusId: review.id,
+        enabled: true,
+        rules: { requireComment: true },
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const transitionRows = await db
+      .select()
+      .from(transitions)
+      .where(
+        and(
+          eq(transitions.projectId, created.project.id),
+          eq(transitions.fromStatusId, todo.id),
+          eq(transitions.toStatusId, review.id),
+        ),
+      );
+    expect(transitionRows).toHaveLength(1);
+    expect(transitionRows[0]?.rules.requireComment).toBe(true);
+    expect(transitionRows[0]?.rules.requireAssignee).toBeUndefined();
+
+    const issue = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: created.project.id,
+        actorId: user.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Needs review",
+        statusId: todo.id,
+      }),
+    );
+
+    const blocked = await captureError(() =>
+      db.transaction((tx) =>
+        transitionIssue(tx, {
+          issueId: issue.id,
+          toStatusId: review.id,
+          actorId: user.id,
+        }),
+      ),
+    );
+    expect(blocked.reason).toBe("REQUIRE_COMMENT");
+
+    await db.update(issues).set({ assigneeId: user.id }).where(eq(issues.id, issue.id));
+
+    const moved = await db.transaction((tx) =>
+      transitionIssue(tx, {
+        issueId: issue.id,
+        toStatusId: review.id,
+        actorId: user.id,
+        hasComment: true,
+      }),
+    );
+    expect(moved.statusId).toBe(review.id);
+
+    const initial = await db.transaction((tx) =>
+      setInitialStatus(tx, { statusId: review.id, actorId: user.id, instanceAdmin: false }),
+    );
+    expect(initial.statusId).toBe(review.id);
+
+    const [oldInitial] = await db.select().from(statuses).where(eq(statuses.id, todo.id));
+    expect(oldInitial?.isInitial).toBe(false);
+
+    await db.transaction((tx) =>
+      deleteStatus(tx, {
+        statusId: review.id,
+        replacementStatusId: done.id,
+        actorId: user.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const [afterDelete] = await db.select().from(issues).where(eq(issues.id, issue.id));
+    expect(afterDelete?.statusId).toBe(done.id);
+    expect(afterDelete?.resolvedAt).not.toBeNull();
+
+    const deletedStatus = await db.select().from(statuses).where(eq(statuses.id, review.id));
+    expect(deletedStatus).toEqual([]);
+  });
+});
+
+describe("issue authorization", () => {
+  it("returns NOT_FOUND to non-members and FORBIDDEN to viewers without write access", async () => {
+    const owner = await createUser({ email: "authz-owner@example.com" });
+    const outsider = await createUser({ email: "authz-outsider@example.com" });
+    const viewer = await createUser({ email: "authz-viewer@example.com" });
+
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Private issue project",
+        key: "PRIV",
+        workflow: "simple",
+        access: "private",
+        creatorId: owner.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    const issue = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: owner.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Private issue",
+        statusId: todo.id,
+      }),
+    );
+
+    const hidden = await captureError(() =>
+      listIssues(db, {
+        projectId: project.project.id,
+        actorId: outsider.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(hidden.code).toBe("NOT_FOUND");
+
+    const hiddenDetail = await captureError(() =>
+      getIssueDetail(db, {
+        issueId: issue.id,
+        actorId: outsider.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(hiddenDetail.code).toBe("NOT_FOUND");
+
+    await db.insert(memberships).values({
+      id: newId(),
+      userId: viewer.id,
+      resourceType: "project",
+      resourceId: project.project.id,
+      role: "viewer",
+    });
+
+    const readable = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: viewer.id,
+      instanceAdmin: false,
+    });
+    expect(readable.items.map((item) => item.id)).toEqual([issue.id]);
+
+    const forbidden = await captureError(() =>
+      db.transaction((tx) =>
+        updateIssue(tx, {
+          issueId: issue.id,
+          actorId: viewer.id,
+          instanceAdmin: false,
+          version: 1,
+          title: "Viewer edit",
+        }),
+      ),
+    );
+    expect(forbidden.code).toBe("FORBIDDEN");
+
+    const workflowForbidden = await captureError(() =>
+      db.transaction((tx) =>
+        createStatus(tx, {
+          projectId: project.project.id,
+          actorId: viewer.id,
+          instanceAdmin: false,
+          name: "Viewer status",
+          category: "todo",
+        }),
+      ),
+    );
+    expect(workflowForbidden.code).toBe("FORBIDDEN");
   });
 });

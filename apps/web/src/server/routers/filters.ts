@@ -1,0 +1,47 @@
+import { createSavedFilter, deleteSavedFilter, listSavedFilters } from "@app/core";
+import { z } from "zod";
+import { requireProjectView } from "../access";
+import { protectedProcedure, router } from "../trpc";
+
+export const filtersRouter = router({
+  list: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      return listSavedFilters(ctx.db, {
+        ownerId: ctx.auth.user.id,
+        projectId: input.projectId,
+      });
+    }),
+
+  create: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        name: z.string().trim().min(1).max(80),
+        query: z.string().max(2000),
+        view: z.enum(["list", "board", "backlog", "timeline"]).default("list"),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      return ctx.db.transaction((tx) =>
+        createSavedFilter(tx, {
+          ownerId: ctx.auth.user.id,
+          projectId: input.projectId,
+          name: input.name,
+          query: input.query,
+          view: input.view,
+        }),
+      );
+    }),
+
+  delete: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        deleteSavedFilter(tx, { id: input.id, ownerId: ctx.auth.user.id }),
+      );
+      return { ok: true as const };
+    }),
+});

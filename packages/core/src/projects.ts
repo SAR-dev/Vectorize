@@ -9,6 +9,7 @@ import {
   transitions,
 } from "@app/db";
 import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
+import type { ResourceContext } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
 import {
@@ -46,6 +47,62 @@ export type ProjectSummary = {
   archivedAt: Date | null;
   createdAt: Date;
 };
+
+export type ProjectContext = {
+  project: Project;
+  access: ResourceContext;
+};
+
+type ReadExecutor = Pick<Database, "select">;
+
+export async function getProjectByKey(db: Database, key: string): Promise<Project | null> {
+  const [project] = await db
+    .select()
+    .from(projects)
+    .where(eq(projects.key, key.toUpperCase()))
+    .limit(1);
+
+  return project ?? null;
+}
+
+export async function resolveProjectContext(
+  executor: ReadExecutor,
+  input: { projectId: string; userId: string; instanceAdmin: boolean },
+): Promise<ProjectContext | null> {
+  const [project] = await executor
+    .select()
+    .from(projects)
+    .where(eq(projects.id, input.projectId))
+    .limit(1);
+
+  if (!project) {
+    return null;
+  }
+
+  const [membership] = await executor
+    .select({ role: memberships.role })
+    .from(memberships)
+    .where(
+      and(
+        eq(memberships.userId, input.userId),
+        eq(memberships.resourceType, "project"),
+        eq(memberships.resourceId, project.id),
+      ),
+    )
+    .limit(1);
+
+  return {
+    project,
+    access: {
+      kind: "project",
+      exists: true,
+      archived: project.archivedAt !== null,
+      defaultRole: project.defaultRole,
+      membershipRole: membership?.role ?? null,
+      instanceAdmin: input.instanceAdmin,
+    },
+  };
+}
 
 function isUniqueViolation(error: unknown): boolean {
   return (

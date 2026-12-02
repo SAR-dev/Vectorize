@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertCan, can, type ResourceContext } from "./authz";
+import { type Action, assertCan, can, highestRole, type ResourceContext, type Role } from "./authz";
 import { AppError } from "./errors";
 
 function project(overrides: Partial<ResourceContext> = {}): ResourceContext {
@@ -87,5 +87,92 @@ describe("assertCan", () => {
       assertCan(project({ membershipRole: "editor" }), "manage_members"),
     );
     expect(error.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("authorization matrix", () => {
+  const actions: Action[] = [
+    "view",
+    "create_content",
+    "edit_content",
+    "move_content",
+    "delete_content",
+    "comment",
+    "delete_own_comment",
+    "delete_any_comment",
+    "manage_workflow",
+    "manage_labels",
+    "manage_members",
+    "manage_access",
+    "archive",
+    "permanent_delete",
+    "restore",
+  ];
+
+  const editorActions = new Set<Action>([
+    "view",
+    "create_content",
+    "edit_content",
+    "move_content",
+    "delete_content",
+    "comment",
+    "delete_own_comment",
+  ]);
+
+  function expected(role: Role | null, action: Action, archived: boolean): boolean {
+    if (!role) {
+      return false;
+    }
+
+    if (archived) {
+      if (action === "view") {
+        return true;
+      }
+
+      return role === "admin" && (action === "restore" || action === "permanent_delete");
+    }
+
+    if (role === "admin") {
+      return true;
+    }
+
+    if (role === "editor") {
+      return editorActions.has(action);
+    }
+
+    return action === "view";
+  }
+
+  it("covers every role, default role, action, and archived state", () => {
+    for (const membershipRole of [null, "viewer", "editor", "admin"] as const) {
+      for (const defaultRole of [null, "viewer", "editor", "admin"] as const) {
+        for (const archived of [false, true]) {
+          const resource = project({ membershipRole, defaultRole, archived });
+          const effective = highestRole([membershipRole, defaultRole]);
+
+          for (const action of actions) {
+            expect(can(resource, action), `${effective}/${archived}/${action}`).toBe(
+              expected(effective, action, archived),
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it("lets instance admins act everywhere except on missing resources", () => {
+    for (const action of actions) {
+      expect(can(project({ instanceAdmin: true }), action)).toBe(true);
+      expect(can(project({ instanceAdmin: true, exists: false }), action)).toBe(false);
+    }
+  });
+
+  it("returns NOT_FOUND for no role and FORBIDDEN for a role without the action", () => {
+    expect(() => assertCan(project(), "view")).toThrowError(
+      expect.objectContaining({ code: "NOT_FOUND" }),
+    );
+    expect(() => assertCan(project({ membershipRole: "viewer" }), "manage_members")).toThrowError(
+      expect.objectContaining({ code: "FORBIDDEN" }),
+    );
   });
 });
