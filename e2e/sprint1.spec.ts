@@ -1,0 +1,160 @@
+import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+
+const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+const mailpitURL = process.env.MAILPIT_URL ?? "http://localhost:8025";
+
+type MailpitAddress = { Address?: string };
+type MailpitMessage = { ID: string; To?: MailpitAddress[] };
+type MailpitList = { messages?: MailpitMessage[] };
+type MailpitDetail = { Text?: string };
+
+type LoginMail = {
+  email: string;
+  code: string;
+  link: string;
+};
+
+function uniqueEmail(prefix: string): string {
+  const nonce = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  return `${prefix}-${nonce}@example.com`;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function waitForLoginMail(request: APIRequestContext, email: string): Promise<string> {
+  const deadline = Date.now() + 20_000;
+
+  while (Date.now() < deadline) {
+    const list = await request.get(`${mailpitURL}/api/v1/messages`);
+    if (list.ok()) {
+      const data = (await list.json()) as MailpitList;
+      const message = (data.messages ?? []).find((candidate) =>
+        (candidate.To ?? []).some((address) => address.Address === email),
+      );
+
+      if (message) {
+        const detail = await request.get(`${mailpitURL}/api/v1/message/${message.ID}`);
+        if (detail.ok()) {
+          const mail = (await detail.json()) as MailpitDetail;
+          if (mail.Text) {
+            return mail.Text;
+          }
+        }
+      }
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+
+  throw new Error(`No login email arrived for ${email}`);
+}
+
+function parseLoginMail(email: string, text: string): LoginMail {
+  const link = text.match(
+    new RegExp(`${escapeRegExp(baseURL)}/login/verify\\?token=[A-Za-z0-9_-]+`),
+  )?.[0];
+  const code = text.match(/Or enter this code: (\d{6})/)?.[1];
+
+  if (!link || !code) {
+    throw new Error(`Login email did not contain a link and code:\n${text}`);
+  }
+
+  return { email, code, link };
+}
+
+async function beginLogin(page: Page, request: APIRequestContext, prefix = "e2e") {
+  const email = uniqueEmail(prefix);
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await expect(page.getByText("If this address can sign in, we sent you an email.")).toBeVisible();
+
+  return parseLoginMail(email, await waitForLoginMail(request, email));
+}
+
+async function signInWithCode(page: Page, login: LoginMail) {
+  await page.getByLabel("Six-digit code").fill(login.code);
+  await page.locator("form button[type=submit]").click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+}
+
+test("magic link survives a scanner GET and is consumed only by the POST", async ({
+  page,
+  request,
+}) => {
+  const login = await beginLogin(page, request, "scanner");
+  const authPage = await page.goto("/login");
+  expect(authPage?.headers()["referrer-policy"]).toBe("no-referrer");
+  expect(authPage?.headers()["x-robots-tag"]).toContain("noindex");
+
+  const scanner = await request.get(login.link);
+  expect(scanner.status()).toBe(200);
+
+  await page.goto(login.link);
+  await expect(page.getByRole("button", { name: `Sign in as ${login.email}` })).toBeVisible();
+
+  await page.getByRole("button", { name: `Sign in as ${login.email}` }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+
+  const sessionCookie = (await page.context().cookies()).find(
+    (cookie) => cookie.name === "__Host-sid",
+  );
+  expect(sessionCookie).toBeDefined();
+  expect(sessionCookie?.httpOnly).toBe(true);
+  expect(sessionCookie?.secure).toBe(true);
+  expect(sessionCookie?.sameSite).toBe("Lax");
+  expect(sessionCookie?.path).toBe("/");
+
+  await page.goto("/settings/profile");
+  await expect(page.getByText(login.email)).toBeVisible();
+
+  await page.goto(login.link);
+  await expect(page.getByText(/incomplete|不完全/)).toBeVisible();
+});
+
+test("five wrong codes lock the token even when the sixth is correct", async ({
+  page,
+  request,
+}) => {
+  const login = await beginLogin(page, request, "lockout");
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await page.getByLabel("Six-digit code").fill("000000");
+    await page.locator("form button[type=submit]").click();
+    await expect(page.locator(".notice--danger")).toContainText(/invalid|無効/);
+  }
+
+  await page.getByLabel("Six-digit code").fill(login.code);
+  await page.locator("form button[type=submit]").click();
+  await expect(page.locator(".notice--danger")).toContainText(/invalid|無効/);
+  await expect(page).not.toHaveURL((url) => url.pathname === "/");
+});
+
+test("a signed-in user can create a project with the default workflow", async ({
+  page,
+  request,
+}) => {
+  const login = await beginLogin(page, request, "project");
+  await signInWithCode(page, login);
+
+  const suffix = Date.now().toString(36).toUpperCase().slice(-5);
+  const key = `E2E${suffix}`;
+  const name = `E2E project ${suffix}`;
+
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "New project" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Key").fill(key);
+  await page.getByLabel("Workflow template").selectOption("simple");
+  await page.getByLabel("Access").selectOption("edit");
+  await page.getByRole("button", { name: "Create project" }).click();
+
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page.getByText(name)).toBeVisible();
+  await expect(page.getByText(key, { exact: true })).toBeVisible();
+});

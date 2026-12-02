@@ -14,9 +14,13 @@
     "@app/core": "workspace:*",
     "@app/db": "workspace:*",
     "@app/ui": "workspace:*",
+    "@trpc/client": "11.35.2",
     "@trpc/server": "11.35.2",
+    "dotenv": "18.0.10",
     "lucide-react": "1.86.0",
     "next": "16.4.6",
+    "next-intl": "4.16.2",
+    "nodemailer": "10.6.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
@@ -24,6 +28,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",

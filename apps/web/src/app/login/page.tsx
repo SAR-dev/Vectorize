@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Sign in",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const t = await getTranslations("auth");
+
   return (
     <main className="auth">
       <div className="auth-card">
@@ -16,13 +19,11 @@ export default function LoginPage() {
           </span>
           <span>Vectorize</span>
         </Link>
-        <h1 className="auth-title">Sign in</h1>
-        <p className="auth-copy">
-          Enter your work email. We will send a magic link and a six-digit code. No password needed.
-        </p>
+        <h1 className="auth-title">{t("title")}</h1>
+        <p className="auth-copy">{t("copy")}</p>
         <LoginForm />
         <p className="subtle" style={{ marginTop: "var(--space-5)", fontSize: "var(--text-xs)" }}>
-          Japanese and English are both supported. Need help? Ask your workspace admin.
+          {t("footer")}
         </p>
       </div>
     </main>

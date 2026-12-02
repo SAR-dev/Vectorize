@@ -1,0 +1,17 @@
+import postgres from "postgres";
+
+/**
+ * Playwright runs against a long-lived development database. Clear only the short-lived auth
+ * counters so repeated local runs are not blocked by the previous run's rate limits.
+ */
+export default async function globalSetup(): Promise<void> {
+  const url = process.env.DATABASE_URL ?? "postgres://app:app@localhost:5432/app";
+  const sql = postgres(url, { max: 1, onnotice: () => undefined });
+
+  try {
+    await sql`delete from rate_limits`;
+    await sql`delete from login_tokens where consumed_at is null`;
+  } finally {
+    await sql.end();
+  }
+}

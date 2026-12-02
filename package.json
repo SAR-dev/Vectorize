@@ -13,6 +13,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:e2e": "playwright test",
     "lint": "biome check .",
     "format": "biome check --write .",
     "boundaries": "depcruise --config dependency-cruiser.cjs apps packages",
@@ -22,7 +23,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@playwright/test": "1.65.2",
     "dependency-cruiser": "18.9.0",
+    "postgres": "4.2.0",
     "turbo": "2.11.13",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

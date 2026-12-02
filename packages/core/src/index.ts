@@ -1,4 +1,29 @@
 export {
+  type AuthSettings,
+  emailDomain,
+  invalidLoginError,
+  isEmailDomainAllowed,
+  type LoginAttempt,
+  type LoginCandidate,
+  listSessions,
+  nameFromEmail,
+  normalizeEmail,
+  type OutgoingEmail,
+  peekLoginToken,
+  requestLogin,
+  resolveLoginCandidate,
+  resolveSession,
+  revokeAllSessions,
+  revokeSession,
+  SESSION_COOKIE_NAME,
+  SESSION_LAST_SEEN_WRITE_MS,
+  type SessionResult,
+  type SessionSummary,
+  setUserLocale,
+  verifyLoginCode,
+  verifyLoginToken,
+} from "./auth/service";
+export {
   constantTimeEqual,
   generateLoginCode,
   generateLoginToken,
@@ -11,7 +36,6 @@ export {
   MAX_CODE_ATTEMPTS,
   SESSION_TOKEN_BYTES,
   sessionExpiry,
-  verifyLoginCode,
 } from "./auth/tokens";
 export {
   type Action,
@@ -27,8 +51,41 @@ export { AppError, type AppErrorCode, isAppError } from "./errors";
 export { type IssueEventInput, writeIssueEvent } from "./events";
 export { newId } from "./ids";
 export {
+  type CreatedProject,
+  type CreateProjectInput,
+  createProject,
+  defaultRoleForAccess,
+  listProjects,
+  normalizeProjectKey,
+  PROJECT_KEY_PATTERN,
+  type ProjectAccess,
+  type ProjectKeyError,
+  type ProjectSummary,
+  projectInitialStatusName,
+  projectKeyError,
+  RESERVED_PROJECT_KEYS,
+  suggestProjectKey,
+} from "./projects";
+export {
   consumeRateLimit,
   type RateLimitInput,
   type RateLimitResult,
 } from "./rate-limit";
 export { type Transaction, withTransaction } from "./transaction";
+export {
+  assertValidWorkflowTemplate,
+  chooseTransition,
+  initialStatusName,
+  isWorkflowTemplateId,
+  resolvedAtForMove,
+  type TransitionChoice,
+  type TransitionIssueInput,
+  type TransitionIssueResult,
+  transitionIssue,
+  WORKFLOW_TEMPLATE_LIST,
+  WORKFLOW_TEMPLATES,
+  type WorkflowStatusDefinition,
+  type WorkflowTemplate,
+  type WorkflowTemplateId,
+  type WorkflowTransitionDefinition,
+} from "./workflows";

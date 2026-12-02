@@ -1,27 +1,90 @@
+import { listSessions, resolveSession, SESSION_COOKIE_NAME } from "@app/core";
 import { Settings } from "lucide-react";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { getDb } from "@/server/db";
+import { getAuthSettings, getEnv } from "@/server/env";
+import { LocaleSelector } from "./locale-selector";
+import { SessionList } from "./session-list";
 
-export default function ProfileSettingsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ProfileSettingsPage() {
+  const t = await getTranslations("profile");
+  const authT = await getTranslations("auth");
+  const locale = await getLocale();
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const env = getEnv();
+  const db = getDb();
+  const auth = token ? await resolveSession(db, token, getAuthSettings(env)) : null;
+
+  if (!auth) {
+    return (
+      <>
+        <div className="page-head">
+          <div>
+            <h1 className="h1">{t("title")}</h1>
+            <p className="sub">{t("subtitle")}</p>
+          </div>
+        </div>
+        <div className="empty">
+          <div className="empty-mark">
+            <Settings className="nav-icon" aria-hidden="true" />
+          </div>
+          <strong>{t("signInPrompt")}</strong>
+          <p className="card-copy" style={{ marginTop: "var(--space-5)" }}>
+            <Link className="btn btn--primary" href="/login">
+              {authT("signIn")}
+            </Link>
+          </p>
+        </div>
+      </>
+    );
+  }
+
+  const sessions = await listSessions(db, auth.user.id, auth.session.id);
+  const formatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
   return (
     <>
       <div className="page-head">
         <div>
-          <h1 className="h1">Profile and preferences</h1>
-          <p className="sub">Name, timezone, language, sessions, and notifications.</p>
+          <h1 className="h1">{t("title")}</h1>
+          <p className="sub">{t("subtitle")}</p>
         </div>
+        <span className="badge badge--accent">{t("signedInAs", { email: auth.user.email })}</span>
       </div>
-      <div className="card card--wide">
-        <div className="row" style={{ gap: "var(--space-5)" }}>
-          <div className="empty-mark" style={{ margin: 0 }}>
-            <Settings className="nav-icon" aria-hidden="true" />
+
+      <div className="grid">
+        <section className="card">
+          <h2 className="card-title">{t("languageTitle")}</h2>
+          <p className="card-copy">{t("languageCopy")}</p>
+          <LocaleSelector />
+        </section>
+
+        <section className="card card--wide">
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <div>
+              <h2 className="card-title">{t("sessionsTitle")}</h2>
+              <p className="card-copy">{t("sessionsCopy")}</p>
+            </div>
           </div>
-          <div>
-            <strong>Profile wiring follows the auth session</strong>
-            <p className="card-copy">
-              Active sessions, “Sign out everywhere”, and the language selector are part of S1-06
-              and S1-10.
-            </p>
-          </div>
-        </div>
+          <SessionList
+            sessions={sessions.map((session) => ({
+              id: session.id,
+              current: session.current,
+              userAgent: session.userAgent,
+              ip: session.ip,
+              lastSeenAt: formatter.format(session.lastSeenAt),
+              createdAt: formatter.format(session.createdAt),
+            }))}
+          />
+        </section>
       </div>
     </>
   );

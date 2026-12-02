@@ -14,4 +14,10 @@ coverage/
 *.log
 data/
 
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+graphify-out/
+
 .claude/settings.local.json

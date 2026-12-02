@@ -1,48 +1,92 @@
-import { FolderKanban, Plus } from "lucide-react";
+import { listProjects, resolveSession, SESSION_COOKIE_NAME } from "@app/core";
+import { FolderKanban } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { getDb } from "@/server/db";
+import { getAuthSettings, getEnv } from "@/server/env";
+import { NewProjectDialog } from "./new-project-dialog";
 
-export default function ProjectsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ProjectsPage() {
+  const t = await getTranslations("projects");
+  const authT = await getTranslations("auth");
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const auth = token ? await resolveSession(getDb(), token, getAuthSettings(getEnv())) : null;
+
+  const rows = auth
+    ? await listProjects(getDb(), {
+        userId: auth.user.id,
+        isInstanceAdmin: auth.user.isAdmin,
+      })
+    : [];
+
+  function roleLabel(project: (typeof rows)[number]): string {
+    if (project.defaultRole === "viewer") {
+      return t("roleView");
+    }
+
+    if (project.defaultRole === "editor") {
+      return t("roleEdit");
+    }
+
+    return t("rolePrivate");
+  }
+
   return (
     <>
       <div className="page-head">
         <div>
-          <h1 className="h1">Projects</h1>
-          <p className="sub">Issue projects, workflows, and members.</p>
+          <h1 className="h1">{t("title")}</h1>
+          <p className="sub">{t("subtitle")}</p>
         </div>
-        <button
-          className="btn btn--primary"
-          type="button"
-          disabled
-          title="Create project arrives in S1-08"
-        >
-          <Plus className="nav-icon" aria-hidden="true" />
-          New project
-        </button>
+        {auth ? <NewProjectDialog /> : null}
       </div>
 
-      <div className="list">
-        <Link className="list-row" href="/projects">
-          <div className="row">
-            <span className="badge badge--accent">DEMO</span>
-            <div>
-              <strong>Demo project</strong>
-              <div className="subtle">Seed data · 3 statuses · Everyone can edit</div>
+      {rows.length > 0 ? (
+        <div className="list">
+          {rows.map((project) => (
+            <div className="list-row" key={project.id}>
+              <div className="row">
+                <span className="badge badge--accent mono">{project.key}</span>
+                <div>
+                  <strong>{project.name}</strong>
+                  <div className="subtle">{roleLabel(project)}</div>
+                </div>
+              </div>
+              <span className="subtle">{project.description ?? ""}</span>
             </div>
-          </div>
-          <span className="subtle">Local only</span>
-        </Link>
-      </div>
-
-      <div className="empty" style={{ marginTop: "var(--space-7)" }}>
-        <div className="empty-mark">
-          <FolderKanban className="nav-icon" aria-hidden="true" />
+          ))}
         </div>
-        <strong>Project creation is the next slice</strong>
-        <p className="card-copy" style={{ maxWidth: 480, marginInline: "auto" }}>
-          S1-08 adds the create dialog, reserved-key validation, default Simple workflow, and the
-          project admin membership in one transaction.
-        </p>
-      </div>
+      ) : null}
+
+      {!auth ? (
+        <div className="empty">
+          <div className="empty-mark">
+            <FolderKanban className="nav-icon" aria-hidden="true" />
+          </div>
+          <strong>{t("signInToCreate")}</strong>
+          <p className="card-copy" style={{ marginTop: "var(--space-5)" }}>
+            <Link className="btn btn--primary" href="/login">
+              {authT("signIn")}
+            </Link>
+          </p>
+        </div>
+      ) : null}
+
+      {auth && rows.length === 0 ? (
+        <div className="empty">
+          <div className="empty-mark">
+            <FolderKanban className="nav-icon" aria-hidden="true" />
+          </div>
+          <strong>{t("emptyTitle")}</strong>
+          <p className="card-copy" style={{ maxWidth: 480, marginInline: "auto" }}>
+            {t("emptyCopy")}
+          </p>
+        </div>
+      ) : null}
     </>
   );
 }

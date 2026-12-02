@@ -1,23 +1,19 @@
 import { ArrowRight, CheckCircle2, CircleDashed, Inbox } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslations("home");
+
   return (
     <>
       <div className="page-head">
         <div>
-          <h1 className="h1">Home</h1>
-          <p className="sub">
-            Your work at a glance. This foundation page is wired to the real shell.
-          </p>
+          <h1 className="h1">{t("title")}</h1>
+          <p className="sub">{t("subtitle")}</p>
         </div>
-        <button
-          className="btn btn--primary"
-          type="button"
-          disabled
-          title="Issue creation arrives in Sprint 2"
-        >
-          Create issue
+        <button className="btn btn--primary" disabled title={t("createIssue")} type="button">
+          {t("createIssue")}
         </button>
       </div>
 
@@ -27,52 +23,42 @@ export default function HomePage() {
             <div>
               <span className="badge badge--success">
                 <CheckCircle2 className="nav-icon" aria-hidden="true" />
-                Foundation online
+                {t("foundationOnline")}
               </span>
               <h2 className="card-title" style={{ marginTop: "var(--space-4)" }}>
-                Sprint 1 has a working base
+                {t("sprintOneTitle")}
               </h2>
-              <p className="card-copy">
-                The monorepo, typed configuration, database schema, permission primitives, app
-                shell, and health endpoint are in place. Magic-link auth and project creation are
-                next.
-              </p>
+              <p className="card-copy">{t("sprintOneCopy")}</p>
             </div>
             <Link className="btn" href="/dev/ui">
-              Open design system
+              {t("openDesignSystem")}
               <ArrowRight className="nav-icon" aria-hidden="true" />
             </Link>
           </div>
         </section>
 
         <section className="card">
-          <span className="badge badge--accent">Next</span>
+          <span className="badge badge--accent">{t("next")}</span>
           <h2 className="card-title" style={{ marginTop: "var(--space-4)" }}>
-            Passwordless sign-in
+            {t("passwordlessTitle")}
           </h2>
-          <p className="card-copy">
-            Token storage, scanner-safe confirmation, five-attempt codes, sessions, and Mailpit
-            delivery are the next vertical slice.
-          </p>
+          <p className="card-copy">{t("passwordlessCopy")}</p>
           <div className="row" style={{ marginTop: "var(--space-5)" }}>
             <Link className="btn btn--sm" href="/login">
-              View sign-in screen
+              {t("viewSignIn")}
             </Link>
           </div>
         </section>
 
         <section className="card">
-          <span className="badge">Contract</span>
+          <span className="badge">{t("contract")}</span>
           <h2 className="card-title" style={{ marginTop: "var(--space-4)" }}>
-            Design and behavior stay linked
+            {t("contractTitle")}
           </h2>
-          <p className="card-copy">
-            Tokens come from the canonical contract; the 17 page layouts and acceptance criteria
-            stay in the plan.
-          </p>
+          <p className="card-copy">{t("contractCopy")}</p>
           <div className="row" style={{ marginTop: "var(--space-5)" }}>
             <Link className="btn btn--sm" href="/dev/ui">
-              Token gallery
+              {t("tokenGallery")}
             </Link>
           </div>
         </section>
@@ -80,17 +66,17 @@ export default function HomePage() {
         <section className="card card--wide">
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h2 className="h2" style={{ margin: 0 }}>
-              My open issues
+              {t("myOpenIssues")}
             </h2>
-            <span className="subtle">0 assigned</span>
+            <span className="subtle">{t("assigned", { count: 0 })}</span>
           </div>
           <div className="empty" style={{ marginTop: "var(--space-5)" }}>
             <div className="empty-mark">
               <Inbox className="nav-icon" aria-hidden="true" />
             </div>
-            <strong>No issues yet</strong>
+            <strong>{t("noIssuesTitle")}</strong>
             <p className="card-copy" style={{ maxWidth: 420, marginInline: "auto" }}>
-              The first project create flow and issue list arrive in the next Sprint 1 slices.
+              {t("noIssuesCopy")}
             </p>
           </div>
         </section>
@@ -98,25 +84,23 @@ export default function HomePage() {
         <section className="card card--third">
           <div className="row">
             <CircleDashed className="nav-icon" aria-hidden="true" />
-            <span className="muted">Issue views</span>
+            <span className="muted">{t("issueViews")}</span>
           </div>
-          <p className="card-copy">
-            List, board, backlog, and timeline are planned in Sprints 2–3.
-          </p>
+          <p className="card-copy">{t("issueViewsCopy")}</p>
         </section>
         <section className="card card--third">
           <div className="row">
             <CircleDashed className="nav-icon" aria-hidden="true" />
-            <span className="muted">Knowledge</span>
+            <span className="muted">{t("knowledge")}</span>
           </div>
-          <p className="card-copy">Spaces, page tree, and the editor arrive in Sprint 5.</p>
+          <p className="card-copy">{t("knowledgeCopy")}</p>
         </section>
         <section className="card card--third">
           <div className="row">
             <CircleDashed className="nav-icon" aria-hidden="true" />
-            <span className="muted">Migration</span>
+            <span className="muted">{t("migration")}</span>
           </div>
-          <p className="card-copy">Jira and Confluence importers follow in Sprints 7–9.</p>
+          <p className="card-copy">{t("migrationCopy")}</p>
         </section>
       </div>
     </>

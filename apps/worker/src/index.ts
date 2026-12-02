@@ -1,4 +1,5 @@
-import { createDatabase, loadRootEnv, runMigrations, users } from "@app/db";
+import { createDatabase, loadRootEnv, users } from "@app/db";
+import { runMigrations } from "@app/db/migrate";
 import { uuidv7 } from "uuidv7";
 
 const COMMANDS = ["db:migrate", "admin:create --email <email>", "worker", "help"] as const;

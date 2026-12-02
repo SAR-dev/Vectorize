@@ -4,5 +4,7 @@ packages:
 
 onlyBuiltDependencies:
   - "@biomejs/biome"
+  - "@parcel/watcher"
+  - "@swc/core"
   - esbuild
   - sharp

@@ -49,5 +49,21 @@ export class AppError extends Error {
 }
 
 export function isAppError(error: unknown): error is AppError {
-  return error instanceof AppError;
+  if (error instanceof AppError) {
+    return true;
+  }
+
+  // Next.js can evaluate a workspace package in more than one server bundle. A structural check
+  // keeps error mapping correct when the class identity differs between those bundles.
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+
+  const candidate = error as { name?: unknown; code?: unknown; status?: unknown };
+
+  return (
+    candidate.name === "AppError" &&
+    typeof candidate.code === "string" &&
+    typeof candidate.status === "number"
+  );
 }

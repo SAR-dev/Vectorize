@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./project-key": "./src/project-key.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -16,7 +17,9 @@
     "uuidv7": "1.2.1"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "12.2.2",
     "@types/node": "26.6.11",
+    "testcontainers": "12.2.2",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }

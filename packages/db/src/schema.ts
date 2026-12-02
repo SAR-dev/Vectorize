@@ -102,6 +102,9 @@ export const sessions = pgTable(
   (table) => [index("sessions_user_idx").on(table.userId)],
 );
 
+export type User = typeof users.$inferSelect;
+export type Session = typeof sessions.$inferSelect;
+
 export const loginTokens = pgTable(
   "login_tokens",
   {
@@ -400,3 +403,7 @@ export const savedFilters = pgTable("saved_filters", {
   view: text("view").notNull().default("list"),
   shared: boolean("shared").notNull().default(false),
 });
+
+export type Project = typeof projects.$inferSelect;
+export type Status = typeof statuses.$inferSelect;
+export type Transition = typeof transitions.$inferSelect;

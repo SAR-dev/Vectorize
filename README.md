@@ -6,9 +6,11 @@ Sprint 1 foundation.
 
 ## Status
 
-Early implementation. The repository currently contains the plan, design contracts, monorepo
-scaffold, environment validation, database schema, domain error/permission primitives, the web
-shell, and the first health endpoint.
+Sprint 1 is complete. The repository contains the plan, design contracts, monorepo scaffold,
+validated configuration, database schema and seed, passwordless sign-in with scanner-safe magic
+links and six-digit codes, sliding sessions, a profile/session screen, English/Japanese catalogs,
+transactional project creation with three workflow templates, the transition engine, the app shell,
+the token gallery, and the health endpoint.
 
 ## Prerequisites
 
@@ -30,6 +32,9 @@ pnpm dev
 The web app runs at <http://localhost:3000>. Mailpit is at <http://localhost:8025>. The UI token
 gallery is at <http://localhost:3000/dev/ui>.
 
+`MAIL_DEV_LOG=true` prints sign-in links and codes to the terminal. Set it to `false` to deliver
+through Mailpit instead; the E2E suite uses the Mailpit path.
+
 ## Commands
 
 | Command            | Purpose                                                   |
@@ -37,12 +42,17 @@ gallery is at <http://localhost:3000/dev/ui>.
 | `pnpm dev`         | Run web and worker in watch mode                          |
 | `pnpm build`       | Build all packages and apps                               |
 | `pnpm typecheck`   | Type-check every workspace                                |
-| `pnpm test`        | Run workspace tests                                       |
+| `pnpm test`        | Run unit and disposable-Postgres integration tests        |
+| `pnpm test:e2e`    | Run the Playwright Sprint 1 flows                         |
 | `pnpm lint`        | Run Biome checks                                          |
 | `pnpm boundaries`  | Enforce package dependency rules                          |
 | `pnpm db:generate` | Generate a forward-only migration from the Drizzle schema |
 | `pnpm db:migrate`  | Apply migrations                                          |
 | `pnpm db:seed`     | Seed the first admin and demo data                        |
+
+The integration tests start their own PostgreSQL container, so Docker must be running. For the
+Playwright suite install the browser once with `pnpm exec playwright install chromium`; the suite
+starts its own Next.js server on port 3100 and expects the Compose Mailpit service on port 8025.
 
 ## Layout
 
