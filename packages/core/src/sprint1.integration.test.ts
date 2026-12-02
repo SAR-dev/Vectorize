@@ -1,6 +1,7 @@
 import {
   createDatabase,
   type Database,
+  entityLinks,
   issueEvents,
   issueLabels as issueLabelsTable,
   issues,
@@ -1707,6 +1708,20 @@ describe("comments and notifications", () => {
         actorId: editor.id,
         instanceAdmin: false,
         bodyText: "First comment 請求書",
+        body: {
+          type: "doc",
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                { type: "text", text: "Hi " },
+                { type: "mention", attrs: { id: owner.id, label: "Owner" } },
+                { type: "text", text: " see " },
+                { type: "issueReference", attrs: { issueId: issue.id, key: "CMT-1" } },
+              ],
+            },
+          ],
+        },
       }),
     );
 
@@ -1716,8 +1731,11 @@ describe("comments and notifications", () => {
       instanceAdmin: false,
     });
     expect(byOwner).toHaveLength(1);
-    expect(byOwner[0]?.bodyText).toBe("First comment 請求書");
+    expect(byOwner[0]?.bodyText).toBe("Hi @Owner see CMT-1");
     expect(byOwner[0]?.canEdit).toBe(false);
+
+    const links = await db.select().from(entityLinks).where(eq(entityLinks.sourceId, comment.id));
+    expect(links.map((link) => link.targetType).sort()).toEqual(["issue", "user"]);
 
     const ownerNotifications = await listNotifications(db, { userId: owner.id });
     expect(ownerNotifications.some((row) => row.type === "comment_added")).toBe(true);

@@ -194,9 +194,21 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByLabel("Title").press("Tab");
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 
-  await page.getByLabel(/Write a comment/).fill("E2E comment 請求書");
-  await page.getByRole("button", { name: "Add comment" }).click();
-  await expect(page.getByText("E2E comment 請求書")).toBeVisible();
+  const composer = page.getByLabel(/Write a comment/);
+  await composer.click();
+  await composer.dispatchEvent("compositionstart");
+  await page.keyboard.type("テスト");
+  await composer.dispatchEvent("keydown", {
+    key: "Enter",
+    code: "Enter",
+    ctrlKey: true,
+    isComposing: true,
+  });
+  await expect(page.locator(".comment")).toHaveCount(0);
+  await composer.dispatchEvent("compositionend");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByText("テスト", { exact: true })).toBeVisible();
+  await expect(page.locator(".comment")).toHaveCount(1);
 
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByText("E2E updated 請求書")).toBeVisible();

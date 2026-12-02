@@ -14,10 +14,11 @@ import {
   statuses,
   users,
 } from "@app/db";
-import { toPlainText, validateDoc } from "@app/editor";
+import { type JSONContent, toPlainText, validateDoc } from "@app/editor";
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { assertCan } from "./authz";
+import { syncEntityLinks } from "./entity-links";
 import { AppError, isAppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
@@ -269,6 +270,12 @@ export async function createIssue(
     await tx.insert(issueLabels).values(labelIds.map((labelId) => ({ issueId: id, labelId })));
   }
 
+  await syncEntityLinks(tx, {
+    sourceType: "issue",
+    sourceId: id,
+    doc: input.body as JSONContent | undefined,
+  });
+
   await ensureWatcher(tx, id, input.actorId);
   if (input.assigneeId) {
     await ensureWatcher(tx, id, input.assigneeId);
@@ -452,6 +459,14 @@ export async function updateIssue(
   if (!updated) {
     throw new AppError("CONFLICT", "Someone else changed this issue", {
       reason: "VERSION_CONFLICT",
+    });
+  }
+
+  if (input.body !== undefined) {
+    await syncEntityLinks(tx, {
+      sourceType: "issue",
+      sourceId: issue.id,
+      doc: input.body as JSONContent | null,
     });
   }
 

@@ -244,7 +244,9 @@
     "attachments": "Attachments",
     "upload": "Upload file",
     "noAttachments": "No attachments yet.",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "reply": "Reply",
+    "replyingTo": "Replying to {name}"
   },
   "workflow": {
     "title": "Workflow",

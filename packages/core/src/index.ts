@@ -62,6 +62,7 @@ export {
   updateComment,
   watchIssue,
 } from "./comments";
+export { syncEntityLinks } from "./entity-links";
 export { AppError, type AppErrorCode, isAppError } from "./errors";
 export { type IssueEventInput, writeIssueEvent } from "./events";
 export {

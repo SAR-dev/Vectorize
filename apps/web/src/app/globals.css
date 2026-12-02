@@ -1097,6 +1097,11 @@ textarea {
   padding: var(--space-4);
 }
 
+.comment--reply {
+  margin-left: var(--space-6);
+  border-left: 2px solid var(--accent-subtle);
+}
+
 .comment-body {
   margin: var(--space-3) 0;
   white-space: pre-wrap;

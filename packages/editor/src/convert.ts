@@ -61,6 +61,18 @@ function textOf(node: JSONContent): string {
     return node.text ?? "";
   }
 
+  if (node.type === "mention") {
+    return `@${String(node.attrs?.label ?? "")}`;
+  }
+
+  if (node.type === "issueReference") {
+    return String(node.attrs?.key ?? "");
+  }
+
+  if (node.type === "pageLink") {
+    return String(node.attrs?.title ?? "");
+  }
+
   const children = (node.content ?? []).map(textOf).join("");
 
   if (node.type === "hardBreak") {

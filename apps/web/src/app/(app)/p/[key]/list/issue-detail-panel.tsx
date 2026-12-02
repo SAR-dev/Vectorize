@@ -87,6 +87,7 @@ export function IssueDetailPanel({
   const [commentText, setCommentText] = useState("");
   const [commentBody, setCommentBody] = useState<JSONContent | null>(null);
   const [composerKey, setComposerKey] = useState(0);
+  const [replyTo, setReplyTo] = useState<string | null>(null);
   const [editingComment, setEditingComment] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
   const [title, setTitle] = useState("");
@@ -216,9 +217,11 @@ export function IssueDetailPanel({
         issueId,
         bodyText,
         body: doc ?? commentBody,
+        parentCommentId: replyTo,
       });
       setCommentText("");
       setCommentBody(null);
+      setReplyTo(null);
       setComposerKey((key) => key + 1);
       setNotice(t("commentSaved"));
       setReloadKey((key) => key + 1);
@@ -857,6 +860,24 @@ export function IssueDetailPanel({
 
               {tab !== "activity" ? (
                 <>
+                  {replyTo ? (
+                    <div className="row" style={{ marginBottom: "var(--space-2)" }}>
+                      <span className="badge">
+                        {t("replyingTo", {
+                          name:
+                            comments.find((comment) => comment.id === replyTo)?.authorName ??
+                            "comment",
+                        })}
+                      </span>
+                      <button
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => setReplyTo(null)}
+                        type="button"
+                      >
+                        {common("cancel")}
+                      </button>
+                    </div>
+                  ) : null}
                   <RichEditor
                     key={composerKey}
                     onChange={(doc, text) => {
@@ -886,7 +907,10 @@ export function IssueDetailPanel({
 
                   <div className="stack" style={{ marginTop: "var(--space-4)" }}>
                     {comments.map((comment) => (
-                      <div className="comment" key={comment.id}>
+                      <div
+                        className={comment.parentCommentId ? "comment comment--reply" : "comment"}
+                        key={comment.id}
+                      >
                         <div className="row" style={{ justifyContent: "space-between" }}>
                           <strong>
                             {comment.authorName ?? comment.authorEmail ?? "Unknown"}
@@ -948,6 +972,18 @@ export function IssueDetailPanel({
                                 type="button"
                               >
                                 {t("remove")}
+                              </button>
+                            ) : null}
+                            {!comment.parentCommentId ? (
+                              <button
+                                className="btn btn--ghost btn--sm"
+                                onClick={() => {
+                                  setReplyTo(comment.id);
+                                  setComposerKey((key) => key + 1);
+                                }}
+                                type="button"
+                              >
+                                {t("reply")}
                               </button>
                             ) : null}
                           </div>

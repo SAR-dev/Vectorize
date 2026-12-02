@@ -47,7 +47,7 @@ export async function GET(request: Request, { params }: RouteProps) {
   const db = getDb();
   const attachment = await getAttachment(db, id);
 
-  if (!attachment || !attachment.issueId) {
+  if (!attachment?.issueId) {
     return new NextResponse("Not found", { status: 404 });
   }
 

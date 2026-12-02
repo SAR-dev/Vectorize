@@ -1,7 +1,8 @@
 import { comments, type Database, issues, users } from "@app/db";
-import { docFromText, toPlainText, validateDoc } from "@app/editor";
+import { docFromText, type JSONContent, toPlainText, validateDoc } from "@app/editor";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { assertCan, can } from "./authz";
+import { syncEntityLinks } from "./entity-links";
 import { AppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
@@ -138,6 +139,12 @@ export async function createComment(
     throw new AppError("INTERNAL", "Could not create the comment");
   }
 
+  await syncEntityLinks(tx, {
+    sourceType: "comment",
+    sourceId: id,
+    doc: (input.body ?? docFromText(bodyText)) as JSONContent,
+  });
+
   await ensureWatcher(tx, issue.id, input.actorId);
   await writeIssueEvent(tx, {
     issueId: issue.id,
@@ -213,6 +220,12 @@ export async function updateComment(
     })
     .where(eq(comments.id, comment.id))
     .returning();
+
+  await syncEntityLinks(tx, {
+    sourceType: "comment",
+    sourceId: comment.id,
+    doc: (input.body ?? docFromText(bodyText)) as JSONContent,
+  });
 
   await writeIssueEvent(tx, {
     issueId: comment.issueId,

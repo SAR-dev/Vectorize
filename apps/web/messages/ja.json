@@ -244,7 +244,9 @@
     "attachments": "添付ファイル",
     "upload": "ファイルをアップロード",
     "noAttachments": "添付ファイルはまだありません。",
-    "uploading": "アップロード中…"
+    "uploading": "アップロード中…",
+    "reply": "返信",
+    "replyingTo": "{name} に返信中"
   },
   "workflow": {
     "title": "ワークフロー",
