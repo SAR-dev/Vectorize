@@ -17,10 +17,10 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover active:bg-accent-active",
+          "border-accent bg-accent text-[color:var(--accent-fg)] hover:border-accent-hover hover:bg-accent-hover active:bg-accent-active",
         secondary: "border-line bg-surface text-fg hover:border-line-strong hover:bg-subtle",
         ghost: "border-transparent bg-transparent text-fg-muted hover:bg-subtle hover:text-fg",
-        danger: "border-danger bg-danger text-on-danger hover:opacity-90",
+        danger: "border-danger bg-danger text-[color:var(--fg-on-danger)] hover:opacity-90",
         "danger-ghost":
           "border-transparent bg-transparent text-danger hover:bg-danger-subtle hover:text-danger",
       },
