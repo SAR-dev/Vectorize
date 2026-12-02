@@ -6,5 +6,8 @@ onlyBuiltDependencies:
   - "@biomejs/biome"
   - "@parcel/watcher"
   - "@swc/core"
+  - cpu-features
   - esbuild
+  - protobufjs
   - sharp
+  - ssh2
