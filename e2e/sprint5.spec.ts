@@ -1,0 +1,136 @@
+import AxeBuilder from "@axe-core/playwright";
+import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+
+const mailpitURL = process.env.MAILPIT_URL ?? "http://localhost:8025";
+
+type MailpitAddress = { Address?: string };
+type MailpitMessage = { ID: string; To?: MailpitAddress[] };
+type MailpitList = { messages?: MailpitMessage[] };
+type MailpitDetail = { Text?: string };
+
+function uniqueSuffix(): string {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`.toUpperCase();
+}
+
+async function waitForLoginMail(request: APIRequestContext, email: string): Promise<string> {
+  const deadline = Date.now() + 20_000;
+
+  while (Date.now() < deadline) {
+    const list = await request.get(`${mailpitURL}/api/v1/messages`);
+    if (list.ok()) {
+      const data = (await list.json()) as MailpitList;
+      const message = (data.messages ?? []).find((candidate) =>
+        (candidate.To ?? []).some((address) => address.Address === email),
+      );
+
+      if (message) {
+        const detail = await request.get(`${mailpitURL}/api/v1/message/${message.ID}`);
+        if (detail.ok()) {
+          const mail = (await detail.json()) as MailpitDetail;
+          if (mail.Text) {
+            return mail.Text;
+          }
+        }
+      }
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+
+  throw new Error(`No login email arrived for ${email}`);
+}
+
+async function signIn(page: Page, request: APIRequestContext): Promise<string> {
+  const email = `spaces-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await expect(page.getByText("If this address can sign in, we sent you an email.")).toBeVisible();
+
+  const text = await waitForLoginMail(request, email);
+  const code = text.match(/Or enter this code: (\d{6})/)?.[1];
+  if (!code) {
+    throw new Error(`Login email did not contain a code:\n${text}`);
+  }
+
+  await page.getByLabel("Six-digit code").fill(code);
+  await page.locator("form button[type=submit]").click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+
+  return email;
+}
+
+test("a space page can be created, edited, trashed, and restored", async ({ page, request }) => {
+  await signIn(page, request);
+
+  const suffix = uniqueSuffix();
+  const key = `E${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+  const spaceName = `Engineering ${suffix}`;
+
+  await page.goto("/spaces");
+  await page.getByRole("button", { name: "New space" }).click();
+  await page.getByLabel("Name").fill(spaceName);
+  await page.getByLabel("Key").fill(key);
+  await page.getByLabel("Default access").selectOption("view");
+  await page.getByRole("button", { name: "Create space" }).click();
+
+  const spaceLink = page.getByRole("link", { name: new RegExp(spaceName) });
+  await expect(spaceLink).toBeVisible();
+  await spaceLink.click();
+  await expect(page).toHaveURL(new RegExp(`/s/${key}$`));
+
+  await page.getByRole("button", { name: "New page" }).click();
+  await expect(page).toHaveURL(new RegExp(`/s/${key}/[0-9a-f-]+$`));
+
+  const title = page.getByLabel("Page title");
+  await title.fill("Release checklist 日本語");
+  const editor = page.locator(".rich-editor-content");
+  await editor.fill("Ship the wiki half. 日本語も保存する。");
+  await page.waitForTimeout(2_600);
+
+  await page.reload();
+  await expect(page.getByLabel("Page title")).toHaveValue("Release checklist 日本語");
+  await expect(page.locator(".rich-editor-content")).toContainText("日本語も保存する。");
+
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(
+    accessibility.violations.filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    ),
+  ).toEqual([]);
+
+  await page.getByRole("button", { name: "Delete page" }).click();
+  await expect(page).toHaveURL(new RegExp(`/s/${key}$`));
+
+  await page.getByRole("button", { name: /Trash \(1\)/ }).click();
+  await page.getByRole("button", { name: "Restore" }).click();
+  await expect(page.getByRole("link", { name: /Release checklist 日本語/ })).toBeVisible();
+});
+
+test("the page tree can nest a child page", async ({ page, request }) => {
+  await signIn(page, request);
+
+  const suffix = uniqueSuffix();
+  const key = `T${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+
+  await page.goto("/spaces");
+  await page.getByRole("button", { name: "New space" }).click();
+  await page.getByLabel("Name").fill(`Tree ${suffix}`);
+  await page.getByLabel("Key").fill(key);
+  await page.getByRole("button", { name: "Create space" }).click();
+  await page.getByRole("link", { name: new RegExp(`Tree ${suffix}`) }).click();
+
+  await page.getByRole("button", { name: "New page" }).click();
+  await page.getByLabel("Page title").fill("Parent");
+  await page.waitForTimeout(2_600);
+
+  await page.goto(`/s/${key}`);
+  await page.getByRole("button", { name: "New page: Parent" }).click();
+  await page.getByLabel("Page title").fill("Child");
+  await page.waitForTimeout(2_600);
+
+  await page.goto(`/s/${key}`);
+  await expect(page.getByRole("link", { name: "Parent" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Child" })).toBeVisible();
+});

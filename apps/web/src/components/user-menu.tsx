@@ -59,11 +59,11 @@ export function UserMenu({ user }: { user: ShellUser }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          aria-label={t("account")}
+          aria-label={`${t("account")} ${initials(user)}`}
           className="flex size-[var(--control-md)] items-center justify-center rounded-full border border-line bg-accent-subtle text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] text-accent transition-colors hover:border-line-strong hover:bg-accent-subtle-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
           type="button"
         >
-          {initials(user)}
+          <span aria-hidden="true">{initials(user)}</span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(90vw,var(--sidebar-w))]">

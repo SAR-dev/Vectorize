@@ -258,7 +258,6 @@ export function AppShell({
           </h2>
           <div className="flex items-center gap-[var(--space-2)]">
             <Link
-              aria-label="Vectorize"
               className={cn(
                 "flex min-w-0 flex-1 items-center gap-[var(--space-3)] rounded-md px-[var(--space-2)] py-[var(--space-2)]",
                 "font-[number:var(--weight-semibold)] tracking-[-0.01em] text-fg",
@@ -350,7 +349,6 @@ export function AppShell({
                     return (
                       <Link
                         aria-current={active ? "page" : undefined}
-                        aria-label={`${project.key} ${project.name}`}
                         className={cn(
                           "flex min-h-[var(--control-sm)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-3)] py-[var(--space-1)]",
                           "text-[length:var(--text-sm)] text-fg-muted hover:bg-subtle hover:text-fg",

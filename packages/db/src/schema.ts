@@ -405,12 +405,89 @@ export const savedFilters = pgTable("saved_filters", {
   shared: boolean("shared").notNull().default(false),
 });
 
+export const spaces = pgTable(
+  "spaces",
+  {
+    id: uuid("id").primaryKey(),
+    key: varchar("key", { length: 10 }).notNull().unique(),
+    name: text("name").notNull(),
+    description: text("description"),
+    defaultRole: memberRole("default_role"),
+    homePageId: uuid("home_page_id"),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [check("spaces_key_check", sql`${table.key} ~ '^[A-Z][A-Z0-9]{1,9}$'`)],
+);
+
+export const pages = pgTable(
+  "pages",
+  {
+    id: uuid("id").primaryKey(),
+    spaceId: uuid("space_id")
+      .notNull()
+      .references(() => spaces.id, { onDelete: "cascade" }),
+    parentId: uuid("parent_id").references((): AnyPgColumn => pages.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    body: jsonb("body").$type<Record<string, unknown>>().notNull(),
+    bodyText: text("body_text").notNull().default(""),
+    rank: text("rank").notNull(),
+    version: integer("version").notNull().default(1),
+    tags: text("tags").array().notNull().default([]),
+    isTemplate: boolean("is_template").notNull().default(false),
+    createdBy: uuid("created_by").references(() => users.id),
+    updatedBy: uuid("updated_by").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    searchTitle: text("search_title").notNull().default(""),
+    searchBody: text("search_body").notNull().default(""),
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', search_title), 'A') || setweight(to_tsvector('simple', search_body), 'B')`,
+    ),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
+    externalUrl: text("external_url"),
+    externalUpdatedAt: timestamp("external_updated_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("pages_space_parent_rank_idx")
+      .on(table.spaceId, table.parentId, table.rank)
+      .where(sql`${table.deletedAt} is null`),
+    index("pages_search_idx").using("gin", table.searchVector),
+    index("pages_title_trgm_idx").using("gin", sql`${table.title} gin_trgm_ops`),
+    uniqueIndex("pages_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
+  ],
+);
+
+export const pageVersions = pgTable(
+  "page_versions",
+  {
+    id: uuid("id").primaryKey(),
+    pageId: uuid("page_id")
+      .notNull()
+      .references(() => pages.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    title: text("title").notNull(),
+    body: jsonb("body").$type<Record<string, unknown>>().notNull(),
+    authorId: uuid("author_id").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("page_versions_page_version_unique").on(table.pageId, table.version)],
+);
+
 export const comments = pgTable(
   "comments",
   {
     id: uuid("id").primaryKey(),
     issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
-    pageId: uuid("page_id"),
+    pageId: uuid("page_id").references(() => pages.id, { onDelete: "cascade" }),
     parentCommentId: uuid("parent_comment_id").references((): AnyPgColumn => comments.id, {
       onDelete: "cascade",
     }),
@@ -439,7 +516,7 @@ export const attachments = pgTable(
   {
     id: uuid("id").primaryKey(),
     issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
-    pageId: uuid("page_id"),
+    pageId: uuid("page_id").references(() => pages.id, { onDelete: "cascade" }),
     uploaderId: uuid("uploader_id").references(() => users.id),
     filename: text("filename").notNull(),
     mime: text("mime").notNull(),
@@ -485,7 +562,7 @@ export const watchers = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
-    pageId: uuid("page_id"),
+    pageId: uuid("page_id").references(() => pages.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -508,7 +585,7 @@ export const notifications = pgTable(
     type: text("type").notNull(),
     actorId: uuid("actor_id").references(() => users.id),
     issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
-    pageId: uuid("page_id"),
+    pageId: uuid("page_id").references(() => pages.id, { onDelete: "cascade" }),
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
     readAt: timestamp("read_at", { withTimezone: true }),
     emailedAt: timestamp("emailed_at", { withTimezone: true }),
@@ -522,3 +599,6 @@ export const notifications = pgTable(
 export type Project = typeof projects.$inferSelect;
 export type Status = typeof statuses.$inferSelect;
 export type Transition = typeof transitions.$inferSelect;
+export type Space = typeof spaces.$inferSelect;
+export type Page = typeof pages.$inferSelect;
+export type PageVersion = typeof pageVersions.$inferSelect;

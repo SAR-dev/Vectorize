@@ -116,6 +116,21 @@ export {
   unreadNotificationCount,
 } from "./notifications";
 export {
+  createPage,
+  deletePage,
+  exportPageMarkdown,
+  getPage,
+  listDeletedPages,
+  listPages,
+  listPageVersions,
+  movePage,
+  permanentlyDeletePage,
+  restorePage,
+  restorePageVersion,
+  snapshotPage,
+  updatePage,
+} from "./pages";
+export {
   type CreatedProject,
   type CreateProjectInput,
   createProject,
@@ -164,6 +179,15 @@ export {
   type RateLimitInput,
   type RateLimitResult,
 } from "./rate-limit";
+export {
+  createSpace,
+  getSpaceByKey,
+  listSpaceMembers,
+  listSpaces,
+  resolveSpaceContext,
+  type SpaceContext,
+  type SpaceSummary,
+} from "./spaces";
 export {
   completeSprint,
   createSprint,

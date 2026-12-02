@@ -1,0 +1,163 @@
+"use client";
+
+import { normalizeProjectKey, projectKeyError, suggestProjectKey } from "@app/core/project-key";
+import { Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect, useId, useRef, useState } from "react";
+import { trpc } from "@/lib/trpc";
+
+type Access = "private" | "view" | "edit";
+
+export function NewSpaceDialog() {
+  const t = useTranslations("spaces");
+  const common = useTranslations("common");
+  const router = useRouter();
+  const titleId = useId();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [key, setKey] = useState("");
+  const [keyEdited, setKeyEdited] = useState(false);
+  const [access, setAccess] = useState<Access>("view");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => nameRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const normalizedKey = normalizeProjectKey(key);
+  const keyProblem = normalizedKey ? projectKeyError(normalizedKey) : null;
+
+  async function create() {
+    if (!name.trim() || keyProblem || pending) return;
+    setPending(true);
+    setError(null);
+
+    try {
+      await trpc.spaces.create.mutate({
+        name,
+        key: normalizedKey,
+        defaultRole: access === "edit" ? "editor" : access === "view" ? "viewer" : null,
+      });
+      setOpen(false);
+      setName("");
+      setKey("");
+      setKeyEdited(false);
+      router.refresh();
+    } catch (createError) {
+      setError(createError instanceof Error ? createError.message : "Could not create the space");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <>
+      <button className="btn btn--primary" onClick={() => setOpen(true)} type="button">
+        <Plus className="nav-icon" aria-hidden="true" />
+        {t("newSpace")}
+      </button>
+
+      {open ? (
+        <div className="modal-backdrop" role="presentation">
+          <div aria-labelledby={titleId} aria-modal="true" className="modal" role="dialog">
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <h2 className="h2" id={titleId} style={{ margin: 0 }}>
+                {t("newSpace")}
+              </h2>
+              <button
+                aria-label={common("cancel")}
+                className="btn btn--ghost btn--sm"
+                onClick={() => setOpen(false)}
+                type="button"
+              >
+                <X className="nav-icon" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div style={{ marginTop: "var(--space-5)" }}>
+              <label className="field" htmlFor="space-name">
+                <span className="label">{t("name")}</span>
+                <input
+                  className="input"
+                  id="space-name"
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    if (!keyEdited) setKey(suggestProjectKey(event.target.value));
+                  }}
+                  ref={nameRef}
+                  value={name}
+                />
+              </label>
+
+              <label className="field" htmlFor="space-key">
+                <span className="label">{t("key")}</span>
+                <input
+                  className="input mono"
+                  id="space-key"
+                  maxLength={10}
+                  onChange={(event) => {
+                    setKeyEdited(true);
+                    setKey(normalizeProjectKey(event.target.value));
+                  }}
+                  value={key}
+                />
+                {keyProblem ? <span className="field-error">{t("key")}</span> : null}
+              </label>
+
+              <label className="field" htmlFor="space-access">
+                <span className="label">{t("access")}</span>
+                <select
+                  className="input"
+                  id="space-access"
+                  onChange={(event) => setAccess(event.target.value as Access)}
+                  value={access}
+                >
+                  <option value="private">{t("private")}</option>
+                  <option value="view">{t("view")}</option>
+                  <option value="edit">{t("edit")}</option>
+                </select>
+              </label>
+            </div>
+
+            {error ? (
+              <p className="notice notice--danger" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            <div
+              className="row"
+              style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}
+            >
+              <button className="btn" onClick={() => setOpen(false)} type="button">
+                {common("cancel")}
+              </button>
+              <button
+                className="btn btn--primary"
+                disabled={pending || !name.trim() || Boolean(keyProblem)}
+                onClick={() => void create()}
+                type="button"
+              >
+                {pending ? t("creating") : t("create")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

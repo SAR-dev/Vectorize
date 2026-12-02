@@ -1,0 +1,198 @@
+import {
+  createPage,
+  deletePage,
+  exportPageMarkdown,
+  getPage,
+  listDeletedPages,
+  listPages,
+  listPageVersions,
+  movePage,
+  permanentlyDeletePage,
+  restorePage,
+  restorePageVersion,
+  snapshotPage,
+  updatePage,
+} from "@app/core";
+import { z } from "zod";
+import { protectedProcedure, router } from "../trpc";
+
+const body = z.record(z.string(), z.unknown()).nullable().optional();
+
+export const pagesRouter = router({
+  list: protectedProcedure
+    .input(z.object({ spaceId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return listPages(ctx.db, {
+        spaceId: input.spaceId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  get: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const result = await getPage(ctx.db, {
+        pageId: input.pageId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+
+      return result.page;
+    }),
+
+  create: protectedProcedure
+    .input(
+      z.object({
+        spaceId: z.string().uuid(),
+        parentId: z.string().uuid().nullable().optional(),
+        title: z.string().trim().min(1).max(200),
+        body,
+        bodyText: z.string().max(200_000).optional(),
+        isTemplate: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        createPage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  update: protectedProcedure
+    .input(
+      z.object({
+        pageId: z.string().uuid(),
+        version: z.number().int().positive(),
+        title: z.string().trim().min(1).max(200).optional(),
+        body,
+        bodyText: z.string().max(200_000).optional(),
+        tags: z.array(z.string().max(40)).max(30).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        updatePage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  move: protectedProcedure
+    .input(
+      z.object({
+        pageId: z.string().uuid(),
+        parentId: z.string().uuid().nullable(),
+        spaceId: z.string().uuid().optional(),
+        prevPageId: z.string().uuid().nullable().optional(),
+        nextPageId: z.string().uuid().nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        movePage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  delete: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        deletePage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { ok: true as const };
+    }),
+
+  restore: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        restorePage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { ok: true as const };
+    }),
+
+  deleted: protectedProcedure
+    .input(z.object({ spaceId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return listDeletedPages(ctx.db, {
+        spaceId: input.spaceId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  purge: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        permanentlyDeletePage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { ok: true as const };
+    }),
+
+  snapshot: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        snapshotPage(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  versions: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return listPageVersions(ctx.db, {
+        pageId: input.pageId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  restoreVersion: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid(), version: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        restorePageVersion(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  exportMarkdown: protectedProcedure
+    .input(z.object({ pageId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return exportPageMarkdown(ctx.db, {
+        pageId: input.pageId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+});

@@ -15,6 +15,13 @@
       "when": 1796234956991,
       "tag": "0001_freezing_deadpool",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796244273001,
+      "tag": "0002_yellow_karen_page",
+      "breakpoints": true
     }
   ]
 }
