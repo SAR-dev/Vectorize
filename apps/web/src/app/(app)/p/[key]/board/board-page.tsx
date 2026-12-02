@@ -1,6 +1,25 @@
 "use client";
 
-import { ArrowLeft, Plus } from "lucide-react";
+import {
+  closestCorners,
+  DndContext,
+  type DragEndEvent,
+  DragOverlay,
+  type DragStartEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ArrowLeft, GripVertical, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -13,6 +32,7 @@ import type {
   ProjectStatus,
 } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
+import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
 import { NewIssueDialog } from "../list/new-issue-dialog";
 
@@ -32,19 +52,27 @@ export function BoardPage({
   initialIssues: IssueRow[];
 }) {
   const t = useTranslations("issues");
-  const common = useTranslations("common");
   const [issues, setIssues] = useState(initialIssues);
   const [scope, setScope] = useState<"active" | "all">("active");
   const [error, setError] = useState<string | null>(null);
-  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  useProjectEvents(project.id, () => {
+    void reload();
+  });
 
   const activeSprint = sprints.find((sprint) => sprint.state === "active");
   const visibleIssues =
     scope === "active" && activeSprint
       ? issues.filter((issue) => issue.sprintId === activeSprint.id)
       : issues;
+  const activeIssue = activeId ? issues.find((issue) => issue.id === activeId) : null;
 
   async function reload() {
     const result = await trpc.issues.list.query({
@@ -55,9 +83,12 @@ export function BoardPage({
     setIssues(result.items);
   }
 
-  async function move(issueId: string, toStatusId: string) {
-    const target = issues.filter((issue) => issue.status.id === toStatusId && issue.id !== issueId);
-    const prevIssueId = target.at(-1)?.id ?? null;
+  async function move(
+    issueId: string,
+    toStatusId: string,
+    prevIssueId: string | null,
+    nextIssueId: string | null,
+  ) {
     setError(null);
 
     try {
@@ -65,12 +96,53 @@ export function BoardPage({
         issueId,
         toStatusId,
         prevIssueId,
-        nextIssueId: null,
+        nextIssueId,
       });
       await reload();
     } catch (moveError) {
       setError(moveError instanceof Error ? moveError.message : "Could not move the issue");
+      await reload();
     }
+  }
+
+  function onDragStart(event: DragStartEvent) {
+    setActiveId(String(event.active.id));
+  }
+
+  function onDragEnd(event: DragEndEvent) {
+    const issue = issues.find((candidate) => candidate.id === String(event.active.id));
+    setActiveId(null);
+
+    if (!issue || !event.over) {
+      return;
+    }
+
+    const overId = String(event.over.id);
+    const overCard = issues.find((candidate) => candidate.id === overId);
+    const toStatusId = overId.startsWith("column:")
+      ? overId.slice("column:".length)
+      : overCard?.status.id;
+
+    if (!toStatusId) {
+      return;
+    }
+
+    const targetCards = issues.filter(
+      (candidate) => candidate.status.id === toStatusId && candidate.id !== issue.id,
+    );
+
+    if (overCard) {
+      const index = targetCards.findIndex((candidate) => candidate.id === overCard.id);
+      void move(
+        issue.id,
+        toStatusId,
+        index > 0 ? (targetCards[index - 1]?.id ?? null) : null,
+        overCard.id,
+      );
+      return;
+    }
+
+    void move(issue.id, toStatusId, targetCards.at(-1)?.id ?? null, null);
   }
 
   return (
@@ -130,104 +202,42 @@ export function BoardPage({
         </p>
       ) : null}
 
-      <div className="board">
-        {statuses.map((status) => {
-          const cards = visibleIssues.filter((issue) => issue.status.id === status.id);
-          const estimate = cards.reduce(
-            (total, issue) => total + (issue.estimate ? Number(issue.estimate) : 0),
-            0,
-          );
+      <DndContext
+        collisionDetection={closestCorners}
+        id={`board-${project.id}`}
+        onDragCancel={() => setActiveId(null)}
+        onDragEnd={onDragEnd}
+        onDragStart={onDragStart}
+        sensors={sensors}
+      >
+        <div className="board">
+          {statuses.map((status) => (
+            <BoardColumn
+              cards={visibleIssues.filter((issue) => issue.status.id === status.id)}
+              key={status.id}
+              onMove={move}
+              onOpen={setSelectedIssueId}
+              status={status}
+              statuses={statuses}
+              t={t}
+            />
+          ))}
+        </div>
 
-          return (
-            <section className="board-column" key={status.id}>
-              <header className="board-column-head">
+        <DragOverlay>
+          {activeIssue ? (
+            <div className="board-card board-card--overlay">
+              <div className="board-card-main">
                 <span className="row" style={{ gap: "var(--space-2)" }}>
-                  <span className="dot" style={{ color: status.color ?? "var(--accent)" }} />
-                  <strong>{status.name}</strong>
-                  <span className="badge">{cards.length}</span>
+                  <span className="mono subtle">{activeIssue.key}</span>
+                  <span className="badge">{t(priorityKey(activeIssue.priority))}</span>
                 </span>
-                <span className="subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
-              </header>
-
-              <ul
-                className="board-column-body"
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  const issueId = event.dataTransfer.getData("text/plain") || draggingId;
-                  setDraggingId(null);
-                  if (issueId) {
-                    void move(issueId, status.id);
-                  }
-                }}
-              >
-                {cards.map((issue) => (
-                  <li
-                    className="board-card"
-                    draggable
-                    key={issue.id}
-                    onDragEnd={() => setDraggingId(null)}
-                    onDragStart={(event) => {
-                      event.dataTransfer.setData("text/plain", issue.id);
-                      setDraggingId(issue.id);
-                    }}
-                  >
-                    <button
-                      className="board-card-main"
-                      onClick={() => setSelectedIssueId(issue.id)}
-                      type="button"
-                    >
-                      <span className="row" style={{ gap: "var(--space-2)" }}>
-                        <span className="mono subtle">{issue.key}</span>
-                        <span className="badge">{t(priorityKey(issue.priority))}</span>
-                      </span>
-                      <strong className="board-card-title">{issue.title}</strong>
-                      <span className="row" style={{ gap: "var(--space-2)" }}>
-                        <span className="subtle">{issue.assignee?.name ?? t("unassigned")}</span>
-                        {issue.dueDate ? (
-                          <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
-                            {issue.dueDate}
-                          </span>
-                        ) : null}
-                      </span>
-                      {issue.labels.length > 0 ? (
-                        <span className="row" style={{ gap: "var(--space-1)" }}>
-                          {issue.labels.slice(0, 2).map((label) => (
-                            <span className="badge" key={label.id}>
-                              {label.name}
-                            </span>
-                          ))}
-                        </span>
-                      ) : null}
-                    </button>
-                    <label className="board-move">
-                      <span className="visually-hidden">{t("status")}</span>
-                      <select
-                        className="input"
-                        onChange={(event) => void move(issue.id, event.target.value)}
-                        value=""
-                      >
-                        <option value="">{common("save")}…</option>
-                        {statuses
-                          .filter((candidate) => candidate.id !== status.id)
-                          .map((candidate) => (
-                            <option key={candidate.id} value={candidate.id}>
-                              {candidate.name}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                  </li>
-                ))}
-
-                {cards.length === 0 ? (
-                  <li className="subtle board-empty">{t("noIssues")}</li>
-                ) : null}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
+                <strong className="board-card-title">{activeIssue.title}</strong>
+              </div>
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
 
       <NewIssueDialog
         members={members}
@@ -255,6 +265,154 @@ export function BoardPage({
         />
       ) : null}
     </>
+  );
+}
+
+function BoardColumn({
+  status,
+  cards,
+  statuses,
+  onOpen,
+  onMove,
+  t,
+}: {
+  status: ProjectStatus;
+  cards: IssueRow[];
+  statuses: ProjectStatus[];
+  onOpen: (id: string) => void;
+  onMove: (
+    issueId: string,
+    toStatusId: string,
+    prevIssueId: string | null,
+    nextIssueId: string | null,
+  ) => Promise<void>;
+  t: ReturnType<typeof useTranslations<"issues">>;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: `column:${status.id}` });
+  const estimate = cards.reduce(
+    (total, issue) => total + (issue.estimate ? Number(issue.estimate) : 0),
+    0,
+  );
+
+  return (
+    <section
+      className={isOver ? "board-column board-column--over" : "board-column"}
+      ref={setNodeRef}
+    >
+      <header className="board-column-head">
+        <span className="row" style={{ gap: "var(--space-2)" }}>
+          <span className="dot" style={{ color: status.color ?? "var(--accent)" }} />
+          <strong>{status.name}</strong>
+          <span className="badge">{cards.length}</span>
+        </span>
+        <span className="subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
+      </header>
+
+      <SortableContext items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
+        <ul className="board-column-body">
+          {cards.map((issue) => (
+            <BoardCard
+              issue={issue}
+              key={issue.id}
+              onMove={onMove}
+              onOpen={onOpen}
+              statuses={statuses}
+              t={t}
+            />
+          ))}
+
+          {cards.length === 0 ? <li className="subtle board-empty">{t("noIssues")}</li> : null}
+        </ul>
+      </SortableContext>
+    </section>
+  );
+}
+
+function BoardCard({
+  issue,
+  statuses,
+  onOpen,
+  onMove,
+  t,
+}: {
+  issue: IssueRow;
+  statuses: ProjectStatus[];
+  onOpen: (id: string) => void;
+  onMove: (
+    issueId: string,
+    toStatusId: string,
+    prevIssueId: string | null,
+    nextIssueId: string | null,
+  ) => Promise<void>;
+  t: ReturnType<typeof useTranslations<"issues">>;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: issue.id,
+    data: { statusId: issue.status.id },
+  });
+
+  return (
+    <li
+      className={isDragging ? "board-card board-card--dragging" : "board-card"}
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+    >
+      <button className="board-card-main" onClick={() => onOpen(issue.id)} type="button">
+        <span className="row" style={{ gap: "var(--space-2)" }}>
+          <span className="mono subtle">{issue.key}</span>
+          <span className="badge">{t(priorityKey(issue.priority))}</span>
+        </span>
+        <strong className="board-card-title">{issue.title}</strong>
+        <span className="row" style={{ gap: "var(--space-2)" }}>
+          <span className="subtle">{issue.assignee?.name ?? t("unassigned")}</span>
+          {issue.dueDate ? (
+            <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>{issue.dueDate}</span>
+          ) : null}
+        </span>
+        {issue.labels.length > 0 ? (
+          <span className="row" style={{ gap: "var(--space-1)" }}>
+            {issue.labels.slice(0, 2).map((label) => (
+              <span className="badge" key={label.id}>
+                {label.name}
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </button>
+
+      <button
+        aria-label={`${t("moveTo")} ${issue.key}`}
+        className="drag-handle"
+        type="button"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="nav-icon" aria-hidden="true" />
+      </button>
+
+      <label className="board-move">
+        <span className="visually-hidden">{t("status")}</span>
+        <select
+          className="input"
+          onChange={(event) => {
+            const toStatusId = event.target.value;
+            if (toStatusId) {
+              void onMove(issue.id, toStatusId, null, null);
+            }
+          }}
+          value=""
+        >
+          <option value="">{t("moveTo")}…</option>
+          {statuses
+            .filter((candidate) => candidate.id !== issue.status.id)
+            .map((candidate) => (
+              <option key={candidate.id} value={candidate.id}>
+                {candidate.name}
+              </option>
+            ))}
+        </select>
+      </label>
+    </li>
   );
 }
 

@@ -18,7 +18,7 @@ import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "dr
 import { alias } from "drizzle-orm/pg-core";
 import { assertCan } from "./authz";
 import { AppError, isAppError } from "./errors";
-import { writeIssueEvent } from "./events";
+import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
 import { type ProjectContext, resolveProjectContext } from "./projects";
 import { parseQuery, QueryParseError } from "./query/parser";
@@ -274,6 +274,12 @@ export async function createIssue(
       type: input.type,
     },
   });
+  await publishProjectEvent(tx, {
+    projectId: input.projectId,
+    type: "issue.created",
+    issueId: id,
+    actorId: input.actorId,
+  });
 
   return {
     id,
@@ -449,6 +455,12 @@ export async function updateIssue(
       type: "issue_updated",
       payload: { fields: changed },
     });
+    await publishProjectEvent(tx, {
+      projectId: issue.projectId,
+      type: "issue.updated",
+      issueId: issue.id,
+      actorId: input.actorId,
+    });
   }
 
   return updated;
@@ -560,6 +572,12 @@ export async function moveIssue(
       rank: updated.rank,
     },
   });
+  await publishProjectEvent(tx, {
+    projectId: currentIssue.projectId,
+    type: "issue.moved",
+    issueId: issue.id,
+    actorId: input.actorId,
+  });
 
   return updated;
 }
@@ -598,6 +616,12 @@ export async function softDeleteIssue(
     actorId: input.actorId,
     type: "issue_deleted",
     payload: { key: null },
+  });
+  await publishProjectEvent(tx, {
+    projectId: issue.projectId,
+    type: "issue.deleted",
+    issueId: issue.id,
+    actorId: input.actorId,
   });
 }
 
@@ -1293,6 +1317,12 @@ export async function restoreIssue(
     type: "issue_restored",
     payload: { number: issue.number },
   });
+  await publishProjectEvent(tx, {
+    projectId: issue.projectId,
+    type: "issue.restored",
+    issueId: issue.id,
+    actorId: input.actorId,
+  });
 }
 
 export async function listDeletedIssues(
@@ -1423,6 +1453,12 @@ export async function permanentlyDeleteIssue(
   );
 
   await tx.delete(issues).where(eq(issues.id, issue.id));
+  await publishProjectEvent(tx, {
+    projectId: issue.projectId,
+    type: "issue.deleted",
+    issueId: issue.id,
+    actorId: input.actorId,
+  });
 }
 
 export async function purgeDeletedIssues(

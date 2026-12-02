@@ -11,7 +11,7 @@ import {
 import { and, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { assertCan } from "./authz";
 import { AppError } from "./errors";
-import { writeIssueEvent } from "./events";
+import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
 import type { Transaction } from "./transaction";
 
@@ -360,6 +360,13 @@ export async function transitionIssue(
       toStatusName: toStatus.name,
       viaAnyTransition: choice.isAny,
     },
+  });
+
+  await publishProjectEvent(tx, {
+    projectId: issue.projectId,
+    type: "issue.updated",
+    issueId: issue.id,
+    actorId: input.actorId,
   });
 
   return {

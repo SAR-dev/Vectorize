@@ -1,4 +1,5 @@
 import { issueEvents } from "@app/db";
+import { sql } from "drizzle-orm";
 import { newId } from "./ids";
 import type { Transaction } from "./transaction";
 
@@ -21,4 +22,19 @@ export async function writeIssueEvent(tx: Transaction, input: IssueEventInput): 
     type: input.type,
     payload: input.payload,
   });
+}
+
+export type ProjectEvent = {
+  projectId: string;
+  type: string;
+  issueId?: string;
+  actorId?: string | null;
+};
+
+/**
+ * pg_notify is transactional: listeners only see the event after the mutation commits, so a
+ * rolled-back write never invalidates another client.
+ */
+export async function publishProjectEvent(tx: Transaction, event: ProjectEvent): Promise<void> {
+  await tx.execute(sql`select pg_notify('vectorize_events', ${JSON.stringify(event)})`);
 }

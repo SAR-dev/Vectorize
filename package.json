@@ -19,7 +19,8 @@
     "boundaries": "depcruise --config dependency-cruiser.cjs apps packages",
     "db:generate": "pnpm --filter @app/db db:generate",
     "db:migrate": "pnpm --filter @app/worker cli db:migrate",
-    "db:seed": "pnpm --filter @app/db db:seed"
+    "db:seed": "pnpm --filter @app/db db:seed",
+    "db:seed:large": "pnpm --filter @app/db db:seed:large"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
