@@ -32,3 +32,17 @@
 - `pnpm test`: includes label CRUD, bulk priority/status/delete, conflict-adjacent version behavior,
   and the existing Sprint 1–3 suites.
 - `pnpm test:e2e`: 5 flows, including bulk actions and two-page conflict draft preservation.
+
+## Second hardening slice — table view
+
+Closed:
+- Server-side sorting for key, title, status, priority, due, created, and updated.
+- Client grouping by status, assignee, priority, or sprint with group counts.
+- Window virtualization for the flat list plus automatic keyset loading near the end.
+- Inline status, assignee, and priority edits from the table.
+- A core integration test for key/priority ordering.
+
+Remaining:
+- Inline estimate/date/label edits and column toggles.
+- Server-side group counts across pagination.
+- The 100k-row / 60 fps profile (the virtualizer is in place, but the large seed is still missing).

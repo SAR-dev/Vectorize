@@ -1,10 +1,22 @@
 "use client";
 
 import { type IssueQuery, parseQuery, QueryParseError, serializeQuery } from "@app/core/query";
-import { Bug, CheckSquare, Layers, ListTree, Plus, Search, X } from "lucide-react";
+import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import {
+  ArrowDown,
+  ArrowUp,
+  Bug,
+  CheckSquare,
+  ChevronsUpDown,
+  Layers,
+  ListTree,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   IssueRow,
   ProjectHeader,
@@ -18,6 +30,8 @@ import { IssueDetailPanel } from "./issue-detail-panel";
 import { NewIssueDialog } from "./new-issue-dialog";
 
 type Cursor = { updatedAt: string; id: string } | null;
+type SortKey = "updated" | "created" | "key" | "priority" | "due" | "title" | "status";
+type GroupKey = "none" | "status" | "assignee" | "priority" | "sprint";
 
 export function IssueListPage({
   project,
@@ -57,31 +71,46 @@ export function IssueListPage({
   const [bulkStatus, setBulkStatus] = useState("");
   const [bulkAssignee, setBulkAssignee] = useState("");
   const [bulkPriority, setBulkPriority] = useState("");
+  const [sort, setSort] = useState<SortKey>("updated");
+  const [direction, setDirection] = useState<"asc" | "desc">("desc");
+  const [groupBy, setGroupBy] = useState<GroupKey>("none");
+  const tableRef = useRef<HTMLDivElement>(null);
 
-  async function load(query: string, nextCursor: Cursor, append: boolean) {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(
+    async (
+      query: string,
+      nextCursor: Cursor,
+      append: boolean,
+      nextSort: SortKey = sort,
+      nextDirection: "asc" | "desc" = direction,
+    ) => {
+      setLoading(true);
+      setError(null);
 
-    try {
-      const result = await trpc.issues.list.query({
-        projectId: project.id,
-        query: query || undefined,
-        limit: 50,
-        cursor: nextCursor,
-      });
+      try {
+        const result = await trpc.issues.list.query({
+          projectId: project.id,
+          query: query || undefined,
+          limit: 50,
+          cursor: nextCursor,
+          sort: nextSort,
+          direction: nextDirection,
+        });
 
-      setItems((current) => (append ? [...current, ...result.items] : result.items));
-      setCursor(result.nextCursor);
-      setAppliedQuery(query);
-      if (!append) {
-        setSelectedIds(new Set());
+        setItems((current) => (append ? [...current, ...result.items] : result.items));
+        setCursor(result.nextCursor);
+        setAppliedQuery(query);
+        if (!append) {
+          setSelectedIds(new Set());
+        }
+      } catch (loadError) {
+        setError(loadError instanceof Error ? loadError.message : "Could not load issues");
+      } finally {
+        setLoading(false);
       }
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Could not load issues");
-    } finally {
-      setLoading(false);
-    }
-  }
+    },
+    [project.id, sort, direction],
+  );
 
   function updateQuery(value: string) {
     setQueryText(value);
@@ -205,11 +234,244 @@ export function IssueListPage({
     }
   }
 
+  async function inlineUpdate(
+    issue: IssueRow,
+    patch: {
+      assigneeId?: string | null;
+      priority?: IssueRow["priority"];
+    },
+  ) {
+    setError(null);
+
+    try {
+      await trpc.issues.update.mutate({
+        issueId: issue.id,
+        version: issue.version,
+        ...patch,
+      });
+      await load(appliedQuery, null, false);
+    } catch (updateError) {
+      setError(updateError instanceof Error ? updateError.message : "Could not update the issue");
+    }
+  }
+
+  async function inlineStatus(issue: IssueRow, statusId: string) {
+    if (statusId === issue.status.id) {
+      return;
+    }
+
+    setError(null);
+
+    try {
+      await trpc.issues.transition.mutate({ issueId: issue.id, toStatusId: statusId });
+      await load(appliedQuery, null, false);
+    } catch (transitionError) {
+      setError(
+        transitionError instanceof Error ? transitionError.message : "Could not move the issue",
+      );
+    }
+  }
+
   function onIssueCreated(issueId: string, open: boolean) {
     void load(appliedQuery, null, false);
     if (open) {
       setSelectedIssueId(issueId);
     }
+  }
+
+  const rowVirtualizer = useWindowVirtualizer({
+    count: groupBy === "none" ? items.length : 0,
+    estimateSize: () => 48,
+    overscan: 10,
+    scrollMargin: tableRef.current?.offsetTop ?? 0,
+  });
+  const virtualRows = rowVirtualizer.getVirtualItems();
+
+  useEffect(() => {
+    if (groupBy !== "none" || !cursor || loading || items.length === 0) {
+      return;
+    }
+
+    const last = virtualRows.at(-1);
+    if (last && last.index >= items.length - 3) {
+      void load(appliedQuery, cursor, true);
+    }
+  }, [virtualRows, groupBy, cursor, loading, items.length, appliedQuery, load]);
+
+  const groups = useMemo(() => {
+    if (groupBy === "none") {
+      return [];
+    }
+
+    const grouped = new Map<string, { key: string; label: string; items: IssueRow[] }>();
+
+    for (const issue of items) {
+      let key = "";
+      let label = "";
+
+      if (groupBy === "status") {
+        key = issue.status.id;
+        label = issue.status.name;
+      } else if (groupBy === "assignee") {
+        key = issue.assignee?.id ?? "none";
+        label = issue.assignee?.name ?? t("unassigned");
+      } else if (groupBy === "priority") {
+        key = issue.priority;
+        label = t(priorityKey(issue.priority));
+      } else {
+        key = issue.sprintId ?? "none";
+        label = sprints.find((sprint) => sprint.id === issue.sprintId)?.name ?? t("none");
+      }
+
+      const group = grouped.get(key) ?? { key, label, items: [] };
+      group.items.push(issue);
+      grouped.set(key, group);
+    }
+
+    return [...grouped.values()];
+  }, [items, groupBy, sprints, t]);
+
+  function sortHeader(key: SortKey, label: string) {
+    const active = sort === key;
+
+    return (
+      <button
+        className="sort-button"
+        onClick={() => {
+          const nextDirection = active && direction === "desc" ? "asc" : "desc";
+          setSort(key);
+          setDirection(nextDirection);
+          void load(appliedQuery, null, false, key, nextDirection);
+        }}
+        type="button"
+      >
+        {label}
+        {active ? (
+          direction === "asc" ? (
+            <ArrowUp className="nav-icon" aria-hidden="true" />
+          ) : (
+            <ArrowDown className="nav-icon" aria-hidden="true" />
+          )
+        ) : (
+          <ChevronsUpDown className="nav-icon" aria-hidden="true" />
+        )}
+      </button>
+    );
+  }
+
+  function renderRow(issue: IssueRow, style?: React.CSSProperties) {
+    return (
+      <div className="issue-table-row" key={issue.id} style={style}>
+        <span className="row-check">
+          <input
+            aria-label={issue.key}
+            checked={selectedIds.has(issue.id)}
+            onChange={(event) => {
+              setSelectedIds((current) => {
+                const next = new Set(current);
+                if (event.target.checked) {
+                  next.add(issue.id);
+                } else {
+                  next.delete(issue.id);
+                }
+                return next;
+              });
+            }}
+            type="checkbox"
+          />
+        </span>
+        <div className="issue-row-main">
+          <button
+            className="issue-key-button mono subtle"
+            onClick={() => setSelectedIssueId(issue.id)}
+            type="button"
+          >
+            {issue.key}
+          </button>
+          <span>
+            <span className="type-chip" title={t(typeKey(issue.type))}>
+              <TypeIcon type={issue.type} />
+              {t(typeKey(issue.type))}
+            </span>
+          </span>
+          <span className="issue-title-cell">
+            <button
+              className="issue-title-button"
+              onClick={() => setSelectedIssueId(issue.id)}
+              type="button"
+            >
+              {issue.title}
+            </button>
+            {issue.labels.length > 0 ? (
+              <span className="row" style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}>
+                {issue.labels.slice(0, 3).map((label) => (
+                  <span
+                    className="badge"
+                    key={label.id}
+                    style={{ color: label.color ?? undefined }}
+                  >
+                    {label.name}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </span>
+          <span>
+            <select
+              aria-label={`${t("status")} ${issue.key}`}
+              className="inline-select"
+              onChange={(event) => void inlineStatus(issue, event.target.value)}
+              value={issue.status.id}
+            >
+              {statuses.map((status) => (
+                <option key={status.id} value={status.id}>
+                  {status.name}
+                </option>
+              ))}
+            </select>
+          </span>
+          <span>
+            <select
+              aria-label={`${t("assignee")} ${issue.key}`}
+              className="inline-select"
+              onChange={(event) =>
+                void inlineUpdate(issue, { assigneeId: event.target.value || null })
+              }
+              value={issue.assignee?.id ?? ""}
+            >
+              <option value="">{t("unassigned")}</option>
+              {members.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </span>
+          <span>
+            <select
+              aria-label={`${t("priority")} ${issue.key}`}
+              className="inline-select"
+              onChange={(event) =>
+                void inlineUpdate(issue, {
+                  priority: event.target.value as IssueRow["priority"],
+                })
+              }
+              value={issue.priority}
+            >
+              <option value="lowest">{t("priorityLowest")}</option>
+              <option value="low">{t("priorityLow")}</option>
+              <option value="medium">{t("priorityMedium")}</option>
+              <option value="high">{t("priorityHigh")}</option>
+              <option value="highest">{t("priorityHighest")}</option>
+            </select>
+          </span>
+          <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
+            {issue.dueDate ?? "—"}
+          </span>
+          <span className="subtle">{formatDate(issue.updatedAt)}</span>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -468,101 +730,85 @@ export function IssueListPage({
           </p>
         </div>
       ) : (
-        <div className="issue-table">
-          <div className="issue-table-head">
-            <span className="row-check">
-              <input
-                aria-label={t("selectAll")}
-                checked={items.length > 0 && items.every((issue) => selectedIds.has(issue.id))}
-                onChange={(event) => {
-                  setSelectedIds(
-                    event.target.checked ? new Set(items.map((issue) => issue.id)) : new Set(),
-                  );
-                }}
-                type="checkbox"
-              />
-            </span>
-            <span>{t("key")}</span>
-            <span>{t("type")}</span>
-            <span>{t("title")}</span>
-            <span>{t("status")}</span>
-            <span>{t("assignee")}</span>
-            <span>{t("priority")}</span>
-            <span>{t("due")}</span>
-            <span>{t("updated")}</span>
+        <>
+          <div className="table-toolbar">
+            <label className="row" htmlFor="group-by">
+              <span className="label">{t("groupBy")}</span>
+              <select
+                className="input"
+                id="group-by"
+                onChange={(event) => setGroupBy(event.target.value as GroupKey)}
+                value={groupBy}
+              >
+                <option value="none">{t("groupNone")}</option>
+                <option value="status">{t("groupStatus")}</option>
+                <option value="assignee">{t("groupAssignee")}</option>
+                <option value="priority">{t("groupPriority")}</option>
+                <option value="sprint">{t("groupSprint")}</option>
+              </select>
+            </label>
+            <span className="subtle">{t("bulkSelected", { count: items.length })}</span>
           </div>
 
-          {items.map((issue) => (
-            <div className="issue-table-row" key={issue.id}>
+          <div className="issue-table" ref={tableRef}>
+            <div className="issue-table-head">
               <span className="row-check">
                 <input
-                  aria-label={issue.key}
-                  checked={selectedIds.has(issue.id)}
+                  aria-label={t("selectAll")}
+                  checked={items.length > 0 && items.every((issue) => selectedIds.has(issue.id))}
                   onChange={(event) => {
-                    setSelectedIds((current) => {
-                      const next = new Set(current);
-                      if (event.target.checked) {
-                        next.add(issue.id);
-                      } else {
-                        next.delete(issue.id);
-                      }
-                      return next;
-                    });
+                    setSelectedIds(
+                      event.target.checked ? new Set(items.map((issue) => issue.id)) : new Set(),
+                    );
                   }}
                   type="checkbox"
                 />
               </span>
-              <button
-                className="issue-row-main"
-                onClick={() => setSelectedIssueId(issue.id)}
-                type="button"
-              >
-                <span className="mono subtle">{issue.key}</span>
-                <span>
-                  <span className="type-chip" title={t(typeKey(issue.type))}>
-                    <TypeIcon type={issue.type} />
-                    {t(typeKey(issue.type))}
-                  </span>
-                </span>
-                <span className="issue-title-cell">
-                  {issue.title}
-                  {issue.labels.length > 0 ? (
-                    <span
-                      className="row"
-                      style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}
-                    >
-                      {issue.labels.slice(0, 3).map((label) => (
-                        <span
-                          className="badge"
-                          key={label.id}
-                          style={{ color: label.color ?? undefined }}
-                        >
-                          {label.name}
-                        </span>
-                      ))}
-                    </span>
-                  ) : null}
-                </span>
-                <span>
-                  <span className="badge badge--accent">
-                    <span className="dot" />
-                    {issue.status.name}
-                  </span>
-                </span>
-                <span className={issue.assignee ? "" : "subtle"}>
-                  {issue.assignee?.name ?? t("unassigned")}
-                </span>
-                <span>
-                  <span className="badge">{t(priorityKey(issue.priority))}</span>
-                </span>
-                <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
-                  {issue.dueDate ?? "—"}
-                </span>
-                <span className="subtle">{formatDate(issue.updatedAt)}</span>
-              </button>
+              <span>{sortHeader("key", t("key"))}</span>
+              <span>{t("type")}</span>
+              <span>{sortHeader("title", t("title"))}</span>
+              <span>{sortHeader("status", t("status"))}</span>
+              <span>{t("assignee")}</span>
+              <span>{sortHeader("priority", t("priority"))}</span>
+              <span>{sortHeader("due", t("due"))}</span>
+              <span>{sortHeader("updated", t("updated"))}</span>
             </div>
-          ))}
-        </div>
+
+            {groupBy === "none" ? (
+              <div
+                className="issue-table-body"
+                style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+              >
+                {virtualRows.map((virtualRow) => {
+                  const issue = items[virtualRow.index];
+                  if (!issue) {
+                    return null;
+                  }
+
+                  return renderRow(issue, {
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    transform: `translateY(${virtualRow.start - rowVirtualizer.options.scrollMargin}px)`,
+                  });
+                })}
+              </div>
+            ) : (
+              <div>
+                {groups.map((group) => (
+                  <section key={group.key}>
+                    <div className="issue-group-head">
+                      <strong>{group.label}</strong>
+                      <span className="badge">{group.items.length}</span>
+                    </div>
+                    {group.items.map((issue) => renderRow(issue))}
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       {cursor ? (

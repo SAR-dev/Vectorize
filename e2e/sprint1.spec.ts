@@ -221,7 +221,7 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.locator(".issue-table-row input[type=checkbox]").first().check();
   await page.getByLabel("Set priority").selectOption("high");
   await page.locator(".bulk-bar").getByRole("button", { name: "Apply" }).nth(2).click();
-  await expect(page.getByText("High", { exact: true }).first()).toBeVisible();
+  await expect(page.getByLabel(/^Priority /).first()).toHaveValue("high");
 
   await page.locator(".issue-table-row input[type=checkbox]").first().check();
   await page.getByRole("button", { name: "Delete selected" }).click();

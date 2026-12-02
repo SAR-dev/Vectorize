@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1036 nodes · 2359 edges · 59 communities (53 shown, 6 thin omitted)
+- 1014 nodes · 2382 edges · 54 communities (46 shown, 8 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b1c2ed5f`
+- Built from commit: `f3a9c06e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - schema.ts
 - context.ts
 - core/package.json
-- src/projects.ts
+- app/layout.tsx
 - biome.json
 - postgres
 - db/package.json
@@ -36,14 +36,13 @@
 - sprint1.spec.ts
 - ui/package.json
 - compilerOptions
-- newId
+- healthz/route.ts
 - env
 - src/issues.ts
-- core/src/index.ts
+- src/projects.ts
 - db/src/index.ts
-- src/sprints.ts
 - ui/page.tsx
-- server/trpc.ts
+- src/sprints.ts
 - issue-list-page.tsx
 - IssueDetailPanel
 - ci.yml
@@ -57,15 +56,11 @@
 - jobs
 - config/tsconfig.json
 - core/tsconfig.json
-- board-page.tsx
-- src/issues.ts
 - ui/tsconfig.json
 - scripts
-- next-intl
+- verify/page.tsx
 - seed.ts
-- lib/trpc.ts
-- login/page.tsx
-- rank.ts
+- next
 - cx.ts
 - pnpm-workspace.yaml
 - @playwright/test
@@ -81,52 +76,48 @@
 7. `resolveProjectContext()` - 20 edges
 8. `IssueDetailPanel()` - 18 edges
 9. `lucide-react` - 18 edges
-10. `requestLogin()` - 16 edges
+10. `listIssues()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `updateQuery()` --calls--> `parseQuery()`  [EXTRACTED]
-  apps/web/src/app/(app)/p/[key]/list/issue-list-page.tsx → packages/core/src/query/parser.ts
 - `requireProjectAccess()` --calls--> `AppError`  [EXTRACTED]
   apps/web/src/server/access.ts → packages/core/src/errors.ts
 - `ProfileSettingsPage()` --calls--> `listSessions()`  [EXTRACTED]
   apps/web/src/app/(app)/settings/profile/page.tsx → packages/core/src/auth/service.ts
-- `issuesRouter` --calls--> `addIssueLink()`  [EXTRACTED]
-  apps/web/src/server/routers/issues.ts → packages/core/src/issues.ts
-- `ProjectsPage()` --calls--> `listProjects()`  [EXTRACTED]
-  apps/web/src/app/(app)/projects/page.tsx → packages/core/src/projects.ts
+- `VerifyPage()` --calls--> `peekLoginToken()`  [EXTRACTED]
+  apps/web/src/app/login/verify/page.tsx → packages/core/src/auth/service.ts
+- `updateQuery()` --calls--> `parseQuery()`  [EXTRACTED]
+  apps/web/src/app/(app)/p/[key]/list/issue-list-page.tsx → packages/core/src/query/parser.ts
+- `IssueListPage()` --calls--> `parseQuery()`  [EXTRACTED]
+  apps/web/src/app/(app)/p/[key]/list/issue-list-page.tsx → packages/core/src/query/parser.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (59 total, 6 thin omitted)
+## Communities (54 total, 8 thin omitted)
 
 ### Community 0 - "service.ts"
-Cohesion: 0.08
-Nodes (52): Context, deliverEmail(), getTransporter(), authRouter, codeInput, emailInput, finishLogin(), scheduleLoginEmail() (+44 more)
+Cohesion: 0.09
+Nodes (53): Context, deliverEmail(), getTransporter(), authRouter, codeInput, emailInput, finishLogin(), scheduleLoginEmail() (+45 more)
 
 ### Community 1 - "issue-detail-panel.tsx"
-Cohesion: 0.20
-Nodes (17): Destination, IssuePriority, IssueType, LinkType, Patch, IssuePriority, IssueType, IssueDetail (+9 more)
+Cohesion: 0.14
+Nodes (22): Destination, BoardPage(), move(), reload(), isOverdue(), priorityKey(), IssuePriority, IssueType (+14 more)
 
 ### Community 2 - "package.json"
 Cohesion: 0.13
 Nodes (19): description, devDependencies, @biomejs/biome@2.6.9, dependency-cruiser@18.9.0, postgres@4.2.0, turbo@2.11.13, typescript@5.9.3, vitest@5.1.2 (+11 more)
 
 ### Community 3 - "schema.ts"
-Cohesion: 0.06
-Nodes (33): bytea, citext, inet, issueEvents, issueKeyAliases, issueLabels, issueLinks, issuePriority (+25 more)
+Cohesion: 0.07
+Nodes (27): bytea, citext, inet, issueKeyAliases, issueLinks, issuePriority, IssuePriority, issueType (+19 more)
 
 ### Community 4 - "context.ts"
-Cohesion: 0.07
-Nodes (51): handler(), BacklogPage(), moveIssue(), reload(), run(), dynamic, PageProps, ProjectBacklogPage() (+43 more)
+Cohesion: 0.06
+Nodes (58): handler(), dynamic, PageProps, ProjectBacklogPage(), dynamic, PageProps, ProjectBoardPage(), dynamic (+50 more)
 
 ### Community 5 - "core/package.json"
 Cohesion: 0.09
 Nodes (28): dependencies, @app/db@workspace:*, drizzle-orm@0.45.4, uuidv7@1.2.1, devDependencies, testcontainers@12.2.2, @testcontainers/postgresql@12.2.2, @types/node@26.6.11 (+20 more)
-
-### Community 6 - "src/projects.ts"
-Cohesion: 0.13
-Nodes (22): CreateProjectForm(), onNameChange(), NewProjectDialog(), WorkflowId, defaultRoleForAccess(), normalizeProjectKey(), PROJECT_KEY_PATTERN, ProjectAccess (+14 more)
 
 ### Community 7 - "biome.json"
 Cohesion: 0.09
@@ -138,15 +129,15 @@ Nodes (20): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, interval, retries, te
 
 ### Community 9 - "db/package.json"
 Cohesion: 0.07
-Nodes (35): dependencies, @app/config@workspace:*, drizzle-orm@0.45.4, postgres@4.2.0, uuidv7@1.2.1, devDependencies, dotenv@18.0.10, drizzle-kit@0.31.11 (+27 more)
+Nodes (33): dependencies, @app/config@workspace:*, drizzle-orm@0.45.4, postgres@4.2.0, uuidv7@1.2.1, devDependencies, dotenv@18.0.10, tsx@4.23.15 (+25 more)
 
 ### Community 10 - "next"
-Cohesion: 0.23
-Nodes (6): dynamic, isLocale(), Locale, LOCALE_COOKIE_NAME, locales, next
+Cohesion: 0.36
+Nodes (4): isLocale(), Locale, LOCALE_COOKIE_NAME, locales
 
 ### Community 11 - "sprint1.integration.test.ts"
 Cohesion: 0.15
-Nodes (17): createProjectInput, projectsRouter, protectedProcedure, newId(), addIssueLink(), createLabel(), deleteLabel(), requireLabelAccess() (+9 more)
+Nodes (16): baseSettings, createUser(), makeIssue(), request(), settings(), setupIssueProject(), verifyCode(), verifyToken() (+8 more)
 
 ### Community 12 - "config/package.json"
 Cohesion: 0.13
@@ -166,15 +157,15 @@ Nodes (14): dependsOn, outputs, cache, persistent, globalPassThroughEnv, $schema
 
 ### Community 16 - "web/package.json"
 Cohesion: 0.05
-Nodes (48): dependencies, @app/config@workspace:*, @app/core@workspace:*, @app/db@workspace:*, @app/ui@workspace:*, dotenv@18.0.10, lucide-react@1.86.0, next@16.4.6 (+40 more)
+Nodes (50): dependencies, @app/config@workspace:*, @app/core@workspace:*, @app/db@workspace:*, @app/ui@workspace:*, dotenv@18.0.10, lucide-react@1.86.0, next@16.4.6 (+42 more)
 
 ### Community 17 - "worker/package.json"
 Cohesion: 0.10
 Nodes (24): dependencies, @app/core@workspace:*, @app/db@workspace:*, drizzle-orm@0.45.4, uuidv7@1.2.1, devDependencies, tsx@4.23.15, @types/node@26.6.11 (+16 more)
 
 ### Community 18 - "parser.ts"
-Cohesion: 0.10
-Nodes (35): dateFields, equalityFields, fieldSet, isFieldOperator(), IssueQuery, isWhitespace(), orderedFields, parseQuery() (+27 more)
+Cohesion: 0.09
+Nodes (37): updateQuery(), dateFields, equalityFields, fieldSet, isFieldOperator(), IssueQuery, isWhitespace(), orderedFields (+29 more)
 
 ### Community 19 - "sprint1.spec.ts"
 Cohesion: 0.23
@@ -188,45 +179,37 @@ Nodes (13): devDependencies, @types/node@26.6.11, typescript@5.9.3, exports, ./t
 Cohesion: 0.18
 Nodes (10): compilerOptions, baseUrl, incremental, jsx, noEmit, paths, plugins, exclude (+2 more)
 
-### Community 22 - "newId"
-Cohesion: 0.42
-Nodes (7): requireProjectAccess(), requireProjectView(), filtersRouter, assertCan(), createSavedFilter(), deleteSavedFilter(), listSavedFilters()
-
 ### Community 23 - "env"
 Cohesion: 0.20
 Nodes (10): env, ALLOWED_EMAIL_DOMAINS, APP_SECRET, APP_URL, DATABASE_URL, DEFAULT_LOCALE, INSTANCE_TIMEZONE, MAIL_DEV_LOG (+2 more)
 
 ### Community 24 - "src/issues.ts"
-Cohesion: 0.15
-Nodes (27): createInput, isoDate, issuePriority, issuesRouter, issueType, nullableId, serializeDetail(), updateInput (+19 more)
+Cohesion: 0.10
+Nodes (49): createInput, isoDate, issuePriority, issuesRouter, issueType, nullableId, serializeDetail(), updateInput (+41 more)
 
-### Community 25 - "core/src/index.ts"
-Cohesion: 0.11
-Nodes (27): category, rules, workflowsRouter, IssueEventInput, projectInitialStatusName(), assertValidWorkflowTemplate(), chooseTransition(), createStatus() (+19 more)
+### Community 25 - "src/projects.ts"
+Cohesion: 0.07
+Nodes (50): CreateProjectForm(), onNameChange(), NewProjectDialog(), WorkflowId, category, rules, workflowsRouter, defaultRoleForAccess() (+42 more)
 
 ### Community 26 - "db/src/index.ts"
-Cohesion: 0.17
-Nodes (11): COMMANDS, createAdmin(), databaseUrl(), main(), migrate(), printHelp(), rebalanceProjectRanks(), snapshotActiveSprints() (+3 more)
-
-### Community 27 - "src/sprints.ts"
-Cohesion: 0.28
-Nodes (13): isoDate, sprintsRouter, router, addDays(), completeSprint(), createSprint(), deleteSprint(), getActiveSprint() (+5 more)
+Cohesion: 0.33
+Nodes (12): COMMANDS, createAdmin(), databaseUrl(), main(), migrate(), printHelp(), rebalanceProjectRanks(), snapshotActiveSprints() (+4 more)
 
 ### Community 28 - "ui/page.tsx"
 Cohesion: 0.33
 Nodes (4): accentTokens, neutralTokens, semanticTokens, typeRows
 
-### Community 29 - "server/trpc.ts"
+### Community 29 - "src/sprints.ts"
 Cohesion: 0.06
-Nodes (31): appErrorMiddleware, causeOf(), codeMap, createCallerFactory, publicProcedure, requireAuth, t, toTRPCError() (+23 more)
+Nodes (60): requireProjectAccess(), requireProjectView(), AppRouter, filtersRouter, createProjectInput, projectsRouter, isoDate, sprintsRouter (+52 more)
 
 ### Community 30 - "issue-list-page.tsx"
-Cohesion: 0.17
-Nodes (15): Cursor, formatDate(), isOverdue(), IssueListPage(), applyQuery(), load(), onIssueCreated(), removeTerm() (+7 more)
+Cohesion: 0.15
+Nodes (19): load(), Cursor, formatDate(), GroupKey, isOverdue(), IssueListPage(), applyQuery(), inlineStatus() (+11 more)
 
 ### Community 31 - "IssueDetailPanel"
-Cohesion: 0.17
-Nodes (6): formatDateTime(), isConflict(), IssueDetailPanel(), addLabel(), save(), typeKey()
+Cohesion: 0.15
+Nodes (10): BacklogPage(), moveIssue(), reload(), run(), formatDateTime(), isConflict(), IssueDetailPanel(), addLabel() (+2 more)
 
 ### Community 32 - "ci.yml"
 Cohesion: 0.25
@@ -257,8 +240,8 @@ Cohesion: 0.33
 Nodes (5): compilerOptions, noEmit, types, extends, include
 
 ### Community 39 - "db/src/index.ts"
-Cohesion: 0.21
-Nodes (11): RateLimitInput, RateLimitResult, Transaction, TransactionCallback, withTransaction(), createDatabase(), Database, DatabaseOptions (+3 more)
+Cohesion: 0.25
+Nodes (4): Database, DatabaseOptions, Sql, migrationsFolder
 
 ### Community 40 - "jobs"
 Cohesion: 0.33
@@ -272,14 +255,6 @@ Nodes (5): compilerOptions, noEmit, types, extends, include
 Cohesion: 0.33
 Nodes (5): compilerOptions, noEmit, types, extends, include
 
-### Community 43 - "board-page.tsx"
-Cohesion: 0.29
-Nodes (6): BoardPage(), move(), reload(), isOverdue(), priorityKey(), NewIssueDialog()
-
-### Community 44 - "src/issues.ts"
-Cohesion: 0.10
-Nodes (12): CreateIssueInput, formatIssueKey(), getIssueDetail(), hierarchyParents, IssueKey, IssueLinkSummary, IssueListItem, listIssueLinks() (+4 more)
-
 ### Community 45 - "ui/tsconfig.json"
 Cohesion: 0.33
 Nodes (5): compilerOptions, noEmit, types, extends, include
@@ -288,50 +263,42 @@ Nodes (5): compilerOptions, noEmit, types, extends, include
 Cohesion: 0.17
 Nodes (12): scripts, boundaries, build, db:generate, db:migrate, db:seed, dev, format (+4 more)
 
-### Community 47 - "next-intl"
-Cohesion: 0.15
-Nodes (8): metadata, dynamic, metadata, VerifyPage(), VerifyPageProps, VerifyForm(), peekLoginToken(), next-intl
+### Community 47 - "verify/page.tsx"
+Cohesion: 0.33
+Nodes (5): dynamic, metadata, VerifyPage(), VerifyPageProps, VerifyForm()
 
 ### Community 49 - "seed.ts"
+Cohesion: 0.22
+Nodes (6): nextConfig, withNextIntl, drizzle-kit@0.31.11, loadRootEnv(), seed(), drizzle-kit
+
+### Community 50 - "next"
 Cohesion: 0.17
-Nodes (9): nextConfig, withNextIntl, loadRootEnv(), memberships, projects, statuses, transitions, users (+1 more)
-
-### Community 50 - "lib/trpc.ts"
-Cohesion: 0.19
-Nodes (9): StatusCategory, WorkflowStatus, WorkflowTransition, DeletedIssue, SessionRow, trpc, appRouter, AppRouter (+1 more)
-
-### Community 51 - "login/page.tsx"
-Cohesion: 0.39
-Nodes (6): isRateLimited(), LoginForm(), requestLink(), verifyCode(), LoginPage(), metadata
-
-### Community 52 - "rank.ts"
-Cohesion: 0.35
-Nodes (10): moveIssue(), BASE, generateKeyBetween(), generateNKeysBetween(), isValidRank(), nextRankForProject(), rankToValue(), rebalanceRanks() (+2 more)
+Nodes (16): StatusCategory, WorkflowStatus, WorkflowTransition, DeletedIssue, SessionRow, isRateLimited(), LoginForm(), requestLink() (+8 more)
 
 ### Community 55 - "@playwright/test"
 Cohesion: 0.50
 Nodes (3): @playwright/test@1.65.2, hasExternalServer, @playwright/test
 
 ## Knowledge Gaps
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `service.ts`, `issue-detail-panel.tsx`, `context.ts`, `src/projects.ts`, `lucide-react`, `next-intl`, `web/package.json`, `seed.ts`, `lib/trpc.ts`, `login/page.tsx`, `issue-list-page.tsx`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `service.ts`, `issue-detail-panel.tsx`, `context.ts`, `app/layout.tsx`, `next`, `lucide-react`, `verify/page.tsx`, `web/package.json`, `seed.ts`, `healthz/route.ts`, `src/projects.ts`, `issue-list-page.tsx`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Should `service.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07526881720430108 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09086538461538461 - nodes in this community are weakly interconnected._
 - **Why does `@testcontainers/postgresql` connect `core/package.json` to `sprint1.integration.test.ts`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Should `issue-detail-panel.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.13793103448275862 - nodes in this community are weakly interconnected._
+- **Why does `drizzle-kit` connect `seed.ts` to `db/package.json`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.13157894736842105 - nodes in this community are weakly interconnected._
-- **Why does `drizzle-kit` connect `db/package.json` to `seed.ts`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Should `schema.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
-- **Should `context.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07387387387387387 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 ---
 
 ## Project notes (curated)

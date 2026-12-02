@@ -1512,3 +1512,61 @@ describe("labels and bulk actions", () => {
     expect(afterDelete.items).toEqual([]);
   });
 });
+
+describe("issue sorting", () => {
+  it("orders by key and priority on the server", async () => {
+    const user = await createUser({ email: "sorting@example.com" });
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Sort project",
+        key: "SORT",
+        workflow: "simple",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    for (const [title, priority] of [
+      ["Low", "low"],
+      ["High", "high"],
+      ["Medium", "medium"],
+    ] as const) {
+      await db.transaction((tx) =>
+        createIssue(tx, {
+          projectId: project.project.id,
+          actorId: user.id,
+          instanceAdmin: false,
+          type: "task",
+          title,
+          statusId: todo.id,
+          priority,
+        }),
+      );
+    }
+
+    const byPriority = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      sort: "priority",
+      direction: "desc",
+      limit: 100,
+    });
+    expect(byPriority.items.map((issue) => issue.title)).toEqual(["High", "Medium", "Low"]);
+
+    const byKey = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      sort: "key",
+      direction: "asc",
+      limit: 100,
+    });
+    expect(byKey.items.map((issue) => issue.title)).toEqual(["Low", "High", "Medium"]);
+  });
+});

@@ -73,6 +73,10 @@ export const issuesRouter = router({
         query: z.string().max(2000).optional(),
         limit: z.number().int().min(1).max(100).optional(),
         order: z.enum(["updated", "rank"]).optional(),
+        sort: z
+          .enum(["updated", "created", "key", "priority", "due", "title", "status"])
+          .optional(),
+        direction: z.enum(["asc", "desc"]).optional(),
         cursor: z
           .object({ updatedAt: z.string().datetime(), id: z.string().uuid() })
           .nullable()
@@ -87,6 +91,8 @@ export const issuesRouter = router({
         query: input.query,
         limit: input.limit,
         order: input.order,
+        sort: input.sort,
+        direction: input.direction,
         cursor: input.cursor
           ? { updatedAt: new Date(input.cursor.updatedAt), id: input.cursor.id }
           : null,
