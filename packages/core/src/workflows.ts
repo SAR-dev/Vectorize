@@ -431,6 +431,54 @@ async function requireWorkflowAccess(
   return project;
 }
 
+export type AllowedTransition = {
+  id: string;
+  name: string;
+  category: StatusCategory;
+  color: string | null;
+};
+
+/**
+ * The statuses an issue in `fromStatusId` may move to: targets of exact transitions from that
+ * status plus targets of "any" (null from) transitions, in status position order. The current
+ * status is never included.
+ */
+export async function listAllowedTransitions(
+  db: Database,
+  input: { projectId: string; fromStatusId: string },
+): Promise<AllowedTransition[]> {
+  const rows = await db
+    .select({
+      id: statuses.id,
+      name: statuses.name,
+      category: statuses.category,
+      color: statuses.color,
+    })
+    .from(transitions)
+    .innerJoin(statuses, eq(transitions.toStatusId, statuses.id))
+    .where(
+      and(
+        eq(transitions.projectId, input.projectId),
+        ne(transitions.toStatusId, input.fromStatusId),
+        or(isNull(transitions.fromStatusId), eq(transitions.fromStatusId, input.fromStatusId)),
+      ),
+    )
+    .orderBy(statuses.position);
+
+  const seen = new Set<string>();
+  const out: AllowedTransition[] = [];
+
+  for (const row of rows) {
+    if (seen.has(row.id)) {
+      continue;
+    }
+    seen.add(row.id);
+    out.push({ id: row.id, name: row.name, category: row.category, color: row.color });
+  }
+
+  return out;
+}
+
 export async function listWorkflow(db: Database, projectId: string) {
   const statusRows = await db
     .select()

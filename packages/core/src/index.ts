@@ -72,6 +72,24 @@ export {
   deleteSavedFilter,
   listSavedFilters,
 } from "./filters";
+export {
+  formatUtcDay,
+  GANTT_PX_PER_DAY,
+  type GanttArrow,
+  type GanttIssue,
+  type GanttIssueRow,
+  type GanttLabelRow,
+  type GanttLayout,
+  type GanttLayoutOptions,
+  type GanttLink,
+  type GanttRow,
+  type GanttSpan,
+  type GanttZoom,
+  layoutGantt,
+  parseUtcDay,
+  todayUtcDay,
+  utcDateForDay,
+} from "./gantt";
 export { newId } from "./ids";
 export {
   addIssueLink,
@@ -81,6 +99,7 @@ export {
   formatIssueKey,
   getIssueDetail,
   type IssueDetail,
+  type IssueDetailChild,
   type IssueKey,
   type IssueLinkSummary,
   type IssueListItem,
@@ -89,12 +108,14 @@ export {
   listIssueEvents,
   listIssueLinks,
   listIssues,
+  listProjectBlocksLinks,
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
   listProjectStatuses,
   listTimelineIssues,
   moveIssue,
+  type ProjectBlocksLink,
   parseIssueKey,
   permanentlyDeleteIssue,
   purgeDeletedIssues,
@@ -249,12 +270,14 @@ export {
 } from "./sprints";
 export { type Transaction, withTransaction } from "./transaction";
 export {
+  type AllowedTransition,
   assertValidWorkflowTemplate,
   chooseTransition,
   createStatus,
   deleteStatus,
   initialStatusName,
   isWorkflowTemplateId,
+  listAllowedTransitions,
   listWorkflow,
   resolvedAtForMove,
   setInitialStatus,

@@ -913,6 +913,7 @@ export type TimelineIssue = {
   dueDate: string | null;
   assignee: { id: string; name: string; email: string } | null;
   updatedAt: Date;
+  version: number;
 };
 
 /**
@@ -954,6 +955,7 @@ export async function listTimelineIssues(
       startDate: issues.startDate,
       dueDate: issues.dueDate,
       updatedAt: issues.updatedAt,
+      version: issues.version,
     })
     .from(issues)
     .innerJoin(statuses, eq(issues.statusId, statuses.id))
@@ -975,7 +977,60 @@ export async function listTimelineIssues(
       ? { id: row.assigneeId, name: row.assigneeName ?? "", email: row.assigneeEmail ?? "" }
       : null,
     updatedAt: row.updatedAt,
+    version: row.version,
   }));
+}
+
+export type ProjectBlocksLink = {
+  id: string;
+  sourceId: string;
+  targetId: string;
+};
+
+/**
+ * The "blocks" links whose two endpoints are both non-deleted issues of the project, for the
+ * timeline dependency arrows. The source is the blocker, the target is the blocked issue.
+ */
+export async function listProjectBlocksLinks(
+  db: Database,
+  input: {
+    projectId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+): Promise<ProjectBlocksLink[]> {
+  const context = await requireProject(
+    db,
+    {
+      projectId: input.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "view",
+  );
+
+  const targetIssue = alias(issues, "targetIssue");
+
+  const rows = await db
+    .select({
+      id: issueLinks.id,
+      sourceId: issueLinks.sourceIssueId,
+      targetId: issueLinks.targetIssueId,
+    })
+    .from(issueLinks)
+    .innerJoin(issues, eq(issueLinks.sourceIssueId, issues.id))
+    .innerJoin(targetIssue, eq(issueLinks.targetIssueId, targetIssue.id))
+    .where(
+      and(
+        eq(issueLinks.type, "blocks"),
+        eq(issues.projectId, context.project.id),
+        isNull(issues.deletedAt),
+        eq(targetIssue.projectId, context.project.id),
+        isNull(targetIssue.deletedAt),
+      ),
+    );
+
+  return rows;
 }
 
 export type IssueDetail = {
@@ -1002,6 +1057,16 @@ export type IssueDetail = {
   updatedAt: Date;
   labels: Array<{ id: string; name: string; color: string | null }>;
   links: IssueLinkSummary[];
+  children: IssueDetailChild[];
+};
+
+export type IssueDetailChild = {
+  id: string;
+  key: string;
+  number: number;
+  title: string;
+  type: IssueType;
+  status: { name: string; category: StatusCategory };
 };
 
 export type IssueLinkSummary = {
@@ -1122,6 +1187,20 @@ export async function getIssueDetail(
     }
   }
 
+  const childRows = await db
+    .select({
+      id: issues.id,
+      number: issues.number,
+      title: issues.title,
+      type: issues.type,
+      statusName: statuses.name,
+      statusCategory: statuses.category,
+    })
+    .from(issues)
+    .innerJoin(statuses, eq(issues.statusId, statuses.id))
+    .where(and(eq(issues.parentId, issue.id), isNull(issues.deletedAt)))
+    .orderBy(issues.number);
+
   return {
     id: issue.id,
     key: formatIssueKey(context.project.key, issue.number),
@@ -1151,6 +1230,14 @@ export async function getIssueDetail(
     updatedAt: issue.updatedAt,
     labels: labelRows,
     links: await listIssueLinks(db, issue.id),
+    children: childRows.map((row) => ({
+      id: row.id,
+      key: formatIssueKey(context.project.key, row.number),
+      number: row.number,
+      title: row.title,
+      type: row.type,
+      status: { name: row.statusName, category: row.statusCategory },
+    })),
   };
 }
 
@@ -1494,6 +1581,7 @@ export async function listDeletedIssues(
       type: issues.type,
       deletedAt: issues.deletedAt,
       statusName: statuses.name,
+      statusCategory: statuses.category,
     })
     .from(issues)
     .innerJoin(statuses, eq(issues.statusId, statuses.id))

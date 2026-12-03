@@ -1,9 +1,31 @@
 "use client";
 
-import { Bug, CheckSquare, ChevronDown, ChevronRight, Layers, ListTree } from "lucide-react";
+import {
+  formatUtcDay,
+  type GanttIssueRow,
+  type GanttSpan,
+  type GanttZoom,
+  layoutGantt,
+  parseUtcDay,
+  utcDateForDay,
+} from "@app/core/gantt";
+import { TRPCClientError } from "@trpc/client";
+import {
+  AlertTriangle,
+  Bug,
+  CheckSquare,
+  ChevronDown,
+  ChevronRight,
+  Layers,
+  ListTree,
+} from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  ReactNode,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ProjectHeader,
@@ -17,7 +39,7 @@ import { trpc } from "@/lib/trpc";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
 
-type Zoom = "day" | "week" | "month" | "quarter";
+type Zoom = GanttZoom;
 
 const ZOOM_ORDER: Zoom[] = ["quarter", "month", "week", "day"];
 const ZOOM_LABELS: {
@@ -29,25 +51,9 @@ const ZOOM_LABELS: {
   { zoom: "month", messageKey: "zoomMonth" },
   { zoom: "quarter", messageKey: "zoomQuarter" },
 ];
-const ZOOM_PX_PER_DAY: Record<Zoom, number> = {
-  day: 32,
-  week: 16,
-  month: 5,
-  quarter: 2,
-};
 
 const DAY_MS = 86_400_000;
-
-function parseUtcDate(value: string | null): Date | null {
-  if (!value) {
-    return null;
-  }
-  const [year, month, day] = value.split("-").map(Number);
-  if (!year || !month || !day) {
-    return null;
-  }
-  return new Date(Date.UTC(year, month - 1, day));
-}
+const HEAD_SIZE = 6;
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS);
@@ -57,54 +63,90 @@ function diffDays(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / DAY_MS);
 }
 
-function todayUtc(): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-}
+type DragMode = "move" | "resize-start" | "resize-end" | "create";
 
-type RowDef =
-  | {
-      kind: "issue";
-      issue: TimelineRow;
-      depth: 0 | 1;
-      isEpic: boolean;
-      isMilestone: boolean;
-      span: { start: Date | null; end: Date | null };
-    }
-  | { kind: "label"; label: string };
+type DragState = {
+  issueId: string;
+  mode: DragMode;
+  startX: number;
+  originStartDay: number | null;
+  originEndDay: number | null;
+  deltaDays: number;
+};
 
-function spanFor(issue: TimelineRow, children: TimelineRow[]) {
-  let start: Date | null = null;
-  let end: Date | null = null;
-  const consider = (value: Date | null) => {
-    if (!value) {
-      return;
-    }
-    if (!start || value < start) {
-      start = value;
-    }
-    if (!end || value > end) {
-      end = value;
-    }
-  };
-  consider(parseUtcDate(issue.startDate));
-  consider(parseUtcDate(issue.dueDate));
-  for (const child of children) {
-    consider(parseUtcDate(child.startDate));
-    consider(parseUtcDate(child.dueDate));
+function tentativeSpan(drag: DragState): GanttSpan | null {
+  const { originStartDay, originEndDay, deltaDays, mode } = drag;
+
+  if (mode === "create") {
+    const day = (originStartDay ?? originEndDay ?? 0) + deltaDays;
+    return { startDay: day, endDay: day };
   }
-  return { start, end };
+
+  if (mode === "move") {
+    if (originStartDay === null && originEndDay === null) {
+      return null;
+    }
+    const start = originStartDay === null ? null : originStartDay + deltaDays;
+    const end = originEndDay === null ? null : originEndDay + deltaDays;
+    return { startDay: start ?? end ?? 0, endDay: end ?? start ?? 0 };
+  }
+
+  if (originStartDay === null || originEndDay === null) {
+    return null;
+  }
+
+  if (mode === "resize-start") {
+    // The start edge can never pass the due date.
+    return { startDay: Math.min(originStartDay + deltaDays, originEndDay), endDay: originEndDay };
+  }
+
+  // The due edge can never pass the start date.
+  return { startDay: originStartDay, endDay: Math.max(originEndDay + deltaDays, originStartDay) };
 }
 
-function isMilestone(issue: TimelineRow): boolean {
-  return !issue.startDate && !!issue.dueDate;
+function arrowGeometry(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): { line: string; head: string } {
+  if (x2 >= x1 + HEAD_SIZE) {
+    return {
+      line: `M ${x1} ${y1} L ${x2 - HEAD_SIZE} ${y2}`,
+      head: `${x2},${y2} ${x2 - HEAD_SIZE},${y2 - 3.5} ${x2 - HEAD_SIZE},${y2 + 3.5}`,
+    };
+  }
+
+  // The target starts before the source ends: route out, down/up, and back.
+  const mid = x1 + 12;
+  return {
+    line: `M ${x1} ${y1} L ${mid} ${y1} L ${mid} ${y2} L ${x2 + HEAD_SIZE} ${y2}`,
+    head: `${x2},${y2} ${x2 + HEAD_SIZE},${y2 - 3.5} ${x2 + HEAD_SIZE},${y2 + 3.5}`,
+  };
 }
 
 type Unit = { label: string; leftDays: number; days: number };
 
+function nextMonth(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
+}
+
+function nextQuarter(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), Math.floor(date.getUTCMonth() / 3) * 3 + 3, 1));
+}
+
+type BarControls = {
+  onOpen: () => void;
+  onPointerDown: (event: ReactPointerEvent) => void;
+  onPointerDownHandle: (event: ReactPointerEvent, mode: "resize-start" | "resize-end") => void;
+  onKeyDown: (event: ReactKeyboardEvent) => void;
+};
+
 export function TimelinePage({
   project,
   issues: initialIssues,
+  links: initialLinks,
+  canEdit,
   statuses,
   members,
   labels,
@@ -112,6 +154,8 @@ export function TimelinePage({
 }: {
   project: ProjectHeader;
   issues: TimelineRow[];
+  links: { id: string; sourceId: string; targetId: string }[];
+  canEdit: boolean;
   statuses: ProjectStatus[];
   members: ProjectMember[];
   labels: ProjectLabel[];
@@ -120,11 +164,27 @@ export function TimelinePage({
   const t = useTranslations("issues");
   const locale = useLocale();
   const [issues, setIssues] = useState(initialIssues);
+  const [links, setLinks] = useState(initialLinks);
   const [zoom, setZoom] = useState<Zoom>("month");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(false);
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const [dragError, setDragError] = useState<string | null>(null);
+  const [rowHeight, setRowHeight] = useState(36);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const chartBodyRef = useRef<HTMLDivElement>(null);
+  const issuesRef = useRef(issues);
+  const dragRef = useRef<DragState | null>(null);
+  const suppressClick = useRef(false);
+
+  useEffect(() => {
+    issuesRef.current = issues;
+  }, [issues]);
+
+  useEffect(() => {
+    dragRef.current = drag;
+  }, [drag]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 1023px)");
@@ -134,123 +194,252 @@ export function TimelinePage({
     return () => media.removeEventListener("change", onChange);
   }, []);
 
+  useEffect(() => {
+    if (narrow) {
+      return;
+    }
+    const node = chartBodyRef.current;
+    const rowline = node?.querySelector(".gantt-rowline");
+    if (rowline) {
+      const height = rowline.getBoundingClientRect().height;
+      if (height > 0) {
+        setRowHeight(height);
+      }
+    }
+  }, [narrow]);
+
+  const reload = useCallback(async () => {
+    try {
+      const [nextIssues, nextLinks] = await Promise.all([
+        trpc.issues.timeline.query({ projectId: project.id }),
+        trpc.issues.timelineLinks.query({ projectId: project.id }),
+      ]);
+      setIssues(nextIssues);
+      setLinks(nextLinks);
+    } catch {
+      // Keep the previous data if the project refetch fails.
+    }
+  }, [project.id]);
+
   useProjectEvents(project.id, () => {
     void reload();
   });
 
-  async function reload() {
-    try {
-      setIssues(await trpc.issues.timeline.query({ projectId: project.id }));
-    } catch {
-      // Keep the previous data if the project refetch fails.
+  const applyDates = useCallback(
+    async (issue: TimelineRow, startDate: string | null, dueDate: string | null) => {
+      if (startDate === issue.startDate && dueDate === issue.dueDate) {
+        return;
+      }
+
+      setDragError(null);
+
+      try {
+        const result = await trpc.issues.update.mutate({
+          issueId: issue.id,
+          version: issue.version,
+          startDate,
+          dueDate,
+        });
+
+        setIssues((current) =>
+          current.map((row) =>
+            row.id === issue.id
+              ? {
+                  ...row,
+                  startDate,
+                  dueDate,
+                  version: result.version,
+                  updatedAt: result.updatedAt,
+                }
+              : row,
+          ),
+        );
+      } catch (updateError) {
+        if (updateError instanceof TRPCClientError && updateError.data?.code === "CONFLICT") {
+          void reload();
+        } else {
+          setDragError(updateError instanceof Error ? updateError.message : t("updateFailed"));
+        }
+      }
+    },
+    [reload, t],
+  );
+
+  const applyDrag = useCallback(
+    async (state: DragState) => {
+      const issue = issuesRef.current.find((row) => row.id === state.issueId);
+      const span = tentativeSpan(state);
+      if (!issue || !span) {
+        return;
+      }
+
+      if (state.mode === "create") {
+        const day = formatUtcDay(span.startDay);
+        void applyDates(issue, day, day);
+        return;
+      }
+
+      if (state.mode === "move") {
+        const startDate = state.originStartDay === null ? null : formatUtcDay(span.startDay);
+        const dueDate = state.originEndDay === null ? null : formatUtcDay(span.endDay);
+        void applyDates(issue, startDate, dueDate);
+        return;
+      }
+
+      if (state.mode === "resize-start") {
+        void applyDates(issue, formatUtcDay(span.startDay), issue.dueDate);
+        return;
+      }
+
+      void applyDates(issue, issue.startDate, formatUtcDay(span.endDay));
+    },
+    [applyDates],
+  );
+
+  const layout = useMemo(
+    () =>
+      layoutGantt(
+        issues.map((issue) => ({
+          id: issue.id,
+          type: issue.type,
+          parentId: issue.parentId,
+          startDate: issue.startDate,
+          dueDate: issue.dueDate,
+          statusCategory: issue.status.category,
+        })),
+        links,
+        zoom,
+        { collapsed, unscheduledLabel: t("unscheduled") },
+      ),
+    [issues, links, zoom, collapsed, t],
+  );
+
+  const pxPerDay = layout.pxPerDay;
+  const chartWidth = layout.chartWidth;
+  const totalDays = layout.totalDays;
+  const windowStartDay = layout.windowStartDay;
+  const windowStart = utcDateForDay(windowStartDay);
+  const windowEnd = utcDateForDay(layout.windowEndDay);
+  const todayLeftDays = layout.todayDay - windowStartDay;
+  const showToday = todayLeftDays >= 0 && todayLeftDays < totalDays;
+  const issueById = useMemo(() => new Map(issues.map((issue) => [issue.id, issue])), [issues]);
+
+  const dragActive = drag !== null;
+
+  useEffect(() => {
+    if (!dragActive) {
+      return;
     }
+
+    function onMove(event: PointerEvent) {
+      setDrag((current) =>
+        current
+          ? { ...current, deltaDays: Math.round((event.clientX - current.startX) / pxPerDay) }
+          : current,
+      );
+    }
+
+    function onEnd() {
+      const current = dragRef.current;
+      suppressClick.current = current !== null && Math.abs(current.deltaDays) > 0;
+      setDrag(null);
+      if (current) {
+        void applyDrag(current);
+      }
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+    };
+  }, [dragActive, pxPerDay, applyDrag]);
+
+  function startDrag(state: DragState) {
+    setDragError(null);
+    setDrag(state);
   }
 
-  const { rows, windowStart, windowEnd, totalDays, today } = useMemo(() => {
-    const byParent = new Map<string, TimelineRow[]>();
-    for (const issue of issues) {
-      if (!issue.parentId) {
-        continue;
-      }
-      const list = byParent.get(issue.parentId) ?? [];
-      list.push(issue);
-      byParent.set(issue.parentId, list);
+  function onBarPointerDown(event: ReactPointerEvent, row: GanttIssueRow, issue: TimelineRow) {
+    if (!canEdit || row.isEpic || event.button !== 0) {
+      return;
     }
+    startDrag({
+      issueId: issue.id,
+      mode: "move",
+      startX: event.clientX,
+      originStartDay: parseUtcDay(issue.startDate),
+      originEndDay: parseUtcDay(issue.dueDate),
+      deltaDays: 0,
+    });
+  }
 
-    const topLevel = issues.filter((issue) => issue.parentId === null);
-    const epics = topLevel.filter((issue) => issue.type === "epic");
-    const standalone = topLevel.filter((issue) => issue.type !== "epic");
-    const scheduled = standalone.filter((issue) => issue.startDate || issue.dueDate);
-    const unscheduled = standalone.filter((issue) => !issue.startDate && !issue.dueDate);
+  function onHandlePointerDown(
+    event: ReactPointerEvent,
+    issue: TimelineRow,
+    mode: "resize-start" | "resize-end",
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+    startDrag({
+      issueId: issue.id,
+      mode,
+      startX: event.clientX,
+      originStartDay: parseUtcDay(issue.startDate),
+      originEndDay: parseUtcDay(issue.dueDate),
+      deltaDays: 0,
+    });
+  }
 
-    const out: RowDef[] = [];
-    for (const epic of epics) {
-      const children = byParent.get(epic.id) ?? [];
-      out.push({
-        kind: "issue",
-        issue: epic,
-        depth: 0,
-        isEpic: children.length > 0,
-        isMilestone: isMilestone(epic),
-        span: spanFor(epic, children),
-      });
-      if (children.length > 0 && !collapsed.has(epic.id)) {
-        for (const child of children) {
-          out.push({
-            kind: "issue",
-            issue: child,
-            depth: 1,
-            isEpic: false,
-            isMilestone: isMilestone(child),
-            span: spanFor(child, []),
-          });
-        }
-      }
+  function onRowlinePointerDown(event: ReactPointerEvent, issue: TimelineRow) {
+    if (!canEdit || event.button !== 0) {
+      return;
     }
-    for (const issue of scheduled) {
-      out.push({
-        kind: "issue",
-        issue,
-        depth: 0,
-        isEpic: false,
-        isMilestone: isMilestone(issue),
-        span: spanFor(issue, []),
-      });
+    const node = chartBodyRef.current;
+    if (!node) {
+      return;
     }
-    if (unscheduled.length > 0) {
-      out.push({ kind: "label", label: t("unscheduled") });
-      for (const issue of unscheduled) {
-        out.push({
-          kind: "issue",
-          issue,
-          depth: 0,
-          isEpic: false,
-          isMilestone: false,
-          span: { start: null, end: null },
-        });
-      }
-    }
+    const rect = node.getBoundingClientRect();
+    const day = windowStartDay + Math.round((event.clientX - rect.left) / pxPerDay);
+    event.preventDefault();
+    startDrag({
+      issueId: issue.id,
+      mode: "create",
+      startX: event.clientX,
+      originStartDay: day,
+      originEndDay: day,
+      deltaDays: 0,
+    });
+  }
 
-    let first: Date | null = null;
-    let last: Date | null = null;
-    for (const issue of issues) {
-      for (const value of [parseUtcDate(issue.startDate), parseUtcDate(issue.dueDate)]) {
-        if (!value) {
-          continue;
-        }
-        if (!first || value < first) {
-          first = value;
-        }
-        if (!last || value > last) {
-          last = value;
-        }
-      }
+  function onBarKeyDown(event: ReactKeyboardEvent, row: GanttIssueRow, issue: TimelineRow) {
+    if (!canEdit || row.isEpic) {
+      return;
     }
-    const now = todayUtc();
-    let start = first ?? addDays(now, -30);
-    let end = last ?? start;
-    if (now < start) {
-      start = now;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+      return;
     }
-    if (now > end) {
-      end = now;
-    }
-    start = addDays(start, -7);
-    end = addDays(end, 7);
+    event.preventDefault();
+    const step = (event.shiftKey ? 7 : 1) * (event.key === "ArrowLeft" ? -1 : 1);
+    const start = parseUtcDay(issue.startDate);
+    const end = parseUtcDay(issue.dueDate);
+    void applyDates(
+      issue,
+      start === null ? null : formatUtcDay(start + step),
+      end === null ? null : formatUtcDay(end + step),
+    );
+  }
 
-    return {
-      rows: out,
-      windowStart: start,
-      windowEnd: end,
-      totalDays: diffDays(start, end) + 1,
-      today: now,
-    };
-  }, [issues, collapsed, t]);
-
-  const pxPerDay = ZOOM_PX_PER_DAY[zoom];
-  const chartWidth = totalDays * pxPerDay;
-  const todayLeftDays = diffDays(windowStart, today);
-  const showToday = todayLeftDays >= 0 && todayLeftDays < totalDays;
+  function openIssue(row: GanttIssueRow) {
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    setSelectedIssueId(row.id);
+  }
 
   const units = useMemo<Unit[]>(() => {
     const list: Unit[] = [];
@@ -322,10 +511,10 @@ export function TimelinePage({
       return;
     }
     node.scrollTo({
-      left: diffDays(windowStart, today) * pxPerDay - node.clientWidth / 2,
+      left: todayLeftDays * pxPerDay - node.clientWidth / 2,
       behavior: "smooth",
     });
-  }, [windowStart, today, pxPerDay]);
+  }, [todayLeftDays, pxPerDay]);
 
   const stepZoom = useCallback((delta: 1 | -1) => {
     setZoom((current) => {
@@ -367,6 +556,8 @@ export function TimelinePage({
       return next;
     });
   }
+
+  const bodyHeight = layout.rows.length * rowHeight;
 
   return (
     <>
@@ -433,10 +624,16 @@ export function TimelinePage({
             </button>
           </div>
 
+          {dragError ? (
+            <div className="notice notice--danger" role="alert">
+              {dragError}
+            </div>
+          ) : null}
+
           <div className="gantt" ref={scrollRef}>
             <div className="gantt-list">
               <div className="gantt-headrow">{t("key")}</div>
-              {rows.map((row) =>
+              {layout.rows.map((row) =>
                 row.kind === "label" ? (
                   <div className="gantt-rowlabel" key={row.label}>
                     {row.label}
@@ -446,13 +643,13 @@ export function TimelinePage({
                     depth={row.depth}
                     isEpic={row.isEpic}
                     isMilestone={row.isMilestone}
-                    key={row.issue.id}
-                    onOpen={() => setSelectedIssueId(row.issue.id)}
-                    onToggle={row.isEpic ? () => toggleEpic(row.issue.id) : undefined}
-                    title={row.issue.title}
-                    type={row.issue.type}
-                    keyLabel={row.issue.key}
-                    expanded={!collapsed.has(row.issue.id)}
+                    key={row.id}
+                    onOpen={() => openIssue(row)}
+                    onToggle={row.isEpic ? () => toggleEpic(row.id) : undefined}
+                    title={issueById.get(row.id)?.title ?? ""}
+                    type={issueById.get(row.id)?.type ?? "task"}
+                    keyLabel={issueById.get(row.id)?.key ?? ""}
+                    expanded={!collapsed.has(row.id)}
                   />
                 ),
               )}
@@ -482,7 +679,7 @@ export function TimelinePage({
                 ) : null}
               </div>
 
-              <div className="gantt-body" style={{ width: "100%" }}>
+              <div className="gantt-body" ref={chartBodyRef} style={{ width: "100%" }}>
                 {weekendSpans.map((span) => (
                   <div
                     className="gantt-weekend"
@@ -499,17 +696,96 @@ export function TimelinePage({
                     style={{ left: `${(todayLeftDays + 0.5) * pxPerDay}px` }}
                   />
                 ) : null}
-                {rows.map((row) =>
+                {layout.rows.map((row) =>
                   row.kind === "label" ? (
                     <div className="gantt-rowline" key={`line-${row.label}`} />
                   ) : (
-                    <div className="gantt-rowline" key={`line-${row.issue.id}`}>
-                      {renderBar(row, pxPerDay, windowStart, () =>
-                        setSelectedIssueId(row.issue.id),
+                    <div
+                      className="gantt-rowline"
+                      key={`line-${row.id}`}
+                      onPointerDown={
+                        row.span === null
+                          ? (event) => {
+                              const issue = issueById.get(row.id);
+                              if (issue) {
+                                onRowlinePointerDown(event, issue);
+                              }
+                            }
+                          : undefined
+                      }
+                    >
+                      {renderBar(
+                        row,
+                        pxPerDay,
+                        windowStartDay,
+                        drag,
+                        canEdit,
+                        issueById.get(row.id),
+                        {
+                          onOpen: () => openIssue(row),
+                          onPointerDown: (event) => {
+                            const issue = issueById.get(row.id);
+                            if (issue) {
+                              onBarPointerDown(event, row, issue);
+                            }
+                          },
+                          onPointerDownHandle: (event, mode) => {
+                            const issue = issueById.get(row.id);
+                            if (issue) {
+                              onHandlePointerDown(event, issue, mode);
+                            }
+                          },
+                          onKeyDown: (event) => {
+                            const issue = issueById.get(row.id);
+                            if (issue) {
+                              onBarKeyDown(event, row, issue);
+                            }
+                          },
+                        },
                       )}
                     </div>
                   ),
                 )}
+                {layout.arrows.length > 0 ? (
+                  <svg
+                    aria-hidden="true"
+                    className="gantt-arrow"
+                    height={bodyHeight}
+                    width={chartWidth}
+                  >
+                    {layout.arrows.map((arrow) => {
+                      const x1 = (arrow.fromDay - windowStartDay + 1) * pxPerDay;
+                      const x2 = (arrow.toDay - windowStartDay) * pxPerDay;
+                      const y1 = arrow.fromRow * rowHeight + rowHeight / 2;
+                      const y2 = arrow.toRow * rowHeight + rowHeight / 2;
+                      const geometry = arrowGeometry(x1, y1, x2, y2);
+                      return (
+                        <g
+                          key={arrow.id}
+                          className={arrow.conflict ? "gantt-arrow--conflict" : undefined}
+                        >
+                          <path d={geometry.line} />
+                          <polygon points={geometry.head} />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                ) : null}
+                {layout.arrows
+                  .filter((arrow) => arrow.conflict)
+                  .map((arrow) => (
+                    <span
+                      className="gantt-warn"
+                      key={`warn-${arrow.id}`}
+                      title={t("scheduleConflict")}
+                      style={{
+                        left: `${(arrow.toDay - windowStartDay) * pxPerDay + 14}px`,
+                        top: `${arrow.toRow * rowHeight + rowHeight / 2 - 7}px`,
+                      }}
+                    >
+                      <AlertTriangle className="nav-icon" aria-hidden="true" />
+                    </span>
+                  ))}
               </div>
             </div>
           </div>
@@ -531,58 +807,104 @@ export function TimelinePage({
   );
 }
 
-function nextMonth(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
-}
-
-function nextQuarter(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), Math.floor(date.getUTCMonth() / 3) * 3 + 3, 1));
-}
-
 function renderBar(
-  row: Extract<RowDef, { kind: "issue" }>,
+  row: GanttIssueRow,
   pxPerDay: number,
-  windowStart: Date,
-  onOpen: () => void,
+  windowStartDay: number,
+  drag: DragState | null,
+  canEdit: boolean,
+  issue: TimelineRow | undefined,
+  controls: BarControls,
 ): ReactNode {
-  const { issue, span, isMilestone, isEpic, depth } = row;
+  if (row.kind !== "issue" || !row.span) {
+    return null;
+  }
 
-  if (isMilestone && span.end) {
-    const left = (diffDays(windowStart, span.end) + 0.5) * pxPerDay - 6;
+  const { span, isMilestone, isEpic, done, depth } = row;
+  const isDragging = drag !== null && drag.issueId === row.id;
+  const ghost = isDragging ? tentativeSpan(drag) : null;
+  const label = issue ? `${issue.key} ${issue.title}` : "";
+
+  if (isMilestone && span) {
+    if (ghost) {
+      return (
+        <span
+          aria-hidden="true"
+          className="gantt-ghost gantt-ghost--milestone"
+          style={{
+            left: `${Math.max((ghost.endDay - windowStartDay + 0.5) * pxPerDay - 6, 2)}px`,
+          }}
+        />
+      );
+    }
+    const left = (span.endDay - windowStartDay + 0.5) * pxPerDay - 6;
+    const interactive = canEdit && issue !== undefined;
     return (
-      <span
-        className="gantt-milestone"
+      <button
+        aria-label={issue?.key}
+        className={`gantt-milestone${interactive ? " gantt-milestone--editable" : ""}`}
         style={{ left: `${Math.max(left, 2)}px` }}
-        title={`${issue.key} ${issue.title}`}
+        title={label}
+        type="button"
+        onClick={controls.onOpen}
+        onPointerDown={interactive ? controls.onPointerDown : undefined}
+        onKeyDown={interactive ? controls.onKeyDown : undefined}
       />
     );
   }
 
-  if (!span.start || !span.end) {
-    return null;
+  if (ghost) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`gantt-ghost${depth === 1 ? " gantt-ghost--child" : ""}`}
+        style={{
+          left: `${(ghost.startDay - windowStartDay) * pxPerDay}px`,
+          width: `${Math.max((ghost.endDay - ghost.startDay + 1) * pxPerDay, 8)}px`,
+        }}
+      />
+    );
   }
 
-  const left = diffDays(windowStart, span.start) * pxPerDay + 2;
-  const width = Math.max(diffDays(span.start, span.end) * pxPerDay + pxPerDay - 4, 8);
-  const done = issue.status.category === "done";
+  const left = (span.startDay - windowStartDay) * pxPerDay + 2;
+  const width = Math.max((span.endDay - span.startDay + 1) * pxPerDay - 4, 8);
+  const showHandles = canEdit && !isEpic && issue !== undefined;
   const className = [
     "gantt-bar",
     isEpic ? "gantt-bar--epic" : null,
     done ? "gantt-bar--done" : null,
     depth === 1 ? "gantt-bar--child" : null,
+    canEdit && !isEpic ? "gantt-bar--editable" : null,
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
     <button
+      aria-label={issue?.key}
       className={className}
       style={{ left: `${left}px`, width: `${width}px` }}
-      title={`${issue.key} ${issue.title}`}
+      title={label}
       type="button"
-      aria-label={issue.key}
-      onClick={onOpen}
-    />
+      onClick={controls.onOpen}
+      onPointerDown={controls.onPointerDown}
+      onKeyDown={controls.onKeyDown}
+    >
+      {showHandles ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="gantt-bar-handle gantt-bar-handle--start"
+            onPointerDown={(event) => controls.onPointerDownHandle(event, "resize-start")}
+          />
+          <span
+            aria-hidden="true"
+            className="gantt-bar-handle gantt-bar-handle--end"
+            onPointerDown={(event) => controls.onPointerDownHandle(event, "resize-end")}
+          />
+        </>
+      ) : null}
+    </button>
   );
 }
 

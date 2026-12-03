@@ -39,6 +39,7 @@ import {
   listDeletedIssues,
   listIssues,
   listNotifications,
+  listProjectBlocksLinks,
   listProjects,
   listSessions,
   markAllNotificationsRead,
@@ -1179,6 +1180,72 @@ describe("issue authorization", () => {
       ),
     );
     expect(workflowForbidden.code).toBe("FORBIDDEN");
+  });
+
+  it("hides project blocks links from outsiders", async () => {
+    const owner = await createUser({ email: "links-owner@example.com" });
+    const outsider = await createUser({ email: "links-outsider@example.com" });
+
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Links project",
+        key: "LNK",
+        workflow: "simple",
+        access: "private",
+        creatorId: owner.id,
+      }),
+    );
+    const todo = project.statuses.find((status) => status.name === "To Do");
+
+    if (!todo) {
+      throw new Error("Missing status");
+    }
+
+    const first = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: owner.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "First",
+        statusId: todo.id,
+      }),
+    );
+    const second = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: project.project.id,
+        actorId: owner.id,
+        instanceAdmin: false,
+        type: "task",
+        title: "Second",
+        statusId: todo.id,
+      }),
+    );
+    await db.transaction((tx) =>
+      addIssueLink(tx, {
+        sourceIssueId: first.id,
+        targetIssueId: second.id,
+        type: "blocks",
+        actorId: owner.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const visible = await listProjectBlocksLinks(db, {
+      projectId: project.project.id,
+      actorId: owner.id,
+      instanceAdmin: false,
+    });
+    expect(visible.map((link) => [link.sourceId, link.targetId])).toEqual([[first.id, second.id]]);
+
+    const hidden = await captureError(() =>
+      listProjectBlocksLinks(db, {
+        projectId: project.project.id,
+        actorId: outsider.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(hidden.code).toBe("NOT_FOUND");
   });
 });
 

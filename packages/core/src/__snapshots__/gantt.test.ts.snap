@@ -1,0 +1,120 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`layoutGantt > matches the reference layout snapshot 1`] = `
+{
+  "arrows": [
+    {
+      "conflict": false,
+      "fromDay": 20787,
+      "fromRow": 1,
+      "id": "l1",
+      "toDay": 20794,
+      "toRow": 2,
+    },
+    {
+      "conflict": false,
+      "fromDay": 20791,
+      "fromRow": 3,
+      "id": "l2",
+      "toDay": 20802,
+      "toRow": 4,
+    },
+    {
+      "conflict": true,
+      "fromDay": 20798,
+      "fromRow": 2,
+      "id": "l3",
+      "toDay": 20788,
+      "toRow": 3,
+    },
+  ],
+  "chartWidth": 235,
+  "pxPerDay": 5,
+  "rows": [
+    {
+      "depth": 0,
+      "done": false,
+      "id": "e1",
+      "isEpic": true,
+      "isMilestone": false,
+      "kind": "issue",
+      "rowIndex": 0,
+      "span": {
+        "endDay": 20805,
+        "startDay": 20773,
+      },
+    },
+    {
+      "depth": 1,
+      "done": true,
+      "id": "c1",
+      "isEpic": false,
+      "isMilestone": false,
+      "kind": "issue",
+      "rowIndex": 1,
+      "span": {
+        "endDay": 20787,
+        "startDay": 20780,
+      },
+    },
+    {
+      "depth": 1,
+      "done": false,
+      "id": "c2",
+      "isEpic": false,
+      "isMilestone": false,
+      "kind": "issue",
+      "rowIndex": 2,
+      "span": {
+        "endDay": 20798,
+        "startDay": 20794,
+      },
+    },
+    {
+      "depth": 0,
+      "done": false,
+      "id": "s1",
+      "isEpic": false,
+      "isMilestone": false,
+      "kind": "issue",
+      "rowIndex": 3,
+      "span": {
+        "endDay": 20791,
+        "startDay": 20788,
+      },
+    },
+    {
+      "depth": 0,
+      "done": false,
+      "id": "m1",
+      "isEpic": false,
+      "isMilestone": true,
+      "kind": "issue",
+      "rowIndex": 4,
+      "span": {
+        "endDay": 20802,
+        "startDay": 20802,
+      },
+    },
+    {
+      "kind": "label",
+      "label": "Unscheduled",
+      "rowIndex": 5,
+    },
+    {
+      "depth": 0,
+      "done": false,
+      "id": "u1",
+      "isEpic": false,
+      "isMilestone": false,
+      "kind": "issue",
+      "rowIndex": 6,
+      "span": null,
+    },
+  ],
+  "todayDay": 20790,
+  "totalDays": 47,
+  "windowEndDay": 20812,
+  "windowStartDay": 20766,
+}
+`;

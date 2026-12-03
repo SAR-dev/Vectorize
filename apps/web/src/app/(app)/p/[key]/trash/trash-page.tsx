@@ -12,6 +12,7 @@ type DeletedIssue = {
   title: string;
   type: string;
   statusName: string;
+  statusCategory: string;
   deletedAt: string | null;
 };
 
@@ -94,7 +95,7 @@ export function TrashPage({
                   {project.key}-{issue.number}
                 </span>
                 <strong>{issue.title}</strong>
-                <span className="badge">{issue.statusName}</span>
+                <span className={`badge badge--${issue.statusCategory}`}>{issue.statusName}</span>
               </div>
               <div className="row">
                 <span className="subtle">{issue.deletedAt?.slice(0, 10)}</span>

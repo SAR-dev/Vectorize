@@ -1,6 +1,7 @@
 import {
   can,
   getProjectByKey,
+  listProjectBlocksLinks,
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
@@ -44,7 +45,7 @@ export default async function ProjectTimelinePage({ params }: PageProps) {
     notFound();
   }
 
-  const [statuses, members, labels, sprints, timeline] = await Promise.all([
+  const [statuses, members, labels, sprints, timeline, links] = await Promise.all([
     listProjectStatuses(db, project.id),
     listProjectMembers(db, project.id),
     listProjectLabels(db, project.id),
@@ -54,14 +55,21 @@ export default async function ProjectTimelinePage({ params }: PageProps) {
       actorId: auth.user.id,
       instanceAdmin: auth.user.isAdmin,
     }),
+    listProjectBlocksLinks(db, {
+      projectId: project.id,
+      actorId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+    }),
   ]);
 
   return (
     <TimelinePage
+      canEdit={can(context.access, "edit_content")}
       issues={timeline.map((issue) => ({
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),
       }))}
+      links={links}
       labels={labels}
       members={members}
       project={{

@@ -4,9 +4,11 @@ import {
   bulkUpdateIssues,
   createIssue,
   getIssueDetail,
+  listAllowedTransitions,
   listDeletedIssues,
   listIssueEvents,
   listIssues,
+  listProjectBlocksLinks,
   listTimelineIssues,
   moveIssue,
   permanentlyDeleteIssue,
@@ -144,6 +146,31 @@ export const issuesRouter = router({
         ...item,
         updatedAt: item.updatedAt.toISOString(),
       }));
+    }),
+
+  timelineLinks: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      return listProjectBlocksLinks(ctx.db, {
+        projectId: input.projectId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+    }),
+
+  transitions: protectedProcedure
+    .input(z.object({ issueId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const detail = await getIssueDetail(ctx.db, {
+        issueId: input.issueId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+
+      return listAllowedTransitions(ctx.db, {
+        projectId: detail.project.id,
+        fromStatusId: detail.status.id,
+      });
     }),
 
   create: protectedProcedure.input(createInput).mutation(async ({ ctx, input }) => {
