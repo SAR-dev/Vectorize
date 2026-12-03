@@ -575,6 +575,54 @@ export const watchers = pgTable(
   ],
 );
 
+export const importRuns = pgTable(
+  "import_runs",
+  {
+    id: uuid("id").primaryKey(),
+    source: text("source").notNull(),
+    status: text("status").notNull(),
+    dryRun: boolean("dry_run").notNull().default(false),
+    config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+    stats: jsonb("stats").$type<Record<string, unknown>>().notNull().default({}),
+    startedBy: uuid("started_by").references(() => users.id, { onDelete: "set null" }),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("import_runs_status_created_idx").on(table.status, table.createdAt)],
+);
+
+export const importItems = pgTable(
+  "import_items",
+  {
+    id: uuid("id").primaryKey(),
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => importRuns.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    externalId: text("external_id").notNull(),
+    internalId: uuid("internal_id"),
+    outcome: text("outcome").notNull(),
+    message: text("message"),
+  },
+  (table) => [
+    index("import_items_run_outcome_idx").on(table.runId, table.outcome),
+    uniqueIndex("import_items_run_kind_external_unique").on(
+      table.runId,
+      table.kind,
+      table.externalId,
+    ),
+  ],
+);
+
+export const importSecrets = pgTable("import_secrets", {
+  runId: uuid("run_id")
+    .primaryKey()
+    .references(() => importRuns.id, { onDelete: "cascade" }),
+  ciphertext: bytea("ciphertext").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const notifications = pgTable(
   "notifications",
   {
@@ -602,3 +650,6 @@ export type Transition = typeof transitions.$inferSelect;
 export type Space = typeof spaces.$inferSelect;
 export type Page = typeof pages.$inferSelect;
 export type PageVersion = typeof pageVersions.$inferSelect;
+export type ImportRun = typeof importRuns.$inferSelect;
+export type ImportItem = typeof importItems.$inferSelect;
+export type ImportSecret = typeof importSecrets.$inferSelect;

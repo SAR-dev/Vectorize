@@ -135,10 +135,13 @@ created, updated, due, start, resolved, key, is
 
 | Feature | Status | Notes |
 |---|---|---|
-| Admin imports page | Stub | Explains that importers arrive in Sprints 7–9 |
+| Admin imports page | Stub | Explains that the discovery/mapping flow arrives in Sprint 9 |
+| Atlassian HTTP client | Available | HTTPS, Basic auth, pagination, retries, timeout, cancellation, bounded concurrency |
+| ADF conversion | Available | `adfToDoc` with Japanese fixtures and named macro placeholders |
+| Import run/items/secrets schema | Available | Run state, outcomes, encrypted credentials |
+| Import CLI/worker | Planned | Confluence discovery, mapping, commit, resume, SSE progress |
 | Confluence Cloud import | Planned | Sprint 9 |
 | Jira Cloud import | Post-v1 | v2 epic in `docs/plan/16-post-v1.md` |
-| Import credentials and run history | Planned | Part III contracts exist |
 | Health endpoint | Available | `/api/healthz` |
 | Design-system gallery | Available | `/dev/ui` |
 | Screenshot script | Available | `pnpm screenshots` |

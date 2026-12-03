@@ -91,6 +91,21 @@ export {
   utcDateForDay,
 } from "./gantt";
 export { newId } from "./ids";
+export { decryptImportSecret, encryptImportSecret } from "./import-secrets";
+export {
+  createImportRun,
+  deleteImportSecret,
+  getImportRun,
+  type ImportOutcome,
+  type ImportSource,
+  type ImportStatus,
+  listImportItems,
+  listImportRuns,
+  readImportSecret,
+  recordImportItem,
+  saveImportSecret,
+  updateImportRun,
+} from "./imports";
 export {
   addIssueLink,
   bulkUpdateIssues,

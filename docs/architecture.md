@@ -38,13 +38,13 @@ Mailpit.
 
 ```text
 apps/web                 Next.js App Router UI, tRPC, REST, SSE
-apps/worker              pg-boss worker and the `app <command>` CLI
+apps/worker              polling worker, scheduler, and the `app <command>` CLI
 packages/core            Domain rules, authz, services, search, transactions
 packages/db              Drizzle schema, client, migrations, seed
 packages/config          Zod environment validation
 packages/ui              Tokens and shared primitives
 packages/editor          Tiptap/ProseMirror schema and pure text conversions
-packages/importers       Planned Atlassian client/importer package (Sprint 7+)
+packages/importers       Atlassian HTTP client, pagination, retries, bounded concurrency
 docs                     Architecture, features, pages, deploy, retros, plan
 ```
 
@@ -141,6 +141,18 @@ into useful terms.
    pathological repeated terms inside the latency budget.
 7. Snippets are built in the application from original `body_text` and highlighted in the UI.
 8. `search:reindex` rebuilds every search column and is idempotent.
+
+## Imports
+
+The importer foundation is in place ahead of the Confluence migration:
+
+- `packages/importers` provides the HTTPS-only Atlassian client, Basic auth, bounded concurrency,
+  retries with `Retry-After`, cancellation, timeouts, Zod-validated responses, and cursor pagination.
+- `packages/editor` exports `adfToDoc` and `adfPlainText` for Jira/Confluence ADF. Unknown nodes
+  become named macro placeholders, never raw HTML.
+- `import_runs`, `import_items`, and `import_secrets` store run state, per-item outcomes, and
+  AES-256-GCM credentials.
+- The Confluence discovery/mapping/commit worker and `/admin/imports` flow remain Sprint 9 work.
 
 ## Realtime
 

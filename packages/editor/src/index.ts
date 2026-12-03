@@ -1,4 +1,5 @@
 export type { JSONContent } from "@tiptap/core";
+export { type AdfNode, adfPlainText, adfToDoc } from "./adf";
 export {
   docFromText,
   type EditorReference,
