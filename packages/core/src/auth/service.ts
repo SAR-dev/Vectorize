@@ -201,16 +201,16 @@ function buildLoginEmail(input: {
 
   const html = `<!doctype html>
 <html lang="en">
-  <body style="margin:0;background:#fbfcfc;padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1d2b28;">
-    <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #eaf0ee;border-radius:16px;padding:32px;">
+  <body style="margin:0;background:#f9fafc;padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1f2b;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e5e8f0;border-radius:16px;padding:32px;">
       <p style="margin:0 0 16px;">${htmlGreeting}</p>
       <p style="margin:0 0 24px;">Use the button below to sign in to Vectorize.</p>
       <p style="margin:0 0 24px;">
-        <a href="${input.link}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;">Sign in</a>
+        <a href="${input.link}" style="display:inline-block;background:#4351c9;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;">Sign in</a>
       </p>
-      <p style="margin:0 0 8px;color:#556762;">Or enter this code:</p>
+      <p style="margin:0 0 8px;color:#464f63;">Or enter this code:</p>
       <p style="margin:0 0 24px;font-size:24px;letter-spacing:0.2em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;"><strong>${input.code}</strong></p>
-      <p style="margin:0;color:#5d6f6a;font-size:13px;">This link and code expire shortly and can be used once. If you did not request this email, you can ignore it.</p>
+      <p style="margin:0;color:#566076;font-size:13px;">This link and code expire shortly and can be used once. If you did not request this email, you can ignore it.</p>
     </div>
   </body>
 </html>`;

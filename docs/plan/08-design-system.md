@@ -2,11 +2,11 @@
 
 *Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md).*
 
-**Status: v1.0-final, frozen for Sprint 1.** This section is the design contract. The implementation source of truth is [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css). Any change goes through a PR that edits both the tokens file and the `/dev/ui` gallery; an ADR is not required for visual polish, but it is required for a new color role, a new component that changes a core flow, or a change to these principles. Page-level wireframes live in [08a-ui-layouts.md](08a-ui-layouts.md).
+**Status: v1.1 (Indigo Slate, approved 2026-12-03).** This section is the design contract. The implementation source of truth is [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css). Any change goes through a PR that edits both the tokens file and the `/dev/ui` gallery; an ADR is not required for visual polish, but it is required for a new color role, a new component that changes a core flow, or a change to these principles. Page-level wireframes live in [08a-ui-layouts.md](08a-ui-layouts.md).
 
 ## 8.1 Intent
 
-Calm, document-first, Notion-like. The interface recedes; content and status are the loudest things on screen. One accent (green/teal), no gradients, no decorative motion, restrained shadows. Dense enough for a 10–50 person team to triage 100 issues without scrolling, readable enough for long Japanese documents.
+Calm, document-first, Notion-like. The interface recedes; content and status are the loudest things on screen. One accent (indigo), no gradients, no decorative motion, restrained shadows. Dense enough for a 10–50 person team to triage 100 issues without scrolling, readable enough for long Japanese documents.
 
 1. **Tokens only.** No raw color, spacing, radius, shadow, or type value in a component. Every value comes from a CSS variable in `tokens.css`.
 2. **One component per concept.** shadcn/ui (Radix) primitives are re-exported from `packages/ui` with app variants. Feature code never styles a raw `<button>` or `<input>`.
@@ -23,34 +23,34 @@ All tokens are defined in [`packages/ui/src/tokens.css`](../../packages/ui/src/t
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--gray-0` | `#ffffff` | `#0b100f` | Pure surface / deep canvas |
-| `--gray-50` | `#fbfcfc` | `#0e1514` | App canvas |
-| `--gray-100` | `#f4f7f6` | `#141d1b` | Subtle surface, hover rows |
-| `--gray-200` | `#eaf0ee` | `#1c2724` | Muted surface, code blocks |
-| `--gray-300` | `#dfe7e4` | `#24312e` | Borders (light), muted (dark) |
-| `--gray-400` | `#c4d2cd` | `#2b3935` | Strong borders, disabled text |
-| `--gray-500` | `#a3b3ae` | `#3d4f4a` | Dividers, disabled surfaces |
-| `--gray-600` | `#5d6f6a` | `#8c9c97` | Subtle text (≥ 4.5:1) |
-| `--gray-700` | `#556762` | `#a3b3ae` | Muted text (≥ 4.5:1) |
-| `--gray-800` | `#384845` | `#b9c7c3` | Strong muted text |
-| `--gray-900` | `#1d2b28` | `#e8efec` | Primary text |
+| `--gray-0` | `#ffffff` | `#0a0d14` | Pure surface / deep canvas |
+| `--gray-50` | `#f9fafc` | `#0e111a` | App canvas |
+| `--gray-100` | `#f1f3f8` | `#141824` | Subtle surface, hover rows |
+| `--gray-200` | `#e5e8f0` | `#1b2130` | Muted surface, code blocks |
+| `--gray-300` | `#d3d8e5` | `#232a3c` | Borders (light), muted (dark) |
+| `--gray-400` | `#aeb6cb` | `#2c3448` | Strong borders, disabled text |
+| `--gray-500` | `#828da6` | `#3e4863` | Dividers, disabled surfaces |
+| `--gray-600` | `#566076` | `#8891ab` | Subtle text (≥ 4.5:1) |
+| `--gray-700` | `#464f63` | `#a7afc6` | Muted text (≥ 4.5:1) |
+| `--gray-800` | `#313848` | `#c2c8d8` | Strong muted text |
+| `--gray-900` | `#1a1f2b` | `#e9ebf3` | Primary text |
 
 ### 8.2.2 Color — accent ramp
 
 | Token | Light | Dark |
 |---|---|---|
-| `--accent-50` | `#effaf7` | `#0a2421` |
-| `--accent-100` | `#d7f0e9` | `#0e332e` |
-| `--accent-200` | `#afe0d5` | `#12473f` |
-| `--accent-300` | `#79c9ba` | `#176055` |
-| `--accent-400` | `#45ad9c` | `#1e8072` |
-| `--accent-500` | `#279382` | `#2fb3a2` |
-| `--accent-600` | `#0f766e` | `#45c4b1` ← brand default |
-| `--accent-700` | `#0b5f59` | `#74d8c9` |
-| `--accent-800` | `#084b47` | `#a5e8de` |
-| `--accent-900` | `#063a37` | `#d4f5ef` |
+| `--accent-50` | `#eef1fe` | `#11162e` |
+| `--accent-100` | `#dde3fc` | `#171d3e` |
+| `--accent-200` | `#c0cbfa` | `#222b5c` |
+| `--accent-300` | `#99a7f5` | `#2e3a7d` |
+| `--accent-400` | `#6f80ec` | `#3d4aa3` |
+| `--accent-500` | `#4f5fe0` | `#5463d6` |
+| `--accent-600` | `#4351c9` | `#7482ef` ← brand default |
+| `--accent-700` | `#3a46b0` | `#98a3f4` |
+| `--accent-800` | `#333d92` | `#bcc2f9` |
+| `--accent-900` | `#2c347a` | `#dde0fd` |
 
-Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--accent-subtle` = 50 (light) / 100 (dark), `--accent-fg` = white on light, `#06201c` on dark (contrast, not aesthetics).
+Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--accent-subtle` = 50 (light) / 100 (dark), `--accent-fg` = white on light, `#0a0f24` on dark (contrast, not aesthetics).
 
 ### 8.2.3 Semantic colors
 
@@ -66,17 +66,20 @@ Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--a
 | `--border-subtle` | `--gray-200` | `--gray-300` | Internal dividers |
 | `--border-default` | `--gray-300` | `--gray-400` | Input and card borders |
 | `--border-strong` | `--gray-400` | `--gray-500` | Hover/focus borders |
-| `--success` / `--success-subtle` | `#15803d` / `#e9f7ee` | `#4ade80` / `#10301d` | Done, saved |
-| `--fg-on-success` | `#ffffff` | `#06201c` | Text on a success fill (9.8:1 dark, 5.0:1 light) |
-| `--warning` / `--warning-subtle` | `#b45309` / `#fdf3e4` | `#fbbf24` / `#32240a` | Due soon, unmet rule |
-| `--danger` / `--danger-subtle` | `#b42318` / `#fdecea` | `#f87171` / `#351312` | Destructive, overdue, conflict |
+| `--success` / `--success-subtle` | `#15803d` / `#e9f7ee` | `#4ade80` / `#12271a` | Done, saved |
+| `--fg-on-success` | `#ffffff` | `#0a1a10` | Text on a success fill (10.3:1 dark, 5.0:1 light) |
+| `--warning` / `--warning-subtle` | `#b45309` / `#fdf3e4` | `#fbbf24` / `#2e230d` | Due soon, unmet rule |
+| `--fg-on-warning` | `#ffffff` | `#211a07` | Text on a warning fill (5.0:1 light, 10.3:1 dark) |
+| `--danger` / `--danger-subtle` | `#b42318` / `#fdecea` | `#f87171` / `#341514` | Destructive, overdue, conflict |
 | `--fg-on-danger` | `#ffffff` | `#2b0a09` | Text on a danger fill (6.6:1 dark, 6.6:1 light) |
-| `--info` / `--info-subtle` | `#1d4ed8` / `#eaf0fe` | `#7aa2f7` / `#131f3a` | Informational callout |
+| `--info` / `--info-subtle` | `#1d4ed8` / `#eaf0fe` | `#7aa2f7` / `#16203d` | Informational callout |
 | `--status-todo` | `#64748b` | `#94a3b8` | Workflow to-do category |
 | `--status-in-progress` | `#2563eb` | `#60a5fa` | Workflow in-progress |
 | `--status-done` | `#16a34a` | `#4ade80` | Workflow done |
+| `--avatar-1` … `--avatar-5` | `#6366f1` `#0ea5e9` `#f59e0b` `#10b981` `#ec4899` | `#818cf8` `#38bdf8` `#fbbf24` `#34d399` `#f472b6` | Avatar chip fill, assigned by a stable per-user hash |
+| `--avatar-fg` | `#ffffff` | `#ffffff` | Initials on an avatar chip. Deliberate contrast exception: initials are decorative (the full name is always shown beside the chip and in its `aria-label`) |
 | `--focus-ring` | accent-500 @ 55% | accent-500 @ 70% | 2 px ring, 2 px offset |
-| `--overlay` | `rgb(15 23 22 / .45)` | `rgb(0 0 0 / .65)` | Dialog scrim |
+| `--overlay` | `rgb(20 24 40 / .45)` | `rgb(0 0 0 / .65)` | Dialog scrim |
 
 Never signal meaning by color alone: pair status with a text label or an icon.
 
@@ -102,7 +105,7 @@ Never signal meaning by color alone: pair status with a text label or an icon.
 - Sans: `"Inter Variable", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif`.
 - Mono: `ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace`.
 
-Inter has no Japanese glyphs; the Japanese system face is picked per glyph. Never set a Japanese font first for Latin UI.
+Inter has no Japanese glyphs; the Japanese system face is picked per glyph. Never set a Japanese font first for Latin UI. Inter (variable, 100–900) is self-hosted from `apps/web/public/fonts/` via `@font-face` in `apps/web/src/app/globals.css` (latin and latin-ext subsets split by `unicode-range`).
 
 | Token | Size | Line height | Weight | Use |
 |---|---|---|---|---|
@@ -143,7 +146,7 @@ Every component lives in `packages/ui`, is documented in `/dev/ui`, and shows th
 | **Dropdown / Popover** | Radius `lg`, `--shadow-md`, padding 4, item height 32. | arrow keys, Home/End, `aria-haspopup`, no hover-only actions. |
 | **Tabs** | Underline or pill; height 36; active accent text + 2 px indicator. | roving tabindex, panel labelled by tab. |
 | **Badge / Chip** | Height 20/24, radius `full`, 12 px medium. Chip removable with labelled ×. | label chips max 2 on a board card, then `+N`. |
-| **Avatar** | 20/24/28/32; radius `full`; initials fallback; placeholder user gets a dashed ring. | group stacks overlap 4 px; `aria-label` with the person's name. |
+| **Avatar** | 20/24/28/32; radius `full`; initials fallback on `--avatar-1`…`--avatar-5` fill with `--avatar-fg`; placeholder user gets a dashed ring. | group stacks overlap 4 px; `aria-label` with the person's name; the person's name is always rendered beside the chip. |
 | **Tooltip** | 400 ms delay, 8 px offset, max 240 px, `--bg-inverse` text `--fg-inverse`. | also on focus; never the only place for critical info. |
 | **Toast** | Bottom-right, 360 px, radius `lg`, `--shadow-lg`, auto-dismiss 5 s (errors persist), one action (Undo/Retry). | `role="status"`, pause on hover/focus. |
 | **Skeleton** | Matches final row/line height; shimmer disabled under reduced motion. | no layout shift when data arrives. |

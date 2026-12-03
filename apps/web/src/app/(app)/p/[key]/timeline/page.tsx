@@ -1,0 +1,81 @@
+import {
+  can,
+  getProjectByKey,
+  listProjectLabels,
+  listProjectMembers,
+  listProjectSprints,
+  listProjectStatuses,
+  listTimelineIssues,
+  resolveProjectContext,
+} from "@app/core";
+import { notFound, redirect } from "next/navigation";
+import { getDb } from "@/server/db";
+import { getSessionAuth } from "@/server/session";
+import { TimelinePage } from "./timeline-page";
+
+export const dynamic = "force-dynamic";
+
+type PageProps = {
+  params: Promise<{ key: string }>;
+};
+
+export default async function ProjectTimelinePage({ params }: PageProps) {
+  const { key } = await params;
+  const auth = await getSessionAuth();
+
+  if (!auth) {
+    redirect("/login");
+  }
+
+  const db = getDb();
+  const project = await getProjectByKey(db, key);
+
+  if (!project) {
+    notFound();
+  }
+
+  const context = await resolveProjectContext(db, {
+    projectId: project.id,
+    userId: auth.user.id,
+    instanceAdmin: auth.user.isAdmin,
+  });
+
+  if (!context || !can(context.access, "view")) {
+    notFound();
+  }
+
+  const [statuses, members, labels, sprints, timeline] = await Promise.all([
+    listProjectStatuses(db, project.id),
+    listProjectMembers(db, project.id),
+    listProjectLabels(db, project.id),
+    listProjectSprints(db, project.id),
+    listTimelineIssues(db, {
+      projectId: project.id,
+      actorId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+    }),
+  ]);
+
+  return (
+    <TimelinePage
+      issues={timeline.map((issue) => ({
+        ...issue,
+        updatedAt: issue.updatedAt.toISOString(),
+      }))}
+      labels={labels}
+      members={members}
+      project={{
+        id: project.id,
+        key: project.key,
+        name: project.name,
+        description: project.description,
+      }}
+      sprints={sprints.map((sprint) => ({
+        ...sprint,
+        startedAt: sprint.startedAt?.toISOString() ?? null,
+        closedAt: sprint.closedAt?.toISOString() ?? null,
+      }))}
+      statuses={statuses}
+    />
+  );
+}

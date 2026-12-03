@@ -189,6 +189,8 @@ All authenticated screens share the app chrome (8a.2). The issue detail side pan
 
 **Left pane (320 px):** epics collapsible with children, then issues without an epic, then an "Unscheduled" list; key, title, assignee. **Chart:** day/week/month/quarter zoom, today line, weekend shading, bars from `start_date` to `due_date`, milestone diamond for due-only, epic span derived from children, finish-to-start arrows; a blocker ending after the blocked start turns the arrow `--danger` + warning icon (no auto-reschedule). **Interactions:** drag bar to move, edges to resize (refuse `due < start`), drag from Unscheduled to set dates, drag from a bar handle to create a `blocks` link (cut-line item 2: otherwise create links in the detail panel). **States:** empty → "Add dates to issues to see a timeline"; loading → grid skeleton. **Responsive:** desktop only; below 1024 px show a notice + link to List. **Keyboard:** zoom with `+`/`-`, `t` jumps to today; bars are focusable and move by day/week with arrows.
 
+**Implementation status (2026-12-03, UI pass):** the read view is shipped — zoom segmented (day/week/month/quarter), Today, weekend shading, today line, collapsible epics → children, non-epic rows, "Unscheduled" section, milestone diamonds, done/epic/child bar variants, row/bar → issue detail panel, narrow-screen fallback, `+`/`-`/`t` keys, SSE refetch. Layout is computed in the client component. **Not yet built:** drag-to-move/resize, drag-from-unscheduled, finish-to-start arrows + blocker warnings, arrow-key bar movement, and the `layoutGantt` pure-function extraction with snapshot/property tests (roadmap S7-02/03/05).
+
 ## 8a.10 Issue detail
 
 **Side panel (480 px, from list/board/backlog):**
@@ -245,7 +247,8 @@ All authenticated screens share the app chrome (8a.2). The issue detail side pan
 
 - **Tree:** nested pages, drag to reorder/re-parent with cycle prevention, keyboard tree navigation; row menu: new child, rename, duplicate, move to space, copy link, delete. Move to another space rewrites the subtree in one transaction.
 - **Document:** title inline, breadcrumbs, last edited by/when, tags, `⋯`; no separate edit mode (editable for Editors, read-only for Viewers); width toggle Normal/Wide; autosave with status text.
-- **Rail:** outline from headings, backlinks, page comments (thread list, resolve, replies one level).
+- **Comments:** at the end of the document column — comment cards (avatar, author, relative time, resolve) with one level of replies and an avatar composer; a failed save shows an inline error.
+- **Rail:** outline from headings, backlinks with count, compact page comment entries (avatar, author, time, excerpt), attachments.
 - **States:** first page → "Create the first page"; conflict → banner with Review/Overwrite; trashed → restore/permanent delete for admins; loading → title + paragraph skeletons.
 - **Responsive:** rail moves below the document under 1280 px; tree becomes a drawer under 768 px; reading width full minus 24 px on mobile.
 - **Keyboard:** `/` opens the slash menu, `Cmd/Ctrl+S` saves now, `Cmd/Ctrl+K` palette, tree arrows navigate. IME composition suppresses Enter actions.

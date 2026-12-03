@@ -1,5 +1,5 @@
 /*
- * Design tokens — v1.0-final
+ * Design tokens — v1.1 (Indigo Slate)
  * Source of truth for docs/plan/08-design-system.md.
  * Implementation target: packages/ui/src/tokens.css (Tailwind v4 @theme reads these).
  * Rule: components never use raw values; they consume these variables only.
@@ -8,30 +8,30 @@
 :root {
   color-scheme: light;
 
-  /* ---- neutral ramp ------------------------------------------------ */
+  /* ---- neutral ramp (cool slate) ----------------------------------- */
   --gray-0:   #ffffff;
-  --gray-50:  #fbfcfc;
-  --gray-100: #f4f7f6;
-  --gray-200: #eaf0ee;
-  --gray-300: #dfe7e4;
-  --gray-400: #c4d2cd;
-  --gray-500: #a3b3ae;
-  --gray-600: #5d6f6a;
-  --gray-700: #556762;
-  --gray-800: #384845;
-  --gray-900: #1d2b28;
+  --gray-50:  #f9fafc;
+  --gray-100: #f1f3f8;
+  --gray-200: #e5e8f0;
+  --gray-300: #d3d8e5;
+  --gray-400: #aeb6cb;
+  --gray-500: #828da6;
+  --gray-600: #566076;
+  --gray-700: #464f63;
+  --gray-800: #313848;
+  --gray-900: #1a1f2b;
 
-  /* ---- accent ramp (teal/green) ------------------------------------ */
-  --accent-50:  #effaf7;
-  --accent-100: #d7f0e9;
-  --accent-200: #afe0d5;
-  --accent-300: #79c9ba;
-  --accent-400: #45ad9c;
-  --accent-500: #279382;
-  --accent-600: #0f766e; /* brand default */
-  --accent-700: #0b5f59;
-  --accent-800: #084b47;
-  --accent-900: #063a37;
+  /* ---- accent ramp (indigo) ---------------------------------------- */
+  --accent-50:  #eef1fe;
+  --accent-100: #dde3fc;
+  --accent-200: #c0cbfa;
+  --accent-300: #99a7f5;
+  --accent-400: #6f80ec;
+  --accent-500: #4f5fe0;
+  --accent-600: #4351c9; /* brand default */
+  --accent-700: #3a46b0;
+  --accent-800: #333d92;
+  --accent-900: #2c347a;
 
   /* ---- semantic surfaces and text ---------------------------------- */
   --bg-canvas:      var(--gray-50);
@@ -56,12 +56,21 @@
   --accent-subtle-hover:  var(--accent-100);
   --accent-fg:            var(--fg-on-accent);
 
+  /* ---- avatar hues (initials chips; white initials) ---------------- */
+  --avatar-1: #6366f1;
+  --avatar-2: #0ea5e9;
+  --avatar-3: #f59e0b;
+  --avatar-4: #10b981;
+  --avatar-5: #ec4899;
+  --avatar-fg:  #ffffff;
+
   /* ---- semantic feedback ------------------------------------------- */
   --success:          #15803d;
   --success-subtle:   #e9f7ee;
   --fg-on-success:    #ffffff;
   --warning:          #b45309;
   --warning-subtle:   #fdf3e4;
+  --fg-on-warning:    #ffffff;
   --danger:           #b42318;
   --danger-subtle:    #fdecea;
   --fg-on-danger:     #ffffff;
@@ -75,7 +84,7 @@
 
   /* ---- focus, overlay ---------------------------------------------- */
   --focus-ring: color-mix(in srgb, var(--accent-500) 55%, transparent);
-  --overlay:    rgb(15 23 22 / 0.45);
+  --overlay:    rgb(20 24 40 / 0.45);
 
   /* ---- spacing (2px base) ------------------------------------------ */
   --space-0: 0;
@@ -100,9 +109,9 @@
   --radius-full: 999px;
 
   /* ---- elevation ---------------------------------------------------- */
-  --shadow-sm: 0 1px 2px rgb(15 23 22 / 0.05);
-  --shadow-md: 0 4px 12px rgb(15 23 22 / 0.08);
-  --shadow-lg: 0 12px 32px rgb(15 23 22 / 0.12);
+  --shadow-sm: 0 1px 2px rgb(20 24 40 / 0.05);
+  --shadow-md: 0 4px 12px rgb(20 24 40 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(20 24 40 / 0.12);
 
   /* ---- typography --------------------------------------------------- */
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont,
@@ -164,29 +173,29 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --gray-0:   #0b100f;
-  --gray-50:  #0e1514;
-  --gray-100: #141d1b;
-  --gray-200: #1c2724;
-  --gray-300: #24312e;
-  --gray-400: #2b3935;
-  --gray-500: #3d4f4a;
-  --gray-600: #8c9c97;
-  --gray-700: #a3b3ae;
-  --gray-800: #b9c7c3;
-  --gray-900: #e8efec;
+  --gray-0:   #0a0d14;
+  --gray-50:  #0e111a;
+  --gray-100: #141824;
+  --gray-200: #1b2130;
+  --gray-300: #232a3c;
+  --gray-400: #2c3448;
+  --gray-500: #3e4863;
+  --gray-600: #8891ab;
+  --gray-700: #a7afc6;
+  --gray-800: #c2c8d8;
+  --gray-900: #e9ebf3;
 
   /* Brighter ramp: accent-600 is the default fill and needs dark text. */
-  --accent-50:  #0a2421;
-  --accent-100: #0e332e;
-  --accent-200: #12473f;
-  --accent-300: #176055;
-  --accent-400: #1e8072;
-  --accent-500: #2fb3a2;
-  --accent-600: #45c4b1;
-  --accent-700: #74d8c9;
-  --accent-800: #a5e8de;
-  --accent-900: #d4f5ef;
+  --accent-50:  #11162e;
+  --accent-100: #171d3e;
+  --accent-200: #222b5c;
+  --accent-300: #2e3a7d;
+  --accent-400: #3d4aa3;
+  --accent-500: #5463d6;
+  --accent-600: #7482ef;
+  --accent-700: #98a3f4;
+  --accent-800: #bcc2f9;
+  --accent-900: #dde0fd;
 
   --bg-canvas:      var(--gray-50);
   --bg-surface:     var(--gray-100);
@@ -194,10 +203,10 @@
   --bg-muted:       var(--gray-300);
   --bg-inverse:     var(--gray-900);
   --fg-default:     var(--gray-900);
-  --fg-muted:       #a3b3ae;
+  --fg-muted:       #a7afc6;
   --fg-subtle:      var(--gray-600);
   --fg-inverse:     var(--gray-50);
-  --fg-on-accent:   #06201c;
+  --fg-on-accent:   #0a0f24;
   --border-subtle:  var(--gray-300);
   --border-default: var(--gray-400);
   --border-strong:  var(--gray-500);
@@ -209,16 +218,25 @@
   --accent-subtle-hover: var(--accent-200);
   --accent-fg:           var(--fg-on-accent);
 
+  /* ---- avatar hues (initials chips; white initials) ---------------- */
+  --avatar-1: #818cf8;
+  --avatar-2: #38bdf8;
+  --avatar-3: #fbbf24;
+  --avatar-4: #34d399;
+  --avatar-5: #f472b6;
+  --avatar-fg:  #ffffff;
+
   --success:        #4ade80;
-  --success-subtle: #10301d;
-  --fg-on-success:  #06201c;
+  --success-subtle: #12271a;
+  --fg-on-success:  #0a1a10;
   --warning:        #fbbf24;
-  --warning-subtle: #32240a;
+  --warning-subtle: #2e230d;
+  --fg-on-warning:  #211a07;
   --danger:         #f87171;
-  --danger-subtle:  #351312;
+  --danger-subtle:  #341514;
   --fg-on-danger:   #2b0a09;
   --info:           #7aa2f7;
-  --info-subtle:    #131f3a;
+  --info-subtle:    #16203d;
 
   --status-todo:        #94a3b8;
   --status-in-progress: #60a5fa;

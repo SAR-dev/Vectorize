@@ -56,7 +56,8 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - Store timestamps in UTC (`timestamptz`); render in the user's timezone.
 - Soft-delete issues and pages; permanent deletion is admin-only.
 - Migrations are forward-only and never edited after merge.
-- Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.
+- Conventional Commits, single line only: `feat: ...`, `fix: ...`, `chore: ...`, `docs: ...`,
+  `test: ...`, `refactor: ...`. No body, no trailers, no co-author lines.
 - Use the existing tokens and component states; do not invent colors, spacing, or z-index values.
 
 ## Always
@@ -83,6 +84,7 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - Plan index: `docs/plan/README.md`
 - Behavior and acceptance criteria: `docs/plan/06-feature-specifications.md`
 - Design system: `docs/plan/08-design-system.md`
+- UI behavior guide (how the UI should behave; tokens, states, keyboard, EN/JA, do's/don'ts): `docs/ui-guide.md`
 - Page layouts: `docs/plan/08a-ui-layouts.md`
 - Sprint tasks: `docs/plan/09-roadmap.md`
 - Security and AI workflow: `docs/plan/10-ways-of-working.md`, `docs/plan/15-ai-tooling.md`

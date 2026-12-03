@@ -34,6 +34,13 @@
   --color-accent-subtle-hover: var(--accent-subtle-hover);
   --color-on-accent: var(--accent-fg);
 
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-fg: var(--avatar-fg);
+
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
   --color-on-danger: var(--fg-on-danger);

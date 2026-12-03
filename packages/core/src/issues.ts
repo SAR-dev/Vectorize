@@ -901,6 +901,83 @@ export async function listIssues(
   };
 }
 
+export type TimelineIssue = {
+  id: string;
+  key: string;
+  number: number;
+  type: IssueType;
+  title: string;
+  status: { id: string; name: string; category: StatusCategory };
+  parentId: string | null;
+  startDate: string | null;
+  dueDate: string | null;
+  assignee: { id: string; name: string; email: string } | null;
+  updatedAt: Date;
+};
+
+/**
+ * All non-deleted issues of a project with the date fields the Gantt needs, in issue-number
+ * order. Includes issues without dates so the client can group them under "Unscheduled".
+ */
+export async function listTimelineIssues(
+  db: Database,
+  input: {
+    projectId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+): Promise<TimelineIssue[]> {
+  const context = await requireProject(
+    db,
+    {
+      projectId: input.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "view",
+  );
+
+  const assignee = alias(users, "assignee");
+  const rows = await db
+    .select({
+      id: issues.id,
+      number: issues.number,
+      type: issues.type,
+      title: issues.title,
+      statusId: statuses.id,
+      statusName: statuses.name,
+      statusCategory: statuses.category,
+      assigneeId: assignee.id,
+      assigneeName: assignee.name,
+      assigneeEmail: assignee.email,
+      parentId: issues.parentId,
+      startDate: issues.startDate,
+      dueDate: issues.dueDate,
+      updatedAt: issues.updatedAt,
+    })
+    .from(issues)
+    .innerJoin(statuses, eq(issues.statusId, statuses.id))
+    .leftJoin(assignee, eq(issues.assigneeId, assignee.id))
+    .where(and(eq(issues.projectId, context.project.id), isNull(issues.deletedAt)))
+    .orderBy(issues.number);
+
+  return rows.map((row) => ({
+    id: row.id,
+    key: formatIssueKey(context.project.key, row.number),
+    number: row.number,
+    type: row.type,
+    title: row.title,
+    status: { id: row.statusId, name: row.statusName, category: row.statusCategory },
+    parentId: row.parentId,
+    startDate: row.startDate,
+    dueDate: row.dueDate,
+    assignee: row.assigneeId
+      ? { id: row.assigneeId, name: row.assigneeName ?? "", email: row.assigneeEmail ?? "" }
+      : null,
+    updatedAt: row.updatedAt,
+  }));
+}
+
 export type IssueDetail = {
   id: string;
   key: string;

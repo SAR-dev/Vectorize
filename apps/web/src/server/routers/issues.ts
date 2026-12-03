@@ -7,6 +7,7 @@ import {
   listDeletedIssues,
   listIssueEvents,
   listIssues,
+  listTimelineIssues,
   moveIssue,
   permanentlyDeleteIssue,
   removeIssueLink,
@@ -128,6 +129,21 @@ export const issuesRouter = router({
       });
 
       return serializeDetail(detail);
+    }),
+
+  timeline: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const items = await listTimelineIssues(ctx.db, {
+        projectId: input.projectId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      });
+
+      return items.map((item) => ({
+        ...item,
+        updatedAt: item.updatedAt.toISOString(),
+      }));
     }),
 
   create: protectedProcedure.input(createInput).mutation(async ({ ctx, input }) => {

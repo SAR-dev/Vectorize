@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@app/ui";
 import {
   closestCorners,
   DndContext,
@@ -364,6 +365,9 @@ function BoardCard({
         </span>
         <strong className="board-card-title">{issue.title}</strong>
         <span className="row" style={{ gap: "var(--space-2)" }}>
+          {issue.assignee ? (
+            <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
+          ) : null}
           <span className="subtle">{issue.assignee?.name ?? t("unassigned")}</span>
           {issue.dueDate ? (
             <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>{issue.dueDate}</span>

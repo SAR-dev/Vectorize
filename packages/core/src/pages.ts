@@ -7,6 +7,7 @@ import {
   pages,
   pageVersions,
   spaces,
+  users,
 } from "@app/db";
 import { docFromText, type JSONContent, toMarkdown, toPlainText, validateDoc } from "@app/editor";
 import { and, asc, eq, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
@@ -145,6 +146,17 @@ export async function getPage(
 ) {
   const { page, access } = await requirePageAccess(db, input, "view");
   return { page, access };
+}
+
+/** Display name of the user who last edited a page, or null if the user no longer exists. */
+export async function pageAuthorName(db: ReadExecutor, userId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ name: users.name })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  return row?.name ?? null;
 }
 
 export async function createPage(

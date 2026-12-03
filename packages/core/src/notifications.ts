@@ -175,6 +175,7 @@ export async function listNotifications(
       pageId: notifications.pageId,
       pageTitle: pages.title,
       spaceKey: spaces.key,
+      actorId: actor.id,
       actorName: actor.name,
     })
     .from(notifications)

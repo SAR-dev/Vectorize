@@ -1,3 +1,4 @@
+export { Avatar, type AvatarProps, initials } from "./components/avatar";
 export { Button, type ButtonProps, buttonVariants } from "./components/button";
 export { cn } from "./components/cn";
 export {

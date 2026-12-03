@@ -17,7 +17,8 @@
       "!packages/ui/src/tokens.css",
       "!GRAPH_REPORT.md",
       "!docs",
-      "!**/.opencode"
+      "!**/.opencode",
+      "!mockups"
     ]
   },
   "formatter": {

@@ -1,8 +1,21 @@
 "use client";
 
 import type { JSONContent } from "@app/editor";
+import { Avatar } from "@app/ui";
 import { TRPCClientError } from "@trpc/client";
-import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Bell,
+  BellOff,
+  Bug,
+  CheckSquare,
+  Layers,
+  Link2,
+  ListTree,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { RichContent } from "@/components/rich-content";
@@ -514,29 +527,12 @@ export function IssueDetailPanel({
 
         {detail ? (
           <>
-            <div className="row" style={{ marginTop: "var(--space-4)" }}>
-              <select
-                aria-label={t("status")}
-                className="input"
-                disabled={saving}
-                onChange={(event) => void transition(event.target.value)}
-                value={detail.status.id}
-              >
-                {statuses.map((status) => (
-                  <option key={status.id} value={status.id}>
-                    {status.name}
-                  </option>
-                ))}
-              </select>
-              <span className="badge">{t(typeKey(detail.type))}</span>
-            </div>
-
-            <label className="field" htmlFor="detail-title" style={{ marginTop: "var(--space-5)" }}>
-              <span className="label">{t("title")}</span>
+            <div className="issue-head">
+              <TypeIcon type={detail.type} />
               <input
-                className="input"
+                aria-label={t("title")}
+                className="issue-title-input"
                 disabled={saving}
-                id="detail-title"
                 onBlur={() => {
                   if (title.trim() && title !== detail.title) {
                     void save({ title });
@@ -545,7 +541,11 @@ export function IssueDetailPanel({
                 onChange={(event) => setTitle(event.target.value)}
                 value={title}
               />
-            </label>
+              <span className={`badge badge--${detail.status.category}`}>
+                <span className="dot" aria-hidden="true" />
+                {detail.status.name}
+              </span>
+            </div>
 
             {conflict ? (
               <div className="notice notice--danger" role="alert">
@@ -584,6 +584,23 @@ export function IssueDetailPanel({
             ) : null}
 
             <div className="detail-grid">
+              <label className="field" htmlFor="detail-status">
+                <span className="label">{t("status")}</span>
+                <select
+                  className="input"
+                  disabled={saving}
+                  id="detail-status"
+                  onChange={(event) => void transition(event.target.value)}
+                  value={detail.status.id}
+                >
+                  {statuses.map((status) => (
+                    <option key={status.id} value={status.id}>
+                      {status.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
               <label className="field" htmlFor="detail-assignee">
                 <span className="label">{t("assignee")}</span>
                 <select
@@ -686,8 +703,10 @@ export function IssueDetailPanel({
               </label>
             </div>
 
-            <div className="field" style={{ marginTop: "var(--space-5)" }}>
-              <span className="label">{t("description")}</span>
+            <div className="card" style={{ marginTop: "var(--space-5)" }}>
+              <h3 className="card-title" style={{ marginBottom: "var(--space-3)" }}>
+                {t("description")}
+              </h3>
               <RichEditor
                 initialContent={descriptionDoc}
                 uploadTarget={{ issueId }}
@@ -937,7 +956,12 @@ export function IssueDetailPanel({
                         className={comment.parentCommentId ? "comment comment--reply" : "comment"}
                         key={comment.id}
                       >
-                        <div className="row" style={{ justifyContent: "space-between" }}>
+                        <div className="comment-head">
+                          <Avatar
+                            name={comment.authorName ?? comment.authorEmail ?? "Unknown"}
+                            size="sm"
+                            userId={comment.authorId ?? "unknown"}
+                          />
                           <strong>
                             {comment.authorName ?? comment.authorEmail ?? "Unknown"}
                             {comment.edited ? <span className="subtle"> ({t("edit")})</span> : null}
@@ -1064,8 +1088,17 @@ export function IssueDetailPanel({
   );
 }
 
-function typeKey(type: IssueType): string {
-  return `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+function TypeIcon({ type }: { type: IssueType }) {
+  if (type === "bug") {
+    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+  }
+  if (type === "epic") {
+    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+  }
+  if (type === "subtask") {
+    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+  }
+  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
 }
 
 function formatBytes(value: number): string {

@@ -6,6 +6,7 @@ type RouterOutput = inferRouterOutputs<AppRouter>;
 export type IssueRow = RouterOutput["issues"]["list"]["items"][number];
 export type IssueDetail = RouterOutput["issues"]["get"];
 export type IssueEvent = RouterOutput["issues"]["events"][number];
+export type TimelineRow = RouterOutput["issues"]["timeline"][number];
 export type ProjectStatus = RouterOutput["projects"]["statuses"]["statuses"][number];
 export type ProjectMember = RouterOutput["projects"]["members"][number];
 export type ProjectLabel = RouterOutput["projects"]["labels"][number];

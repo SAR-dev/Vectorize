@@ -250,7 +250,10 @@ export function BacklogPage({
                   >
                     <span className="mono subtle">{issue.key}</span>
                     <span>{issue.title}</span>
-                    <span className="badge">{issue.status.name}</span>
+                    <span className={`badge badge--${issue.status.category}`}>
+                      <span className="dot" aria-hidden="true" />
+                      {issue.status.name}
+                    </span>
                   </button>
                   <span className="subtle">{issue.assignee?.name ?? t("unassigned")}</span>
                   <span className="subtle">{issue.estimate ? `${issue.estimate} pts` : "—"}</span>

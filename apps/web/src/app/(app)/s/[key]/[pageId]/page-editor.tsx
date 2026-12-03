@@ -1,11 +1,23 @@
 "use client";
 
 import type { JSONContent } from "@app/editor";
-import { ArrowLeft, Bell, BellOff, Download, History, Save, Trash2 } from "lucide-react";
+import { Avatar } from "@app/ui";
+import {
+  ArrowLeft,
+  Bell,
+  BellOff,
+  ChevronRight,
+  Download,
+  History,
+  ListTree,
+  Plus,
+  Save,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { RichEditor } from "@/components/rich-editor";
 import { trpc } from "@/lib/trpc";
 
@@ -21,9 +33,21 @@ type PageData = {
   rank: string;
   version: number;
   isTemplate: boolean;
+  tags: string[];
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+};
+
+type TreeRow = {
+  id: string;
+  parentId: string | null;
+  title: string;
+};
+
+type AncestorRow = {
+  id: string;
+  title: string;
 };
 
 type VersionRow = {
@@ -101,20 +125,56 @@ type CommentRow = {
   canResolve: boolean;
 };
 
+function authorName(comment: CommentRow, unknown: string): string {
+  return comment.authorName ?? comment.authorEmail ?? unknown;
+}
+
+function relativeTime(iso: string, locale: string): string {
+  const diffSeconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const abs = Math.abs(diffSeconds);
+
+  if (abs < 60) {
+    return rtf.format(Math.trunc(diffSeconds), "second");
+  }
+  if (abs < 3600) {
+    return rtf.format(Math.trunc(diffSeconds / 60), "minute");
+  }
+  if (abs < 86400) {
+    return rtf.format(Math.trunc(diffSeconds / 3600), "hour");
+  }
+  if (abs < 86400 * 30) {
+    return rtf.format(Math.trunc(diffSeconds / 86400), "day");
+  }
+
+  return new Date(iso).toLocaleDateString(locale);
+}
+
 export function PageEditor({
   space,
   page,
+  pages,
+  ancestors,
+  editedBy,
+  user,
   canEdit,
   canDelete,
   canComment,
+  canCreate,
 }: {
-  space: { key: string; name: string };
+  space: { id: string; key: string; name: string };
   page: PageData;
+  pages: TreeRow[];
+  ancestors: AncestorRow[];
+  editedBy: string | null;
+  user: { id: string; name: string };
   canEdit: boolean;
   canDelete: boolean;
   canComment: boolean;
+  canCreate: boolean;
 }) {
   const t = useTranslations("spaces");
+  const locale = useLocale();
   const router = useRouter();
   const [title, setTitle] = useState(page.title);
   const [body, setBody] = useState<JSONContent | null>(page.body as JSONContent);
@@ -137,6 +197,9 @@ export function PageEditor({
   const [snapshotPending, setSnapshotPending] = useState(false);
   const [wide, setWide] = useState(false);
   const [conflictVersion, setConflictVersion] = useState<number | null>(null);
+  const [treeOpen, setTreeOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [creatingPage, setCreatingPage] = useState(false);
   const pendingRef = useRef(false);
   const revisionRef = useRef(0);
 
@@ -205,12 +268,50 @@ export function PageEditor({
     void loadWatchState();
   }, [loadWatchState]);
 
+  useEffect(() => {
+    if (!treeOpen) {
+      return;
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setTreeOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [treeOpen]);
+
   async function toggleWatch() {
     try {
       const state = await trpc.pages.watch.mutate({ pageId: page.id, watching: !watching });
       setWatching(state.watching);
     } catch (watchError) {
       setError(watchError instanceof Error ? watchError.message : "Could not update watching");
+    }
+  }
+
+  async function createRootPage() {
+    if (creatingPage) {
+      return;
+    }
+
+    setCreatingPage(true);
+    setError(null);
+
+    try {
+      const created = await trpc.pages.create.mutate({
+        spaceId: space.id,
+        parentId: null,
+        title: t("untitled"),
+      });
+      setTreeOpen(false);
+      router.push(`/s/${space.key}/${created.id}`);
+    } catch (createError) {
+      setError(createError instanceof Error ? createError.message : "Could not create the page");
+    } finally {
+      setCreatingPage(false);
     }
   }
 
@@ -454,34 +555,72 @@ export function PageEditor({
   const rootComments = comments.filter((comment) => !comment.parentCommentId);
   const repliesFor = (commentId: string) =>
     comments.filter((comment) => comment.parentCommentId === commentId);
+  const childrenOf = (parentId: string | null) => pages.filter((row) => row.parentId === parentId);
+
+  function renderTree(parentId: string | null, depth: number, seen: Set<string>): ReactNode[] {
+    return childrenOf(parentId).flatMap((row) => {
+      if (seen.has(row.id)) {
+        return [];
+      }
+      seen.add(row.id);
+
+      const kids = childrenOf(row.id);
+      const expanded = collapsed[row.id] !== true;
+      const isActive = row.id === page.id;
+      const label = row.title || t("untitled");
+
+      return [
+        <div
+          className={`page-tree-row${isActive ? " page-tree-row--active" : ""}`}
+          key={row.id}
+          style={{ paddingLeft: depth * 12 }}
+        >
+          {kids.length > 0 ? (
+            <button
+              aria-expanded={expanded}
+              aria-label={label}
+              className="page-tree-chevron"
+              onClick={() => setCollapsed((value) => ({ ...value, [row.id]: expanded }))}
+              type="button"
+            >
+              <ChevronRight aria-hidden="true" size={14} />
+            </button>
+          ) : (
+            <span aria-hidden="true" className="page-tree-chevron page-tree-chevron--static" />
+          )}
+          <Link
+            aria-current={isActive ? "page" : undefined}
+            className="page-tree-link"
+            href={`/s/${space.key}/${row.id}`}
+            onClick={() => setTreeOpen(false)}
+          >
+            {label}
+          </Link>
+        </div>,
+        ...(expanded ? renderTree(row.id, depth + 1, seen) : []),
+      ];
+    });
+  }
 
   return (
     <>
       <div className="page-head">
         <div>
           <div className="row" style={{ gap: "var(--space-3)" }}>
+            <button
+              aria-label={t("pages")}
+              className="btn btn--ghost btn--sm doc-tree-toggle"
+              onClick={() => setTreeOpen(true)}
+              type="button"
+            >
+              <ListTree className="nav-icon" aria-hidden="true" />
+            </button>
             <span className="badge badge--accent mono">{space.key}</span>
             <Link className="sub" href={`/s/${space.key}`}>
               <ArrowLeft className="nav-icon" aria-hidden="true" />
               {t("backToSpace")}
             </Link>
           </div>
-          <input
-            aria-label={t("pageTitle")}
-            className="page-title-input"
-            disabled={!canEdit}
-            onBlur={() => {
-              if (title.trim() && title !== page.title) {
-                void save(title, body);
-              }
-            }}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              revisionRef.current += 1;
-              setDirty(true);
-            }}
-            value={title}
-          />
         </div>
         <div className="row">
           <button className="btn btn--sm" onClick={() => void toggleWatch()} type="button">
@@ -491,15 +630,6 @@ export function PageEditor({
               <Bell className="nav-icon" aria-hidden="true" />
             )}
             {watching ? t("unwatch") : t("watch")}
-          </button>
-          <button
-            aria-pressed={wide}
-            className="btn btn--sm"
-            onClick={() => setWide((value) => !value)}
-            title={t("readingWidth")}
-            type="button"
-          >
-            {wide ? t("normal") : t("wide")}
           </button>
           <button
             className="btn btn--sm"
@@ -615,7 +745,100 @@ export function PageEditor({
       ) : null}
 
       <div className="page-layout">
+        {treeOpen ? (
+          <div
+            aria-hidden="true"
+            className="doc-tree-backdrop"
+            onClick={() => setTreeOpen(false)}
+          />
+        ) : null}
+
+        <nav aria-label={t("pages")} className={`doc-tree${treeOpen ? " doc-tree--open" : ""}`}>
+          {renderTree(null, 0, new Set([page.id]))}
+          {canCreate ? (
+            <button
+              className="btn btn--ghost btn--sm page-tree-new"
+              disabled={creatingPage}
+              onClick={() => void createRootPage()}
+              type="button"
+            >
+              <Plus className="nav-icon" aria-hidden="true" />
+              {t("newPage")}
+            </button>
+          ) : null}
+        </nav>
+
         <div className={wide ? "page-body page-body--wide" : "page-body"}>
+          <nav aria-label={t("backToSpace")} className="crumbs">
+            <Link href={`/s/${space.key}`}>{space.name}</Link>
+            {ancestors.map((ancestor) => (
+              <Fragment key={ancestor.id}>
+                <span aria-hidden="true">/</span>
+                <Link href={`/s/${space.key}/${ancestor.id}`}>
+                  {ancestor.title || t("untitled")}
+                </Link>
+              </Fragment>
+            ))}
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{title || t("untitled")}</span>
+          </nav>
+
+          <input
+            aria-label={t("pageTitle")}
+            className="page-title-input"
+            disabled={!canEdit}
+            onBlur={() => {
+              if (title.trim() && title !== page.title) {
+                void save(title, body);
+              }
+            }}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              revisionRef.current += 1;
+              setDirty(true);
+            }}
+            value={title}
+          />
+
+          <div className="doc-meta">
+            {editedBy ? (
+              <span>
+                {t("editedBy", { name: editedBy, time: relativeTime(page.updatedAt, locale) })}
+              </span>
+            ) : null}
+            <span>v{version}</span>
+            <div className="doc-meta-actions">
+              <div className="segmented">
+                <button
+                  aria-pressed={!wide}
+                  className="segmented-option"
+                  onClick={() => setWide(false)}
+                  type="button"
+                >
+                  {t("normal")}
+                </button>
+                <button
+                  aria-pressed={wide}
+                  className="segmented-option"
+                  onClick={() => setWide(true)}
+                  type="button"
+                >
+                  {t("wide")}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {page.tags.length > 0 ? (
+            <div className="row" style={{ gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
+              {page.tags.map((tag) => (
+                <span className="badge" key={tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
           <RichEditor
             editable={canEdit}
             initialContent={page.body as JSONContent}
@@ -628,86 +851,18 @@ export function PageEditor({
             }}
             placeholder={t("untitled")}
           />
-        </div>
 
-        <aside aria-label={t("comments")} className="page-rail">
-          {headings.length > 0 ? (
-            <section className="rail-section">
-              <h2 className="card-title">{t("outline")}</h2>
-              <ul className="outline">
-                {headings.map((heading) => (
-                  <li
-                    className={`outline-item outline-item--${Math.min(heading.level, 3)}`}
-                    key={heading.key}
-                  >
-                    {heading.text}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {backlinks.length > 0 ? (
-            <section className="rail-section">
-              <h2 className="card-title">{t("backlinks")}</h2>
-              <ul className="outline">
-                {backlinks.map((link) => (
-                  <li className="outline-item" key={link.id}>
-                    <Link href={`/s/${link.spaceKey}/${link.id}`}>
-                      {link.title} · {link.spaceName}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {attachments.length > 0 || canEdit ? (
-            <section className="rail-section">
-              <h2 className="card-title">{t("attachments")}</h2>
-              {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
-              <ul className="outline">
-                {attachments.map((attachment) => (
-                  <li className="outline-item" key={attachment.id}>
-                    <a href={`/api/files/${attachment.id}`}>
-                      {attachment.filename}
-                      <span className="subtle">
-                        {" "}
-                        · {Math.max(1, Math.ceil(attachment.size / 1024))} KB
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              {canEdit ? (
-                <label className="field">
-                  <span className="label">{t("uploadAttachment")}</span>
-                  <input
-                    aria-label={t("uploadAttachment")}
-                    className="input"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file) {
-                        void uploadAttachment(file);
-                        event.target.value = "";
-                      }
-                    }}
-                    type="file"
-                  />
-                </label>
-              ) : null}
-            </section>
-          ) : null}
-
-          <section className="rail-section">
-            <h2 className="card-title">{t("comments")}</h2>
+          <section aria-label={t("comments")}>
+            <div className="doc-section-head">
+              <h2 className="card-title">{t("comments")}</h2>
+              <span className="badge">{rootComments.length}</span>
+            </div>
 
             {commentError ? (
               <p className="notice notice--danger" role="alert">
                 {commentError}
               </p>
             ) : null}
-
             {rootComments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
 
             <div className="stack">
@@ -717,13 +872,26 @@ export function PageEditor({
                   key={comment.id}
                 >
                   <div className="comment-head">
-                    <strong>
-                      {comment.authorName ?? comment.authorEmail ?? t("unknownAuthor")}
-                    </strong>
+                    <Avatar
+                      name={authorName(comment, t("unknownAuthor"))}
+                      size="sm"
+                      userId={comment.authorId ?? "unknown"}
+                    />
+                    <strong>{authorName(comment, t("unknownAuthor"))}</strong>
                     <span className="subtle">
-                      {new Date(comment.createdAt).toLocaleString()}
+                      {relativeTime(comment.createdAt, locale)}
                       {comment.resolvedAt ? ` · ${t("resolved")}` : ""}
                     </span>
+                    {comment.canResolve ? (
+                      <button
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => void toggleResolved(comment)}
+                        style={{ marginLeft: "auto" }}
+                        type="button"
+                      >
+                        {comment.resolvedAt ? t("unresolve") : t("resolve")}
+                      </button>
+                    ) : null}
                   </div>
                   {comment.bodyText ? (
                     <p className="comment-body">{comment.bodyText}</p>
@@ -744,15 +912,6 @@ export function PageEditor({
                         {t("reply")}
                       </button>
                     ) : null}
-                    {comment.canResolve ? (
-                      <button
-                        className="btn btn--ghost btn--sm"
-                        onClick={() => void toggleResolved(comment)}
-                        type="button"
-                      >
-                        {comment.resolvedAt ? t("unresolve") : t("resolve")}
-                      </button>
-                    ) : null}
                     {comment.canDelete ? (
                       <button
                         className="btn btn--ghost btn--sm"
@@ -767,10 +926,13 @@ export function PageEditor({
                   {repliesFor(comment.id).map((reply) => (
                     <div className="comment comment--reply" key={reply.id}>
                       <div className="comment-head">
-                        <strong>
-                          {reply.authorName ?? reply.authorEmail ?? t("unknownAuthor")}
-                        </strong>
-                        <span className="subtle">{new Date(reply.createdAt).toLocaleString()}</span>
+                        <Avatar
+                          name={authorName(reply, t("unknownAuthor"))}
+                          size="sm"
+                          userId={reply.authorId ?? "unknown"}
+                        />
+                        <strong>{authorName(reply, t("unknownAuthor"))}</strong>
+                        <span className="subtle">{relativeTime(reply.createdAt, locale)}</span>
                       </div>
                       <p className="comment-body">{reply.bodyText}</p>
                       {reply.canDelete ? (
@@ -820,18 +982,19 @@ export function PageEditor({
 
             {canComment ? (
               <form
-                className="comment-form"
+                className="card comment-composer"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void addComment(null, commentText);
                 }}
               >
+                <Avatar name={user.name} size="sm" userId={user.id} />
                 <textarea
                   aria-label={t("addComment")}
                   className="input"
                   onChange={(event) => setCommentText(event.target.value)}
                   placeholder={t("commentPlaceholder")}
-                  rows={3}
+                  rows={2}
                   value={commentText}
                 />
                 <button
@@ -844,6 +1007,109 @@ export function PageEditor({
               </form>
             ) : null}
           </section>
+        </div>
+
+        <aside aria-label={t("outline")} className="page-rail">
+          {headings.length > 0 ? (
+            <section className="rail-section">
+              <h2 className="card-title">{t("outline")}</h2>
+              <ul className="outline">
+                {headings.map((heading) => (
+                  <li
+                    className={`outline-item outline-item--${Math.min(heading.level, 3)}`}
+                    key={heading.key}
+                  >
+                    {heading.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {backlinks.length > 0 ? (
+            <section className="rail-section">
+              <div className="row" style={{ alignItems: "center", gap: "var(--space-2)" }}>
+                <h2 className="card-title">{t("backlinks")}</h2>
+                <span className="badge">{backlinks.length}</span>
+              </div>
+              <ul className="outline">
+                {backlinks.map((link) => (
+                  <li className="outline-item" key={link.id}>
+                    <Link href={`/s/${link.spaceKey}/${link.id}`}>
+                      {link.title} · {link.spaceName}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {rootComments.length > 0 ? (
+            <section className="rail-section">
+              <div className="row" style={{ alignItems: "center", gap: "var(--space-2)" }}>
+                <h2 className="card-title">{t("comments")}</h2>
+                <span className="badge">{rootComments.length}</span>
+              </div>
+              <ul className="outline">
+                {rootComments.map((comment) => (
+                  <li className="rail-comment" key={comment.id}>
+                    <Avatar
+                      name={authorName(comment, t("unknownAuthor"))}
+                      size="sm"
+                      userId={comment.authorId ?? "unknown"}
+                    />
+                    <div className="rail-comment-text">
+                      <span>
+                        <strong>{authorName(comment, t("unknownAuthor"))}</strong>
+                        {" · "}
+                        {relativeTime(comment.createdAt, locale)}
+                      </span>
+                      {comment.bodyText ? (
+                        <span className="subtle">{comment.bodyText.slice(0, 48)}</span>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {attachments.length > 0 || canEdit ? (
+            <section className="rail-section">
+              <h2 className="card-title">{t("attachments")}</h2>
+              {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
+              <ul className="outline">
+                {attachments.map((attachment) => (
+                  <li className="outline-item" key={attachment.id}>
+                    <a href={`/api/files/${attachment.id}`}>
+                      {attachment.filename}
+                      <span className="subtle">
+                        {" "}
+                        · {Math.max(1, Math.ceil(attachment.size / 1024))} KB
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {canEdit ? (
+                <label className="field">
+                  <span className="label">{t("uploadAttachment")}</span>
+                  <input
+                    aria-label={t("uploadAttachment")}
+                    className="input"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) {
+                        void uploadAttachment(file);
+                        event.target.value = "";
+                      }
+                    }}
+                    type="file"
+                  />
+                </label>
+              ) : null}
+            </section>
+          ) : null}
         </aside>
       </div>
     </>
