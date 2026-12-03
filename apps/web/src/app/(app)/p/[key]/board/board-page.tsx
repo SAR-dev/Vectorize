@@ -44,6 +44,8 @@ export function BoardPage({
   labels,
   sprints,
   initialIssues,
+  canComment,
+  canEdit,
 }: {
   project: ProjectHeader;
   statuses: ProjectStatus[];
@@ -51,6 +53,8 @@ export function BoardPage({
   labels: ProjectLabel[];
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
+  canComment: boolean;
+  canEdit: boolean;
 }) {
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
@@ -164,10 +168,12 @@ export function BoardPage({
           <Link className="btn btn--sm" href={`/p/${project.key}/backlog`}>
             {t("backlog")}
           </Link>
-          <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
-            <Plus className="nav-icon" aria-hidden="true" />
-            {t("createIssue")}
-          </button>
+          {canEdit ? (
+            <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
+              <Plus className="nav-icon" aria-hidden="true" />
+              {t("createIssue")}
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -183,7 +189,7 @@ export function BoardPage({
             onClick={() => setScope("active")}
             type="button"
           >
-            {activeSprint ? activeSprint.name : "No active sprint"}
+            {activeSprint ? activeSprint.name : t("noActiveSprint")}
           </button>
           <button
             aria-pressed={scope === "all"}
@@ -191,10 +197,10 @@ export function BoardPage({
             onClick={() => setScope("all")}
             type="button"
           >
-            {t("list")} · {issues.length}
+            {t("all")} · {issues.length}
           </button>
         </div>
-        <span className="subtle">{visibleIssues.length} issues</span>
+        <span className="subtle">{t("issueCount", { count: visibleIssues.length })}</span>
       </div>
 
       {error ? (
@@ -257,6 +263,8 @@ export function BoardPage({
 
       {selectedIssueId ? (
         <IssueDetailPanel
+          canComment={canComment}
+          canEdit={canEdit}
           issueId={selectedIssueId}
           labels={labels}
           members={members}
@@ -372,7 +380,9 @@ function BoardCard({
           ) : null}
           <span className="subtle">{issue.assignee?.name ?? t("unassigned")}</span>
           {issue.dueDate ? (
-            <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>{issue.dueDate}</span>
+            <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
+              {formatDay(issue.dueDate)}
+            </span>
           ) : null}
         </span>
         {issue.labels.length > 0 ? (
@@ -441,4 +451,10 @@ function priorityKey(priority: IssueRow["priority"]): string {
 
 function isOverdue(value: string): boolean {
   return new Date(`${value}T23:59:59`).getTime() < Date.now();
+}
+
+function formatDay(value: string): string {
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
+    new Date(`${value}T00:00:00`),
+  );
 }

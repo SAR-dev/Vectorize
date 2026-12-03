@@ -43,6 +43,8 @@ export function IssueListPage({
   initialIssues,
   initialCursor,
   initialIssueId,
+  canComment,
+  canEdit,
   canRestore,
 }: {
   project: ProjectHeader;
@@ -53,6 +55,8 @@ export function IssueListPage({
   initialIssues: IssueRow[];
   initialCursor: Cursor;
   initialIssueId?: string | null;
+  canComment: boolean;
+  canEdit: boolean;
   canRestore: boolean;
 }) {
   const t = useTranslations("issues");
@@ -398,22 +402,24 @@ export function IssueListPage({
     return (
       <div className="issue-table-row" key={issue.id} style={style}>
         <span className="row-check">
-          <input
-            aria-label={issue.key}
-            checked={selectedIds.has(issue.id)}
-            onChange={(event) => {
-              setSelectedIds((current) => {
-                const next = new Set(current);
-                if (event.target.checked) {
-                  next.add(issue.id);
-                } else {
-                  next.delete(issue.id);
-                }
-                return next;
-              });
-            }}
-            type="checkbox"
-          />
+          {canEdit ? (
+            <input
+              aria-label={issue.key}
+              checked={selectedIds.has(issue.id)}
+              onChange={(event) => {
+                setSelectedIds((current) => {
+                  const next = new Set(current);
+                  if (event.target.checked) {
+                    next.add(issue.id);
+                  } else {
+                    next.delete(issue.id);
+                  }
+                  return next;
+                });
+              }}
+              type="checkbox"
+            />
+          ) : null}
         </span>
         <div className="issue-row-main">
           <button
@@ -455,6 +461,7 @@ export function IssueListPage({
             <select
               aria-label={`${t("status")} ${issue.key}`}
               className="inline-select"
+              disabled={!canEdit}
               onChange={(event) => void inlineStatus(issue, event.target.value)}
               value={issue.status.id}
             >
@@ -469,6 +476,7 @@ export function IssueListPage({
             <select
               aria-label={`${t("assignee")} ${issue.key}`}
               className="inline-select"
+              disabled={!canEdit}
               onChange={(event) =>
                 void inlineUpdate(issue, { assigneeId: event.target.value || null })
               }
@@ -486,6 +494,7 @@ export function IssueListPage({
             <select
               aria-label={`${t("priority")} ${issue.key}`}
               className="inline-select"
+              disabled={!canEdit}
               onChange={(event) =>
                 void inlineUpdate(issue, {
                   priority: event.target.value as IssueRow["priority"],
@@ -501,7 +510,7 @@ export function IssueListPage({
             </select>
           </span>
           <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
-            {issue.dueDate ?? "—"}
+            {issue.dueDate ? formatDay(issue.dueDate) : "—"}
           </span>
           <span className="subtle">{formatDate(issue.updatedAt)}</span>
         </div>
@@ -528,10 +537,12 @@ export function IssueListPage({
               {t("trash")}
             </Link>
           ) : null}
-          <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
-            <Plus className="nav-icon" aria-hidden="true" />
-            {t("createIssue")}
-          </button>
+          {canEdit ? (
+            <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
+              <Plus className="nav-icon" aria-hidden="true" />
+              {t("createIssue")}
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -657,7 +668,7 @@ export function IssueListPage({
         </p>
       ) : null}
 
-      {selectedIds.size > 0 ? (
+      {canEdit && selectedIds.size > 0 ? (
         <div className="bulk-bar">
           <strong>{t("bulkSelected", { count: selectedIds.size })}</strong>
           <select
@@ -789,16 +800,18 @@ export function IssueListPage({
           <div className="issue-table" ref={tableRef}>
             <div className="issue-table-head">
               <span className="row-check">
-                <input
-                  aria-label={t("selectAll")}
-                  checked={items.length > 0 && items.every((issue) => selectedIds.has(issue.id))}
-                  onChange={(event) => {
-                    setSelectedIds(
-                      event.target.checked ? new Set(items.map((issue) => issue.id)) : new Set(),
-                    );
-                  }}
-                  type="checkbox"
-                />
+                {canEdit ? (
+                  <input
+                    aria-label={t("selectAll")}
+                    checked={items.length > 0 && items.every((issue) => selectedIds.has(issue.id))}
+                    onChange={(event) => {
+                      setSelectedIds(
+                        event.target.checked ? new Set(items.map((issue) => issue.id)) : new Set(),
+                      );
+                    }}
+                    type="checkbox"
+                  />
+                ) : null}
               </span>
               <span>{sortHeader("key", t("key"))}</span>
               <span>{t("type")}</span>
@@ -895,6 +908,8 @@ export function IssueListPage({
 
       {selectedIssueId ? (
         <IssueDetailPanel
+          canComment={canComment}
+          canEdit={canEdit}
           labels={labels}
           members={members}
           onChanged={() => void load(appliedQuery, null, false)}
@@ -932,6 +947,12 @@ function priorityKey(priority: IssueRow["priority"]): string {
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
     new Date(value),
+  );
+}
+
+function formatDay(value: string): string {
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
+    new Date(`${value}T00:00:00`),
   );
 }
 

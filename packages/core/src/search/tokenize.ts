@@ -44,7 +44,8 @@ export function tokenizeRuns(input: string): SearchRun[] {
  * CJK run stays as one token. Latin identifiers keep internal `-` and `_`.
  */
 export function tokenizeForSearch(input: string): string {
-  return tokenizeRuns(input)
+  // Keep the generated tsvector below PostgreSQL's 1 MB limit even for maximum-length bodies.
+  return tokenizeRuns(input.slice(0, 50_000))
     .flatMap((run) => run.tokens)
     .join(" ");
 }

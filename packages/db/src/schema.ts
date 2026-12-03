@@ -88,6 +88,10 @@ export const users = pgTable(
     uniqueIndex("users_external_unique")
       .on(table.externalSource, table.externalId)
       .where(sql`${table.externalId} is not null`),
+    check(
+      "users_external_source_check",
+      sql`${table.externalId} is null or ${table.externalSource} is not null`,
+    ),
   ],
 );
 
@@ -181,6 +185,9 @@ export const projects = pgTable(
   (table) => [
     check("projects_key_check", sql`${table.key} ~ '^[A-Z][A-Z0-9]{1,9}$'`),
     check("projects_estimate_unit_check", sql`${table.estimateUnit} in ('points', 'hours')`),
+    uniqueIndex("projects_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
   ],
 );
 
@@ -244,6 +251,11 @@ export const sprints = pgTable(
   },
   (table) => [
     uniqueIndex("sprints_one_active").on(table.projectId).where(sql`${table.state} = 'active'`),
+    index("sprints_project_start_idx").on(table.projectId, table.startDate),
+    check(
+      "sprints_dates_check",
+      sql`${table.endDate} is null or ${table.startDate} is null or ${table.endDate} >= ${table.startDate}`,
+    ),
   ],
 );
 
@@ -283,7 +295,7 @@ export const issues = pgTable(
     estimate: numeric("estimate", { precision: 8, scale: 2 }),
     startDate: date("start_date"),
     dueDate: date("due_date"),
-    parentId: uuid("parent_id").references((): AnyPgColumn => issues.id),
+    parentId: uuid("parent_id").references((): AnyPgColumn => issues.id, { onDelete: "cascade" }),
     sprintId: uuid("sprint_id").references(() => sprints.id, { onDelete: "set null" }),
     rank: text("rank").notNull(),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
@@ -317,6 +329,13 @@ export const issues = pgTable(
     index("issues_sprint_rank_idx")
       .on(table.sprintId, table.rank)
       .where(sql`${table.deletedAt} is null`),
+    index("issues_project_updated_idx")
+      .on(table.projectId, table.updatedAt, table.id)
+      .where(sql`${table.deletedAt} is null`),
+    index("issues_project_created_idx")
+      .on(table.projectId, table.createdAt, table.id)
+      .where(sql`${table.deletedAt} is null`),
+    index("issues_sprint_id_idx").on(table.sprintId),
     index("issues_parent_idx").on(table.parentId),
     index("issues_search_idx").using("gin", table.searchVector),
     index("issues_title_trgm_idx").using("gin", sql`${table.title} gin_trgm_ops`),
@@ -380,7 +399,10 @@ export const issueLabels = pgTable(
       .notNull()
       .references(() => labels.id, { onDelete: "cascade" }),
   },
-  (table) => [primaryKey({ columns: [table.issueId, table.labelId] })],
+  (table) => [
+    primaryKey({ columns: [table.issueId, table.labelId] }),
+    index("issue_labels_label_idx").on(table.labelId),
+  ],
 );
 
 export const issueEvents = pgTable(
@@ -398,17 +420,28 @@ export const issueEvents = pgTable(
   (table) => [index("issue_events_issue_created_idx").on(table.issueId, table.createdAt)],
 );
 
-export const savedFilters = pgTable("saved_filters", {
-  id: uuid("id").primaryKey(),
-  ownerId: uuid("owner_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
-  name: text("name").notNull(),
-  query: text("query").notNull(),
-  view: text("view").notNull().default("list"),
-  shared: boolean("shared").notNull().default(false),
-});
+export const savedFilters = pgTable(
+  "saved_filters",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    query: text("query").notNull(),
+    view: text("view").notNull().default("list"),
+    shared: boolean("shared").notNull().default(false),
+  },
+  (table) => [
+    index("saved_filters_owner_project_idx").on(table.ownerId, table.projectId),
+    uniqueIndex("saved_filters_owner_project_name_unique").on(
+      table.ownerId,
+      table.projectId,
+      table.name,
+    ),
+  ],
+);
 
 export const spaces = pgTable(
   "spaces",
@@ -424,7 +457,12 @@ export const spaces = pgTable(
     externalId: text("external_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [check("spaces_key_check", sql`${table.key} ~ '^[A-Z][A-Z0-9]{1,9}$'`)],
+  (table) => [
+    check("spaces_key_check", sql`${table.key} ~ '^[A-Z][A-Z0-9]{1,9}$'`),
+    uniqueIndex("spaces_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
+  ],
 );
 
 export const pages = pgTable(
@@ -463,6 +501,10 @@ export const pages = pgTable(
     index("pages_space_parent_rank_idx")
       .on(table.spaceId, table.parentId, table.rank)
       .where(sql`${table.deletedAt} is null`),
+    index("pages_space_rank_idx")
+      .on(table.spaceId, table.rank)
+      .where(sql`${table.deletedAt} is null`),
+    index("pages_parent_id_idx").on(table.parentId),
     index("pages_search_idx").using("gin", table.searchVector),
     index("pages_title_trgm_idx").using("gin", sql`${table.title} gin_trgm_ops`),
     uniqueIndex("pages_external_unique")
@@ -513,6 +555,7 @@ export const comments = pgTable(
     ),
     index("comments_issue_created_idx").on(table.issueId, table.createdAt),
     index("comments_page_created_idx").on(table.pageId, table.createdAt),
+    index("comments_parent_comment_idx").on(table.parentCommentId),
     uniqueIndex("comments_external_unique")
       .on(table.externalSource, table.externalId)
       .where(sql`${table.externalId} is not null`),
@@ -583,6 +626,12 @@ export const watchers = pgTable(
     uniqueIndex("watchers_user_page_unique")
       .on(table.userId, table.pageId)
       .where(sql`${table.pageId} is not null`),
+    index("watchers_issue_idx").on(table.issueId),
+    index("watchers_page_idx").on(table.pageId),
+    check(
+      "watchers_one_parent",
+      sql`((${table.issueId} is not null)::int + (${table.pageId} is not null)::int) = 1`,
+    ),
   ],
 );
 
@@ -600,7 +649,10 @@ export const importRuns = pgTable(
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("import_runs_status_created_idx").on(table.status, table.createdAt)],
+  (table) => [
+    index("import_runs_status_created_idx").on(table.status, table.createdAt),
+    index("import_runs_created_idx").on(table.createdAt),
+  ],
 );
 
 export const importItems = pgTable(
@@ -652,6 +704,16 @@ export const notifications = pgTable(
   },
   (table) => [
     index("notifications_user_read_created_idx").on(table.userId, table.readAt, table.createdAt),
+    index("notifications_user_created_idx").on(table.userId, table.createdAt),
+    index("notifications_issue_idx").on(table.issueId),
+    index("notifications_page_idx").on(table.pageId),
+    index("notifications_pending_email_idx")
+      .on(table.createdAt)
+      .where(sql`${table.emailedAt} is null and ${table.issueId} is not null`),
+    check(
+      "notifications_at_most_one_parent",
+      sql`((${table.issueId} is not null)::int + (${table.pageId} is not null)::int) <= 1`,
+    ),
   ],
 );
 

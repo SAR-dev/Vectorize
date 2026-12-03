@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
 import type { NextConfig } from "next";
@@ -10,9 +11,13 @@ loadEnv({
 });
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const rootPackage = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../package.json", import.meta.url)), "utf8"),
+) as { version: string };
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  env: { NEXT_PUBLIC_APP_VERSION: rootPackage.version },
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   transpilePackages: ["@app/config", "@app/core", "@app/db", "@app/storage", "@app/ui"],
   async headers() {

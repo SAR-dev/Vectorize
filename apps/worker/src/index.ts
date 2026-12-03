@@ -1,8 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseEnv } from "@app/config";
 import {
+  deleteImportSecret,
   getImportRun,
   purgeDeletedIssues,
+  readImportSecret,
   rebalanceRanks,
   recordSprintSnapshot,
   reindexSearch,
@@ -19,7 +21,7 @@ import {
   FixtureConfluenceSource,
 } from "@app/importers";
 import { LocalStorage } from "@app/storage";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { purgeOrphanFiles } from "./files";
 import { sendCoalescedNotifications } from "./notifications";
@@ -177,6 +179,20 @@ async function purgeOrphanStorage(hours: number): Promise<void> {
   }
 }
 
+async function purgeSensitiveRows(): Promise<void> {
+  const { db, sql: client } = createDatabase(databaseUrl(), { max: 1 });
+
+  try {
+    await db.execute(sql`delete from rate_limits where window_start < now() - interval '1 day'`);
+    await db.execute(sql`delete from login_tokens where expires_at < now() - interval '1 day'`);
+    await db.execute(sql`delete from sessions where expires_at < now()`);
+    await db.execute(sql`delete from import_secrets where created_at < now() - interval '7 days'`);
+    console.log("Purged expired sessions, login tokens, rate limits, and stale import secrets");
+  } finally {
+    await client.end();
+  }
+}
+
 async function purgeTrash(days: number): Promise<void> {
   const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
 
@@ -220,6 +236,15 @@ async function importConfluence(
       raw.spaceKeys = Array.isArray(resumed.config.spaceKeys)
         ? (resumed.config.spaceKeys as string[])
         : raw.spaceKeys;
+      raw.spaceKeyMap =
+        resumed.config.spaceKeyMap && typeof resumed.config.spaceKeyMap === "object"
+          ? (resumed.config.spaceKeyMap as Record<string, string>)
+          : raw.spaceKeyMap;
+      raw.userOverrides =
+        resumed.config.userOverrides && typeof resumed.config.userOverrides === "object"
+          ? (resumed.config.userOverrides as Record<string, string>)
+          : raw.userOverrides;
+      raw.includeVersionHistory = resumed.config.includeVersionHistory !== false;
     }
 
     if (typeof raw.baseUrl !== "string" || !raw.baseUrl.startsWith("https://")) {
@@ -229,11 +254,20 @@ async function importConfluence(
       throw new Error("config.spaceKeys must be an array");
     }
 
-    const email = process.env.ATLASSIAN_EMAIL;
-    const token = process.env.ATLASSIAN_TOKEN;
     const appSecret = process.env.APP_SECRET;
+    let email = process.env.ATLASSIAN_EMAIL;
+    let token = process.env.ATLASSIAN_TOKEN;
     let source: ConfluenceSource;
     let credentials: { email: string; token: string } | null = null;
+
+    if (!fixturePath && resumeRunId && (!email || !token) && appSecret) {
+      const stored = await readImportSecret(db, { runId: resumeRunId, appSecret });
+      if (stored) {
+        const parsed = JSON.parse(stored) as { email?: unknown; token?: unknown };
+        email = typeof parsed.email === "string" ? parsed.email : email;
+        token = typeof parsed.token === "string" ? parsed.token : token;
+      }
+    }
 
     if (fixturePath) {
       source = await FixtureConfluenceSource.load(fixturePath);
@@ -295,6 +329,9 @@ async function importConfluence(
 
     console.log(JSON.stringify({ dryRun: false, ...result }, null, 2));
   } finally {
+    if (resumeRunId) {
+      await db.transaction((tx) => deleteImportSecret(tx, resumeRunId)).catch(() => undefined);
+    }
     await sql.end();
   }
 }
@@ -368,6 +405,7 @@ async function startScheduler(): Promise<void> {
 
   const runMaintenance = async () => {
     console.log("[scheduler] daily maintenance started");
+    await runStep("sensitive row purge", () => purgeSensitiveRows());
     await runStep("trash purge", () => purgeTrash(30));
     await runStep("sprint snapshots", () => snapshotActiveSprints());
     await runStep("rank rebalance", () => rebalanceProjectRanks());

@@ -257,11 +257,40 @@ export async function createProject(
 
 export async function listProjects(
   db: Database,
-  input: { userId: string; isInstanceAdmin: boolean },
+  input: { userId: string; isInstanceAdmin: boolean; includeStats?: boolean },
 ): Promise<ProjectSummary[]> {
   const visibility = input.isInstanceAdmin
     ? undefined
     : or(isNotNull(memberships.id), isNotNull(projects.defaultRole));
+
+  if (input.includeStats === false) {
+    const rows = await db
+      .select({ project: projects, membershipRole: memberships.role })
+      .from(projects)
+      .leftJoin(
+        memberships,
+        and(
+          eq(memberships.resourceType, "project"),
+          eq(memberships.resourceId, projects.id),
+          eq(memberships.userId, input.userId),
+        ),
+      )
+      .where(and(isNull(projects.archivedAt), visibility))
+      .orderBy(projects.createdAt);
+
+    return rows.map(({ project, membershipRole }) => ({
+      id: project.id,
+      key: project.key,
+      name: project.name,
+      description: project.description,
+      defaultRole: project.defaultRole,
+      membershipRole,
+      archivedAt: project.archivedAt,
+      createdAt: project.createdAt,
+      openIssueCount: 0,
+      lastActivityAt: project.createdAt,
+    }));
+  }
 
   const openIssueCount = sql<number>`(
     select count(*)

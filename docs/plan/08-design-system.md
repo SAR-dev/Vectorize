@@ -50,7 +50,7 @@ All tokens are defined in [`packages/ui/src/tokens.css`](../../packages/ui/src/t
 | `--accent-800` | `#0c4a6e` | `#bae6fd` |
 | `--accent-900` | `#082f49` | `#e0f2fe` |
 
-Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--accent-subtle` = 50 (light) / 100 (dark), `--accent-fg` = white on light, `#062a3a` on dark (contrast, not aesthetics).
+Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--accent-subtle` = 50 (light and dark), `--accent-fg` = white on light, `#062a3a` on dark (contrast, not aesthetics).
 
 ### 8.2.3 Semantic colors
 
@@ -64,8 +64,8 @@ Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--a
 | `--fg-muted` | `--gray-700` | `--gray-700` | Secondary text, labels (≥ 4.5:1) |
 | `--fg-subtle` | `--gray-600` | `--gray-600` | Metadata, placeholders (≥ 4.5:1 on surface, subtle, and muted backgrounds) |
 | `--border-subtle` | `--gray-200` | `--gray-300` | Internal dividers |
-| `--border-default` | `--gray-300` | `--gray-400` | Input and card borders |
-| `--border-strong` | `--gray-400` | `--gray-500` | Hover/focus borders |
+| `--border-default` | `--gray-500` | `--gray-500` | Input and card borders (≥ 3:1) |
+| `--border-strong` | `--gray-600` | `--gray-400` | Hover/focus borders |
 | `--success` / `--success-subtle` | `#15803d` / `#e9f7ee` | `#4ade80` / `#12271a` | Done, saved |
 | `--fg-on-success` | `#ffffff` | `#0a1a10` | Text on a success fill (10.3:1 dark, 5.0:1 light) |
 | `--warning` / `--warning-subtle` | `#b45309` / `#fdf3e4` | `#fbbf24` / `#2e230d` | Due soon, unmet rule |
@@ -74,11 +74,11 @@ Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--a
 | `--fg-on-danger` | `#ffffff` | `#2b0a09` | Text on a danger fill (6.6:1 dark, 6.6:1 light) |
 | `--info` / `--info-subtle` | `#1d4ed8` / `#eaf0fe` | `#7aa2f7` / `#16203d` | Informational callout |
 | `--status-todo` | `#64748b` | `#94a3b8` | Workflow to-do category |
-| `--status-in-progress` | `#2563eb` | `#60a5fa` | Workflow in-progress |
-| `--status-done` | `#16a34a` | `#4ade80` | Workflow done |
-| `--avatar-1` … `--avatar-5` | `#6366f1` `#0ea5e9` `#f59e0b` `#10b981` `#ec4899` | `#818cf8` `#38bdf8` `#fbbf24` `#34d399` `#f472b6` | Avatar chip fill, assigned by a stable per-user hash |
-| `--avatar-fg` | `#ffffff` | `#ffffff` | Initials on an avatar chip. Deliberate contrast exception: initials are decorative (the full name is always shown beside the chip and in its `aria-label`) |
-| `--focus-ring` | accent-500 @ 55% | accent-500 @ 70% | 2 px ring, 2 px offset |
+| `--status-in-progress` | `#0369a1` | `#38bdf8` | Workflow in-progress |
+| `--status-done` | `#15803d` | `#4ade80` | Workflow done |
+| `--avatar-1` … `--avatar-5` | `#4f46e5` `#0369a1` `#b45309` `#047857` `#be185d` | `#818cf8` `#38bdf8` `#fbbf24` `#34d399` `#f472b6` | Avatar chip fill, assigned by a stable per-user hash |
+| `--avatar-fg` | `#ffffff` | `#0b1f2a` | Initials on an avatar chip. Deliberate contrast exception: initials are decorative (the full name is always shown beside the chip and in its `aria-label`) |
+| `--focus-ring` | accent-700 | accent-400 | 2 px solid ring, 2 px offset (≥ 3:1) |
 | `--overlay` | `rgb(20 24 40 / .45)` | `rgb(0 0 0 / .65)` | Dialog scrim |
 
 Never signal meaning by color alone: pair status with a text label or an icon.

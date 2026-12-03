@@ -25,6 +25,8 @@ export function BacklogPage({
   labels,
   sprints: initialSprints,
   initialIssues,
+  canComment,
+  canEdit,
 }: {
   project: ProjectHeader;
   statuses: ProjectStatus[];
@@ -32,6 +34,8 @@ export function BacklogPage({
   labels: ProjectLabel[];
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
+  canComment: boolean;
+  canEdit: boolean;
 }) {
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
@@ -132,31 +136,33 @@ export function BacklogPage({
         </p>
       ) : null}
 
-      <div className="row" style={{ marginBottom: "var(--space-5)" }}>
-        <input
-          className="input"
-          onChange={(event) => setSprintName(event.target.value)}
-          placeholder={t("sprintName")}
-          value={sprintName}
-        />
-        <button
-          className="btn btn--primary"
-          disabled={saving || !sprintName.trim()}
-          onClick={() =>
-            void run(async () => {
-              await trpc.sprints.create.mutate({
-                projectId: project.id,
-                name: sprintName,
-              });
-              setSprintName("");
-            }, t("sprintCreated"))
-          }
-          type="button"
-        >
-          <Plus className="nav-icon" aria-hidden="true" />
-          {t("createSprint")}
-        </button>
-      </div>
+      {canEdit ? (
+        <div className="row" style={{ marginBottom: "var(--space-5)" }}>
+          <input
+            className="input"
+            onChange={(event) => setSprintName(event.target.value)}
+            placeholder={t("sprintName")}
+            value={sprintName}
+          />
+          <button
+            className="btn btn--primary"
+            disabled={saving || !sprintName.trim()}
+            onClick={() =>
+              void run(async () => {
+                await trpc.sprints.create.mutate({
+                  projectId: project.id,
+                  name: sprintName,
+                });
+                setSprintName("");
+              }, t("sprintCreated"))
+            }
+            type="button"
+          >
+            <Plus className="nav-icon" aria-hidden="true" />
+            {t("createSprint")}
+          </button>
+        </div>
+      ) : null}
 
       <div className="stack" style={{ gap: "var(--space-6)" }}>
         {grouped.map((group) => (
@@ -293,6 +299,8 @@ export function BacklogPage({
 
       {selectedIssueId ? (
         <IssueDetailPanel
+          canComment={canComment}
+          canEdit={canEdit}
           issueId={selectedIssueId}
           labels={labels}
           members={members}

@@ -66,6 +66,7 @@ export async function listComments(
 
   return rows.map((row) => ({
     ...row,
+    body: row.deletedAt ? null : row.body,
     bodyText: row.deletedAt ? "" : row.bodyText,
     edited: row.updatedAt.getTime() > row.createdAt.getTime() + 1000,
     canEdit: row.authorId === input.actorId && !row.deletedAt,

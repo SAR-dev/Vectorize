@@ -321,6 +321,18 @@ textarea {
   background: var(--bg-subtle);
 }
 
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn:disabled:hover,
+.btn[aria-disabled="true"]:hover {
+  border-color: var(--border-default);
+  background: var(--bg-surface);
+}
+
 .btn--primary {
   border-color: var(--accent);
   background: var(--accent);
@@ -356,6 +368,13 @@ textarea {
 
 .input::placeholder {
   color: var(--fg-subtle);
+}
+
+.input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .badge {
@@ -398,6 +417,11 @@ textarea {
 .badge--done {
   background: var(--success-subtle);
   color: var(--status-done);
+}
+
+.badge--danger {
+  background: var(--danger-subtle);
+  color: var(--danger);
 }
 
 .dot {
@@ -834,9 +858,15 @@ textarea {
 }
 
 .issue-table {
+  overflow-x: auto;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
+}
+
+.issue-table-head,
+.issue-table-row {
+  min-width: 1062px;
 }
 
 .issue-table-head {
@@ -1068,7 +1098,7 @@ textarea {
 
 .backlog-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 140px 72px 160px;
+  grid-template-columns: auto minmax(0, 1fr) 140px 72px 160px;
   align-items: center;
   gap: var(--space-3);
   border-top: 1px solid var(--border-subtle);
@@ -1078,6 +1108,7 @@ textarea {
 .backlog-title {
   display: flex;
   min-width: 0;
+  overflow: hidden;
   align-items: center;
   gap: var(--space-3);
   border: 0;
@@ -1157,7 +1188,7 @@ textarea {
 }
 
 .side-panel {
-  width: min(100%, 640px);
+  width: min(100%, var(--panel-w));
   height: 100vh;
   overflow-y: auto;
   border-left: 1px solid var(--border-subtle);
@@ -1620,6 +1651,47 @@ button.page-tree-chevron:focus-visible {
   justify-self: end;
 }
 
+@media (max-width: 1100px) {
+  .issue-table-head,
+  .issue-table-row {
+    min-width: 0;
+  }
+
+  .issue-table-head {
+    grid-template-columns: 28px 80px minmax(0, 1fr) 112px 96px;
+  }
+
+  .issue-row-main {
+    grid-template-columns: 80px minmax(0, 1fr) 112px 96px;
+  }
+
+  .issue-table-head > :nth-child(3),
+  .issue-table-head > :nth-child(6),
+  .issue-table-head > :nth-child(7),
+  .issue-table-head > :nth-child(9),
+  .issue-row-main > :nth-child(2),
+  .issue-row-main > :nth-child(5),
+  .issue-row-main > :nth-child(6),
+  .issue-row-main > :nth-child(8) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .issue-table-head {
+    grid-template-columns: 28px 72px minmax(0, 1fr) 92px;
+  }
+
+  .issue-row-main {
+    grid-template-columns: 72px minmax(0, 1fr) 92px;
+  }
+
+  .issue-table-head > :nth-child(8),
+  .issue-row-main > :nth-child(7) {
+    display: none;
+  }
+}
+
 @media (min-width: 768px) {
   .page-layout {
     grid-template-columns: var(--tree-w) minmax(0, 1fr);
@@ -1654,14 +1726,19 @@ button.page-tree-chevron:focus-visible {
     z-index: var(--z-modal);
     width: var(--tree-w);
     transform: translateX(-100%);
-    transition: transform var(--motion-base) var(--ease);
+    visibility: hidden;
+    transition:
+      transform var(--motion-base) var(--ease),
+      visibility 0s linear var(--motion-base);
     background: var(--bg-surface);
     padding: var(--space-5) var(--space-4) var(--space-8);
   }
 
   .doc-tree--open {
     transform: translateX(0);
+    visibility: visible;
     box-shadow: var(--shadow-lg);
+    transition: transform var(--motion-base) var(--ease);
   }
 
   .doc-tree-toggle {

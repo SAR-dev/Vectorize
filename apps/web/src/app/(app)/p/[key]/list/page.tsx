@@ -74,6 +74,8 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),
       }))}
+      canComment={can(context.access, "comment")}
+      canEdit={can(context.access, "edit_content")}
       canRestore={can(context.access, "restore")}
       labels={labels}
       members={members}

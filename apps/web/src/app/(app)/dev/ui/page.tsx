@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { PrimitivesGallery } from "@/components/primitives-gallery";
 
@@ -75,6 +76,10 @@ const typeRows: Array<{ token: string; label: string; style: CSSProperties }> = 
 ];
 
 export default function DesignSystemPage() {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
   return (
     <>
       <div className="page-head">

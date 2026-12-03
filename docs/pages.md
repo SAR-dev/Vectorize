@@ -297,9 +297,11 @@ Mapping/commit UI is Sprint 9.
 | `12-profile.png` | Profile and notification preferences |
 | `13-design-system.png` | Design-system gallery |
 | `14-project-list-mobile.png` | Mobile issue list |
+| `06b-timeline.png` | Project timeline |
 | `15-admin-imports.png` | Admin import run history |
 | `16-admin-users.png` | Admin users and placeholder merge |
 | `17-admin-confluence-mapping.png` | Confluence mapping config builder |
+| `18-project-list-dark.png` | Dark theme project list |
 
 `pnpm screenshots:seed` seeds first. `SCREENSHOT_SKIP_SEED=1` skips seeding,
 `SCREENSHOT_THEME=dark` captures dark mode, and `SCREENSHOT_BASE_URL` points at an already-running

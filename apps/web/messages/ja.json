@@ -327,7 +327,8 @@
     "subIssues": "サブイシュー",
     "noSubIssues": "サブイシューはありません。",
     "deletedBanner": "このイシューは削除されました。",
-    "blockedBy": "{keys} にブロックされています"
+    "blockedBy": "{keys} にブロックされています",
+    "noActiveSprint": "進行中のスプリントなし"
   },
   "workflow": {
     "title": "ワークフロー",

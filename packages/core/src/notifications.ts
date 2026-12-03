@@ -1,6 +1,7 @@
 import {
   type Database,
   issues,
+  memberships,
   notifications,
   pages,
   projects,
@@ -8,7 +9,7 @@ import {
   users,
   watchers,
 } from "@app/db";
-import { and, desc, eq, isNull, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, notInArray, or, sql } from "drizzle-orm";
 import { AppError } from "./errors";
 import { newId } from "./ids";
 import {
@@ -43,6 +44,72 @@ export async function isWatching(db: Database, issueId: string, userId: string):
   return Boolean(row);
 }
 
+async function filterActiveRecipients(
+  tx: Transaction,
+  input:
+    | { resource: "issue"; resourceId: string; userIds: string[] }
+    | { resource: "page"; resourceId: string; userIds: string[] },
+): Promise<string[]> {
+  if (input.userIds.length === 0) {
+    return [];
+  }
+
+  let resourceType: "project" | "space";
+  let membershipResourceId: string | undefined;
+  let defaultRole: string | null = null;
+
+  if (input.resource === "issue") {
+    const [row] = await tx
+      .select({ projectId: issues.projectId, defaultRole: projects.defaultRole })
+      .from(issues)
+      .innerJoin(projects, eq(issues.projectId, projects.id))
+      .where(eq(issues.id, input.resourceId))
+      .limit(1);
+    resourceType = "project";
+    membershipResourceId = row?.projectId;
+    defaultRole = row?.defaultRole ?? null;
+  } else {
+    const [row] = await tx
+      .select({ spaceId: pages.spaceId, defaultRole: spaces.defaultRole })
+      .from(pages)
+      .innerJoin(spaces, eq(pages.spaceId, spaces.id))
+      .where(eq(pages.id, input.resourceId))
+      .limit(1);
+    resourceType = "space";
+    membershipResourceId = row?.spaceId;
+    defaultRole = row?.defaultRole ?? null;
+  }
+
+  if (!membershipResourceId) {
+    return [];
+  }
+
+  const visibility = defaultRole
+    ? undefined
+    : or(eq(users.isAdmin, true), isNotNull(memberships.id));
+
+  const rows = await tx
+    .select({ id: users.id })
+    .from(users)
+    .leftJoin(
+      memberships,
+      and(
+        eq(memberships.userId, users.id),
+        eq(memberships.resourceType, resourceType),
+        eq(memberships.resourceId, membershipResourceId),
+      ),
+    )
+    .where(
+      and(
+        inArray(users.id, input.userIds),
+        eq(users.status, "active"),
+        ...(visibility ? [visibility] : []),
+      ),
+    );
+
+  return rows.map((row) => row.id);
+}
+
 export async function notifyIssueWatchers(
   tx: Transaction,
   input: {
@@ -59,9 +126,14 @@ export async function notifyIssueWatchers(
     .where(eq(watchers.issueId, input.issueId));
 
   const excluded = new Set([input.actorId, ...(input.excludeUserIds ?? [])]);
-  const recipients = [...new Set(rows.map((row) => row.userId))].filter(
+  const candidates = [...new Set(rows.map((row) => row.userId))].filter(
     (userId) => !excluded.has(userId),
   );
+  const recipients = await filterActiveRecipients(tx, {
+    resource: "issue",
+    resourceId: input.issueId,
+    userIds: candidates,
+  });
 
   if (recipients.length === 0) {
     return 0;
@@ -125,9 +197,14 @@ export async function notifyPageWatchers(
     .from(watchers)
     .where(eq(watchers.pageId, input.pageId));
 
-  const recipients = [...new Set(rows.map((row) => row.userId))].filter(
+  const candidates = [...new Set(rows.map((row) => row.userId))].filter(
     (userId) => userId !== input.actorId,
   );
+  const recipients = await filterActiveRecipients(tx, {
+    resource: "page",
+    resourceId: input.pageId,
+    userIds: candidates,
+  });
 
   if (recipients.length === 0) {
     return 0;
@@ -241,6 +318,15 @@ export async function notifyUser(
   },
 ): Promise<void> {
   if (input.userId === input.actorId) {
+    return;
+  }
+
+  const recipients = await filterActiveRecipients(tx, {
+    resource: "issue",
+    resourceId: input.issueId,
+    userIds: [input.userId],
+  });
+  if (recipients.length === 0) {
     return;
   }
 

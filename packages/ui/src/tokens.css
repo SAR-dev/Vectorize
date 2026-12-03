@@ -45,8 +45,8 @@
   --fg-inverse:     var(--gray-0);
   --fg-on-accent:   #ffffff;
   --border-subtle:  var(--gray-200);
-  --border-default: var(--gray-300);
-  --border-strong:  var(--gray-400);
+  --border-default: var(--gray-500);
+  --border-strong:  var(--gray-600);
 
   /* ---- accent aliases ---------------------------------------------- */
   --accent:               var(--accent-600);
@@ -80,10 +80,10 @@
   /* ---- workflow statuses ------------------------------------------- */
   --status-todo:        #64748b;
   --status-in-progress: #0369a1;
-  --status-done:        #16a34a;
+  --status-done:        #15803d;
 
   /* ---- focus, overlay ---------------------------------------------- */
-  --focus-ring: color-mix(in srgb, var(--accent-500) 55%, transparent);
+  --focus-ring: var(--accent-700);
   --overlay:    rgb(20 24 40 / 0.45);
 
   /* ---- spacing (2px base) ------------------------------------------ */
@@ -208,8 +208,8 @@
   --fg-inverse:     var(--gray-50);
   --fg-on-accent:   #062a3a;
   --border-subtle:  var(--gray-300);
-  --border-default: var(--gray-400);
-  --border-strong:  var(--gray-500);
+  --border-default: var(--gray-500);
+  --border-strong:  var(--gray-400);
 
   --accent:              var(--accent-600);
   --accent-hover:        var(--accent-700);
@@ -242,7 +242,7 @@
   --status-in-progress: #38bdf8;
   --status-done:        #4ade80;
 
-  --focus-ring: color-mix(in srgb, var(--accent-500) 70%, transparent);
+  --focus-ring: var(--accent-400);
   --overlay: rgb(0 0 0 / 0.65);
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30);

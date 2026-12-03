@@ -327,7 +327,8 @@
     "subIssues": "Sub-issues",
     "noSubIssues": "No sub-issues.",
     "deletedBanner": "This issue was deleted.",
-    "blockedBy": "Blocked by {keys}"
+    "blockedBy": "Blocked by {keys}",
+    "noActiveSprint": "No active sprint"
   },
   "workflow": {
     "title": "Workflow",

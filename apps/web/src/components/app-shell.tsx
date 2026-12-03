@@ -69,8 +69,11 @@ export function AppShell({
   }, []);
 
   const closeMobile = useCallback(() => {
+    const wasOpen = mobileOpenRef.current;
     setMobileOpen(false);
-    requestAnimationFrame(() => mobileMenuRef.current?.focus());
+    if (wasOpen) {
+      requestAnimationFrame(() => mobileMenuRef.current?.focus());
+    }
   }, []);
 
   useEffect(() => {
@@ -95,7 +98,7 @@ export function AppShell({
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.isComposing && mobileOpenRef.current) {
         closeMobile();
       }
 
@@ -418,21 +421,25 @@ export function AppShell({
                     />
                   </>
                 ) : null}
-                <NavItem
-                  active={pathname.startsWith("/dev/ui")}
-                  className={navItemClass}
-                  href="/dev/ui"
-                  icon={Sparkles}
-                  label={t("designSystem")}
-                  labelClass={labelClass}
-                  showLabels={showLabels}
-                />
+                {process.env.NODE_ENV !== "production" ? (
+                  <NavItem
+                    active={pathname.startsWith("/dev/ui")}
+                    className={navItemClass}
+                    href="/dev/ui"
+                    icon={Sparkles}
+                    label={t("designSystem")}
+                    labelClass={labelClass}
+                    showLabels={showLabels}
+                  />
+                ) : null}
               </div>
             </div>
           </div>
 
           <div className="border-t border-line-subtle px-[var(--space-3)] pt-[var(--space-4)] text-[length:var(--text-xs)] text-fg-subtle">
-            <span className={labelClass}>{t("version", { version: "0.1" })}</span>
+            <span className={labelClass}>
+              {t("version", { version: process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0" })}
+            </span>
           </div>
         </div>
 

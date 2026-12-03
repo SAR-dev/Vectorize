@@ -146,6 +146,7 @@ export function TimelinePage({
   project,
   issues: initialIssues,
   links: initialLinks,
+  canComment,
   canEdit,
   statuses,
   members,
@@ -155,6 +156,7 @@ export function TimelinePage({
   project: ProjectHeader;
   issues: TimelineRow[];
   links: { id: string; sourceId: string; targetId: string }[];
+  canComment: boolean;
   canEdit: boolean;
   statuses: ProjectStatus[];
   members: ProjectMember[];
@@ -794,6 +796,8 @@ export function TimelinePage({
 
       {selectedIssueId ? (
         <IssueDetailPanel
+          canComment={canComment}
+          canEdit={canEdit}
           issueId={selectedIssueId}
           labels={labels}
           members={members}

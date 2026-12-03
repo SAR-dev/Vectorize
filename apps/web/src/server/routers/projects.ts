@@ -30,6 +30,7 @@ export const projectsRouter = router({
     const rows = await listProjects(ctx.db, {
       userId: ctx.auth.user.id,
       isInstanceAdmin: ctx.auth.user.isAdmin,
+      includeStats: false,
     });
 
     return rows.map((project) => ({

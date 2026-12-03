@@ -23,6 +23,7 @@ export async function GET(request: Request) {
   const projects = await listProjects(getDb(), {
     userId: auth.user.id,
     isInstanceAdmin: auth.user.isAdmin,
+    includeStats: false,
   });
   const visibleProjects = new Set(projects.map((project) => project.id));
   const sql = postgres(getEnv().DATABASE_URL, { max: 1, onnotice: () => undefined });

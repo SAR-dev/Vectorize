@@ -110,6 +110,10 @@ export function CommandPalette({
   useEffect(() => {
     if (open) {
       setRecent(readRecent());
+    } else {
+      setSearch("");
+      setResults([]);
+      setSearching(false);
     }
   }, [open]);
 
@@ -195,7 +199,7 @@ export function CommandPalette({
                     <Icon aria-hidden="true" />
                     <span className="truncate">{result.title}</span>
                     <CommandShortcut>
-                      {(result.issueKey ?? result.type === "page") ? t("page") : t("issue")}
+                      {result.type === "issue" ? t("issue") : t("page")}
                     </CommandShortcut>
                   </CommandItem>
                 );

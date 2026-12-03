@@ -229,6 +229,9 @@ export async function executeConfluenceImport(
   if (input.resumeRunId && run.status !== "failed" && run.status !== "cancelled") {
     throw new Error("Only failed or cancelled runs can be resumed");
   }
+  if (input.resumeRunId && run.dryRun) {
+    throw new Error("Dry runs cannot be resumed as a commit");
+  }
 
   let secretSaved = false;
 
@@ -363,7 +366,29 @@ export async function executeConfluenceImport(
           spaceOutcome = "created";
         }
       } else {
-        spaceOutcome = "skipped";
+        const existingSpace = target;
+        const description = space.description?.plain?.value ?? null;
+        if (
+          existingSpace.name !== space.name ||
+          (existingSpace.description ?? null) !== description
+        ) {
+          const updated = await db.transaction((tx) =>
+            updateSpace(tx, {
+              spaceId: existingSpace.id,
+              name: space.name,
+              description,
+              actorId: input.ownerId,
+              instanceAdmin: false,
+            }),
+          );
+          if (!updated) {
+            throw new Error(`Could not update space ${space.key}`);
+          }
+          target = updated;
+          spaceOutcome = "updated";
+        } else {
+          spaceOutcome = "skipped";
+        }
       }
 
       if (!target) {

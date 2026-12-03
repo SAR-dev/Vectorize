@@ -60,6 +60,8 @@ export default async function ProjectBoardPage({ params }: PageProps) {
 
   return (
     <BoardPage
+      canComment={can(context.access, "comment")}
+      canEdit={can(context.access, "edit_content")}
       initialIssues={issues.items.map((issue) => ({
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),

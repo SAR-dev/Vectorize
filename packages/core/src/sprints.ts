@@ -245,7 +245,12 @@ export async function completeSprint(
     .from(issues)
     .innerJoin(statuses, eq(issues.statusId, statuses.id))
     .where(
-      and(eq(issues.sprintId, sprint.id), isNull(issues.deletedAt), ne(statuses.category, "done")),
+      and(
+        eq(issues.sprintId, sprint.id),
+        eq(issues.projectId, sprint.projectId),
+        isNull(issues.deletedAt),
+        ne(statuses.category, "done"),
+      ),
     );
 
   for (const issue of openIssues) {

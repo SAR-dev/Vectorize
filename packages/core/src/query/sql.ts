@@ -1,6 +1,7 @@
 import { issues } from "@app/db";
 import { type SQL, sql } from "drizzle-orm";
 import { AppError } from "../errors";
+import { buildSearchQuery } from "../search/tokenize";
 import type { IssueQuery, QueryField, QueryOperator, QueryTerm } from "./parser";
 
 export type IssueFilterContext = {
@@ -58,13 +59,21 @@ function lowerIn(column: SQL, values: string[]): SQL {
 }
 
 function textMatch(value: string): SQL {
-  const pattern = `%${value}%`;
-  return sql`(
-    ${issues.title} ilike ${pattern}
-    or ${issues.bodyText} ilike ${pattern}
-    or to_tsvector('simple', ${issues.title} || ' ' || ${issues.bodyText})
-      @@ plainto_tsquery('simple', ${value})
-  )`;
+  const built = buildSearchQuery(value);
+  const parts: SQL[] = [];
+
+  if (built.tsquery) {
+    parts.push(sql`${issues.searchVector} @@ to_tsquery('simple', ${built.tsquery})`);
+  }
+  if (built.likeTerm) {
+    parts.push(sql`${issues.title} ilike ${`%${built.likeTerm}%`}`);
+  }
+
+  if (parts.length === 0) {
+    return sql`false`;
+  }
+
+  return parts.length === 1 ? (parts[0] as SQL) : sql`(${sql.join(parts, sql` or `)})`;
 }
 
 function parseDateValue(value: string, now: Date): string {
@@ -157,6 +166,8 @@ function fieldCondition(
                 select 1 from "issues" blocker
                 join "statuses" blocker_status on blocker_status."id" = blocker."status_id"
                 where blocker."id" = "issue_links"."source_issue_id"
+                  and blocker."project_id" = ${issues.projectId}
+                  and blocker."deleted_at" is null
                   and blocker_status."category" <> 'done'
               )
           )`;

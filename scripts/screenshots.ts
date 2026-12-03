@@ -161,6 +161,9 @@ async function main(): Promise<void> {
     await page.goto(`${BASE_URL}/p/DEMO/backlog`);
     await capture(page, "06-backlog");
 
+    await page.goto(`${BASE_URL}/p/DEMO/timeline`);
+    await capture(page, "06b-timeline");
+
     await page.goto(`${BASE_URL}/spaces`);
     await capture(page, "07-spaces");
 
@@ -169,7 +172,14 @@ async function main(): Promise<void> {
 
     const japanesePage = page.getByRole("link", { name: /システム設計書の更新/ }).first();
     if (await japanesePage.count()) {
-      await japanesePage.click();
+      await Promise.all([
+        page.waitForURL((url) => url.pathname.startsWith("/s/DOCS/")),
+        japanesePage.click(),
+      ]);
+      await page
+        .getByRole("heading", { name: /システム設計書の更新/ })
+        .first()
+        .waitFor();
       await capture(page, "09-page-japanese");
     }
 
@@ -193,6 +203,13 @@ async function main(): Promise<void> {
 
     await page.goto(`${BASE_URL}/admin/imports/confluence`);
     await capture(page, "17-admin-confluence-mapping");
+
+    await page.goto(`${BASE_URL}/p/DEMO/list`);
+    await page.evaluate(() => {
+      localStorage.setItem("vectorize-theme", "dark");
+      document.documentElement.dataset.theme = "dark";
+    });
+    await capture(page, "18-project-list-dark");
 
     const mobile = await browser.newContext({
       baseURL: BASE_URL,

@@ -19,6 +19,8 @@ import {
 
 export function IssueDetailPanel({
   issueId,
+  canComment,
+  canEdit,
   statuses,
   members,
   labels,
@@ -27,6 +29,8 @@ export function IssueDetailPanel({
   onChanged,
 }: {
   issueId: string;
+  canComment: boolean;
+  canEdit: boolean;
   statuses: ProjectStatus[];
   members: ProjectMember[];
   labels: ProjectLabel[];
@@ -119,7 +123,7 @@ export function IssueDetailPanel({
           <div className="row">
             <button
               className="btn btn--ghost btn--sm"
-              disabled={saving}
+              disabled={saving || !canEdit}
               onClick={() => void toggleWatch()}
               type="button"
             >
@@ -150,7 +154,7 @@ export function IssueDetailPanel({
               <input
                 aria-label={t("title")}
                 className="issue-title-input"
-                disabled={saving}
+                disabled={saving || !canEdit}
                 onBlur={() => {
                   if (title.trim() && title !== detail.title) {
                     void save({ title });
@@ -191,7 +195,7 @@ export function IssueDetailPanel({
                 <span className="label">{t("status")}</span>
                 <select
                   className="input"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   id="detail-status"
                   onChange={(event) => void transition(event.target.value)}
                   value={detail.status.id}
@@ -208,7 +212,7 @@ export function IssueDetailPanel({
                 <span className="label">{t("assignee")}</span>
                 <select
                   className="input"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   id="detail-assignee"
                   onChange={(event) => void save({ assigneeId: event.target.value || null })}
                   value={detail.assignee?.id ?? ""}
@@ -226,7 +230,7 @@ export function IssueDetailPanel({
                 <span className="label">{t("priority")}</span>
                 <select
                   className="input"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   id="detail-priority"
                   onChange={(event) => void save({ priority: event.target.value as IssuePriority })}
                   value={detail.priority}
@@ -243,7 +247,7 @@ export function IssueDetailPanel({
                 <span className="label">{t("estimate")}</span>
                 <input
                   className="input"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   id="detail-estimate"
                   inputMode="decimal"
                   onBlur={() => {
@@ -261,7 +265,7 @@ export function IssueDetailPanel({
                 <span className="label">{t("startDate")}</span>
                 <input
                   className="input"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   id="detail-start"
                   onChange={(event) => {
                     setStartDate(event.target.value);
@@ -276,7 +280,7 @@ export function IssueDetailPanel({
                 <span className="label">{t("dueDate")}</span>
                 <input
                   className="input"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   id="detail-due"
                   onChange={(event) => {
                     setDueDate(event.target.value);
@@ -291,7 +295,7 @@ export function IssueDetailPanel({
                 <span className="label">{t("sprint")}</span>
                 <select
                   className="input"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   id="detail-sprint"
                   onChange={(event) => void save({ sprintId: event.target.value || null })}
                   value={detail.sprintId ?? ""}
@@ -310,33 +314,37 @@ export function IssueDetailPanel({
               <h3 className="card-title" style={{ marginBottom: "var(--space-3)" }}>
                 {t("description")}
               </h3>
-              <RichEditor
-                initialContent={descriptionDoc}
-                uploadTarget={{ issueId }}
-                onBlur={(doc, text) => {
-                  if (descriptionTimer.current) {
-                    clearTimeout(descriptionTimer.current);
-                    descriptionTimer.current = null;
-                  }
-                  if (text !== detail.bodyText) {
-                    void save({ body: doc, bodyText: text });
-                  }
-                }}
-                onChange={(doc, text) => {
-                  setDescriptionDoc(doc);
-                  setDescription(text);
-                  if (descriptionTimer.current) {
-                    clearTimeout(descriptionTimer.current);
-                  }
-                  descriptionTimer.current = setTimeout(() => {
-                    descriptionTimer.current = null;
+              {canEdit ? (
+                <RichEditor
+                  initialContent={descriptionDoc}
+                  uploadTarget={{ issueId }}
+                  onBlur={(doc, text) => {
+                    if (descriptionTimer.current) {
+                      clearTimeout(descriptionTimer.current);
+                      descriptionTimer.current = null;
+                    }
                     if (text !== detail.bodyText) {
                       void save({ body: doc, bodyText: text });
                     }
-                  }, 2000);
-                }}
-                placeholder={t("descriptionPlaceholder")}
-              />
+                  }}
+                  onChange={(doc, text) => {
+                    setDescriptionDoc(doc);
+                    setDescription(text);
+                    if (descriptionTimer.current) {
+                      clearTimeout(descriptionTimer.current);
+                    }
+                    descriptionTimer.current = setTimeout(() => {
+                      descriptionTimer.current = null;
+                      if (text !== detail.bodyText) {
+                        void save({ body: doc, bodyText: text });
+                      }
+                    }, 2000);
+                  }}
+                  placeholder={t("descriptionPlaceholder")}
+                />
+              ) : (
+                <RichContent doc={detail.body as JSONContent | null} fallback={detail.bodyText} />
+              )}
             </div>
 
             <section style={{ marginTop: "var(--space-6)" }}>
@@ -349,7 +357,7 @@ export function IssueDetailPanel({
                       <label className="chip">
                         <input
                           checked={selected}
-                          disabled={saving}
+                          disabled={saving || !canEdit}
                           onChange={() => {
                             const ids = selected
                               ? detail.labels
@@ -365,7 +373,7 @@ export function IssueDetailPanel({
                       <button
                         aria-label={`${t("remove")} ${label.name}`}
                         className="chip-action"
-                        disabled={saving}
+                        disabled={saving || !canEdit}
                         onClick={() => void removeLabel(label.id)}
                         type="button"
                       >
@@ -417,7 +425,7 @@ export function IssueDetailPanel({
                     </div>
                     <button
                       className="btn btn--ghost btn--sm"
-                      disabled={saving}
+                      disabled={saving || !canEdit}
                       onClick={() => void removeLink(link.id)}
                       type="button"
                     >
@@ -477,7 +485,7 @@ export function IssueDetailPanel({
               <label className="btn btn--sm" style={{ marginTop: "var(--space-3)" }}>
                 <input
                   className="visually-hidden"
-                  disabled={saving}
+                  disabled={saving || !canEdit}
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     if (file) {
@@ -526,32 +534,36 @@ export function IssueDetailPanel({
                       </button>
                     </div>
                   ) : null}
-                  <RichEditor
-                    key={composerKey}
-                    onChange={(doc, text) => {
-                      setCommentBody(doc);
-                      setCommentText(text);
-                    }}
-                    onSubmit={(doc, text) => {
-                      setCommentBody(doc);
-                      setCommentText(text);
-                      void addComment(doc, text);
-                    }}
-                    placeholder={t("commentPlaceholder")}
-                  />
-                  <div
-                    className="row"
-                    style={{ justifyContent: "flex-end", marginTop: "var(--space-2)" }}
-                  >
-                    <button
-                      className="btn btn--primary btn--sm"
-                      disabled={saving || !commentText.trim()}
-                      onClick={() => void addComment()}
-                      type="button"
-                    >
-                      {t("addComment")}
-                    </button>
-                  </div>
+                  {canComment ? (
+                    <>
+                      <RichEditor
+                        key={composerKey}
+                        onChange={(doc, text) => {
+                          setCommentBody(doc);
+                          setCommentText(text);
+                        }}
+                        onSubmit={(doc, text) => {
+                          setCommentBody(doc);
+                          setCommentText(text);
+                          void addComment(doc, text);
+                        }}
+                        placeholder={t("commentPlaceholder")}
+                      />
+                      <div
+                        className="row"
+                        style={{ justifyContent: "flex-end", marginTop: "var(--space-2)" }}
+                      >
+                        <button
+                          className="btn btn--primary btn--sm"
+                          disabled={saving || !commentText.trim()}
+                          onClick={() => void addComment()}
+                          type="button"
+                        >
+                          {t("addComment")}
+                        </button>
+                      </div>
+                    </>
+                  ) : null}
 
                   <div className="stack" style={{ marginTop: "var(--space-4)" }}>
                     {comments.map((comment) => (
@@ -676,7 +688,7 @@ export function IssueDetailPanel({
             >
               <button
                 className="btn btn--ghost"
-                disabled={saving}
+                disabled={saving || !canEdit}
                 onClick={() => void removeIssue()}
                 type="button"
               >

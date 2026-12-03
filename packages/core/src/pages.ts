@@ -421,7 +421,7 @@ export async function movePage(
     .returning();
 
   if (targetSpaceId !== sourceSpaceId) {
-    const ids = await descendantIds(tx, page.id);
+    const ids = await descendantIds(tx, sourceSpaceId, page.id);
     await tx
       .update(pages)
       .set({ spaceId: targetSpaceId, updatedBy: input.actorId, updatedAt: new Date() })
@@ -431,11 +431,11 @@ export async function movePage(
   return updated;
 }
 
-async function descendantIds(tx: Transaction, pageId: string): Promise<string[]> {
+async function descendantIds(tx: Transaction, spaceId: string, pageId: string): Promise<string[]> {
   const rows = await tx
     .select({ id: pages.id, parentId: pages.parentId })
     .from(pages)
-    .where(isNull(pages.deletedAt));
+    .where(and(eq(pages.spaceId, spaceId), isNull(pages.deletedAt)));
 
   const children = new Map<string, string[]>();
   for (const row of rows) {
@@ -492,7 +492,7 @@ export async function deletePage(
   input: { pageId: string; actorId: string; instanceAdmin: boolean },
 ) {
   const { page } = await requirePageAccess(tx, input, "delete_content");
-  const ids = await descendantIds(tx, page.id);
+  const ids = await descendantIds(tx, page.spaceId, page.id);
   const now = new Date();
 
   await tx

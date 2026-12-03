@@ -4,6 +4,7 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { assertCan, can } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
+import { ensurePageWatcher, notifyPageWatchers } from "./notifications";
 import { resolveSpaceContext } from "./spaces";
 import type { Transaction } from "./transaction";
 
@@ -67,6 +68,7 @@ export async function listPageComments(
 
   return rows.map((row) => ({
     ...row,
+    body: row.deletedAt ? null : row.body,
     bodyText: row.deletedAt ? "" : row.bodyText,
     edited: row.updatedAt.getTime() > row.createdAt.getTime() + 1000,
     canEdit: row.authorId === input.actorId && !row.deletedAt,
@@ -146,6 +148,16 @@ export async function createPageComment(
 
   if (!created) {
     throw new AppError("INTERNAL", "Could not create the comment");
+  }
+
+  if (!input.externalSource) {
+    await ensurePageWatcher(tx, page.id, input.actorId);
+    await notifyPageWatchers(tx, {
+      pageId: page.id,
+      actorId: input.actorId,
+      type: "page_comment_added",
+      payload: { commentId: created.id, excerpt: bodyText.slice(0, 160) },
+    });
   }
 
   return created;

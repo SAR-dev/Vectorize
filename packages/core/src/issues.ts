@@ -159,6 +159,30 @@ async function ensureParent(
   return parent;
 }
 
+async function ensureSprint(
+  tx: Transaction,
+  projectId: string,
+  sprintId: string | null | undefined,
+) {
+  if (!sprintId) {
+    return null;
+  }
+
+  const [sprint] = await tx
+    .select({ id: sprints.id })
+    .from(sprints)
+    .where(and(eq(sprints.id, sprintId), eq(sprints.projectId, projectId)))
+    .limit(1);
+
+  if (!sprint) {
+    throw new AppError("BAD_REQUEST", "Sprint not found in this project", {
+      reason: "SPRINT_NOT_FOUND",
+    });
+  }
+
+  return sprint;
+}
+
 async function ensureLabels(
   tx: Transaction,
   projectId: string,
@@ -230,6 +254,7 @@ export async function createIssue(
 
   const status = await ensureStatus(tx, input.projectId, input.statusId);
   const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
+  const sprint = await ensureSprint(tx, input.projectId, input.sprintId);
   const labelIds = await ensureLabels(tx, input.projectId, input.labelIds);
 
   const [counter] = await tx
@@ -266,7 +291,7 @@ export async function createIssue(
     startDate: input.startDate ?? null,
     dueDate: input.dueDate ?? null,
     parentId: parent?.id ?? null,
-    sprintId: input.sprintId ?? null,
+    sprintId: sprint?.id ?? null,
     rank,
   });
 
@@ -432,18 +457,17 @@ export async function updateIssue(
 
   assign("title", "title", input.title?.trim());
   assign("body", "body", input.body);
-  assign(
-    "bodyText",
-    "bodyText",
-    input.bodyText ?? (input.body ? toPlainText(input.body) : undefined),
-  );
+
+  if (input.body !== undefined || input.bodyText !== undefined) {
+    const bodyText =
+      input.bodyText ?? (input.body !== null && input.body ? toPlainText(input.body) : "");
+    updates.bodyText = bodyText;
+    updates.searchBody = tokenizeForSearch(bodyText);
+    changed.push("bodyText");
+  }
 
   if (input.title !== undefined) {
     updates.searchTitle = tokenizeForSearch(input.title.trim());
-  }
-  if (input.bodyText !== undefined || input.body !== undefined) {
-    const bodyText = input.bodyText ?? (input.body ? toPlainText(input.body) : "");
-    updates.searchBody = tokenizeForSearch(bodyText);
   }
   assign("type", "type", input.type);
   assign("assigneeId", "assigneeId", input.assigneeId);
@@ -460,7 +484,10 @@ export async function updateIssue(
   assign("startDate", "startDate", input.startDate);
   assign("dueDate", "dueDate", input.dueDate);
   assign("parentId", "parentId", input.parentId);
-  assign("sprintId", "sprintId", input.sprintId);
+  if (input.sprintId !== undefined) {
+    const sprint = await ensureSprint(tx, issue.projectId, input.sprintId);
+    assign("sprintId", "sprintId", sprint?.id ?? null);
+  }
 
   const [updated] = await tx
     .update(issues)
@@ -581,6 +608,10 @@ export async function moveIssue(
   }
 
   async function neighbours() {
+    if (!input.prevIssueId && !input.nextIssueId) {
+      return { prev: null, next: null };
+    }
+
     const rows = await tx
       .select({ id: issues.id, rank: issues.rank })
       .from(issues)
@@ -652,6 +683,22 @@ export async function moveIssue(
   return updated;
 }
 
+async function issueDescendantIds(tx: Transaction, rootId: string): Promise<string[]> {
+  const ids = [rootId];
+  let frontier = [rootId];
+
+  while (frontier.length > 0) {
+    const rows = await tx
+      .select({ id: issues.id })
+      .from(issues)
+      .where(and(inArray(issues.parentId, frontier), isNull(issues.deletedAt)));
+    frontier = rows.map((row) => row.id).filter((id) => !ids.includes(id));
+    ids.push(...frontier);
+  }
+
+  return ids;
+}
+
 export async function softDeleteIssue(
   tx: Transaction,
   input: { issueId: string; actorId: string; instanceAdmin: boolean },
@@ -676,16 +723,19 @@ export async function softDeleteIssue(
     "delete_content",
   );
 
+  const ids = await issueDescendantIds(tx, issue.id);
+  const now = new Date();
+
   await tx
     .update(issues)
-    .set({ deletedAt: new Date(), updatedAt: new Date(), version: sql`${issues.version} + 1` })
-    .where(eq(issues.id, issue.id));
+    .set({ deletedAt: now, updatedAt: now, version: sql`${issues.version} + 1` })
+    .where(inArray(issues.id, ids));
 
   await writeIssueEvent(tx, {
     issueId: issue.id,
     actorId: input.actorId,
     type: "issue_deleted",
-    payload: { key: null },
+    payload: { key: null, descendants: ids.length - 1 },
   });
   await publishProjectEvent(tx, {
     projectId: issue.projectId,
@@ -1229,7 +1279,11 @@ export async function getIssueDetail(
     createdAt: issue.createdAt,
     updatedAt: issue.updatedAt,
     labels: labelRows,
-    links: await listIssueLinks(db, issue.id),
+    links: await listIssueLinks(db, {
+      issueId: issue.id,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    }),
     children: childRows.map((row) => ({
       id: row.id,
       key: formatIssueKey(context.project.key, row.number),
@@ -1241,7 +1295,11 @@ export async function getIssueDetail(
   };
 }
 
-export async function listIssueLinks(db: Database, issueId: string): Promise<IssueLinkSummary[]> {
+export async function listIssueLinks(
+  db: Database,
+  input: { issueId: string; actorId: string; instanceAdmin: boolean },
+): Promise<IssueLinkSummary[]> {
+  const issueId = input.issueId;
   const rows = await db
     .select()
     .from(issueLinks)
@@ -1260,20 +1318,37 @@ export async function listIssueLinks(db: Database, issueId: string): Promise<Iss
       id: issues.id,
       number: issues.number,
       title: issues.title,
+      projectId: issues.projectId,
       projectKey: projects.key,
       statusName: statuses.name,
     })
     .from(issues)
     .innerJoin(projects, eq(issues.projectId, projects.id))
     .innerJoin(statuses, eq(issues.statusId, statuses.id))
-    .where(inArray(issues.id, otherIds));
+    .where(and(inArray(issues.id, otherIds), isNull(issues.deletedAt)));
+
+  const projectIds = [...new Set(otherIssues.map((row) => row.projectId))];
+  const visibleProjects = new Set(
+    (
+      await Promise.all(
+        projectIds.map(async (projectId) => {
+          const context = await resolveProjectContext(db, {
+            projectId,
+            userId: input.actorId,
+            instanceAdmin: input.instanceAdmin,
+          });
+          return context ? projectId : null;
+        }),
+      )
+    ).filter((projectId): projectId is string => projectId !== null),
+  );
 
   const issueMap = new Map(otherIssues.map((row) => [row.id, row]));
 
   return rows.flatMap((row) => {
     const otherId = row.sourceIssueId === issueId ? row.targetIssueId : row.sourceIssueId;
     const other = issueMap.get(otherId);
-    if (!other) {
+    if (!other || !visibleProjects.has(other.projectId)) {
       return [];
     }
 
@@ -1328,7 +1403,7 @@ export async function addIssueLink(
   );
 
   const [target] = await tx
-    .select({ id: issues.id })
+    .select({ id: issues.id, projectId: issues.projectId })
     .from(issues)
     .where(and(eq(issues.id, input.targetIssueId), isNull(issues.deletedAt)))
     .limit(1);
@@ -1336,6 +1411,16 @@ export async function addIssueLink(
   if (!target) {
     throw new AppError("BAD_REQUEST", "Linked issue not found");
   }
+
+  await requireProject(
+    tx,
+    {
+      projectId: target.projectId,
+      actorId: input.actorId,
+      instanceAdmin: input.instanceAdmin,
+    },
+    "view",
+  );
 
   const id = newId();
 

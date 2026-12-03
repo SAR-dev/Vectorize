@@ -64,6 +64,7 @@ export default async function ProjectTimelinePage({ params }: PageProps) {
 
   return (
     <TimelinePage
+      canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
       issues={timeline.map((issue) => ({
         ...issue,

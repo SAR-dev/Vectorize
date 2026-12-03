@@ -1,0 +1,100 @@
+# Known limitations
+
+This document records current product, deployment, and importer limitations. It is deliberately
+explicit so operators do not discover them during a pilot.
+
+## Product / v1 scope
+
+- No Jira Cloud importer. It is the first post-v1 epic in `docs/plan/16-post-v1.md`.
+- No daily email digest, one-click unsubscribe, or per-event digest scheduling.
+- No per-space templates, inline/anchored comments, page diff, Markdown import, or shared saved
+  filters. These are approved cut-line items.
+- Page comments are page-level only; inline anchors are not imported or created.
+- Mention and reference chips have schema/extraction support, but the editor trigger menus are not
+  complete.
+- No image thumbnails or virus scanning for uploads.
+- The timeline/Gantt is primarily a desktop view.
+- Search caps the ranking candidate set to the 5,000 most recently updated matches for latency.
+- Search does not stem English; prefix matching is intentional.
+- One-character CJK queries use the title-contains path only.
+
+## Confluence importer
+
+- Execution is CLI-first. The admin UI provides run history, progress, cancel, mapping config, and
+  placeholder merge; it does not yet run Connect/Discover/Commit from the browser.
+- Internal page/issue links are retained as placeholders; they are not fully resolved into local
+  `entity_links` targets yet.
+- Confluence labels are not yet imported into page tags.
+- Page restrictions are not imported and are not yet fully counted in the report.
+- Macro support is limited to info/note/warning/tip, expand, and code. Other macros become named
+  placeholders.
+- Version history imports at most the 50 most recent versions per page.
+- Edited source comments and attachments are skipped rather than updated; new rows are imported.
+- Reruns do not apply changed Confluence parent/space moves for existing pages.
+- Version titles use the current page title, not historical titles; imported version numbers share the
+  internal version sequence.
+- Custom page labels are not imported into page tags.
+- A failed/cancelled run can be resumed from external-ID checkpoints; it does not restart from the
+  exact page cursor.
+- Attachment uploaders are recorded as the importer owner until source-author metadata is wired.
+- No real-tenant 10k-page drill has been run; the gated benchmark covers 1,000 pages.
+- A `dry_run` and commit use the same mapping code, but the UI does not yet expose the full
+  four-step flow.
+
+## Storage / files
+
+- S3 is configured in the environment schema but the S3 driver is not implemented. Production uses
+  the local filesystem driver.
+- Vercel local storage under `/tmp` is ephemeral and per-instance. Uploads are demo-only there.
+- Docker single-host local storage is durable only inside the mounted volume. Multiple web replicas
+  require S3 or a shared filesystem.
+- Space ZIP export skips attachments whose stored file is missing.
+- Upload size is capped by `MAX_UPLOAD_MB`; on Vercel the platform request-body limit can be lower.
+- Orphan cleanup only removes unreferenced files for the local driver.
+- The nightly purge hard-deletes issues older than 30 days. Pages, comments, and attachments do not
+  yet have an automatic retention job.
+
+## Vercel deployment
+
+- `MAIL_DEV_LOG=true` in production: login and notification email are written to function logs, not
+  delivered.
+- The worker/scheduler is not deployed to Vercel; email coalescing, trash purge, rank rebalance,
+  sprint snapshots, search reindex, and orphan cleanup do not run automatically.
+- SSE uses a long-lived PostgreSQL `LISTEN` connection inside a serverless function. It reconnects
+  but is not a guaranteed realtime channel at scale.
+- Serverless duration and request-body limits apply; imports/reindexes belong in the worker.
+- Neon backups, retention, pooling, and connection limits are owner-managed.
+- No analytics or external observability backend.
+
+## Docker deployment
+
+- Published images are `linux/amd64` only.
+- The worker image is larger than the web image and runs as root; hardening is a follow-up.
+- The scheduler must be a singleton. Multiple schedulers duplicate maintenance jobs.
+- The scheduler runs maintenance at 03:00 UTC, not in `INSTANCE_TIMEZONE`.
+- The Compose stack is single-host; there is no HA, failover, or horizontal web scaling.
+- TLS is provided by Caddy in the example; operators using another proxy must supply it.
+- Backups are manual (`docker/backup.sh`); no built-in retention or off-host copy.
+- No SBOM, image signing, or vulnerability scan in the release workflow yet.
+
+## Operations / security follow-ups
+
+- Real SMTP, durable storage, a deployed worker, SSE scaling, and Neon backup verification remain
+  production owner actions.
+- Import credentials are encrypted and deleted after runs, but long-running imports rely on the
+  worker host being trusted.
+- Placeholder merge is transactional; large merges have not been load-tested.
+- The rank append bug was fixed with a large step; extreme reorder workloads should still be
+  rebalanced periodically.
+- Viewer read-only mode is complete for the issue list and detail panel; board drag handles and
+  backlog sprint controls still render for viewers and rely on server authorization.
+- Admin pages are English-only; the admin namespace is not yet translated to Japanese.
+- Search ranks the newest 1,000–5,000 candidates before final ranking; older exact matches outside
+  that window may not appear.
+- Migration 0004 created unique indexes inside the migration transaction. On a large production
+  table, preflight duplicates and plan a maintenance window; new indexes should use
+  `CREATE INDEX CONCURRENTLY` outside the Drizzle transaction.
+- Board/backlog/timeline loading still uses text placeholders rather than skeleton rows; the page
+  shell is layout-stable but not fully skeletonized.
+- Custom dialogs and the issue side panel still rely on app-level Escape handling rather than the
+  Radix focus-trap primitives for every overlay.
