@@ -1,6 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseEnv } from "@app/config";
-import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot, reindexSearch } from "@app/core";
+import {
+  getImportRun,
+  purgeDeletedIssues,
+  rebalanceRanks,
+  recordSprintSnapshot,
+  reindexSearch,
+} from "@app/core";
 import { createDatabase, projects, sprints, users } from "@app/db";
 import { loadRootEnv } from "@app/db/load-env";
 import { runMigrations } from "@app/db/migrate";
@@ -28,7 +34,7 @@ const COMMANDS = [
   "trash:purge [--days 30]",
   "worker",
   "scheduler",
-  "import:confluence --config <file> [--fixture <dir>] [--dry-run]",
+  "import:confluence [--config <file>] [--fixture <dir>] [--dry-run] [--resume <run-id>]",
   "help",
 ] as const;
 
@@ -187,27 +193,45 @@ type ConfluenceCliConfig = {
   baseUrl: string;
   spaceKeys?: string[];
   includeVersionHistory?: boolean;
+  userOverrides?: Record<string, string>;
+  spaceKeyMap?: Record<string, string>;
 };
 
 async function importConfluence(
-  configPath: string,
+  configPath: string | null,
   dryRun: boolean,
   fixturePath: string | null,
+  resumeRunId: string | null,
 ): Promise<void> {
-  const raw = JSON.parse(await readFile(configPath, "utf8")) as Partial<ConfluenceCliConfig>;
-  if (typeof raw.baseUrl !== "string" || !raw.baseUrl.startsWith("https://")) {
-    throw new Error("config.baseUrl must be an HTTPS URL");
-  }
-  if (raw.spaceKeys !== undefined && !Array.isArray(raw.spaceKeys)) {
-    throw new Error("config.spaceKeys must be an array");
-  }
-
-  const email = process.env.ATLASSIAN_EMAIL;
-  const token = process.env.ATLASSIAN_TOKEN;
-  const appSecret = process.env.APP_SECRET;
   const { db, sql } = createDatabase(databaseUrl(), { max: 2 });
 
   try {
+    const resumed = resumeRunId ? await getImportRun(db, resumeRunId) : null;
+    if (resumeRunId && !resumed) {
+      throw new Error("Import run not found");
+    }
+
+    const raw = configPath
+      ? (JSON.parse(await readFile(configPath, "utf8")) as Partial<ConfluenceCliConfig>)
+      : ((resumed?.config ?? {}) as Partial<ConfluenceCliConfig>);
+
+    if (resumed) {
+      raw.baseUrl = String(resumed.config.baseUrl ?? raw.baseUrl);
+      raw.spaceKeys = Array.isArray(resumed.config.spaceKeys)
+        ? (resumed.config.spaceKeys as string[])
+        : raw.spaceKeys;
+    }
+
+    if (typeof raw.baseUrl !== "string" || !raw.baseUrl.startsWith("https://")) {
+      throw new Error("config.baseUrl must be an HTTPS URL");
+    }
+    if (raw.spaceKeys !== undefined && !Array.isArray(raw.spaceKeys)) {
+      throw new Error("config.spaceKeys must be an array");
+    }
+
+    const email = process.env.ATLASSIAN_EMAIL;
+    const token = process.env.ATLASSIAN_TOKEN;
+    const appSecret = process.env.APP_SECRET;
     let source: ConfluenceSource;
     let credentials: { email: string; token: string } | null = null;
 
@@ -244,7 +268,11 @@ async function importConfluence(
     const [owner] = await db
       .select({ id: users.id })
       .from(users)
-      .where(and(eq(users.status, "active"), eq(users.isAdmin, true)))
+      .where(
+        resumed?.startedBy
+          ? eq(users.id, resumed.startedBy)
+          : and(eq(users.status, "active"), eq(users.isAdmin, true)),
+      )
       .limit(1);
 
     if (!owner) {
@@ -260,6 +288,9 @@ async function importConfluence(
       appSecret,
       includeVersionHistory: raw.includeVersionHistory !== false,
       storage: new LocalStorage(process.env.STORAGE_LOCAL_PATH ?? "/data/files"),
+      resumeRunId: resumeRunId ?? undefined,
+      userOverrides: raw.userOverrides,
+      spaceKeyMap: raw.spaceKeyMap,
     });
 
     console.log(JSON.stringify({ dryRun: false, ...result }, null, 2));
@@ -444,13 +475,15 @@ async function main(): Promise<void> {
       break;
     case "import:confluence": {
       const configIndex = args.indexOf("--config");
-      const configPath = configIndex >= 0 ? args[configIndex + 1] : undefined;
-      if (!configPath) {
-        throw new Error("import:confluence requires --config");
-      }
+      const configPath = configIndex >= 0 ? (args[configIndex + 1] ?? null) : null;
       const fixtureIndex = args.indexOf("--fixture");
       const fixturePath = fixtureIndex >= 0 ? (args[fixtureIndex + 1] ?? null) : null;
-      await importConfluence(configPath, args.includes("--dry-run"), fixturePath);
+      const resumeIndex = args.indexOf("--resume");
+      const resumeRunId = resumeIndex >= 0 ? (args[resumeIndex + 1] ?? null) : null;
+      if (!configPath && !resumeRunId) {
+        throw new Error("import:confluence requires --config or --resume");
+      }
+      await importConfluence(configPath, args.includes("--dry-run"), fixturePath, resumeRunId);
       break;
     }
     case undefined:

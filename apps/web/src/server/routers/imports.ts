@@ -1,4 +1,4 @@
-import { AppError, listImportItems, listImportRuns } from "@app/core";
+import { AppError, cancelImportRun, listImportItems, listImportRuns } from "@app/core";
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
 
@@ -13,6 +13,13 @@ export const importsRouter = router({
     requireAdmin(ctx.auth.user);
     return listImportRuns(ctx.db, 25);
   }),
+
+  cancel: protectedProcedure
+    .input(z.object({ runId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      requireAdmin(ctx.auth.user);
+      return ctx.db.transaction((tx) => cancelImportRun(tx, input.runId));
+    }),
 
   items: protectedProcedure
     .input(

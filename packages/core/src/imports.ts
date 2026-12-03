@@ -6,7 +6,7 @@ import {
   importRuns,
   importSecrets,
 } from "@app/db";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { newId } from "./ids";
 import { decryptImportSecret, encryptImportSecret } from "./import-secrets";
 import type { Transaction } from "./transaction";
@@ -189,4 +189,14 @@ export async function readImportSecret(
 
 export async function deleteImportSecret(tx: Transaction, runId: string): Promise<void> {
   await tx.delete(importSecrets).where(eq(importSecrets.runId, runId));
+}
+
+export async function cancelImportRun(tx: Transaction, runId: string): Promise<ImportRun | null> {
+  const [run] = await tx
+    .update(importRuns)
+    .set({ status: "cancelled", finishedAt: new Date() })
+    .where(and(eq(importRuns.id, runId), inArray(importRuns.status, ["queued", "running"])))
+    .returning();
+
+  return run ?? null;
 }

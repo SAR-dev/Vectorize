@@ -162,8 +162,9 @@ The importer foundation is in place ahead of the Confluence migration:
   test asserts zero domain writes and identical reports across two runs.
 - The Confluence CLI can also commit spaces, page trees, page comments, capped page-version history,
   and attachments from a fixture or tenant, with external-ID idempotency and per-item outcomes.
-  Authors become placeholder users. Inline image/file reference rewrites, the merge UI, and the
-  mapping UI remain Sprint 9 work.
+  Authors become placeholder users, image/file references are rewritten to imported attachment IDs,
+  and space/user mappings are supported. The admin mapping builder generates the non-secret CLI
+  config; runs can be cancelled and resumed.
 
 ## Realtime
 

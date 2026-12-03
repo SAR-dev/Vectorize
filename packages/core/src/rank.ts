@@ -58,6 +58,15 @@ export function generateKeyBetween(prev: string | null, next: string | null): st
     });
   }
 
+  if (!next) {
+    // Appending uses a fixed step instead of the midpoint: midpoint-to-MAX halves the remaining
+    // space on every append and exhausts after ~40 siblings. The step leaves room for inserts
+    // between neighbours while allowing billions of appends.
+    const appendStep = BASE ** 6n;
+    const appended = low + appendStep;
+    return valueToRank(appended < MAX ? appended : (low + MAX) / 2n);
+  }
+
   if (high - low <= 1n) {
     throw new AppError("CONFLICT", "No rank space left between these issues", {
       reason: "RANK_EXHAUSTED",

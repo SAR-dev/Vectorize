@@ -41,3 +41,16 @@ describe("rank service", () => {
     expect(() => generateKeyBetween(valueToRank(0n), adjacent)).toThrow(/rank space/i);
   });
 });
+
+describe("rank appends", () => {
+  it("supports long append sequences without exhausting", () => {
+    let previous: string | null = null;
+    for (let index = 0; index < 500; index += 1) {
+      const next = generateKeyBetween(previous, null);
+      if (previous) {
+        expect(rankToValue(next)).toBeGreaterThan(rankToValue(previous));
+      }
+      previous = next;
+    }
+  });
+});

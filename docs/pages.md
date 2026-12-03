@@ -25,7 +25,9 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 | `/notifications` | Notifications | Signed in | Inbox and read state |
 | `/settings/profile` | Profile | Signed in | Locale, notification preferences, sessions |
 | `/dev/ui` | Design system | Signed in/dev | Tokens, controls, primitives |
-| `/admin/imports` | Imports | Instance admin | Confluence dry-run history and progress |
+| `/admin/imports` | Imports | Instance admin | Confluence run history and progress |
+| `/admin/imports/confluence` | Mapping builder | Instance admin | Build a safe CLI import config |
+| `/admin/users` | Users | Instance admin | Placeholder merge and active members |
 
 ## Page details
 
@@ -227,6 +229,30 @@ list.
 
 **Features to show:** token contract, shared primitives, accessible component states.
 
+### `/admin/imports/confluence`
+
+**Display**
+
+- Confluence base URL and source space keys.
+- Editable target space keys.
+- Version-history toggle.
+- User overrides as `account ID → email` JSON.
+- Generated non-secret CLI config with copy/download.
+- Reminder to run a dry run before commit.
+
+**Features to show:** mapping without storing credentials in the browser config.
+
+### `/admin/users`
+
+**Display**
+
+- Placeholder users created by imports.
+- Active real users eligible as merge targets.
+- Per-placeholder target selector and Merge action.
+- Merge repoints all content references and folds memberships.
+
+**Features to show:** placeholder accounts, safe merge, admin-only access.
+
 ### `/admin/imports`
 
 **Display**
@@ -272,6 +298,8 @@ Mapping/commit UI is Sprint 9.
 | `13-design-system.png` | Design-system gallery |
 | `14-project-list-mobile.png` | Mobile issue list |
 | `15-admin-imports.png` | Admin import run history |
+| `16-admin-users.png` | Admin users and placeholder merge |
+| `17-admin-confluence-mapping.png` | Confluence mapping config builder |
 
 `pnpm screenshots:seed` seeds first. `SCREENSHOT_SKIP_SEED=1` skips seeding,
 `SCREENSHOT_THEME=dark` captures dark mode, and `SCREENSHOT_BASE_URL` points at an already-running

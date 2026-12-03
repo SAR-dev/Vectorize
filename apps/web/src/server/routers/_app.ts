@@ -1,4 +1,5 @@
 import { publicProcedure, router } from "../trpc";
+import { adminRouter } from "./admin";
 import { attachmentsRouter } from "./attachments";
 import { authRouter } from "./auth";
 import { commentsRouter } from "./comments";
@@ -18,6 +19,7 @@ export const appRouter = router({
   auth: authRouter,
   comments: commentsRouter,
   filters: filtersRouter,
+  admin: adminRouter,
   imports: importsRouter,
   issues: issuesRouter,
   notifications: notificationsRouter,

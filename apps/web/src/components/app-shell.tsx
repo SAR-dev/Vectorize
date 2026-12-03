@@ -13,6 +13,7 @@ import {
   Settings,
   Shield,
   Sparkles,
+  Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -396,15 +397,26 @@ export function AppShell({
                   showLabels={showLabels}
                 />
                 {user?.isAdmin ? (
-                  <NavItem
-                    active={pathname.startsWith("/admin")}
-                    className={navItemClass}
-                    href="/admin/imports"
-                    icon={Shield}
-                    label={t("admin")}
-                    labelClass={labelClass}
-                    showLabels={showLabels}
-                  />
+                  <>
+                    <NavItem
+                      active={pathname.startsWith("/admin/imports")}
+                      className={navItemClass}
+                      href="/admin/imports"
+                      icon={Shield}
+                      label={t("admin")}
+                      labelClass={labelClass}
+                      showLabels={showLabels}
+                    />
+                    <NavItem
+                      active={pathname.startsWith("/admin/users")}
+                      className={navItemClass}
+                      href="/admin/users"
+                      icon={Users}
+                      label={t("adminUsers")}
+                      labelClass={labelClass}
+                      showLabels={showLabels}
+                    />
+                  </>
                 ) : null}
                 <NavItem
                   active={pathname.startsWith("/dev/ui")}

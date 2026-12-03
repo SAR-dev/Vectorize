@@ -188,6 +188,12 @@ async function main(): Promise<void> {
     await page.goto(`${BASE_URL}/admin/imports`);
     await capture(page, "15-admin-imports");
 
+    await page.goto(`${BASE_URL}/admin/users`);
+    await capture(page, "16-admin-users");
+
+    await page.goto(`${BASE_URL}/admin/imports/confluence`);
+    await capture(page, "17-admin-confluence-mapping");
+
     const mobile = await browser.newContext({
       baseURL: BASE_URL,
       viewport: { width: 390, height: 844 },

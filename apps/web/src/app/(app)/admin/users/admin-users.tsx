@@ -1,0 +1,164 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { trpc } from "@/lib/trpc";
+
+type AdminUser = Awaited<ReturnType<typeof trpc.admin.users.query>>[number];
+
+function PlaceholderRow({
+  placeholder,
+  realUsers,
+  onMerged,
+}: {
+  placeholder: AdminUser;
+  realUsers: AdminUser[];
+  onMerged: () => Promise<void>;
+}) {
+  const [target, setTarget] = useState(realUsers[0]?.id ?? "");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function merge() {
+    if (!target || pending) {
+      return;
+    }
+    setPending(true);
+    setError(null);
+    try {
+      await trpc.admin.mergePlaceholder.mutate({
+        placeholderId: placeholder.id,
+        realUserId: target,
+      });
+      await onMerged();
+    } catch (mergeError) {
+      setError(mergeError instanceof Error ? mergeError.message : "Could not merge the user");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="list-row">
+      <div>
+        <strong>{placeholder.name}</strong>
+        <div className="subtle">
+          {placeholder.email} · {placeholder.externalSource}
+        </div>
+        {error ? <div className="field-error">{error}</div> : null}
+      </div>
+      <div className="row">
+        <select
+          aria-label={`Merge ${placeholder.name} into`}
+          className="input"
+          onChange={(event) => setTarget(event.target.value)}
+          value={target}
+        >
+          {realUsers.map((user) => (
+            <option key={user.id} value={user.id}>
+              {user.name} · {user.email}
+            </option>
+          ))}
+        </select>
+        <button
+          className="btn btn--primary btn--sm"
+          disabled={pending || !target}
+          onClick={() => void merge()}
+          type="button"
+        >
+          {pending ? "Merging…" : "Merge"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AdminUsers() {
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setUsers(await trpc.admin.users.query());
+      setError(null);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load users");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const placeholders = users.filter((user) => user.isPlaceholder);
+  const realUsers = users.filter((user) => !user.isPlaceholder && user.status === "active");
+
+  if (loading) {
+    return <p className="subtle">Loading users…</p>;
+  }
+
+  if (error) {
+    return (
+      <p className="notice notice--danger" role="alert">
+        {error}
+      </p>
+    );
+  }
+
+  return (
+    <>
+      {notice ? (
+        <p className="badge badge--success" role="status">
+          {notice}
+        </p>
+      ) : null}
+
+      <section className="card card--wide">
+        <h2 className="card-title">Placeholder users</h2>
+        <p className="card-copy">
+          Placeholders represent imported Atlassian authors. Merge one into an active account to
+          repoint issues, pages, comments, versions, memberships, watchers, and notifications.
+        </p>
+
+        {placeholders.length === 0 ? (
+          <div className="empty">
+            <strong>No placeholders</strong>
+            <p className="card-copy">Imported authors will appear here after a migration run.</p>
+          </div>
+        ) : (
+          <div className="stack">
+            {placeholders.map((placeholder) => (
+              <PlaceholderRow
+                key={placeholder.id}
+                onMerged={async () => {
+                  setNotice(`Merged ${placeholder.name}.`);
+                  await load();
+                }}
+                placeholder={placeholder}
+                realUsers={realUsers}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
+        <h2 className="card-title">Active users</h2>
+        <div className="stack">
+          {realUsers.map((user) => (
+            <div className="list-row" key={user.id}>
+              <span>
+                <strong>{user.name}</strong>
+                <span className="subtle"> {user.email}</span>
+              </span>
+              <span className="badge">{user.isAdmin ? "admin" : "member"}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

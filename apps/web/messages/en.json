@@ -50,7 +50,8 @@
     "commandRecent": "Recent",
     "commandSearching": "Searching…",
     "issue": "Issue",
-    "page": "Page"
+    "page": "Page",
+    "adminUsers": "Users"
   },
   "auth": {
     "signIn": "Sign in",

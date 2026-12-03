@@ -49,6 +49,12 @@ export async function ensurePlaceholderUser(
   return created;
 }
 
+export async function getUserByEmail(db: Database, email: string) {
+  const [user] = await db.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1);
+
+  return user ?? null;
+}
+
 export async function listPlaceholderUsers(db: Database) {
   return db
     .select({
@@ -215,4 +221,21 @@ export async function mergePlaceholderIntoEmail(
 
 export function canMergePlaceholder(role: Role | null): boolean {
   return role === "admin";
+}
+
+export async function listUsersForAdmin(db: Database) {
+  return db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      status: users.status,
+      isAdmin: users.isAdmin,
+      isPlaceholder: users.isPlaceholder,
+      externalSource: users.externalSource,
+      externalId: users.externalId,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .orderBy(users.isPlaceholder, users.name);
 }

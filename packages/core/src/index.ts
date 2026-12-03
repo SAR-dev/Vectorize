@@ -94,6 +94,7 @@ export {
 export { newId } from "./ids";
 export { decryptImportSecret, encryptImportSecret } from "./import-secrets";
 export {
+  cancelImportRun,
   createImportRun,
   deleteImportSecret,
   getImportRun,
@@ -205,7 +206,9 @@ export {
 } from "./pages";
 export {
   ensurePlaceholderUser,
+  getUserByEmail,
   listPlaceholderUsers,
+  listUsersForAdmin,
   mergePlaceholderIntoEmail,
   mergePlaceholderUser,
   type PlaceholderSource,

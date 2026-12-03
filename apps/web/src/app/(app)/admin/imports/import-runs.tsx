@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
 type ImportRun = Awaited<ReturnType<typeof trpc.imports.list.query>>[number];
@@ -23,28 +23,32 @@ export function ImportRuns() {
   const [runs, setRuns] = useState<ImportRun[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setRuns(await trpc.imports.list.query());
+      setError(null);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load imports");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  async function cancel(runId: string) {
+    setCancelling(runId);
+    try {
+      await trpc.imports.cancel.mutate({ runId });
+      await load();
+    } catch (cancelError) {
+      setError(cancelError instanceof Error ? cancelError.message : "Could not cancel the run");
+    } finally {
+      setCancelling(null);
+    }
+  }
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const rows = await trpc.imports.list.query();
-        if (!cancelled) {
-          setRuns(rows);
-          setError(null);
-        }
-      } catch (loadError) {
-        if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "Could not load imports");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
     void load();
     const source = new EventSource("/api/events");
     source.addEventListener("import", () => {
@@ -52,10 +56,9 @@ export function ImportRuns() {
     });
 
     return () => {
-      cancelled = true;
       source.close();
     };
-  }, []);
+  }, [load]);
 
   if (loading) {
     return <p className="subtle">Loading import runs…</p>;
@@ -97,7 +100,19 @@ pnpm --filter @app/worker cli import:confluence \\
                 <strong>{run.source.replaceAll("_", " ")}</strong>
                 <span className="badge">{run.dryRun ? "dry run" : "commit"}</span>
               </div>
-              <span className="subtle">{new Date(run.createdAt).toLocaleString()}</span>
+              <div className="row">
+                {run.status === "running" || run.status === "queued" ? (
+                  <button
+                    className="btn btn--ghost btn--sm"
+                    disabled={cancelling === run.id}
+                    onClick={() => void cancel(run.id)}
+                    type="button"
+                  >
+                    {cancelling === run.id ? "Cancelling…" : "Cancel"}
+                  </button>
+                ) : null}
+                <span className="subtle">{new Date(run.createdAt).toLocaleString()}</span>
+              </div>
             </div>
 
             <div className="row" style={{ marginTop: "var(--space-3)" }}>

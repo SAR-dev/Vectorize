@@ -26,7 +26,7 @@
     "parentId": "page-welcome",
     "body": {
       "atlas_doc_format": {
-        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"heading\", \"attrs\": {\"level\": 1}, \"content\": [{\"type\": \"text\", \"text\": \"システム設計書の更新\"}]}, {\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"設計方針とAPI境界を整理します。\"}]}]}"
+        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"heading\", \"attrs\": {\"level\": 1}, \"content\": [{\"type\": \"text\", \"text\": \"システム設計書の更新\"}]}, {\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"設計方針とAPI境界を整理します。\"}]}, {\"type\": \"mediaSingle\", \"content\": [{\"type\": \"media\", \"attrs\": {\"type\": \"file\", \"id\": \"source-attachment-1\", \"alt\": \"設計メモ.txt\"}}]}]}"
       }
     },
     "version": {

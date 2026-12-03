@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { newId } from "@app/core";
+import { cancelImportRun, createImportRun, newId, updateImportRun } from "@app/core";
 import { createDatabase, type Database, users } from "@app/db";
 import { runMigrations } from "@app/db/migrate";
 import { LocalStorage } from "@app/storage";
@@ -163,15 +163,54 @@ describe("Confluence commit importer", () => {
     expect(versions.every((version) => version.author_id)).toBe(true);
 
     const [attachment] = (await sql`
-      select filename, storage_key, size
+      select id, filename, storage_key, size
       from attachments
       where page_id = ${designPageId}
-    `) as unknown as Array<{ filename: string; storage_key: string; size: number }>;
+    `) as unknown as Array<{ id: string; filename: string; storage_key: string; size: number }>;
     expect(attachment?.filename).toBe("設計メモ.txt");
     expect(Number(attachment?.size)).toBe(25);
     const stored = await readFile(path.join(storageRoot, attachment?.storage_key ?? ""));
     expect(stored.toString("utf8")).toBe("Vectorize import fixture.");
 
+    const [designBody] = (await sql`
+      select body from pages where id = ${designPageId}
+    `) as unknown as Array<{ body: unknown }>;
+    expect(JSON.stringify(designBody?.body)).toContain(attachment?.id ?? "missing-attachment");
+
     await rm(storageRoot, { recursive: true, force: true });
+  });
+
+  it("stops before discovery when a resumed run is cancelled", async () => {
+    const owner = await createOwner();
+    const source = await FixtureConfluenceSource.load(fixtureDirectory);
+    const run = await db.transaction((tx) =>
+      createImportRun(tx, {
+        source: "confluence_cloud",
+        dryRun: false,
+        config: { baseUrl: "https://example.atlassian.net", spaceKeys: ["DOCS"] },
+        startedBy: owner.id,
+      }),
+    );
+    await db.transaction((tx) => updateImportRun(tx, { runId: run.id, status: "failed" }));
+
+    const cancellingSource = Object.assign(Object.create(source) as typeof source, {
+      async *pages(input: { spaceId: string }) {
+        await db.transaction((tx) => cancelImportRun(tx, run.id));
+        yield* source.pages(input);
+      },
+    });
+
+    const result = await executeConfluenceImport(db, {
+      source: cancellingSource,
+      baseUrl: "https://example.atlassian.net",
+      spaceKeys: ["DOCS"],
+      ownerId: owner.id,
+      resumeRunId: run.id,
+    });
+
+    expect(result.cancelled).toBe(true);
+    expect(result.pages).toBe(0);
+    const [pages] = await sql`select count(*)::int as count from pages`;
+    expect(pages?.count).toBe(0);
   });
 });

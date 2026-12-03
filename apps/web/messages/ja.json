@@ -50,7 +50,8 @@
     "commandRecent": "最近の項目",
     "commandSearching": "検索中…",
     "issue": "課題",
-    "page": "ページ"
+    "page": "ページ",
+    "adminUsers": "ユーザー"
   },
   "auth": {
     "signIn": "サインイン",

@@ -8,10 +8,12 @@ import {
   deletePage,
   ensurePlaceholderUser,
   getAttachmentByExternalId,
+  getImportRun,
   getPageByExternalId,
   getPageCommentByExternalId,
   getSpaceByExternalId,
   getSpaceByKey,
+  getUserByEmail,
   normalizeProjectKey,
   projectKeyError,
   publishImportEvent,
@@ -45,6 +47,9 @@ export type ConfluenceImportInput = {
   appSecret?: string;
   includeVersionHistory?: boolean;
   storage?: LocalStorage;
+  resumeRunId?: string;
+  userOverrides?: Record<string, string>;
+  spaceKeyMap?: Record<string, string>;
 };
 
 export type ConfluenceImportResult = {
@@ -54,6 +59,7 @@ export type ConfluenceImportResult = {
   comments: number;
   versions: number;
   attachments: number;
+  cancelled: boolean;
   created: number;
   updated: number;
   skipped: number;
@@ -78,7 +84,7 @@ async function publish(
   db: Database,
   event: {
     runId: string;
-    status: "running" | "succeeded" | "failed";
+    status: "running" | "succeeded" | "failed" | "cancelled";
     phase: string;
     kind?: string;
     processed: number;
@@ -132,6 +138,32 @@ function orderPages(pages: ConfluencePageItem[]): ConfluencePageItem[] {
   return ordered;
 }
 
+function rewriteAttachmentReferences(
+  node: Record<string, unknown>,
+  attachmentIds: Map<string, string>,
+): boolean {
+  let changed = false;
+  if (node.type === "attachment") {
+    const attrs = (node.attrs ?? {}) as Record<string, unknown>;
+    const filename = typeof attrs.filename === "string" ? attrs.filename : null;
+    const localId = filename ? attachmentIds.get(filename) : null;
+    if (localId && attrs.id !== localId) {
+      node.attrs = { ...attrs, id: localId };
+      changed = true;
+    }
+  }
+
+  const content = Array.isArray(node.content) ? node.content : [];
+  for (const child of content) {
+    if (child && typeof child === "object") {
+      changed =
+        rewriteAttachmentReferences(child as Record<string, unknown>, attachmentIds) || changed;
+    }
+  }
+
+  return changed;
+}
+
 function orderComments<T extends { id: string; parentCommentId?: string | null }>(
   comments: T[],
 ): T[] {
@@ -176,14 +208,27 @@ export async function executeConfluenceImport(
   db: Database,
   input: ConfluenceImportInput,
 ): Promise<ConfluenceImportResult> {
-  const run = await db.transaction((tx) =>
-    createImportRun(tx, {
-      source: "confluence_cloud",
-      dryRun: false,
-      config: { baseUrl: input.baseUrl, spaceKeys: input.spaceKeys ?? [] },
-      startedBy: input.ownerId,
-    }),
-  );
+  const run = input.resumeRunId
+    ? await getImportRun(db, input.resumeRunId)
+    : await db.transaction((tx) =>
+        createImportRun(tx, {
+          source: "confluence_cloud",
+          dryRun: false,
+          config: {
+            baseUrl: input.baseUrl,
+            spaceKeys: input.spaceKeys ?? [],
+            userOverrides: input.userOverrides ?? {},
+          },
+          startedBy: input.ownerId,
+        }),
+      );
+
+  if (!run) {
+    throw new Error("Import run not found");
+  }
+  if (input.resumeRunId && run.status !== "failed" && run.status !== "cancelled") {
+    throw new Error("Only failed or cancelled runs can be resumed");
+  }
 
   let secretSaved = false;
 
@@ -203,7 +248,12 @@ export async function executeConfluenceImport(
   }
 
   await db.transaction((tx) =>
-    updateImportRun(tx, { runId: run.id, status: "running", startedAt: new Date() }),
+    updateImportRun(tx, {
+      runId: run.id,
+      status: "running",
+      startedAt: run.startedAt ?? new Date(),
+      finishedAt: null,
+    }),
   );
   await publish(db, {
     runId: run.id,
@@ -227,9 +277,41 @@ export async function executeConfluenceImport(
     warnings: [],
   };
 
+  const resolveAuthor = async (externalId: string, name?: string | null) => {
+    const overrideEmail = input.userOverrides?.[externalId];
+    if (overrideEmail) {
+      const user = await getUserByEmail(db, overrideEmail);
+      if (user && !user.isPlaceholder && user.status === "active") {
+        return user;
+      }
+    }
+
+    return db.transaction((tx) =>
+      ensurePlaceholderUser(tx, {
+        source: "confluence",
+        externalId,
+        name: name ?? externalId,
+      }),
+    );
+  };
+
+  let cancelled = false;
+  const checkCancelled = async () => {
+    const current = await getImportRun(db, run.id);
+    if (current?.status === "cancelled") {
+      cancelled = true;
+      return true;
+    }
+    return false;
+  };
+
   try {
-    for await (const space of input.source.spaces({ keys: input.spaceKeys })) {
-      const key = spaceKeyFor(space);
+    spaces: for await (const space of input.source.spaces({ keys: input.spaceKeys })) {
+      if (await checkCancelled()) {
+        break;
+      }
+      const mappedKey = input.spaceKeyMap?.[space.key] ?? space.key;
+      const key = spaceKeyFor({ ...space, key: mappedKey });
       if (!key) {
         counters.warnings.push(`Skipped space ${space.key}: invalid target key`);
         continue;
@@ -311,6 +393,9 @@ export async function executeConfluenceImport(
       let processed = 0;
 
       for (const summary of ordered) {
+        if (await checkCancelled()) {
+          break spaces;
+        }
         processed += 1;
         counters.pages += 1;
 
@@ -470,15 +555,7 @@ export async function executeConfluenceImport(
                   version: version.number,
                 });
                 const convertedVersion = confluenceBodyToDoc(full);
-                const author = full.authorId
-                  ? await db.transaction((tx) =>
-                      ensurePlaceholderUser(tx, {
-                        source: "confluence",
-                        externalId: full.authorId as string,
-                        name: full.authorId,
-                      }),
-                    )
-                  : null;
+                const author = full.authorId ? await resolveAuthor(full.authorId) : null;
                 const createdAt = full.createdAt ? new Date(full.createdAt) : undefined;
                 const created = await db.transaction((tx) =>
                   recordPageVersion(tx, {
@@ -515,6 +592,7 @@ export async function executeConfluenceImport(
           }
 
           if (internalPageId && input.storage) {
+            const attachmentIds = new Map<string, string>();
             const sourceAttachments: ConfluenceAttachment[] = [];
             for await (const attachment of input.source.attachments({ pageId: page.id })) {
               sourceAttachments.push(attachment);
@@ -528,6 +606,7 @@ export async function executeConfluenceImport(
                   attachment.id,
                 );
                 if (existing) {
+                  attachmentIds.set(attachment.title, existing.id);
                   counters.attachments += 1;
                   counters.skipped += 1;
                   await db.transaction((tx) =>
@@ -562,6 +641,7 @@ export async function executeConfluenceImport(
                       externalId: attachment.id,
                     }),
                   );
+                  attachmentIds.set(attachment.title, createdAttachment.id);
                   counters.attachments += 1;
                   counters.created += 1;
                   await db.transaction((tx) =>
@@ -590,6 +670,28 @@ export async function executeConfluenceImport(
                     message,
                   }),
                 );
+              }
+            }
+
+            if (!shouldBeDeleted && attachmentIds.size > 0) {
+              const currentPage = await getPageByExternalId(db, "confluence_cloud", page.id);
+              if (currentPage && !currentPage.deletedAt) {
+                const rewritten = structuredClone(currentPage.body) as Record<string, unknown>;
+                if (rewriteAttachmentReferences(rewritten, attachmentIds)) {
+                  await db.transaction((tx) =>
+                    updatePage(tx, {
+                      pageId: currentPage.id,
+                      version: currentPage.version,
+                      title: currentPage.title,
+                      body: rewritten,
+                      bodyText: currentPage.bodyText,
+                      externalUpdatedAt: currentPage.externalUpdatedAt,
+                      externalUrl: currentPage.externalUrl,
+                      actorId: input.ownerId,
+                      instanceAdmin: false,
+                    }),
+                  );
+                }
               }
             }
           }
@@ -633,15 +735,7 @@ export async function executeConfluenceImport(
                   );
                 }
 
-                const author = comment.authorId
-                  ? await db.transaction((tx) =>
-                      ensurePlaceholderUser(tx, {
-                        source: "confluence",
-                        externalId: comment.authorId as string,
-                        name: comment.authorId,
-                      }),
-                    )
-                  : null;
+                const author = comment.authorId ? await resolveAuthor(comment.authorId) : null;
                 const convertedComment = confluenceBodyToDoc(comment);
                 counters.warnings.push(...convertedComment.warnings);
                 const createdAt = comment.createdAt ? new Date(comment.createdAt) : undefined;
@@ -734,12 +828,34 @@ export async function executeConfluenceImport(
       comments: counters.comments,
       versions: counters.versions,
       attachments: counters.attachments,
+      cancelled,
       created: counters.created,
       updated: counters.updated,
       skipped: counters.skipped,
       failed: counters.failed,
       warnings: counters.warnings,
     };
+
+    if (cancelled) {
+      await db.transaction(async (tx) => {
+        await updateImportRun(tx, {
+          runId: run.id,
+          status: "cancelled",
+          stats: result,
+          finishedAt: new Date(),
+        });
+        await publishImportEvent(tx, {
+          type: "import",
+          runId: run.id,
+          status: "cancelled",
+          phase: "cancelled",
+          processed: counters.pages,
+          total: counters.pages,
+          errors: counters.failed,
+        });
+      });
+      return result;
+    }
 
     await db.transaction(async (tx) => {
       await updateImportRun(tx, {
