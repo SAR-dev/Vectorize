@@ -244,7 +244,9 @@ test("notification preferences can be changed and survive a reload", async ({ pa
 test("unauthenticated users are redirected to the landing page", async ({ page, request }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/landing$/);
-  await expect(page.getByRole("heading", { name: /calmer way/i })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Plan the work. Write it down. Find it later./ }),
+  ).toBeVisible();
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(
@@ -256,7 +258,7 @@ test("unauthenticated users are redirected to the landing page", async ({ page, 
   await page.goto("/projects");
   await expect(page).toHaveURL(/\/landing$/);
 
-  await page.getByRole("link", { name: "Get started" }).click();
+  await page.getByRole("link", { name: "Open the workspace" }).first().click();
   await expect(page).toHaveURL(/\/login$/);
 
   await signIn(page, request);
