@@ -20,19 +20,17 @@ migration and `search:reindex` was run against production (0 rows).
 
 - `APP_URL=https://vectorize-blond.vercel.app`
 - `APP_SECRET` — generated 32-byte hex secret
-- `MAIL_FROM`, `MAIL_DEV_LOG=true`, `INITIAL_ADMIN_EMAIL=admin@example.com`
+- `MAIL_FROM`, `INITIAL_ADMIN_EMAIL=admin@example.com`
+- `MAIL_DEV_LOG` must be `false` in production; the app refuses to log email bodies when
+  `NODE_ENV=production`.
 - `STORAGE_LOCAL_PATH=/tmp/vectorize-files` (temporary; see below)
 - `DATABASE_URL` and the Neon variables from the Marketplace connection
 
 ## Needs verification/action from the owner
 
-1. **Email delivery.** `MAIL_DEV_LOG=true`, so login links and notification emails are written to
-   Vercel function logs, not sent. Retrieve a link with:
-   ```bash
-   vercel logs --deployment vectorize-9n5fa4dk8-sayed-rafis-projects.vercel.app --since 5m
-   ```
-   Provide an SMTP URL (or an SMTP provider integration), set `SMTP_URL`, and set
-   `MAIL_DEV_LOG=false` for real delivery.
+1. **Email delivery.** Provide an SMTP URL (or an SMTP provider integration), set `SMTP_URL`, and set
+   `MAIL_DEV_LOG=false`. Production refuses to log magic links or login codes; login will fail until
+   real delivery is configured.
 2. **File storage.** Local storage under `/tmp` is ephemeral on Vercel. Files disappear on cold
    starts/redeploys. Choose a durable store:
    - connect Vercel Blob and add a Blob storage driver, or

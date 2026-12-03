@@ -9,7 +9,18 @@ import {
   users,
   watchers,
 } from "@app/db";
-import { and, desc, eq, inArray, isNotNull, isNull, notInArray, or, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  notInArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { AppError } from "./errors";
 import { newId } from "./ids";
 import {
@@ -224,11 +235,51 @@ export async function notifyPageWatchers(
   return recipients.length;
 }
 
+function notificationAccessCondition(userId: string, instanceAdmin: boolean): SQL | undefined {
+  if (instanceAdmin) {
+    return undefined;
+  }
+
+  return sql`(
+    (${notifications.issueId} is null and ${notifications.pageId} is null)
+    or (
+      ${notifications.issueId} is not null
+      and ${projects.id} is not null
+      and (
+        ${projects.defaultRole} is not null
+        or exists (
+          select 1 from ${memberships}
+          where ${memberships.userId} = ${userId}
+            and ${memberships.resourceType} = 'project'
+            and ${memberships.resourceId} = ${projects.id}
+        )
+      )
+    )
+    or (
+      ${notifications.pageId} is not null
+      and ${spaces.id} is not null
+      and (
+        ${spaces.defaultRole} is not null
+        or exists (
+          select 1 from ${memberships}
+          where ${memberships.userId} = ${userId}
+            and ${memberships.resourceType} = 'space'
+            and ${memberships.resourceId} = ${spaces.id}
+        )
+      )
+    )
+  )`;
+}
+
 export async function listNotifications(
   db: Database,
-  input: { userId: string; unreadOnly?: boolean; limit?: number },
+  input: { userId: string; instanceAdmin?: boolean; unreadOnly?: boolean; limit?: number },
 ) {
   const conditions = [eq(notifications.userId, input.userId)];
+  const accessCondition = notificationAccessCondition(input.userId, input.instanceAdmin ?? false);
+  if (accessCondition) {
+    conditions.push(accessCondition);
+  }
   if (input.unreadOnly) {
     conditions.push(isNull(notifications.readAt));
   }
@@ -266,10 +317,18 @@ export async function listNotifications(
     .limit(Math.min(input.limit ?? 50, 100));
 }
 
-export async function unreadNotificationCount(db: Database, userId: string): Promise<number> {
+export async function unreadNotificationCount(
+  db: Database,
+  userId: string,
+  instanceAdmin = false,
+): Promise<number> {
   const preferences = await getNotificationPreferences(db, userId);
   const disabledTypes = disabledInAppNotificationTypes(preferences);
   const conditions = [eq(notifications.userId, userId), isNull(notifications.readAt)];
+  const accessCondition = notificationAccessCondition(userId, instanceAdmin);
+  if (accessCondition) {
+    conditions.push(accessCondition);
+  }
   if (disabledTypes.length > 0) {
     conditions.push(notInArray(notifications.type, disabledTypes));
   }
@@ -277,6 +336,10 @@ export async function unreadNotificationCount(db: Database, userId: string): Pro
   const [row] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(notifications)
+    .leftJoin(issues, eq(notifications.issueId, issues.id))
+    .leftJoin(projects, eq(issues.projectId, projects.id))
+    .leftJoin(pages, eq(notifications.pageId, pages.id))
+    .leftJoin(spaces, eq(pages.spaceId, spaces.id))
     .where(and(...conditions));
 
   return row?.count ?? 0;

@@ -94,12 +94,13 @@ export class AtlassianClient {
 
   private resolve(pathOrUrl: string, query?: Record<string, string | number | undefined>): URL {
     const base = new URL(this.baseUrl);
-    const url = pathOrUrl.startsWith("http")
-      ? new URL(pathOrUrl)
-      : new URL(
-          `${this.apiBasePath}${pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`}`,
-          `${this.baseUrl}/`,
-        );
+    const siteRelative = pathOrUrl.startsWith("/wiki/") || pathOrUrl.startsWith(this.apiBasePath);
+    const path = pathOrUrl.startsWith("http")
+      ? pathOrUrl
+      : siteRelative
+        ? pathOrUrl
+        : `${this.apiBasePath}${pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`}`;
+    const url = new URL(path, `${this.baseUrl}/`);
 
     if (url.origin !== base.origin) {
       throw new AtlassianError("Atlassian pagination returned a different origin");

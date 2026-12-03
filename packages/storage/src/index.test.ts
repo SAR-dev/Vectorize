@@ -31,7 +31,14 @@ describe("LocalStorage", () => {
 
   it("hashes and formats filenames", () => {
     expect(sha256(new TextEncoder().encode("x"))).toHaveLength(32);
-    expect(contentDisposition("設計.pdf", "application/pdf")).toContain("inline");
+    const inline = contentDisposition("設計.pdf", "application/pdf");
+    expect(inline).toContain("inline");
+    expect(inline).toContain("filename*=UTF-8''");
+    expect(inline).not.toMatch(/filename="[^"]*[^\x20-\x7E][^"]*"/);
+    expect(() => new Headers({ "Content-Disposition": inline })).not.toThrow();
     expect(contentDisposition("設計.html", "text/html")).toContain("attachment");
+    expect(
+      () => new Headers({ "Content-Disposition": contentDisposition("a\r\nb.txt", "text/plain") }),
+    ).not.toThrow();
   });
 });

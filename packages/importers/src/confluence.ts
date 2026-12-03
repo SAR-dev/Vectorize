@@ -195,7 +195,7 @@ export class ConfluenceClient implements ConfluenceSource {
     signal?: AbortSignal;
   }): Promise<ConfluencePageItem> {
     return this.client.request(`/pages/${input.pageId}`, pageSchema, {
-      query: input.bodyFormat ? { "body-format": input.bodyFormat } : undefined,
+      query: { "body-format": input.bodyFormat ?? "atlas_doc_format" },
       signal: input.signal,
     });
   }

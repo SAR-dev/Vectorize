@@ -23,7 +23,17 @@ import { protectedProcedure, router } from "../trpc";
 
 const issueType = z.enum(["epic", "story", "task", "bug", "subtask"]);
 const issuePriority = z.enum(["lowest", "low", "medium", "high", "highest"]);
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, "Invalid calendar date");
+const estimateValue = z.union([
+  z.number().finite().min(0).max(999_999.99),
+  z.string().regex(/^\d{1,6}(\.\d{1,2})?$/, "Invalid estimate"),
+]);
 const nullableId = z.string().uuid().nullable();
 
 const createInput = z.object({
@@ -35,7 +45,7 @@ const createInput = z.object({
   statusId: z.string().uuid().optional(),
   assigneeId: nullableId.optional(),
   priority: issuePriority.default("medium"),
-  estimate: z.union([z.string(), z.number()]).nullable().optional(),
+  estimate: estimateValue.nullable().optional(),
   startDate: isoDate.nullable().optional(),
   dueDate: isoDate.nullable().optional(),
   parentId: nullableId.optional(),
@@ -52,7 +62,7 @@ const updateInput = z.object({
   type: issueType.optional(),
   assigneeId: nullableId.optional(),
   priority: issuePriority.optional(),
-  estimate: z.union([z.string(), z.number()]).nullable().optional(),
+  estimate: estimateValue.nullable().optional(),
   startDate: isoDate.nullable().optional(),
   dueDate: isoDate.nullable().optional(),
   parentId: nullableId.optional(),

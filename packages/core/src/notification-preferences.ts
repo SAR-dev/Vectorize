@@ -144,7 +144,7 @@ export function notificationTypesForEvent(event: NotificationEvent): string[] {
     case "mentioned":
       return ["issue_mentioned", "page_mentioned", "comment_mentioned"];
     case "comment":
-      return ["comment_added"];
+      return ["comment_added", "page_comment_added"];
     case "pageEdited":
       return ["page.edited"];
     case "issueUpdated":

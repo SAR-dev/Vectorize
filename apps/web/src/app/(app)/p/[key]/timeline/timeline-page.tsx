@@ -799,6 +799,7 @@ export function TimelinePage({
           canComment={canComment}
           canEdit={canEdit}
           issueId={selectedIssueId}
+          key={selectedIssueId}
           labels={labels}
           members={members}
           onChanged={() => void reload()}

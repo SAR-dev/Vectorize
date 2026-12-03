@@ -73,13 +73,15 @@ describe("AtlassianClient", () => {
     ).rejects.toBeInstanceOf(AtlassianError);
   });
 
-  it("paginates through _links.next", async () => {
+  it("paginates through _links.next without double-prefixing the API path", async () => {
     const pages = [
       { results: [{ id: "1" }], _links: { next: "/wiki/api/v2/pages?cursor=two" } },
       { results: [{ id: "2" }] },
     ];
+    const requested: string[] = [];
     let call = 0;
-    const client = makeClient(async () => {
+    const client = makeClient(async (input) => {
+      requested.push(String(input));
       const page = pages[call];
       call += 1;
       return new Response(JSON.stringify(page), { status: 200 });
@@ -94,6 +96,8 @@ describe("AtlassianClient", () => {
       results.push(...page.map((item) => item.id));
     }
     expect(results).toEqual(["1", "2"]);
+    expect(requested[1]).toBe("https://example.atlassian.net/wiki/api/v2/pages?cursor=two");
+    expect(requested[1]).not.toContain("/wiki/api/v2/wiki/");
   });
 
   it("bounds concurrency and preserves result order", async () => {

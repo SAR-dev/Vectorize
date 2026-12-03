@@ -15,7 +15,7 @@ import {
   Quote,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function RichEditor({
   initialContent,
@@ -74,6 +74,18 @@ export function RichEditor({
       onBlur?.(current.getJSON(), current.getText());
     },
   });
+
+  useEffect(() => {
+    if (!editor || !initialContent || editor.isFocused) {
+      return;
+    }
+
+    const current = JSON.stringify(editor.getJSON());
+    const next = JSON.stringify(initialContent);
+    if (current !== next) {
+      editor.commands.setContent(initialContent, { emitUpdate: false });
+    }
+  }, [editor, initialContent]);
 
   async function uploadFile(file: File, kind: "image" | "file") {
     if (!uploadTarget || uploading) {

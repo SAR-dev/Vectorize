@@ -67,7 +67,6 @@ export function IssueDetailPanel({
     refreshWithDraftPreserved,
     removeComment,
     removeIssue,
-    removeLabel,
     removeLink,
     replyTo,
     save,
@@ -370,15 +369,23 @@ export function IssueDetailPanel({
                         />
                         {label.name}
                       </label>
-                      <button
-                        aria-label={`${t("remove")} ${label.name}`}
-                        className="chip-action"
-                        disabled={saving || !canEdit}
-                        onClick={() => void removeLabel(label.id)}
-                        type="button"
-                      >
-                        <X className="nav-icon" aria-hidden="true" />
-                      </button>
+                      {selected ? (
+                        <button
+                          aria-label={`${t("remove")} ${label.name}`}
+                          className="chip-action"
+                          disabled={saving || !canEdit}
+                          onClick={() =>
+                            void save({
+                              labelIds: detail.labels
+                                .filter((item) => item.id !== label.id)
+                                .map((item) => item.id),
+                            })
+                          }
+                          type="button"
+                        >
+                          <X className="nav-icon" aria-hidden="true" />
+                        </button>
+                      ) : null}
                     </span>
                   );
                 })}

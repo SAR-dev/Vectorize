@@ -40,6 +40,10 @@ explicit so operators do not discover them during a pilot.
 - No real-tenant 10k-page drill has been run; the gated benchmark covers 1,000 pages.
 - A `dry_run` and commit use the same mapping code, but the UI does not yet expose the full
   four-step flow.
+- Imported spaces are private (`default_role = null`) because restrictions are not imported. A
+  source key that already exists as a manual or other imported space is skipped with a warning.
+- Confluence page/mention links are skipped by entity-link sync until external IDs are resolved to
+  local UUIDs; the content still renders.
 
 ## Storage / files
 
@@ -56,8 +60,8 @@ explicit so operators do not discover them during a pilot.
 
 ## Vercel deployment
 
-- `MAIL_DEV_LOG=true` in production: login and notification email are written to function logs, not
-  delivered.
+- Production requires `MAIL_DEV_LOG=false`; the app refuses to log email bodies in production. Real
+  SMTP delivery is still an owner action.
 - The worker/scheduler is not deployed to Vercel; email coalescing, trash purge, rank rebalance,
   sprint snapshots, search reindex, and orphan cleanup do not run automatically.
 - SSE uses a long-lived PostgreSQL `LISTEN` connection inside a serverless function. It reconnects
@@ -91,6 +95,18 @@ explicit so operators do not discover them during a pilot.
 - Admin pages are English-only; the admin namespace is not yet translated to Japanese.
 - Search ranks the newest 1,000–5,000 candidates before final ranking; older exact matches outside
   that window may not appear.
+- Notification history and unread counts are filtered against current project/space access on each
+  read.
+- Email preferences marked `digest` are delivered by the next scheduler tick instead of a true
+  daily digest window.
+- Board and backlog load at most 100 issues with no pagination; projects above that cap are
+  incomplete in those views. Timeline loads all issues.
+- The home page calls issue/page queries per project/space, which is expensive on large workspaces.
+- Uploads are parsed before the size limit is checked; a reverse proxy body limit is required.
+- Project membership add/update/remove is not implemented; private projects cannot gain a second
+  member through the UI.
+- Page version history transfers every full body eagerly and is not paginated.
+- The worker is interval/scheduler-based; there is no durable job queue.
 - Migration 0004 created unique indexes inside the migration transaction. On a large production
   table, preflight duplicates and plan a maintenance window; new indexes should use
   `CREATE INDEX CONCURRENTLY` outside the Drizzle transaction.

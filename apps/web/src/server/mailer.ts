@@ -14,6 +14,9 @@ function getTransporter(smtpUrl: string): Transporter {
 
 export async function deliverEmail(email: OutgoingEmail, env: Env): Promise<void> {
   if (env.MAIL_DEV_LOG) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("MAIL_DEV_LOG must be disabled in production");
+    }
     console.info(`[mail:dev] to=${email.to}\n${email.text}`);
     return;
   }

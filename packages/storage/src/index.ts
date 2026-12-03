@@ -12,8 +12,15 @@ export function contentDisposition(filename: string, mime: string): string {
     (mime.startsWith("image/") && mime !== "image/svg+xml") ||
     mime === "application/pdf" ||
     mime.startsWith("video/");
-  const fallback = filename.replace(/["\\]/g, "_");
-  const encoded = encodeURIComponent(filename);
+  const fallback =
+    filename
+      .replace(/[\r\n"\\]/g, "_")
+      .replace(/[^\x20-\x7E]/g, "_")
+      .slice(0, 150) || "download";
+  const encoded = encodeURIComponent(filename).replace(
+    /['()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
   return `${inline ? "inline" : "attachment"}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 

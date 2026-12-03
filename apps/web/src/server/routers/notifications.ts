@@ -18,6 +18,7 @@ export const notificationsRouter = router({
     .query(async ({ ctx, input }) => {
       const rows = await listNotifications(ctx.db, {
         userId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
         unreadOnly: input.unreadOnly,
         limit: input.limit,
       });
@@ -30,7 +31,7 @@ export const notificationsRouter = router({
     }),
 
   unreadCount: protectedProcedure.query(async ({ ctx }) => {
-    return unreadNotificationCount(ctx.db, ctx.auth.user.id);
+    return unreadNotificationCount(ctx.db, ctx.auth.user.id, ctx.auth.user.isAdmin);
   }),
 
   markRead: protectedProcedure

@@ -1,6 +1,6 @@
 # Codebase audit — 2026-12-03
 
-Status: fixes applied, final verification pending the remaining code-quality report
+Status: fixes applied and verified
 
 ## Scope
 
@@ -14,7 +14,7 @@ Status: fixes applied, final verification pending the remaining code-quality rep
 ## Progress
 
 - [x] Audit workspace created
-- [ ] Code quality/architecture audit (subagent running)
+- [x] Code quality/architecture audit
 - [x] UI/design audit
 - [x] Database/query audit
 - [x] Implement critical fixes
@@ -24,6 +24,20 @@ Status: fixes applied, final verification pending the remaining code-quality rep
 - [x] Limitations documented (`docs/limitations.md`)
 
 ## Critical findings fixed
+
+### Correctness and data integrity
+- Issue panel and editor are keyed by issue ID; the editor also syncs external content, preventing
+  issue A's body from being saved into issue B.
+- Entity-link sync validates UUIDs and skips Confluence/Atlassian external IDs instead of failing the
+  whole page write.
+- Issue pagination only returns a cursor for the supported `updated desc` sort, so other sorts no
+  longer loop and append duplicates.
+- Label removal in the issue panel detaches the label instead of deleting the project-wide label.
+- Permanent issue deletion refuses when active children exist; retention purge skips parents whose
+  children are not old enough.
+- Assignees must be active users who can view the project.
+- Dates and estimates are validated at the API boundary.
+- Deleted-issue activity is no longer readable.
 
 ### Security and authorization
 - Issue links now authorize the target project and hide deleted or inaccessible targets.
@@ -49,8 +63,17 @@ Status: fixes applied, final verification pending the remaining code-quality rep
 - Replaced the rank append algorithm that exhausted after roughly 40 siblings.
 - Nightly cleanup now removes expired sessions, login tokens, rate limits, and stale import
   secrets.
+- Health checks now verify the database.
+- Production refuses to log email bodies when `MAIL_DEV_LOG=true`.
+- Notification email includes page notifications, no longer marks digest mail as delivered without
+  sending, and isolates per-recipient failures.
+- Notification lists and unread counts are filtered against current project/space access.
 
 ### Importer
+- Atlassian site-relative pagination/download links are resolved without double-prefixing the API
+  path; page reads request `body-format` explicitly.
+- Imported spaces are private by default; existing target keys are skipped with a warning instead of
+  hijacked.
 - Imported attachment references are rewritten to local attachment IDs.
 - Resume persists and restores full config (`spaceKeyMap`, `userOverrides`,
   `includeVersionHistory`).
@@ -71,6 +94,10 @@ Status: fixes applied, final verification pending the remaining code-quality rep
 - Command palette result labels no longer call issues “Page”.
 - The page tree is removed from the tab order when the mobile drawer is closed.
 - Screenshots now wait for the Japanese page, and timeline/dark-mode captures were added.
+- Attachment downloads use an ASCII-safe fallback plus RFC 5987 UTF-8 filename, fixing Japanese and
+  emoji filenames.
+- Due dates are formatted instead of showing raw ISO values.
+- The design-system page is development-only.
 
 ## Verification
 
@@ -79,11 +106,11 @@ Status: fixes applied, final verification pending the remaining code-quality rep
 - `pnpm lint`: passed with one pre-existing specificity warning
 - `pnpm boundaries`: passed
 - `pnpm build`: passed
-- `pnpm test:e2e`: 13 passed
+- `pnpm test:e2e`: 13 passed after both fix rounds
 - `pnpm screenshots:seed`: regenerated all screenshots, including timeline and dark mode
 
 ## Remaining limitations
 
-See `docs/limitations.md`. The main unresolved audit items are page/comment/attachment retention
-beyond 30 days, updating existing imported comments/attachments, applying source page moves on
-rerun, admin i18n, and full viewer parity on board/backlog drag controls.
+See `docs/limitations.md`. The main unresolved audit items are page/comment/attachment retention beyond 30 days, updating existing imported
+comments/attachments, applying source page moves on rerun, board/backlog pagination above 100
+issues, home-page query fan-out, admin i18n, and full viewer parity on board/backlog drag controls.

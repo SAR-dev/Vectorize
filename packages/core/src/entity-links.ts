@@ -3,6 +3,8 @@ import { extractReferences, type JSONContent } from "@app/editor";
 import { and, eq } from "drizzle-orm";
 import type { Transaction } from "./transaction";
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const targetTypes = {
   mention: "user",
   issue: "issue",
@@ -29,8 +31,14 @@ export async function syncEntityLinks(
   }
 
   const unique = new Map(
-    references.map((reference) => [`${reference.type}:${reference.id}`, reference]),
+    references
+      .filter((reference) => UUID_PATTERN.test(reference.id))
+      .map((reference) => [`${reference.type}:${reference.id}`, reference]),
   );
+
+  if (unique.size === 0) {
+    return;
+  }
 
   await tx.insert(entityLinks).values(
     [...unique.values()].map((reference) => ({

@@ -17,7 +17,7 @@ import {
 import { type JSONContent, toPlainText, validateDoc } from "@app/editor";
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { assertCan } from "./authz";
+import { assertCan, can } from "./authz";
 import { syncEntityLinks } from "./entity-links";
 import { AppError, isAppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
@@ -183,6 +183,40 @@ async function ensureSprint(
   return sprint;
 }
 
+async function ensureAssignee(
+  tx: Transaction,
+  projectId: string,
+  assigneeId: string | null | undefined,
+): Promise<string | null> {
+  if (!assigneeId) {
+    return null;
+  }
+
+  const [user] = await tx
+    .select({ id: users.id, status: users.status, isAdmin: users.isAdmin })
+    .from(users)
+    .where(eq(users.id, assigneeId))
+    .limit(1);
+
+  if (user?.status !== "active") {
+    throw new AppError("BAD_REQUEST", "Assignee not found", { reason: "ASSIGNEE_NOT_FOUND" });
+  }
+
+  const context = await resolveProjectContext(tx, {
+    projectId,
+    userId: user.id,
+    instanceAdmin: user.isAdmin,
+  });
+
+  if (!context || !can(context.access, "view")) {
+    throw new AppError("BAD_REQUEST", "Assignee cannot view this project", {
+      reason: "ASSIGNEE_NO_ACCESS",
+    });
+  }
+
+  return user.id;
+}
+
 async function ensureLabels(
   tx: Transaction,
   projectId: string,
@@ -255,6 +289,7 @@ export async function createIssue(
   const status = await ensureStatus(tx, input.projectId, input.statusId);
   const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
   const sprint = await ensureSprint(tx, input.projectId, input.sprintId);
+  const assigneeId = await ensureAssignee(tx, input.projectId, input.assigneeId);
   const labelIds = await ensureLabels(tx, input.projectId, input.labelIds);
 
   const [counter] = await tx
@@ -283,7 +318,7 @@ export async function createIssue(
     searchTitle: tokenizeForSearch(title),
     searchBody: tokenizeForSearch(bodyText),
     statusId: status.id,
-    assigneeId: input.assigneeId ?? null,
+    assigneeId,
     reporterId: input.actorId,
     priority: input.priority ?? "medium",
     estimate:
@@ -306,8 +341,8 @@ export async function createIssue(
   });
 
   await ensureWatcher(tx, id, input.actorId);
-  if (input.assigneeId) {
-    await ensureWatcher(tx, id, input.assigneeId);
+  if (assigneeId) {
+    await ensureWatcher(tx, id, assigneeId);
   }
 
   await writeIssueEvent(tx, {
@@ -470,7 +505,10 @@ export async function updateIssue(
     updates.searchTitle = tokenizeForSearch(input.title.trim());
   }
   assign("type", "type", input.type);
-  assign("assigneeId", "assigneeId", input.assigneeId);
+  if (input.assigneeId !== undefined) {
+    const assigneeId = await ensureAssignee(tx, issue.projectId, input.assigneeId);
+    assign("assigneeId", "assigneeId", assigneeId);
+  }
   assign("priority", "priority", input.priority);
   assign(
     "estimate",
@@ -945,9 +983,13 @@ export async function listIssues(
   }));
 
   const last = page.at(-1);
+  const cursorCapable = sort === "updated" && direction === "desc" && input.order !== "rank";
   return {
     items,
-    nextCursor: rows.length > limit && last ? { updatedAt: last.updatedAt, id: last.id } : null,
+    nextCursor:
+      cursorCapable && rows.length > limit && last
+        ? { updatedAt: last.updatedAt, id: last.id }
+        : null,
   };
 }
 
@@ -1489,7 +1531,7 @@ export async function listIssueEvents(
   const [issue] = await db
     .select({ projectId: issues.projectId })
     .from(issues)
-    .where(eq(issues.id, input.issueId))
+    .where(and(eq(issues.id, input.issueId), isNull(issues.deletedAt)))
     .limit(1);
 
   if (!issue) {
@@ -1772,6 +1814,18 @@ export async function permanentlyDeleteIssue(
     "permanent_delete",
   );
 
+  const [activeChild] = await tx
+    .select({ id: issues.id })
+    .from(issues)
+    .where(and(eq(issues.parentId, issue.id), isNull(issues.deletedAt)))
+    .limit(1);
+
+  if (activeChild) {
+    throw new AppError("CONFLICT", "Delete child issues before permanently deleting this issue", {
+      reason: "CHILD_ISSUES_ACTIVE",
+    });
+  }
+
   await tx.delete(issues).where(eq(issues.id, issue.id));
   await publishProjectEvent(tx, {
     projectId: issue.projectId,
@@ -1791,6 +1845,11 @@ export async function purgeDeletedIssues(
       and(
         isNotNull(issues.deletedAt),
         sql`${issues.deletedAt} < ${input.before.toISOString()}::timestamptz`,
+        sql`not exists (
+          select 1 from issues child
+          where child.parent_id = ${issues.id}
+            and (child.deleted_at is null or child.deleted_at >= ${input.before.toISOString()}::timestamptz)
+        )`,
       ),
     )
     .returning({ id: issues.id });

@@ -325,46 +325,25 @@ export async function executeConfluenceImport(
 
       if (!target) {
         const byKey = await getSpaceByKey(db, key);
-        if (byKey?.externalId && byKey.externalId !== space.id) {
+        if (byKey) {
           counters.warnings.push(
-            `Skipped space ${space.key}: target key ${key} belongs to another import`,
+            `Skipped space ${space.key}: target key ${key} already belongs to another space`,
           );
           continue;
         }
 
-        target = byKey ?? null;
-        const existingTarget = target;
-        if (existingTarget) {
-          const updated = await db.transaction((tx) =>
-            updateSpace(tx, {
-              spaceId: existingTarget.id,
-              name: space.name,
-              description: space.description?.plain?.value ?? null,
-              externalSource: "confluence_cloud",
-              externalId: space.id,
-              actorId: input.ownerId,
-              instanceAdmin: false,
-            }),
-          );
-          if (!updated) {
-            throw new Error(`Could not update space ${space.key}`);
-          }
-          target = updated;
-          spaceOutcome = "updated";
-        } else {
-          target = await db.transaction((tx) =>
-            createSpace(tx, {
-              key,
-              name: space.name,
-              description: space.description?.plain?.value ?? null,
-              defaultRole: "viewer",
-              creatorId: input.ownerId,
-              externalSource: "confluence_cloud",
-              externalId: space.id,
-            }),
-          );
-          spaceOutcome = "created";
-        }
+        target = await db.transaction((tx) =>
+          createSpace(tx, {
+            key,
+            name: space.name,
+            description: space.description?.plain?.value ?? null,
+            defaultRole: null,
+            creatorId: input.ownerId,
+            externalSource: "confluence_cloud",
+            externalId: space.id,
+          }),
+        );
+        spaceOutcome = "created";
       } else {
         const existingSpace = target;
         const description = space.description?.plain?.value ?? null;
