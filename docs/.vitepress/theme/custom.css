@@ -1,0 +1,37 @@
+/*
+ * VitePress needs static values for its own variables. These mirror the Sky Blue
+ * accent ramp in packages/ui/src/tokens.css; update both together.
+ */
+:root {
+  --vp-c-brand-1: #0369a1;
+  --vp-c-brand-2: #075985;
+  --vp-c-brand-3: #0c4a6e;
+  --vp-c-brand-soft: #e0f2fe;
+
+  --vp-button-brand-border: #0369a1;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #0369a1;
+  --vp-button-brand-hover-border: #075985;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #075985;
+  --vp-button-brand-active-border: #0c4a6e;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #0c4a6e;
+}
+
+.dark {
+  --vp-c-brand-1: #38bdf8;
+  --vp-c-brand-2: #7dd3fc;
+  --vp-c-brand-3: #bae6fd;
+  --vp-c-brand-soft: #0c4a6e;
+
+  --vp-button-brand-border: #38bdf8;
+  --vp-button-brand-text: #062a3a;
+  --vp-button-brand-bg: #38bdf8;
+  --vp-button-brand-hover-border: #7dd3fc;
+  --vp-button-brand-hover-text: #062a3a;
+  --vp-button-brand-hover-bg: #7dd3fc;
+  --vp-button-brand-active-border: #bae6fd;
+  --vp-button-brand-active-text: #062a3a;
+  --vp-button-brand-active-bg: #bae6fd;
+}

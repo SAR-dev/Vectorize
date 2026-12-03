@@ -11,7 +11,8 @@ export default defineConfig({
   base: process.env.DOCS_BASE ?? "/",
   themeConfig: {
     nav: [
-      { text: "Overview", link: "/features" },
+      { text: "Home", link: "/" },
+      { text: "Features", link: "/features" },
       { text: "Plan", link: "/plan/" },
       { text: "Deploy", link: "/deploy/docker" },
       { text: "Future", link: "/future-features" },
