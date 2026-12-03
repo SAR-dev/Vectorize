@@ -60,8 +60,9 @@ explicit so operators do not discover them during a pilot.
 
 ## Vercel deployment
 
-- Production requires `MAIL_DEV_LOG=false`; the app refuses to log email bodies in production. Real
-  SMTP delivery is still an owner action.
+- Production should use `MAIL_DEV_LOG=false`. The demo deployment currently sets
+  `ALLOW_INSECURE_MAIL_LOG=true` so sign-in links are logged; anyone with log access can sign in.
+  Remove it after configuring SMTP.
 - The worker/scheduler is not deployed to Vercel; email coalescing, trash purge, rank rebalance,
   sprint snapshots, search reindex, and orphan cleanup do not run automatically.
 - SSE uses a long-lived PostgreSQL `LISTEN` connection inside a serverless function. It reconnects
