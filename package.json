@@ -25,7 +25,10 @@
     "screenshots": "pnpm --filter @app/worker exec tsx ../../scripts/screenshots.ts",
     "screenshots:seed": "pnpm db:seed && pnpm screenshots",
     "release": "node scripts/release.mjs",
-    "fixtures:confluence": "node scripts/generate-confluence-fixture.mjs"
+    "fixtures:confluence": "node scripts/generate-confluence-fixture.mjs",
+    "docs:dev": "pnpm --filter @app/docs dev",
+    "docs:build": "pnpm --filter @app/docs build",
+    "docs:preview": "pnpm --filter @app/docs preview"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

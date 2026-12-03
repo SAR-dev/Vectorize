@@ -27,7 +27,7 @@ signaled with a small colored dot and a text label — never a flood of color.
 - Spacing is a 2 px base scale (`--space-1` … `--space-11`). Pick the nearest step; don't invent
   `14px`.
 - Z-index is a closed set: sticky 10, dropdown 100, overlay 200, modal 300, toast 400.
-- To change a token, edit `tokens.css` **and** the [`/dev/ui`](../apps/web/src/app/(app)/dev/ui)
+- To change a token, edit `tokens.css` **and** the [`/dev/ui`](https://github.com/SAR-dev/Vectorize/tree/develop/apps/web/src/app/%28app%29/dev/ui)
   gallery in the same PR, and update `08-design-system.md` if the value in its table changes.
 
 ### App-level classes

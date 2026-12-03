@@ -25,8 +25,8 @@ This is the supported production path for one server. It includes:
 Files:
 
 - [`docker/compose.single-host.yml`](../../docker/compose.single-host.yml)
-- [`docker/Caddyfile`](../../docker/Caddyfile)
-- [`docker/backup.sh`](../../docker/backup.sh)
+- [`docker/Caddyfile`](https://github.com/SAR-dev/Vectorize/blob/develop/docker/Caddyfile)
+- [`docker/backup.sh`](https://github.com/SAR-dev/Vectorize/blob/develop/docker/backup.sh)
 
 ### 1. Create `.env`
 

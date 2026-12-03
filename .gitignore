@@ -26,3 +26,5 @@ graphify-out/
 
 screenshots/
 /.idea/
+docs/.vitepress/cache/
+docs/.vitepress/dist/

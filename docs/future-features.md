@@ -83,6 +83,36 @@ Priority key:
 
 ## 4. Prioritized backlog
 
+### 4.0 Priority summary
+
+| Epic | Priority | Target |
+|---|---|---|
+| Jira Cloud importer | P0 | v2.0 |
+| Custom fields and field schemes | P0 | v1.2 |
+| Issue types and schemes | P0 | v1.2 |
+| Components and versions/releases | P1 | v1.2 |
+| Worklogs and time tracking | P1 | v1.2 |
+| Board configuration | P1 | v1.3 |
+| Agile reports | P1 | v1.3 |
+| Roadmap and dependencies | P1 | v2.1 |
+| Shared filters and subscriptions | P1 | v1.3 |
+| Query language parity | P1 | v1.3 |
+| Automation | P1 | v2.0 |
+| Groups, roles, and issue security | P1 | v2.0 |
+| Public REST API and webhooks | P1 | v2.0 |
+| Dashboards | P1 | v2.0 |
+| Notification completion | P1 | v1.1 |
+| CSV import/export | P1 | v1.2 |
+| Document-first links | P2 | v2.x |
+| Search differentiators | P2 | v2.x |
+| Calm work management | P2 | v2.x |
+| Mobile/PWA | P2 | v2.1 |
+| Self-host maturity | P2 | v1.1–v2.1 |
+| SSO and provisioning | P3 | v2.1 |
+| Audit and compliance | P3 | v2.1 |
+| First-party integrations | P3 | After platform decision |
+| AI assistance | P3 | After privacy ADR |
+
 ### P0 — switching blockers
 
 #### 4.1 Jira Cloud importer

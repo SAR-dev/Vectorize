@@ -123,3 +123,13 @@ Start at the [plan index](docs/plan/README.md). The stable Part I is
 Current implementation docs: [architecture](docs/architecture.md), [features](docs/features.md),
 [pages](docs/pages.md), the [release guide](docs/release.md),
 [current limitations](docs/limitations.md), and the [Jira-baseline future backlog](docs/future-features.md).
+
+Browse the docs with VitePress:
+
+```bash
+pnpm docs:dev
+pnpm docs:build
+pnpm docs:preview
+```
+
+Contributor setup and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
