@@ -2,11 +2,11 @@
 
 *Back to [Part I: Foundations](00-foundations.md); index in [README.md](README.md).*
 
-**Status: v1.1 (Indigo Slate, approved 2026-12-03).** This section is the design contract. The implementation source of truth is [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css). Any change goes through a PR that edits both the tokens file and the `/dev/ui` gallery; an ADR is not required for visual polish, but it is required for a new color role, a new component that changes a core flow, or a change to these principles. Page-level wireframes live in [08a-ui-layouts.md](08a-ui-layouts.md).
+**Status: v1.2 (Sky Blue, approved 2026-12-03).** This section is the design contract. The implementation source of truth is [`packages/ui/src/tokens.css`](../../packages/ui/src/tokens.css). Any change goes through a PR that edits both the tokens file and the `/dev/ui` gallery; an ADR is not required for visual polish, but it is required for a new color role, a new component that changes a core flow, or a change to these principles. Page-level wireframes live in [08a-ui-layouts.md](08a-ui-layouts.md).
 
 ## 8.1 Intent
 
-Calm, document-first, Notion-like. The interface recedes; content and status are the loudest things on screen. One accent (indigo), no gradients, no decorative motion, restrained shadows. Dense enough for a 10–50 person team to triage 100 issues without scrolling, readable enough for long Japanese documents.
+Calm, document-first, Notion-like. The interface recedes; content and status are the loudest things on screen. One accent (sky blue), no gradients, no decorative motion, restrained shadows. Dense enough for a 10–50 person team to triage 100 issues without scrolling, readable enough for long Japanese documents.
 
 1. **Tokens only.** No raw color, spacing, radius, shadow, or type value in a component. Every value comes from a CSS variable in `tokens.css`.
 2. **One component per concept.** shadcn/ui (Radix) primitives are re-exported from `packages/ui` with app variants. Feature code never styles a raw `<button>` or `<input>`.
@@ -39,18 +39,18 @@ All tokens are defined in [`packages/ui/src/tokens.css`](../../packages/ui/src/t
 
 | Token | Light | Dark |
 |---|---|---|
-| `--accent-50` | `#eef1fe` | `#11162e` |
-| `--accent-100` | `#dde3fc` | `#171d3e` |
-| `--accent-200` | `#c0cbfa` | `#222b5c` |
-| `--accent-300` | `#99a7f5` | `#2e3a7d` |
-| `--accent-400` | `#6f80ec` | `#3d4aa3` |
-| `--accent-500` | `#4f5fe0` | `#5463d6` |
-| `--accent-600` | `#4351c9` | `#7482ef` ← brand default |
-| `--accent-700` | `#3a46b0` | `#98a3f4` |
-| `--accent-800` | `#333d92` | `#bcc2f9` |
-| `--accent-900` | `#2c347a` | `#dde0fd` |
+| `--accent-50` | `#f0f9ff` | `#082f49` |
+| `--accent-100` | `#e0f2fe` | `#0c4a6e` |
+| `--accent-200` | `#bae6fd` | `#075985` |
+| `--accent-300` | `#7dd3fc` | `#0369a1` |
+| `--accent-400` | `#38bdf8` | `#0284c7` |
+| `--accent-500` | `#0ea5e9` | `#0ea5e9` |
+| `--accent-600` | `#0369a1` | `#38bdf8` ← brand default |
+| `--accent-700` | `#075985` | `#7dd3fc` |
+| `--accent-800` | `#0c4a6e` | `#bae6fd` |
+| `--accent-900` | `#082f49` | `#e0f2fe` |
 
-Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--accent-subtle` = 50 (light) / 100 (dark), `--accent-fg` = white on light, `#0a0f24` on dark (contrast, not aesthetics).
+Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--accent-subtle` = 50 (light) / 100 (dark), `--accent-fg` = white on light, `#062a3a` on dark (contrast, not aesthetics).
 
 ### 8.2.3 Semantic colors
 

@@ -7,6 +7,7 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 
 | Route | Page | Access | Primary purpose |
 |---|---|---|---|
+| `/landing` | Landing | Public | Product overview and sign-in entry point |
 | `/login` | Sign in | Public | Request a magic link or six-digit code |
 | `/login/verify` | Verify | Public | Confirm a scanner-safe link |
 | `/` | Home | Signed in | Assigned open issues and entry points |
@@ -27,6 +28,16 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 | `/admin/imports` | Imports | Instance admin | Import status placeholder (Sprint 9) |
 
 ## Page details
+
+### `/landing`
+
+**Display**
+
+- Public product overview with the Sky Blue accent.
+- Hero, issue/wiki/search feature cards, Japanese/English section, and sign-in CTA.
+- No app shell; signed-in users are redirected to `/`.
+
+**Features to show:** public entry point, bilingual copy, product positioning, sign-in handoff.
 
 ### `/login` and `/login/verify`
 
@@ -243,6 +254,7 @@ post-v1.
 
 | File | Page |
 |---|---|
+| `00-landing.png` | Public landing page |
 | `01-home.png` | Home with assigned issues and search CTA |
 | `02-projects.png` | Projects |
 | `03-project-list.png` | Issue list |
@@ -264,7 +276,7 @@ app.
 
 ## Demo sequence
 
-1. Sign in with the magic link/code and show the scanner-safe verify page.
+1. Open the public landing page, then sign in with the magic link/code and show the scanner-safe verify page.
 2. Create a project, then an issue with Japanese text.
 3. Show list filters, inline edits, bulk actions, and the detail panel.
 4. Drag an issue on the board and show the SSE update in a second tab.

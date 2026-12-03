@@ -58,8 +58,8 @@ starts its own Next.js server on port 3100 and expects the Compose Mailpit servi
 
 `pnpm screenshots` writes full-page PNGs to `screenshots/` (gitignored). It seeds the demo data,
 starts the web app on port 3000 when needed, signs in as `INITIAL_ADMIN_EMAIL`, and captures the
-home, projects, issue list/detail, board, backlog, spaces, Japanese page, search, notifications,
-profile, design-system, and mobile list pages. Set `SCREENSHOT_BASE_URL` to use a running app,
+landing, home, projects, issue list/detail, board, backlog, spaces, Japanese page, search,
+notifications, profile, design-system, and mobile list pages. Set `SCREENSHOT_BASE_URL` to use a running app,
 `SCREENSHOT_THEME=dark` for a dark capture, or `SCREENSHOT_SKIP_SEED=1` to skip seeding.
 
 Search maintenance commands:

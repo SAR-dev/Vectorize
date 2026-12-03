@@ -802,7 +802,7 @@ export function PageEditor({
 
           <div className="doc-meta">
             {editedBy ? (
-              <span>
+              <span suppressHydrationWarning>
                 {t("editedBy", { name: editedBy, time: relativeTime(page.updatedAt, locale) })}
               </span>
             ) : null}

@@ -12,7 +12,7 @@ done and the [Do / Don't](#do--dont) section when in doubt.
 ## The one-paragraph intent
 
 Calm, document-first, Notion-like. The chrome recedes; **content and status are the loudest things on
-screen**. One accent (Indigo Slate), no gradients, no decorative motion, restrained shadows. Dense
+screen**. One accent (Sky Blue), no gradients, no decorative motion, restrained shadows. Dense
 enough to triage 100 issues without scrolling, readable enough for long Japanese documents. Status is
 signaled with a small colored dot and a text label — never a flood of color.
 
@@ -102,7 +102,7 @@ consistent everywhere:
 - **Status badge** — a pill with a colored **dot** + the status name. The color comes from the
   workflow **category**, applied as `badge badge--${category}`:
   - `badge--todo` → neutral (slate)
-  - `badge--in_progress` → accent/indigo
+  - `badge--in_progress` → accent/sky blue
   - `badge--done` → green
   The class name **must** match the DB category value exactly (`in_progress`, not `in-progress`) —
   the class is generated from the data. Status is never shown by color alone; the name is always
@@ -111,7 +111,7 @@ consistent everywhere:
   epic, `ListTree` for subtask, `CheckSquare` (muted) for everything else. The icon may carry a
   category color, but the type is also always available as text where space allows.
 - **Avatar** — from `@app/ui` (`<Avatar name userId size>`). Initials chip over one of the five
-  `--avatar-*` fills chosen by a stable per-user hash. The **person's name is always rendered beside
+  `--avatar-*` fills chosen by a stable per-user hash, with a contrast-checked `--avatar-fg`. The **person's name is always rendered beside
   the chip**; the chip alone is never the only identifier.
 - **Priority** — shown as a compact label/badge; the highest priority is the most saturated, the
   lowest the most muted. Overdue **due dates** turn `--danger`.

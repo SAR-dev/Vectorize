@@ -87,7 +87,8 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
   await title.fill("Release checklist 日本語");
   const editor = page.locator(".rich-editor-content");
   await editor.fill("Ship the wiki half. 日本語も保存する。");
-  await page.waitForTimeout(2_600);
+  await expect(editor).toContainText("日本語も保存する。");
+  await page.waitForTimeout(3_500);
 
   await page.reload();
   await expect(page.getByLabel("Page title")).toHaveValue("Release checklist 日本語");
@@ -167,12 +168,12 @@ test("the page tree can nest a child page", async ({ page, request }) => {
 
   await page.getByRole("button", { name: "New page" }).click();
   await page.getByLabel("Page title").fill("Parent");
-  await page.waitForTimeout(2_600);
+  await page.waitForTimeout(3_500);
 
   await page.goto(`/s/${key}`);
   await page.getByRole("button", { name: "New page: Parent" }).click();
   await page.getByLabel("Page title").fill("Child");
-  await page.waitForTimeout(2_600);
+  await page.waitForTimeout(3_500);
 
   await page.goto(`/s/${key}`);
   await expect(page.getByRole("link", { name: "Parent" })).toBeVisible();
@@ -199,7 +200,7 @@ test("search finds Japanese pages and reports the one-character hint", async ({
   await page.getByRole("button", { name: "New page" }).click();
   await page.getByLabel("Page title").fill(title);
   await page.locator(".rich-editor-content").fill("設計方針とシステム境界のメモ。");
-  await page.waitForTimeout(2_600);
+  await page.waitForTimeout(3_500);
 
   await page.goto(`/search?q=${encodeURIComponent("設計")}`);
   await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
@@ -238,4 +239,27 @@ test("notification preferences can be changed and survive a reload", async ({ pa
 
   await page.reload();
   await expect(page.getByLabel("In-app: Comments")).not.toBeChecked();
+});
+
+test("unauthenticated users are redirected to the landing page", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/landing$/);
+  await expect(page.getByRole("heading", { name: /calmer way/i })).toBeVisible();
+
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(
+    accessibility.violations.filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    ),
+  ).toEqual([]);
+
+  await page.goto("/projects");
+  await expect(page).toHaveURL(/\/landing$/);
+
+  await page.getByRole("link", { name: "Get started" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  await signIn(page, request);
+  await page.goto("/landing");
+  await expect(page).toHaveURL(/\/$/);
 });

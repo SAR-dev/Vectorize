@@ -309,7 +309,8 @@ export async function listProjects(
     membershipRole,
     archivedAt: project.archivedAt,
     createdAt: project.createdAt,
-    ...extra,
+    openIssueCount: Number(extra.openIssueCount),
+    lastActivityAt: new Date(extra.lastActivityAt),
   }));
 }
 

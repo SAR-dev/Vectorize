@@ -1,11 +1,11 @@
 /*
- * Vectorize — proposed refresh: "Indigo Slate"
+ * Vectorize — proposed refresh: "Sky Blue"
  * Direction B from mockups/palette-preview.html.
  *
  * This is a PROPOSAL, not yet product tokens. It mirrors the token names in
  * packages/ui/src/tokens.css (v1.0-final) so that, if approved, the change is
  * a value-only swap. Shifts vs. current:
- *   - accent hue: teal/green -> cool indigo (brand #4351c9 / dark #7482ef)
+ *   - accent hue: teal/green -> sky blue (brand #0369a1 / dark #38bdf8)
  *   - neutrals: green-tinted gray -> cool slate gray with a blue cast
  *   - shadows re-tinted to slate
  *   - everything else (spacing, radius, type scale, dimensions, motion)
@@ -53,17 +53,17 @@
   --gray-800: #313848;
   --gray-900: #1a1f2b;
 
-  /* ---- accent ramp (indigo) ---------------------------------------- */
-  --accent-50:  #eef1fe;
-  --accent-100: #dde3fc;
-  --accent-200: #c0cbfa;
-  --accent-300: #99a7f5;
-  --accent-400: #6f80ec;
-  --accent-500: #4f5fe0;
-  --accent-600: #4351c9; /* brand default */
-  --accent-700: #3a46b0;
-  --accent-800: #333d92;
-  --accent-900: #2c347a;
+  /* ---- accent ramp (sky blue) -------------------------------------- */
+  --accent-50:  #f0f9ff;
+  --accent-100: #e0f2fe;
+  --accent-200: #bae6fd;
+  --accent-300: #7dd3fc;
+  --accent-400: #38bdf8;
+  --accent-500: #0ea5e9;
+  --accent-600: #0369a1; /* brand default */
+  --accent-700: #075985;
+  --accent-800: #0c4a6e;
+  --accent-900: #082f49;
 
   /* ---- semantic surfaces and text ---------------------------------- */
   --bg-canvas:      var(--gray-50);
@@ -88,12 +88,12 @@
   --accent-subtle-hover:  var(--accent-100);
   --accent-fg:            var(--fg-on-accent);
 
-  /* ---- avatar hues (initials chips; white initials) ---------------- */
-  --avatar-1: #6366f1;
-  --avatar-2: #0ea5e9;
-  --avatar-3: #f59e0b;
-  --avatar-4: #10b981;
-  --avatar-5: #ec4899;
+  /* ---- avatar hues (initials chips; AA foreground) ----------------- */
+  --avatar-1: #4f46e5;
+  --avatar-2: #0369a1;
+  --avatar-3: #b45309;
+  --avatar-4: #047857;
+  --avatar-5: #be185d;
   --avatar-fg:  #ffffff;
 
   /* ---- semantic feedback ------------------------------------------- */
@@ -110,7 +110,7 @@
 
   /* ---- workflow statuses ------------------------------------------- */
   --status-todo:        #64748b;
-  --status-in-progress: #2563eb;
+  --status-in-progress: #0369a1;
   --status-done:        #16a34a;
 
   /* ---- focus, overlay ---------------------------------------------- */
@@ -217,16 +217,16 @@
   --gray-900: #e9ebf3;
 
   /* Brighter ramp: accent-600 is the default fill and needs dark text. */
-  --accent-50:  #11162e;
-  --accent-100: #171d3e;
-  --accent-200: #222b5c;
-  --accent-300: #2e3a7d;
-  --accent-400: #3d4aa3;
-  --accent-500: #5463d6;
-  --accent-600: #7482ef;
-  --accent-700: #98a3f4;
-  --accent-800: #bcc2f9;
-  --accent-900: #dde0fd;
+  --accent-50:  #082f49;
+  --accent-100: #0c4a6e;
+  --accent-200: #075985;
+  --accent-300: #0369a1;
+  --accent-400: #0284c7;
+  --accent-500: #0ea5e9;
+  --accent-600: #38bdf8;
+  --accent-700: #7dd3fc;
+  --accent-800: #bae6fd;
+  --accent-900: #e0f2fe;
 
   --bg-canvas:      var(--gray-50);
   --bg-surface:     var(--gray-100);
@@ -237,7 +237,7 @@
   --fg-muted:       #a7afc6;
   --fg-subtle:      var(--gray-600);
   --fg-inverse:     var(--gray-50);
-  --fg-on-accent:   #0a0f24;
+  --fg-on-accent:   #062a3a;
   --border-subtle:  var(--gray-300);
   --border-default: var(--gray-400);
   --border-strong:  var(--gray-500);
@@ -245,8 +245,8 @@
   --accent:              var(--accent-600);
   --accent-hover:        var(--accent-700);
   --accent-active:       var(--accent-800);
-  --accent-subtle:       var(--accent-100);
-  --accent-subtle-hover: var(--accent-200);
+  --accent-subtle:       var(--accent-50);
+  --accent-subtle-hover: var(--accent-100);
   --accent-fg:           var(--fg-on-accent);
 
   --avatar-1: #818cf8;
@@ -269,7 +269,7 @@
   --info-subtle:    #16203d;
 
   --status-todo:        #94a3b8;
-  --status-in-progress: #60a5fa;
+  --status-in-progress: #38bdf8;
   --status-done:        #4ade80;
 
   --focus-ring: color-mix(in srgb, var(--accent-500) 70%, transparent);

@@ -146,6 +146,7 @@ test("a signed-in user can create a project with the default workflow", async ({
   const name = `E2E project ${suffix}`;
 
   await page.goto("/projects");
+  await page.waitForTimeout(750);
   await page.getByRole("button", { name: "New project" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
 
@@ -172,6 +173,7 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   const projectName = `Issue project ${suffix}`;
 
   await page.goto("/projects");
+  await page.waitForTimeout(750);
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByLabel("Name").fill(projectName);
   await page.getByLabel("Key").fill(key);
@@ -263,6 +265,7 @@ test("a version conflict keeps the draft after refresh", async ({ page, request 
   const issueTitle = "Conflict issue";
 
   await page.goto("/projects");
+  await page.waitForTimeout(750);
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByLabel("Name").fill(projectName);
   await page.getByLabel("Key").fill(key);
@@ -307,6 +310,7 @@ test("the board receives live updates over SSE", async ({ page, request }) => {
   const issueTitle = "Live issue";
 
   await page.goto("/projects");
+  await page.waitForTimeout(750);
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByLabel("Name").fill(projectName);
   await page.getByLabel("Key").fill(key);

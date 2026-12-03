@@ -1,4 +1,5 @@
 import { listProjects } from "@app/core";
+import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { getDb } from "@/server/db";
 import { getSessionAuth } from "@/server/session";
@@ -11,6 +12,11 @@ export default async function WorkspaceLayout({
   children: React.ReactNode;
 }>) {
   const auth = await getSessionAuth();
+
+  if (!auth) {
+    redirect("/landing");
+  }
+
   const projects = auth
     ? await listProjects(getDb(), {
         userId: auth.user.id,

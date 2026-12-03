@@ -132,10 +132,14 @@ async function main(): Promise<void> {
       viewport: { width: 1440, height: 1000 },
     });
     const page = await context.newPage();
-    await signIn(page);
-    await applyTheme(page);
 
     console.log(`Writing screenshots to ${OUTPUT}`);
+    await page.goto(`${BASE_URL}/landing`);
+    await applyTheme(page);
+    await capture(page, "00-landing");
+
+    await signIn(page);
+    await applyTheme(page);
     await page.goto(`${BASE_URL}/`);
     await capture(page, "01-home");
 

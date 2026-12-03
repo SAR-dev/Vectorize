@@ -26,7 +26,7 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
   const auth = await getSessionAuth();
 
   if (!auth) {
-    redirect("/login");
+    redirect("/landing");
   }
 
   const db = getDb();

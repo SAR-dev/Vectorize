@@ -12,7 +12,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const auth = await getSessionAuth();
 
   if (!auth) {
-    redirect("/login");
+    redirect("/landing");
   }
 
   const { q } = await searchParams;

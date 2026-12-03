@@ -26,6 +26,7 @@ dark themes.
 | Instance admins | Available | Admin everywhere, including private resources |
 | Last-admin protection | Available | Cannot remove or demote the last project/space admin |
 | Archived resources are read-only | Available | Admins can restore |
+| Public landing page | Available | Unauthenticated visitors are redirected to `/landing`; signed-in visitors go to the workspace |
 | Interface locale | Available | English and Japanese catalogs |
 
 ## Projects and issues

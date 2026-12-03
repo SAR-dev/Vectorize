@@ -15,7 +15,7 @@ export default async function ProjectTrashPage({ params }: PageProps) {
   const auth = await getSessionAuth();
 
   if (!auth) {
-    redirect("/login");
+    redirect("/landing");
   }
 
   const db = getDb();
