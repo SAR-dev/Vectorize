@@ -45,6 +45,7 @@ packages/config          Zod environment validation
 packages/ui              Tokens and shared primitives
 packages/editor          Tiptap/ProseMirror schema and pure text conversions
 packages/importers       Atlassian HTTP client, pagination, retries, bounded concurrency
+packages/storage         Local/S3 storage abstraction and safe storage keys
 docs                     Architecture, features, pages, deploy, retros, plan
 ```
 
@@ -159,9 +160,10 @@ The importer foundation is in place ahead of the Confluence migration:
   receive those events.
 - `packages/importers/fixtures/confluence/` is the double-run harness fixture; the integration
   test asserts zero domain writes and identical reports across two runs.
-- The Confluence CLI can also commit spaces, page trees, page comments, and capped page-version
-  history from a fixture or tenant, with external-ID idempotency and per-item outcomes. Authors
-  become placeholder users. Attachments, the merge UI, and the mapping UI remain Sprint 9 work.
+- The Confluence CLI can also commit spaces, page trees, page comments, capped page-version history,
+  and attachments from a fixture or tenant, with external-ID idempotency and per-item outcomes.
+  Authors become placeholder users. Inline image/file reference rewrites, the merge UI, and the
+  mapping UI remain Sprint 9 work.
 
 ## Realtime
 

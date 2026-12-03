@@ -15,7 +15,8 @@
     "uuidv7": "1.2.1",
     "@app/config": "workspace:*",
     "nodemailer": "10.6.3",
-    "@app/importers": "workspace:*"
+    "@app/importers": "workspace:*",
+    "@app/storage": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

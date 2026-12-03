@@ -1,0 +1,11 @@
+[
+  {
+    "id": "attachment-1",
+    "pageId": "page-design",
+    "title": "設計メモ.txt",
+    "mediaType": "text/plain",
+    "fileSize": 24,
+    "authorId": "account-sato",
+    "contentBase64": "VmVjdG9yaXplIGltcG9ydCBmaXh0dXJlLg=="
+  }
+]

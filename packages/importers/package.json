@@ -14,7 +14,8 @@
     "zod": "4.6.7",
     "@app/core": "workspace:*",
     "@app/db": "workspace:*",
-    "@app/editor": "workspace:*"
+    "@app/editor": "workspace:*",
+    "@app/storage": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

@@ -15,6 +15,8 @@ export type CreateAttachmentInput = {
   size: number;
   storageKey: string;
   sha256: Uint8Array;
+  externalSource?: string | null;
+  externalId?: string | null;
 };
 
 export async function createAttachment(tx: Transaction, input: CreateAttachmentInput) {
@@ -30,6 +32,8 @@ export async function createAttachment(tx: Transaction, input: CreateAttachmentI
       size: input.size,
       storageKey: input.storageKey,
       sha256: input.sha256,
+      externalSource: input.externalSource ?? null,
+      externalId: input.externalId ?? null,
     })
     .returning();
 
@@ -72,6 +76,16 @@ export async function listAttachmentsForPages(db: Database, pageIds: string[]) {
     .from(attachments)
     .where(and(inArray(attachments.pageId, pageIds), isNull(attachments.deletedAt)))
     .orderBy(desc(attachments.createdAt));
+}
+
+export async function getAttachmentByExternalId(db: Database, source: string, externalId: string) {
+  const [attachment] = await db
+    .select()
+    .from(attachments)
+    .where(and(eq(attachments.externalSource, source), eq(attachments.externalId, externalId)))
+    .limit(1);
+
+  return attachment ?? null;
 }
 
 export async function getAttachment(db: Database, attachmentId: string) {

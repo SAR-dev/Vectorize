@@ -1,4 +1,5 @@
 import {
+  createAttachment,
   createImportRun,
   createPage,
   createPageComment,
@@ -6,6 +7,7 @@ import {
   deleteImportSecret,
   deletePage,
   ensurePlaceholderUser,
+  getAttachmentByExternalId,
   getPageByExternalId,
   getPageCommentByExternalId,
   getSpaceByExternalId,
@@ -23,7 +25,9 @@ import {
   updateSpace,
 } from "@app/core";
 import type { Database } from "@app/db";
+import { type LocalStorage, sha256 } from "@app/storage";
 import type {
+  ConfluenceAttachment,
   ConfluenceComment,
   ConfluencePageItem,
   ConfluenceSource,
@@ -40,6 +44,7 @@ export type ConfluenceImportInput = {
   credentials?: { email: string; token: string } | null;
   appSecret?: string;
   includeVersionHistory?: boolean;
+  storage?: LocalStorage;
 };
 
 export type ConfluenceImportResult = {
@@ -48,6 +53,7 @@ export type ConfluenceImportResult = {
   pages: number;
   comments: number;
   versions: number;
+  attachments: number;
   created: number;
   updated: number;
   skipped: number;
@@ -60,6 +66,7 @@ type Counters = {
   pages: number;
   comments: number;
   versions: number;
+  attachments: number;
   created: number;
   updated: number;
   skipped: number;
@@ -212,6 +219,7 @@ export async function executeConfluenceImport(
     pages: 0,
     comments: 0,
     versions: 0,
+    attachments: 0,
     created: 0,
     updated: 0,
     skipped: 0,
@@ -506,6 +514,86 @@ export async function executeConfluenceImport(
             }
           }
 
+          if (internalPageId && input.storage) {
+            const sourceAttachments: ConfluenceAttachment[] = [];
+            for await (const attachment of input.source.attachments({ pageId: page.id })) {
+              sourceAttachments.push(attachment);
+            }
+
+            for (const attachment of sourceAttachments) {
+              try {
+                const existing = await getAttachmentByExternalId(
+                  db,
+                  "confluence_cloud",
+                  attachment.id,
+                );
+                if (existing) {
+                  counters.attachments += 1;
+                  counters.skipped += 1;
+                  await db.transaction((tx) =>
+                    recordImportItem(tx, {
+                      runId: run.id,
+                      kind: "attachment",
+                      externalId: attachment.id,
+                      internalId: existing.id,
+                      outcome: "skipped",
+                    }),
+                  );
+                  continue;
+                }
+
+                const downloaded = await input.source.downloadAttachment({ attachment });
+                const storageKey = await input.storage.store(downloaded.bytes);
+                try {
+                  const mime =
+                    downloaded.contentType.split(";")[0]?.trim() ||
+                    attachment.mediaType ||
+                    "application/octet-stream";
+                  const createdAttachment = await db.transaction((tx) =>
+                    createAttachment(tx, {
+                      pageId: internalPageId,
+                      uploaderId: input.ownerId,
+                      filename: attachment.title,
+                      mime,
+                      size: downloaded.bytes.byteLength,
+                      storageKey,
+                      sha256: sha256(downloaded.bytes),
+                      externalSource: "confluence_cloud",
+                      externalId: attachment.id,
+                    }),
+                  );
+                  counters.attachments += 1;
+                  counters.created += 1;
+                  await db.transaction((tx) =>
+                    recordImportItem(tx, {
+                      runId: run.id,
+                      kind: "attachment",
+                      externalId: attachment.id,
+                      internalId: createdAttachment.id,
+                      outcome: "created",
+                    }),
+                  );
+                } catch (error) {
+                  await input.storage.delete(storageKey).catch(() => undefined);
+                  throw error;
+                }
+              } catch (error) {
+                counters.failed += 1;
+                const message = error instanceof Error ? error.message : "unknown error";
+                counters.warnings.push(`Attachment ${attachment.title} failed: ${message}`);
+                await db.transaction((tx) =>
+                  recordImportItem(tx, {
+                    runId: run.id,
+                    kind: "attachment",
+                    externalId: attachment.id,
+                    outcome: "failed",
+                    message,
+                  }),
+                );
+              }
+            }
+          }
+
           if (internalPageId && !shouldBeDeleted) {
             const sourceComments: ConfluenceComment[] = [];
             for await (const comment of input.source.comments({ pageId: page.id })) {
@@ -645,6 +733,7 @@ export async function executeConfluenceImport(
       pages: counters.pages,
       comments: counters.comments,
       versions: counters.versions,
+      attachments: counters.attachments,
       created: counters.created,
       updated: counters.updated,
       skipped: counters.skipped,

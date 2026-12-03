@@ -1,6 +1,7 @@
 export {
   createAttachment,
   getAttachment,
+  getAttachmentByExternalId,
   listAttachments,
   listAttachmentsForPages,
   listPageAttachments,

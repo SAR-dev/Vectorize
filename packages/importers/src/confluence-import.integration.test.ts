@@ -1,7 +1,11 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { newId } from "@app/core";
 import { createDatabase, type Database, users } from "@app/db";
 import { runMigrations } from "@app/db/migrate";
+import { LocalStorage } from "@app/storage";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { executeConfluenceImport } from "./confluence-import";
@@ -47,18 +51,22 @@ describe("Confluence commit importer", () => {
   it("imports a fixture and is idempotent on the second run", async () => {
     const owner = await createOwner();
     const source = await FixtureConfluenceSource.load(fixtureDirectory);
+    const storageRoot = await mkdtemp(path.join(tmpdir(), "vectorize-import-"));
+    const storage = new LocalStorage(storageRoot);
 
     const first = await executeConfluenceImport(db, {
       source,
       baseUrl: "https://example.atlassian.net",
       spaceKeys: ["DOCS"],
       ownerId: owner.id,
+      storage,
     });
     const second = await executeConfluenceImport(db, {
       source,
       baseUrl: "https://example.atlassian.net",
       spaceKeys: ["DOCS"],
       ownerId: owner.id,
+      storage,
     });
 
     expect(first).toMatchObject({
@@ -66,7 +74,8 @@ describe("Confluence commit importer", () => {
       pages: 4,
       comments: 2,
       versions: 3,
-      created: 10,
+      attachments: 1,
+      created: 11,
       updated: 0,
       skipped: 0,
       failed: 0,
@@ -76,9 +85,10 @@ describe("Confluence commit importer", () => {
       pages: 4,
       comments: 2,
       versions: 3,
+      attachments: 1,
       created: 0,
       updated: 0,
-      skipped: 10,
+      skipped: 11,
       failed: 0,
     });
 
@@ -142,5 +152,26 @@ describe("Confluence commit importer", () => {
     const [placeholders] =
       await sql`select count(*)::int as count from users where is_placeholder = true`;
     expect(placeholders?.count).toBe(2);
+
+    const versions = (await sql`
+      select version, author_id
+      from page_versions
+      where page_id = ${designPageId}
+      order by version
+    `) as unknown as Array<{ version: number; author_id: string | null }>;
+    expect(versions.map((version) => version.version)).toEqual([1, 2, 3]);
+    expect(versions.every((version) => version.author_id)).toBe(true);
+
+    const [attachment] = (await sql`
+      select filename, storage_key, size
+      from attachments
+      where page_id = ${designPageId}
+    `) as unknown as Array<{ filename: string; storage_key: string; size: number }>;
+    expect(attachment?.filename).toBe("設計メモ.txt");
+    expect(Number(attachment?.size)).toBe(25);
+    const stored = await readFile(path.join(storageRoot, attachment?.storage_key ?? ""));
+    expect(stored.toString("utf8")).toBe("Vectorize import fixture.");
+
+    await rm(storageRoot, { recursive: true, force: true });
   });
 });

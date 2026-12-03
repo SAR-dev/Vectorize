@@ -106,6 +106,7 @@ packages/core   Domain logic: errors, permissions, auth tokens, transactions
 packages/db     Drizzle schema, client, migrations, seed
 packages/editor Tiptap schema and pure content conversions
 packages/importers Atlassian HTTP client and importer foundation
+packages/storage Local file storage and storage-key helpers
 packages/ui     Shared tokens and UI primitives
 docs/plan       The reviewed product, architecture, design, and delivery plan
 docs            Architecture, feature, page, deploy, and retro docs

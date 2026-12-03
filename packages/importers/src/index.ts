@@ -8,6 +8,7 @@ export {
 } from "./atlassian";
 export type { ConfluenceSource } from "./confluence";
 export {
+  type ConfluenceAttachment,
   ConfluenceClient,
   type ConfluenceComment,
   type ConfluenceDiscovery,

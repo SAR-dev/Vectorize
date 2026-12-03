@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type {
+  ConfluenceAttachment,
   ConfluenceComment,
   ConfluencePageItem,
   ConfluenceSource,
@@ -13,6 +14,7 @@ export type ConfluenceFixture = {
   pages: ConfluencePageItem[];
   comments: ConfluenceComment[];
   versions: ConfluenceVersion[];
+  attachments: Array<ConfluenceAttachment & { contentBase64?: string; pageId: string }>;
 };
 
 /** Sanitized fixture source for the double-run harness and offline development. */
@@ -64,6 +66,26 @@ export class FixtureConfluenceSource implements ConfluenceSource {
     }
   }
 
+  async *attachments(input: { pageId: string }) {
+    for (const attachment of this.fixture.attachments) {
+      if (attachment.pageId === input.pageId) {
+        yield attachment;
+      }
+    }
+  }
+
+  async downloadAttachment(input: {
+    attachment: ConfluenceAttachment & { contentBase64?: string };
+  }) {
+    if (!input.attachment.contentBase64) {
+      throw new Error(`Fixture attachment ${input.attachment.id} has no content`);
+    }
+    return {
+      bytes: new Uint8Array(Buffer.from(input.attachment.contentBase64, "base64")),
+      contentType: input.attachment.mediaType ?? "application/octet-stream",
+    };
+  }
+
   async getVersion(input: { pageId: string; version: number }) {
     const version = this.fixture.versions.find(
       (candidate) => candidate.pageId === input.pageId && candidate.number === input.version,
@@ -97,7 +119,15 @@ export class FixtureConfluenceSource implements ConfluenceSource {
     } catch {
       versions = [];
     }
+    let attachments: Array<ConfluenceAttachment & { contentBase64?: string; pageId: string }> = [];
+    try {
+      attachments = JSON.parse(
+        await readFile(path.join(directory, "attachments.json"), "utf8"),
+      ) as Array<ConfluenceAttachment & { contentBase64?: string; pageId: string }>;
+    } catch {
+      attachments = [];
+    }
 
-    return new FixtureConfluenceSource({ spaces, pages, comments, versions });
+    return new FixtureConfluenceSource({ spaces, pages, comments, versions, attachments });
   }
 }

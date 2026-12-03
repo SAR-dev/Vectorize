@@ -34,7 +34,8 @@
     "@tiptap/core": "3.35.1",
     "file-type": "22.3.0",
     "@tiptap/html": "3.35.1",
-    "isomorphic-dompurify": "4.9.0"
+    "isomorphic-dompurify": "4.9.0",
+    "@app/storage": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

@@ -14,7 +14,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
-  transpilePackages: ["@app/config", "@app/core", "@app/db", "@app/ui"],
+  transpilePackages: ["@app/config", "@app/core", "@app/db", "@app/storage", "@app/ui"],
   async headers() {
     const authHeaders = [
       { key: "Referrer-Policy", value: "no-referrer" },

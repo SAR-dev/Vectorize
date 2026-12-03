@@ -29,6 +29,16 @@ const commentSchema = z.object({
     .optional(),
 });
 
+const attachmentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  mediaType: z.string().optional(),
+  fileSize: z.number().optional(),
+  authorId: z.string().optional(),
+  downloadLink: z.string().optional(),
+  _links: z.object({ download: z.string().optional() }).optional(),
+});
+
 const versionSchema = z.object({
   pageId: z.string().optional(),
   number: z.number(),
@@ -75,6 +85,7 @@ export type ConfluenceSpace = z.infer<typeof spaceSchema>;
 export type ConfluencePageItem = z.infer<typeof pageSchema>;
 export type ConfluenceComment = z.infer<typeof commentSchema>;
 export type ConfluenceVersion = z.infer<typeof versionSchema>;
+export type ConfluenceAttachment = z.infer<typeof attachmentSchema>;
 
 export type ConfluenceSource = {
   spaces(input?: { keys?: string[]; signal?: AbortSignal }): AsyncIterable<ConfluenceSpace>;
@@ -91,6 +102,11 @@ export type ConfluenceSource = {
     version: number;
     signal?: AbortSignal;
   }): Promise<ConfluenceVersion>;
+  attachments(input: { pageId: string; signal?: AbortSignal }): AsyncIterable<ConfluenceAttachment>;
+  downloadAttachment(input: {
+    attachment: ConfluenceAttachment;
+    signal?: AbortSignal;
+  }): Promise<{ bytes: Uint8Array; contentType: string }>;
 };
 
 export type ConfluenceDiscovery = {
@@ -142,6 +158,24 @@ export class ConfluenceClient implements ConfluenceSource {
     })) {
       yield* page;
     }
+  }
+
+  async *attachments(input: { pageId: string; signal?: AbortSignal }) {
+    const schema = pageSchemaFor(attachmentSchema);
+
+    for await (const page of this.client.paginate(`/pages/${input.pageId}/attachments`, schema, {
+      signal: input.signal,
+    })) {
+      yield* page;
+    }
+  }
+
+  async downloadAttachment(input: { attachment: ConfluenceAttachment; signal?: AbortSignal }) {
+    const link = input.attachment._links?.download ?? input.attachment.downloadLink;
+    if (!link) {
+      throw new AtlassianError("Attachment has no download link");
+    }
+    return this.client.download(link, { signal: input.signal });
   }
 
   async getVersion(input: {

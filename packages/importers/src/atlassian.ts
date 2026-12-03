@@ -186,6 +186,67 @@ export class AtlassianClient {
     }
   }
 
+  async download(
+    pathOrUrl: string,
+    options: { signal?: AbortSignal; maxRetries?: number } = {},
+  ): Promise<{ bytes: Uint8Array; contentType: string }> {
+    const url = this.resolve(pathOrUrl);
+    const maxRetries = options.maxRetries ?? this.maxRetries;
+    let attempt = 0;
+
+    for (;;) {
+      if (options.signal?.aborted) {
+        throw new AtlassianError("Atlassian request cancelled");
+      }
+
+      const timeout = AbortSignal.timeout(this.timeoutMs);
+      const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+      let response: Response;
+
+      try {
+        response = await this.fetchImpl(url, {
+          headers: { Authorization: this.authorization },
+          signal,
+          redirect: "follow",
+        });
+      } catch (error) {
+        if (options.signal?.aborted) {
+          throw new AtlassianError("Atlassian request cancelled");
+        }
+        if (attempt < maxRetries) {
+          await this.sleep(this.backoff(attempt, null));
+          attempt += 1;
+          continue;
+        }
+        throw new AtlassianError(
+          error instanceof Error
+            ? `Atlassian download failed: ${error.message}`
+            : "Atlassian download failed",
+        );
+      }
+
+      if (response.ok) {
+        return {
+          bytes: new Uint8Array(await response.arrayBuffer()),
+          contentType: response.headers.get("content-type") ?? "application/octet-stream",
+        };
+      }
+
+      if (retryable(response.status) && attempt < maxRetries) {
+        await this.sleep(
+          this.backoff(attempt, parseRetryAfter(response.headers.get("retry-after"))),
+        );
+        attempt += 1;
+        continue;
+      }
+
+      throw new AtlassianError(
+        `Atlassian download failed with status ${response.status}`,
+        response.status,
+      );
+    }
+  }
+
   async *paginate<T>(
     pathOrUrl: string,
     pageSchema: ZodType<ConfluencePage<T>>,

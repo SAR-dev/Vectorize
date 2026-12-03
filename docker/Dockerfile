@@ -18,6 +18,7 @@ COPY packages/core/package.json packages/core/package.json
 COPY packages/db/package.json packages/db/package.json
 COPY packages/editor/package.json packages/editor/package.json
 COPY packages/importers/package.json packages/importers/package.json
+COPY packages/storage/package.json packages/storage/package.json
 COPY packages/ui/package.json packages/ui/package.json
 RUN pnpm install --frozen-lockfile
 
@@ -29,6 +30,7 @@ COPY packages/core/package.json packages/core/package.json
 COPY packages/db/package.json packages/db/package.json
 COPY packages/editor/package.json packages/editor/package.json
 COPY packages/importers/package.json packages/importers/package.json
+COPY packages/storage/package.json packages/storage/package.json
 RUN pnpm install --frozen-lockfile --filter "@app/worker..." --prod=false
 
 FROM deps AS builder
@@ -62,6 +64,7 @@ COPY packages/core ./packages/core
 COPY packages/db ./packages/db
 COPY packages/editor ./packages/editor
 COPY packages/importers ./packages/importers
+COPY packages/storage ./packages/storage
 COPY packages/ui ./packages/ui
 RUN rm -rf /pnpm/store /root/.cache
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

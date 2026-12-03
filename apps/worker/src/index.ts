@@ -12,6 +12,7 @@ import {
   executeConfluenceImport,
   FixtureConfluenceSource,
 } from "@app/importers";
+import { LocalStorage } from "@app/storage";
 import { and, eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { purgeOrphanFiles } from "./files";
@@ -258,6 +259,7 @@ async function importConfluence(
       credentials,
       appSecret,
       includeVersionHistory: raw.includeVersionHistory !== false,
+      storage: new LocalStorage(process.env.STORAGE_LOCAL_PATH ?? "/data/files"),
     });
 
     console.log(JSON.stringify({ dryRun: false, ...result }, null, 2));
