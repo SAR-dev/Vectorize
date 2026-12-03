@@ -6,7 +6,8 @@ after v1.0. It is not part of the v1 commitment and may be re-ordered at the v1.
 ## 16.0 Status and principles
 
 **Status:** living post-v1 plan. The v1 release remains defined by Parts V and V-a. This document
-records work that was deliberately moved out of v1 so it is not lost or silently re-added.
+records work that was deliberately moved out of v1 so it is not lost or silently re-added. The
+broader Jira-baseline candidate backlog is in [`../future-features.md`](../future-features.md).
 
 **Decision (2026-12-02):** the Jira Cloud importer is post-v1. v1 ships the Confluence Cloud
 importer and the shared importer foundation; the Jira contract, mappings, and acceptance criteria

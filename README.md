@@ -121,5 +121,5 @@ Start at the [plan index](docs/plan/README.md). The stable Part I is
 [`packages/ui/src/tokens.css`](packages/ui/src/tokens.css) and the live gallery is `/dev/ui`.
 
 Current implementation docs: [architecture](docs/architecture.md), [features](docs/features.md),
-[pages](docs/pages.md), the [release guide](docs/release.md), and
-[current limitations](docs/limitations.md).
+[pages](docs/pages.md), the [release guide](docs/release.md),
+[current limitations](docs/limitations.md), and the [Jira-baseline future backlog](docs/future-features.md).
