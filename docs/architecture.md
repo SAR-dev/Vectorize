@@ -152,7 +152,9 @@ The importer foundation is in place ahead of the Confluence migration:
   become named macro placeholders, never raw HTML.
 - `import_runs`, `import_items`, and `import_secrets` store run state, per-item outcomes, and
   AES-256-GCM credentials.
-- The Confluence discovery/mapping/commit worker and `/admin/imports` flow remain Sprint 9 work.
+- The worker CLI supports Confluence dry-run discovery:
+  `import:confluence --config <file> --dry-run`.
+- The Confluence mapping/commit worker and `/admin/imports` flow remain Sprint 9 work.
 
 ## Realtime
 

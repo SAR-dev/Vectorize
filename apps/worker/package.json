@@ -14,7 +14,8 @@
     "drizzle-orm": "0.45.4",
     "uuidv7": "1.2.1",
     "@app/config": "workspace:*",
-    "nodemailer": "10.6.3"
+    "nodemailer": "10.6.3",
+    "@app/importers": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

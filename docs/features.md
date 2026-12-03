@@ -139,7 +139,8 @@ created, updated, due, start, resolved, key, is
 | Atlassian HTTP client | Available | HTTPS, Basic auth, pagination, retries, timeout, cancellation, bounded concurrency |
 | ADF conversion | Available | `adfToDoc` with Japanese fixtures and named macro placeholders |
 | Import run/items/secrets schema | Available | Run state, outcomes, encrypted credentials |
-| Import CLI/worker | Planned | Confluence discovery, mapping, commit, resume, SSE progress |
+| Import CLI dry-run | Available | Confluence space/page discovery with run tracking and encrypted credentials |
+| Import CLI commit/worker | Planned | Mapping, commit, resume, cancellation, SSE progress |
 | Confluence Cloud import | Planned | Sprint 9 |
 | Jira Cloud import | Post-v1 | v2 epic in `docs/plan/16-post-v1.md` |
 | Health endpoint | Available | `/api/healthz` |

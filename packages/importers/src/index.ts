@@ -6,3 +6,11 @@ export {
   type FetchLike,
   mapWithConcurrency,
 } from "./atlassian";
+export {
+  ConfluenceClient,
+  type ConfluenceDiscovery,
+  type ConfluencePageItem,
+  type ConfluenceSpace,
+  discoverConfluence,
+  isAtlassianError,
+} from "./confluence";
