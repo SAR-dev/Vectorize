@@ -158,7 +158,7 @@ test("a signed-in user can create a project with the default workflow", async ({
 
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
-  await expect(page.getByText(key, { exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: key, exact: true })).toBeVisible();
 });
 
 test("an issue can be created, filtered, and edited in the detail panel", async ({
