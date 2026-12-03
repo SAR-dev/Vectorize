@@ -19,7 +19,7 @@ let container: StartedPostgreSqlContainer;
 let db: Database;
 let sql: ReturnType<typeof createDatabase>["sql"];
 
-const appSecret = "0123456789abcdef0123456789abcdef";
+const appSecret = "x".repeat(32);
 
 async function createUser() {
   const [user] = await db

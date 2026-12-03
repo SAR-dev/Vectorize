@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { decryptImportSecret, encryptImportSecret } from "./import-secrets";
 
-const secret = "0123456789abcdef0123456789abcdef";
+const secret = "x".repeat(32);
 
 describe("import secrets", () => {
   it("round-trips with AES-256-GCM and a random IV", () => {
@@ -14,7 +14,7 @@ describe("import secrets", () => {
 
   it("rejects a wrong key and tampering", () => {
     const payload = encryptImportSecret("email:api-token", secret);
-    expect(() => decryptImportSecret(payload, "another-secret-value-0123456789abc")).toThrow();
+    expect(() => decryptImportSecret(payload, "y".repeat(32))).toThrow();
 
     const tampered = new Uint8Array(payload);
     tampered[tampered.length - 1] = (tampered[tampered.length - 1] ?? 0) ^ 1;
