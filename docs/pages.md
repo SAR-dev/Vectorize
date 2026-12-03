@@ -36,7 +36,10 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 **Display**
 
 - Public product overview with the Sky Blue accent.
-- Hero, issue/wiki/search feature cards, Japanese/English section, and sign-in CTA.
+- Layered product preview with board, issue, page, and search surfaces.
+- Four-view product demo with keyboard-operable tabs.
+- Document-first, search, Confluence migration, bilingual, and principles sections.
+- Sign-in CTA in the nav, hero, and final band.
 - No app shell; signed-in users are redirected to `/`.
 
 **Features to show:** public entry point, bilingual copy, product positioning, sign-in handoff.
@@ -283,6 +286,7 @@ Mapping/commit UI is Sprint 9.
 | File | Page |
 |---|---|
 | `00-landing.png` | Public landing page |
+| `00b-landing-mobile.png` | Landing page at 390 px |
 | `01-home.png` | Home with assigned issues and search CTA |
 | `02-projects.png` | Projects |
 | `03-project-list.png` | Issue list |

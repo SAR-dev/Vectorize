@@ -339,6 +339,14 @@ test("the board receives live updates over SSE", async ({ page, request }) => {
 });
 
 test("key pages have no serious accessibility violations", async ({ page }) => {
+  await page.goto("/landing");
+  const landing = await new AxeBuilder({ page }).analyze();
+  expect(
+    landing.violations.filter((violation) =>
+      ["serious", "critical"].includes(violation.impact ?? ""),
+    ),
+  ).toEqual([]);
+
   await page.goto("/login");
   const login = await new AxeBuilder({ page }).analyze();
   expect(

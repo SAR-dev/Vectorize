@@ -216,6 +216,8 @@ async function main(): Promise<void> {
       viewport: { width: 390, height: 844 },
     });
     const mobilePage = await mobile.newPage();
+    await mobilePage.goto(`${BASE_URL}/landing`);
+    await capture(mobilePage, "00b-landing-mobile");
     await mobilePage.goto(`${BASE_URL}/login`);
     await mobilePage.getByLabel("Email").fill(EMAIL);
     await mobilePage.getByRole("button", { name: "Send sign-in link" }).click();
