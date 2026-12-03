@@ -3,6 +3,7 @@ import { attachmentsRouter } from "./attachments";
 import { authRouter } from "./auth";
 import { commentsRouter } from "./comments";
 import { filtersRouter } from "./filters";
+import { importsRouter } from "./imports";
 import { issuesRouter } from "./issues";
 import { notificationsRouter } from "./notifications";
 import { pagesRouter } from "./pages";
@@ -17,6 +18,7 @@ export const appRouter = router({
   auth: authRouter,
   comments: commentsRouter,
   filters: filtersRouter,
+  imports: importsRouter,
   issues: issuesRouter,
   notifications: notificationsRouter,
   pages: pagesRouter,

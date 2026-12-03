@@ -135,7 +135,7 @@ created, updated, due, start, resolved, key, is
 
 | Feature | Status | Notes |
 |---|---|---|
-| Admin imports page | Stub | Explains that the discovery/mapping flow arrives in Sprint 9 |
+| Admin imports page | Available | Run history, dry-run reports, warnings, and live progress |
 | Atlassian HTTP client | Available | HTTPS, Basic auth, pagination, retries, timeout, cancellation, bounded concurrency |
 | ADF conversion | Available | `adfToDoc` with Japanese fixtures and named macro placeholders |
 | Import run/items/secrets schema | Available | Run state, outcomes, encrypted credentials |

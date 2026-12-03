@@ -6,7 +6,7 @@ import {
   importRuns,
   importSecrets,
 } from "@app/db";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { newId } from "./ids";
 import { decryptImportSecret, encryptImportSecret } from "./import-secrets";
 import type { Transaction } from "./transaction";
@@ -14,6 +14,24 @@ import type { Transaction } from "./transaction";
 export type ImportSource = "confluence_cloud" | "jira_cloud";
 export type ImportStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 export type ImportOutcome = "created" | "updated" | "skipped" | "failed" | "warning";
+
+export type ImportProgressEvent = {
+  type: "import";
+  runId: string;
+  status: ImportStatus;
+  phase: string;
+  kind?: string;
+  processed: number;
+  total: number;
+  errors: number;
+};
+
+export async function publishImportEvent(
+  tx: Transaction,
+  event: ImportProgressEvent,
+): Promise<void> {
+  await tx.execute(sql`select pg_notify('vectorize_events', ${JSON.stringify(event)})`);
+}
 
 export async function createImportRun(
   tx: Transaction,

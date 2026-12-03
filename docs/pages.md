@@ -25,7 +25,7 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 | `/notifications` | Notifications | Signed in | Inbox and read state |
 | `/settings/profile` | Profile | Signed in | Locale, notification preferences, sessions |
 | `/dev/ui` | Design system | Signed in/dev | Tokens, controls, primitives |
-| `/admin/imports` | Imports | Instance admin | Import status placeholder (Sprint 9) |
+| `/admin/imports` | Imports | Instance admin | Confluence dry-run history and progress |
 
 ## Page details
 
@@ -231,11 +231,13 @@ list.
 
 **Display**
 
-- Current placeholder stating that importers arrive in Sprints 7–9.
-- Part III contracts are linked from the plan.
+- Import-run history for instance admins.
+- Status, source, dry-run flag, timestamps, discovered spaces, page counts, warnings, and errors.
+- Live refresh when an `import` progress event arrives over SSE.
+- Empty state with the CLI dry-run command.
 
-**Features to show:** honest planned-state messaging; Confluence is v1 Sprint 9 and Jira is
-post-v1.
+**Features to show:** Confluence discovery, run tracking, warnings, and live import progress.
+Mapping/commit UI is Sprint 9.
 
 ## APIs that support pages
 
@@ -269,6 +271,7 @@ post-v1.
 | `12-profile.png` | Profile and notification preferences |
 | `13-design-system.png` | Design-system gallery |
 | `14-project-list-mobile.png` | Mobile issue list |
+| `15-admin-imports.png` | Admin import run history |
 
 `pnpm screenshots:seed` seeds first. `SCREENSHOT_SKIP_SEED=1` skips seeding,
 `SCREENSHOT_THEME=dark` captures dark mode, and `SCREENSHOT_BASE_URL` points at an already-running

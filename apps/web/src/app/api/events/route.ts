@@ -6,8 +6,9 @@ import { getSessionAuth } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
-type ProjectEvent = {
+type WorkspaceEvent = {
   projectId?: unknown;
+  runId?: unknown;
   type?: unknown;
   issueId?: unknown;
 };
@@ -41,9 +42,15 @@ export async function GET(request: Request) {
 
       await sql.listen("vectorize_events", (payload) => {
         try {
-          const event = JSON.parse(payload) as ProjectEvent;
+          const event = JSON.parse(payload) as WorkspaceEvent;
           if (typeof event.projectId === "string" && visibleProjects.has(event.projectId)) {
             send(`event: project\ndata: ${payload}\n\n`);
+          } else if (
+            event.type === "import" &&
+            auth.user.isAdmin &&
+            typeof event.runId === "string"
+          ) {
+            send(`event: import\ndata: ${payload}\n\n`);
           }
         } catch {
           // Ignore malformed notifications; the next valid event still arrives.

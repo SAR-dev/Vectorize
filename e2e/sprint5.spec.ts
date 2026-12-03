@@ -263,3 +263,9 @@ test("unauthenticated users are redirected to the landing page", async ({ page, 
   await page.goto("/landing");
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("admin imports are hidden from non-admins", async ({ page, request }) => {
+  await signIn(page, request);
+  await page.goto("/admin/imports");
+  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+});

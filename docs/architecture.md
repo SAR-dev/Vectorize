@@ -154,6 +154,8 @@ The importer foundation is in place ahead of the Confluence migration:
   AES-256-GCM credentials.
 - The worker CLI supports Confluence dry-run discovery against a tenant or a sanitized fixture:
   `import:confluence --config <file> [--fixture <dir>] --dry-run`.
+- `/admin/imports` lists import runs and refreshes on `import` SSE events; only instance admins
+  receive those events.
 - `packages/importers/fixtures/confluence/` is the double-run harness fixture; the integration
   test asserts zero domain writes and identical reports across two runs.
 - The Confluence mapping/commit worker and `/admin/imports` flow remain Sprint 9 work.

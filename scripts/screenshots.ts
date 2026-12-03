@@ -185,6 +185,9 @@ async function main(): Promise<void> {
     await page.goto(`${BASE_URL}/dev/ui`);
     await capture(page, "13-design-system");
 
+    await page.goto(`${BASE_URL}/admin/imports`);
+    await capture(page, "15-admin-imports");
+
     const mobile = await browser.newContext({
       baseURL: BASE_URL,
       viewport: { width: 390, height: 844 },

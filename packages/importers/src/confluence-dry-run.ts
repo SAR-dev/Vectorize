@@ -1,4 +1,10 @@
-import { createImportRun, deleteImportSecret, saveImportSecret, updateImportRun } from "@app/core";
+import {
+  createImportRun,
+  deleteImportSecret,
+  publishImportEvent,
+  saveImportSecret,
+  updateImportRun,
+} from "@app/core";
 import type { Database } from "@app/db";
 import { type ConfluenceDiscovery, type ConfluenceSource, discoverConfluence } from "./confluence";
 
@@ -50,35 +56,62 @@ export async function executeConfluenceDryRun(
     );
   }
 
-  await db.transaction((tx) =>
-    updateImportRun(tx, {
+  await db.transaction(async (tx) => {
+    await updateImportRun(tx, {
       runId: run.id,
       status: "running",
       startedAt: new Date(),
-    }),
-  );
+    });
+    await publishImportEvent(tx, {
+      type: "import",
+      runId: run.id,
+      status: "running",
+      phase: "discovering",
+      processed: 0,
+      total: 0,
+      errors: 0,
+    });
+  });
 
   try {
     const report = await discoverConfluence(input.source, { spaceKeys: input.spaceKeys });
-    await db.transaction((tx) =>
-      updateImportRun(tx, {
+    await db.transaction(async (tx) => {
+      await updateImportRun(tx, {
         runId: run.id,
         status: "succeeded",
         stats: report,
         finishedAt: new Date(),
-      }),
-    );
+      });
+      await publishImportEvent(tx, {
+        type: "import",
+        runId: run.id,
+        status: "succeeded",
+        phase: "complete",
+        processed: report.totalPages,
+        total: report.totalPages,
+        errors: report.warnings.length,
+      });
+    });
     await db.transaction((tx) => deleteImportSecret(tx, run.id));
     return { runId: run.id, report };
   } catch (error) {
-    await db.transaction((tx) =>
-      updateImportRun(tx, {
+    await db.transaction(async (tx) => {
+      await updateImportRun(tx, {
         runId: run.id,
         status: "failed",
         finishedAt: new Date(),
         stats: { error: error instanceof Error ? error.message : "unknown error" },
-      }),
-    );
+      });
+      await publishImportEvent(tx, {
+        type: "import",
+        runId: run.id,
+        status: "failed",
+        phase: "failed",
+        processed: 0,
+        total: 0,
+        errors: 1,
+      });
+    });
     await db.transaction((tx) => deleteImportSecret(tx, run.id));
     throw error;
   }
