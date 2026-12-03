@@ -6,6 +6,7 @@ export {
   type FetchLike,
   mapWithConcurrency,
 } from "./atlassian";
+export type { ConfluenceSource } from "./confluence";
 export {
   ConfluenceClient,
   type ConfluenceDiscovery,
@@ -14,3 +15,5 @@ export {
   discoverConfluence,
   isAtlassianError,
 } from "./confluence";
+export { type ConfluenceDryRunResult, executeConfluenceDryRun } from "./confluence-dry-run";
+export { type ConfluenceFixture, FixtureConfluenceSource } from "./fixture-source";

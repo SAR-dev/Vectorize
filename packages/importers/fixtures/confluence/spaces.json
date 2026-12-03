@@ -1,0 +1,15 @@
+[
+  {
+    "id": "space-docs",
+    "key": "DOCS",
+    "name": "Documentation",
+    "homepageId": "page-welcome",
+    "status": "current"
+  },
+  {
+    "id": "space-eng",
+    "key": "ENG",
+    "name": "Engineering",
+    "status": "current"
+  }
+]

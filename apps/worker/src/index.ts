@@ -1,19 +1,16 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseEnv } from "@app/config";
-import {
-  createImportRun,
-  deleteImportSecret,
-  purgeDeletedIssues,
-  rebalanceRanks,
-  recordSprintSnapshot,
-  reindexSearch,
-  saveImportSecret,
-  updateImportRun,
-} from "@app/core";
+import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot, reindexSearch } from "@app/core";
 import { createDatabase, projects, sprints, users } from "@app/db";
 import { loadRootEnv } from "@app/db/load-env";
 import { runMigrations } from "@app/db/migrate";
-import { AtlassianClient, ConfluenceClient, discoverConfluence } from "@app/importers";
+import {
+  AtlassianClient,
+  ConfluenceClient,
+  type ConfluenceSource,
+  executeConfluenceDryRun,
+  FixtureConfluenceSource,
+} from "@app/importers";
 import { eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { purgeOrphanFiles } from "./files";
@@ -29,7 +26,7 @@ const COMMANDS = [
   "trash:purge [--days 30]",
   "worker",
   "scheduler",
-  "import:confluence --config <file> --dry-run",
+  "import:confluence --config <file> [--fixture <dir>] --dry-run",
   "help",
 ] as const;
 
@@ -189,7 +186,11 @@ type ConfluenceCliConfig = {
   spaceKeys?: string[];
 };
 
-async function importConfluence(configPath: string, dryRun: boolean): Promise<void> {
+async function importConfluence(
+  configPath: string,
+  dryRun: boolean,
+  fixturePath: string | null,
+): Promise<void> {
   if (!dryRun) {
     throw new Error("Confluence commit imports are Sprint 9 work; use --dry-run");
   }
@@ -205,72 +206,38 @@ async function importConfluence(configPath: string, dryRun: boolean): Promise<vo
   const email = process.env.ATLASSIAN_EMAIL;
   const token = process.env.ATLASSIAN_TOKEN;
   const appSecret = process.env.APP_SECRET;
-  if (!email || !token || !appSecret) {
-    throw new Error("ATLASSIAN_EMAIL, ATLASSIAN_TOKEN, and APP_SECRET are required");
-  }
-
   const { db, sql } = createDatabase(databaseUrl(), { max: 2 });
 
   try {
-    const run = await db.transaction((tx) =>
-      createImportRun(tx, {
-        source: "confluence_cloud",
-        dryRun: true,
-        config: {
-          baseUrl: raw.baseUrl,
-          spaceKeys: raw.spaceKeys ?? [],
-        },
-        startedBy: null,
-      }),
-    );
+    let source: ConfluenceSource;
+    let credentials: { email: string; token: string } | null = null;
 
-    await db.transaction((tx) =>
-      saveImportSecret(tx, {
-        runId: run.id,
-        plaintext: JSON.stringify({ email, token }),
-        appSecret,
-      }),
-    );
-    await db.transaction((tx) =>
-      updateImportRun(tx, {
-        runId: run.id,
-        status: "running",
-        startedAt: new Date(),
-      }),
-    );
-
-    try {
-      const client = new ConfluenceClient(
+    if (fixturePath) {
+      source = await FixtureConfluenceSource.load(fixturePath);
+    } else {
+      if (!email || !token || !appSecret) {
+        throw new Error("ATLASSIAN_EMAIL, ATLASSIAN_TOKEN, and APP_SECRET are required");
+      }
+      source = new ConfluenceClient(
         new AtlassianClient({
           baseUrl: raw.baseUrl,
           email,
           apiToken: token,
         }),
       );
-      const report = await discoverConfluence(client, { spaceKeys: raw.spaceKeys });
-
-      await db.transaction((tx) =>
-        updateImportRun(tx, {
-          runId: run.id,
-          status: "succeeded",
-          stats: report,
-          finishedAt: new Date(),
-        }),
-      );
-      await db.transaction((tx) => deleteImportSecret(tx, run.id));
-      console.log(JSON.stringify({ runId: run.id, dryRun: true, ...report }, null, 2));
-    } catch (error) {
-      await db.transaction((tx) =>
-        updateImportRun(tx, {
-          runId: run.id,
-          status: "failed",
-          finishedAt: new Date(),
-          stats: { error: error instanceof Error ? error.message : "unknown error" },
-        }),
-      );
-      await db.transaction((tx) => deleteImportSecret(tx, run.id));
-      throw error;
+      credentials = { email, token };
     }
+
+    const result = await executeConfluenceDryRun(db, {
+      source,
+      baseUrl: raw.baseUrl,
+      spaceKeys: raw.spaceKeys,
+      startedBy: null,
+      credentials,
+      appSecret,
+    });
+
+    console.log(JSON.stringify({ runId: result.runId, dryRun: true, ...result.report }, null, 2));
   } finally {
     await sql.end();
   }
@@ -456,7 +423,9 @@ async function main(): Promise<void> {
       if (!configPath) {
         throw new Error("import:confluence requires --config");
       }
-      await importConfluence(configPath, args.includes("--dry-run"));
+      const fixtureIndex = args.indexOf("--fixture");
+      const fixturePath = fixtureIndex >= 0 ? (args[fixtureIndex + 1] ?? null) : null;
+      await importConfluence(configPath, args.includes("--dry-run"), fixturePath);
       break;
     }
     case undefined:

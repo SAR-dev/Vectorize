@@ -1,0 +1,37 @@
+[
+  {
+    "id": "page-welcome",
+    "title": "Welcome to the imported space",
+    "spaceId": "space-docs",
+    "status": "current",
+    "parentId": null
+  },
+  {
+    "id": "page-design",
+    "title": "システム設計書の更新",
+    "spaceId": "space-docs",
+    "status": "current",
+    "parentId": "page-welcome"
+  },
+  {
+    "id": "page-api",
+    "title": "API 設計メモ",
+    "spaceId": "space-docs",
+    "status": "current",
+    "parentId": "page-design"
+  },
+  {
+    "id": "page-archive",
+    "title": "Archived migration notes",
+    "spaceId": "space-docs",
+    "status": "archived",
+    "parentId": "page-welcome"
+  },
+  {
+    "id": "page-runbook",
+    "title": "On-call runbook",
+    "spaceId": "space-eng",
+    "status": "current",
+    "parentId": null
+  }
+]

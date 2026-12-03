@@ -45,6 +45,11 @@ function pageSchemaFor<T extends z.ZodTypeAny>(item: T) {
 export type ConfluenceSpace = z.infer<typeof spaceSchema>;
 export type ConfluencePageItem = z.infer<typeof pageSchema>;
 
+export type ConfluenceSource = {
+  spaces(input?: { keys?: string[]; signal?: AbortSignal }): AsyncIterable<ConfluenceSpace>;
+  pages(input: { spaceId: string; signal?: AbortSignal }): AsyncIterable<ConfluencePageItem>;
+};
+
 export type ConfluenceDiscovery = {
   spaces: Array<{
     id: string;
@@ -57,7 +62,7 @@ export type ConfluenceDiscovery = {
   warnings: string[];
 };
 
-export class ConfluenceClient {
+export class ConfluenceClient implements ConfluenceSource {
   private readonly client: AtlassianClient;
 
   constructor(client: AtlassianClient) {
@@ -103,7 +108,7 @@ export class ConfluenceClient {
  * but no project/space/page domain rows are written.
  */
 export async function discoverConfluence(
-  client: ConfluenceClient,
+  client: ConfluenceSource,
   input: { spaceKeys?: string[]; signal?: AbortSignal } = {},
 ): Promise<ConfluenceDiscovery> {
   const spaces: ConfluenceDiscovery["spaces"] = [];
@@ -116,8 +121,18 @@ export async function discoverConfluence(
     }
 
     let pageCount = 0;
-    for await (const _page of client.pages({ spaceId: space.id, signal: input.signal })) {
+    let archivedPages = 0;
+    for await (const page of client.pages({ spaceId: space.id, signal: input.signal })) {
       pageCount += 1;
+      if (page.status && page.status !== "current") {
+        archivedPages += 1;
+      }
+    }
+
+    if (archivedPages > 0) {
+      warnings.push(
+        `${archivedPages} archived/trashed page(s) in ${space.key} will be imported as soft-deleted`,
+      );
     }
 
     totalPages += pageCount;
