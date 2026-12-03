@@ -138,6 +138,7 @@ created, updated, due, start, resolved, key, is
 | Admin imports page | Available | Run history, dry-run reports, warnings, and live progress |
 | Atlassian HTTP client | Available | HTTPS, Basic auth, pagination, retries, timeout, cancellation, bounded concurrency |
 | ADF conversion | Available | `adfToDoc` with Japanese fixtures and named macro placeholders |
+| Confluence storage XHTML conversion | Available | `storageToDoc` allow-list for headings, lists, tables, tasks, links, macros, and images |
 | Import run/items/secrets schema | Available | Run state, outcomes, encrypted credentials |
 | Import CLI dry-run | Available | Confluence space/page discovery with run tracking, encrypted credentials, and sanitized fixtures |
 | Import CLI commit/worker | Planned | Mapping, commit, resume, cancellation, SSE progress |

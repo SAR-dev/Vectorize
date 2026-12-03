@@ -9,4 +9,5 @@ export {
   toPlainText,
 } from "./convert";
 export { editorExtensions } from "./schema";
+export { storageToDoc } from "./storage";
 export { EditorValidationError, validateDoc } from "./validate";

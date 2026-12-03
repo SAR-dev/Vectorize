@@ -148,8 +148,9 @@ The importer foundation is in place ahead of the Confluence migration:
 
 - `packages/importers` provides the HTTPS-only Atlassian client, Basic auth, bounded concurrency,
   retries with `Retry-After`, cancellation, timeouts, Zod-validated responses, and cursor pagination.
-- `packages/editor` exports `adfToDoc` and `adfPlainText` for Jira/Confluence ADF. Unknown nodes
-  become named macro placeholders, never raw HTML.
+- `packages/editor` exports `adfToDoc`, `adfPlainText`, and `storageToDoc` for Confluence content.
+  ADF nodes and storage XHTML use an allow-list; unknown nodes become named macro placeholders,
+  never raw HTML.
 - `import_runs`, `import_items`, and `import_secrets` store run state, per-item outcomes, and
   AES-256-GCM credentials.
 - The worker CLI supports Confluence dry-run discovery against a tenant or a sanitized fixture:
