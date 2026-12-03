@@ -35,7 +35,7 @@ Place this at the repository root. `DATABASE_URL` must point at the Compose `pos
 ```bash
 DOMAIN=vectorize.example.com
 VECTORIZE_IMAGE_PREFIX=ghcr.io/OWNER/REPO
-VECTORIZE_VERSION=v0.0.1
+VECTORIZE_VERSION=v0.0.2
 
 POSTGRES_USER=app
 POSTGRES_PASSWORD=replace-with-a-long-password
