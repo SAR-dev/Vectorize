@@ -132,7 +132,9 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                   <span className="badge">{accessLabel(row.access)}</span>
                 </td>
                 <td>{row.openIssueCount}</td>
-                <td className="subtle">{relativeTime(row.lastActivityAt, locale)}</td>
+                <td className="subtle" suppressHydrationWarning>
+                  {relativeTime(row.lastActivityAt, locale)}
+                </td>
               </tr>
             ))}
 

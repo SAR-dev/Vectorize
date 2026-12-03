@@ -157,7 +157,7 @@ test("a signed-in user can create a project with the default workflow", async ({
   await page.getByRole("button", { name: "Create project" }).click();
 
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await expect(page.getByText(name)).toBeVisible();
+  await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(page.getByText(key, { exact: true })).toBeVisible();
 });
 
@@ -178,9 +178,9 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByLabel("Name").fill(projectName);
   await page.getByLabel("Key").fill(key);
   await page.getByRole("button", { name: "Create project" }).click();
-  await expect(page.getByText(projectName)).toBeVisible();
+  await expect(page.getByRole("link", { name: projectName, exact: true })).toBeVisible();
 
-  await page.getByText(projectName).click();
+  await page.getByRole("link", { name: projectName, exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === `/p/${key}/list`);
 
   await page.getByRole("button", { name: "Create issue" }).click();
@@ -270,7 +270,7 @@ test("a version conflict keeps the draft after refresh", async ({ page, request 
   await page.getByLabel("Name").fill(projectName);
   await page.getByLabel("Key").fill(key);
   await page.getByRole("button", { name: "Create project" }).click();
-  await page.getByText(projectName).click();
+  await page.getByRole("link", { name: projectName, exact: true }).click();
 
   await page.getByRole("button", { name: "Create issue" }).click();
   await page.getByLabel("Title").fill(issueTitle);
@@ -315,7 +315,7 @@ test("the board receives live updates over SSE", async ({ page, request }) => {
   await page.getByLabel("Name").fill(projectName);
   await page.getByLabel("Key").fill(key);
   await page.getByRole("button", { name: "Create project" }).click();
-  await page.getByText(projectName).click();
+  await page.getByRole("link", { name: projectName, exact: true }).click();
 
   await page.getByRole("button", { name: "Create issue" }).click();
   await page.getByLabel("Title").fill(issueTitle);
