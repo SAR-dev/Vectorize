@@ -1,0 +1,23 @@
+[
+  {
+    "pageId": "page-design",
+    "number": 1,
+    "authorId": "account-sato",
+    "createdAt": "2026-01-01T09:00:00.000Z",
+    "body": { "storage": { "value": "<p>初版の設計メモ。</p>" } }
+  },
+  {
+    "pageId": "page-design",
+    "number": 2,
+    "authorId": "account-sato",
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "body": { "storage": { "value": "<p>設計方針を追記。</p>" } }
+  },
+  {
+    "pageId": "page-design",
+    "number": 3,
+    "authorId": "account-tanaka",
+    "createdAt": "2026-01-02T08:00:00.000Z",
+    "body": { "storage": { "value": "<p>API 境界を更新。</p>" } }
+  }
+]

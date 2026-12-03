@@ -64,7 +64,9 @@ describe("Confluence commit importer", () => {
     expect(first).toMatchObject({
       spaces: 1,
       pages: 4,
-      created: 5,
+      comments: 2,
+      versions: 3,
+      created: 10,
       updated: 0,
       skipped: 0,
       failed: 0,
@@ -72,9 +74,11 @@ describe("Confluence commit importer", () => {
     expect(second).toMatchObject({
       spaces: 1,
       pages: 4,
+      comments: 2,
+      versions: 3,
       created: 0,
       updated: 0,
-      skipped: 5,
+      skipped: 10,
       failed: 0,
     });
 
@@ -111,5 +115,32 @@ describe("Confluence commit importer", () => {
 
     const [uniquePages] = await sql`select count(distinct external_id)::int as count from pages`;
     expect(uniquePages?.count).toBe(4);
+
+    const designPageId = pages.find((page) => page.title === "システム設計書の更新")?.id;
+    if (!designPageId) {
+      throw new Error("Design page missing");
+    }
+
+    const comments = (await sql`
+      select id, parent_comment_id, author_id, body_text, external_id
+      from comments
+      where page_id = ${designPageId}
+      order by created_at
+    `) as unknown as Array<{
+      id: string;
+      parent_comment_id: string | null;
+      author_id: string | null;
+      body_text: string;
+      external_id: string | null;
+    }>;
+    expect(comments).toHaveLength(2);
+    expect(comments[0]?.body_text).toContain("設計レビュー");
+    expect(comments[0]?.parent_comment_id).toBeNull();
+    expect(comments[1]?.parent_comment_id).toBe(comments[0]?.id);
+    expect(comments.every((comment) => comment.author_id)).toBe(true);
+
+    const [placeholders] =
+      await sql`select count(*)::int as count from users where is_placeholder = true`;
+    expect(placeholders?.count).toBe(2);
   });
 });

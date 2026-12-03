@@ -85,6 +85,11 @@ export async function createPageComment(
     bodyText: string;
     body?: Record<string, unknown> | null;
     parentCommentId?: string | null;
+    authorId?: string | null;
+    externalSource?: string | null;
+    externalId?: string | null;
+    resolvedAt?: Date | null;
+    createdAt?: Date;
   },
 ) {
   const { page } = await requirePageCommentAccess(tx, input, "comment");
@@ -129,9 +134,13 @@ export async function createPageComment(
       id: newId(),
       pageId: page.id,
       parentCommentId: input.parentCommentId ?? null,
-      authorId: input.actorId,
+      authorId: input.authorId ?? input.actorId,
       body: input.body ?? docFromText(bodyText),
       bodyText,
+      ...(input.externalSource !== undefined ? { externalSource: input.externalSource } : {}),
+      ...(input.externalId !== undefined ? { externalId: input.externalId } : {}),
+      ...(input.resolvedAt !== undefined ? { resolvedAt: input.resolvedAt } : {}),
+      ...(input.createdAt ? { createdAt: input.createdAt, updatedAt: input.createdAt } : {}),
     })
     .returning();
 
@@ -174,6 +183,16 @@ export async function setPageCommentResolved(
     .returning();
 
   return updated;
+}
+
+export async function getPageCommentByExternalId(db: Database, source: string, externalId: string) {
+  const [comment] = await db
+    .select()
+    .from(comments)
+    .where(and(eq(comments.externalSource, source), eq(comments.externalId, externalId)))
+    .limit(1);
+
+  return comment ?? null;
 }
 
 export async function deletePageComment(

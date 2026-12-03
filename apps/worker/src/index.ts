@@ -185,6 +185,7 @@ async function purgeTrash(days: number): Promise<void> {
 type ConfluenceCliConfig = {
   baseUrl: string;
   spaceKeys?: string[];
+  includeVersionHistory?: boolean;
 };
 
 async function importConfluence(
@@ -256,6 +257,7 @@ async function importConfluence(
       ownerId: owner.id,
       credentials,
       appSecret,
+      includeVersionHistory: raw.includeVersionHistory !== false,
     });
 
     console.log(JSON.stringify({ dryRun: false, ...result }, null, 2));

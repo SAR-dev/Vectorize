@@ -1,16 +1,20 @@
 import {
   createImportRun,
   createPage,
+  createPageComment,
   createSpace,
   deleteImportSecret,
   deletePage,
+  ensurePlaceholderUser,
   getPageByExternalId,
+  getPageCommentByExternalId,
   getSpaceByExternalId,
   getSpaceByKey,
   normalizeProjectKey,
   projectKeyError,
   publishImportEvent,
   recordImportItem,
+  recordPageVersion,
   restorePage,
   saveImportSecret,
   setSpaceHomePage,
@@ -19,7 +23,13 @@ import {
   updateSpace,
 } from "@app/core";
 import type { Database } from "@app/db";
-import type { ConfluencePageItem, ConfluenceSource, ConfluenceSpace } from "./confluence";
+import type {
+  ConfluenceComment,
+  ConfluencePageItem,
+  ConfluenceSource,
+  ConfluenceSpace,
+  ConfluenceVersion,
+} from "./confluence";
 import { confluenceBodyToDoc } from "./confluence-content";
 
 export type ConfluenceImportInput = {
@@ -29,12 +39,15 @@ export type ConfluenceImportInput = {
   ownerId: string;
   credentials?: { email: string; token: string } | null;
   appSecret?: string;
+  includeVersionHistory?: boolean;
 };
 
 export type ConfluenceImportResult = {
   runId: string;
   spaces: number;
   pages: number;
+  comments: number;
+  versions: number;
   created: number;
   updated: number;
   skipped: number;
@@ -45,6 +58,8 @@ export type ConfluenceImportResult = {
 type Counters = {
   spaces: number;
   pages: number;
+  comments: number;
+  versions: number;
   created: number;
   updated: number;
   skipped: number;
@@ -110,6 +125,41 @@ function orderPages(pages: ConfluencePageItem[]): ConfluencePageItem[] {
   return ordered;
 }
 
+function orderComments<T extends { id: string; parentCommentId?: string | null }>(
+  comments: T[],
+): T[] {
+  const byParent = new Map<string | null, T[]>();
+  for (const comment of comments) {
+    const key = comment.parentCommentId ?? null;
+    const group = byParent.get(key) ?? [];
+    group.push(comment);
+    byParent.set(key, group);
+  }
+
+  const ordered: T[] = [];
+  const seen = new Set<string>();
+  const visit = (parentId: string | null) => {
+    for (const comment of byParent.get(parentId) ?? []) {
+      if (seen.has(comment.id)) {
+        continue;
+      }
+      seen.add(comment.id);
+      ordered.push(comment);
+      visit(comment.id);
+    }
+  };
+
+  visit(null);
+  for (const comment of comments) {
+    if (!seen.has(comment.id)) {
+      seen.add(comment.id);
+      ordered.push(comment);
+    }
+  }
+
+  return ordered;
+}
+
 function spaceKeyFor(space: ConfluenceSpace): string | null {
   const key = normalizeProjectKey(space.key);
   return projectKeyError(key) ? null : key;
@@ -160,6 +210,8 @@ export async function executeConfluenceImport(
   const counters: Counters = {
     spaces: 0,
     pages: 0,
+    comments: 0,
+    versions: 0,
     created: 0,
     updated: 0,
     skipped: 0,
@@ -391,6 +443,163 @@ export async function executeConfluenceImport(
               }),
             );
           }
+
+          const internalPageId = pageIds.get(page.id);
+          if (internalPageId && input.includeVersionHistory !== false) {
+            const sourceVersions: ConfluenceVersion[] = [];
+            for await (const version of input.source.versions({ pageId: page.id })) {
+              sourceVersions.push(version);
+            }
+
+            const recent = sourceVersions
+              .sort((left, right) => right.number - left.number)
+              .slice(0, 50);
+
+            for (const version of recent) {
+              try {
+                const full = await input.source.getVersion({
+                  pageId: page.id,
+                  version: version.number,
+                });
+                const convertedVersion = confluenceBodyToDoc(full);
+                const author = full.authorId
+                  ? await db.transaction((tx) =>
+                      ensurePlaceholderUser(tx, {
+                        source: "confluence",
+                        externalId: full.authorId as string,
+                        name: full.authorId,
+                      }),
+                    )
+                  : null;
+                const createdAt = full.createdAt ? new Date(full.createdAt) : undefined;
+                const created = await db.transaction((tx) =>
+                  recordPageVersion(tx, {
+                    pageId: internalPageId,
+                    version: full.number,
+                    title: page.title,
+                    body: convertedVersion.doc as unknown as Record<string, unknown>,
+                    authorId: author?.id ?? null,
+                    createdAt:
+                      createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : undefined,
+                  }),
+                );
+                counters.versions += 1;
+                if (created) {
+                  counters.created += 1;
+                } else {
+                  counters.skipped += 1;
+                }
+                await db.transaction((tx) =>
+                  recordImportItem(tx, {
+                    runId: run.id,
+                    kind: "page_version",
+                    externalId: `${page.id}:${full.number}`,
+                    internalId: created?.id ?? null,
+                    outcome: created ? "created" : "skipped",
+                  }),
+                );
+              } catch (error) {
+                counters.failed += 1;
+                const message = error instanceof Error ? error.message : "unknown error";
+                counters.warnings.push(`Version ${page.id}@${version.number} failed: ${message}`);
+              }
+            }
+          }
+
+          if (internalPageId && !shouldBeDeleted) {
+            const sourceComments: ConfluenceComment[] = [];
+            for await (const comment of input.source.comments({ pageId: page.id })) {
+              sourceComments.push(comment);
+            }
+
+            const commentIds = new Map<string, string>();
+            for (const comment of orderComments(sourceComments)) {
+              try {
+                const existingComment = await getPageCommentByExternalId(
+                  db,
+                  "confluence_cloud",
+                  comment.id,
+                );
+                if (existingComment) {
+                  commentIds.set(comment.id, existingComment.id);
+                  counters.comments += 1;
+                  counters.skipped += 1;
+                  await db.transaction((tx) =>
+                    recordImportItem(tx, {
+                      runId: run.id,
+                      kind: "comment",
+                      externalId: comment.id,
+                      internalId: existingComment.id,
+                      outcome: "skipped",
+                    }),
+                  );
+                  continue;
+                }
+
+                const parentId = comment.parentCommentId
+                  ? (commentIds.get(comment.parentCommentId) ?? null)
+                  : null;
+                if (comment.parentCommentId && !parentId) {
+                  counters.warnings.push(
+                    `Comment ${comment.id} was imported at page level because its parent was not imported`,
+                  );
+                }
+
+                const author = comment.authorId
+                  ? await db.transaction((tx) =>
+                      ensurePlaceholderUser(tx, {
+                        source: "confluence",
+                        externalId: comment.authorId as string,
+                        name: comment.authorId,
+                      }),
+                    )
+                  : null;
+                const convertedComment = confluenceBodyToDoc(comment);
+                counters.warnings.push(...convertedComment.warnings);
+                const createdAt = comment.createdAt ? new Date(comment.createdAt) : undefined;
+                const createdComment = await db.transaction((tx) =>
+                  createPageComment(tx, {
+                    pageId: internalPageId,
+                    parentCommentId: parentId,
+                    authorId: author?.id ?? null,
+                    body: convertedComment.doc as unknown as Record<string, unknown>,
+                    bodyText: convertedComment.bodyText,
+                    externalSource: "confluence_cloud",
+                    externalId: comment.id,
+                    createdAt:
+                      createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : undefined,
+                    actorId: input.ownerId,
+                    instanceAdmin: false,
+                  }),
+                );
+                commentIds.set(comment.id, createdComment.id);
+                counters.comments += 1;
+                counters.created += 1;
+                await db.transaction((tx) =>
+                  recordImportItem(tx, {
+                    runId: run.id,
+                    kind: "comment",
+                    externalId: comment.id,
+                    internalId: createdComment.id,
+                    outcome: "created",
+                  }),
+                );
+              } catch (error) {
+                counters.failed += 1;
+                const message = error instanceof Error ? error.message : "unknown error";
+                counters.warnings.push(`Comment ${comment.id} failed: ${message}`);
+                await db.transaction((tx) =>
+                  recordImportItem(tx, {
+                    runId: run.id,
+                    kind: "comment",
+                    externalId: comment.id,
+                    outcome: "failed",
+                    message,
+                  }),
+                );
+              }
+            }
+          }
         } catch (error) {
           counters.failed += 1;
           const message = error instanceof Error ? error.message : "unknown error";
@@ -434,6 +643,8 @@ export async function executeConfluenceImport(
       runId: run.id,
       spaces: counters.spaces,
       pages: counters.pages,
+      comments: counters.comments,
+      versions: counters.versions,
       created: counters.created,
       updated: counters.updated,
       skipped: counters.skipped,

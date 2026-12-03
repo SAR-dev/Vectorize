@@ -9,9 +9,11 @@ export {
 export type { ConfluenceSource } from "./confluence";
 export {
   ConfluenceClient,
+  type ConfluenceComment,
   type ConfluenceDiscovery,
   type ConfluencePageItem,
   type ConfluenceSpace,
+  type ConfluenceVersion,
   discoverConfluence,
   isAtlassianError,
 } from "./confluence";

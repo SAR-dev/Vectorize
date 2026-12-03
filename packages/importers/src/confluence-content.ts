@@ -6,7 +6,7 @@ import {
   toPlainText,
   validateDoc,
 } from "@app/editor";
-import type { ConfluencePageItem } from "./confluence";
+import type { ConfluenceComment, ConfluencePageItem, ConfluenceVersion } from "./confluence";
 
 export type ConvertedConfluenceBody = {
   doc: JSONContent;
@@ -15,7 +15,9 @@ export type ConvertedConfluenceBody = {
   warnings: string[];
 };
 
-export function confluenceBodyToDoc(page: ConfluencePageItem): ConvertedConfluenceBody {
+export function confluenceBodyToDoc(
+  page: ConfluencePageItem | ConfluenceComment | ConfluenceVersion,
+): ConvertedConfluenceBody {
   const warnings: string[] = [];
   const adf = page.body?.atlas_doc_format?.value;
   const storage = page.body?.storage?.value;

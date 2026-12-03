@@ -14,6 +14,35 @@ const spaceSchema = z.object({
   status: z.string().optional(),
 });
 
+const commentSchema = z.object({
+  id: z.string(),
+  pageId: z.string(),
+  parentCommentId: z.string().nullable().optional(),
+  authorId: z.string().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+  body: z
+    .object({
+      storage: z.object({ value: z.string() }).optional(),
+      atlas_doc_format: z.object({ value: z.string() }).optional(),
+    })
+    .optional(),
+});
+
+const versionSchema = z.object({
+  pageId: z.string().optional(),
+  number: z.number(),
+  createdAt: z.string().optional(),
+  authorId: z.string().optional(),
+  message: z.string().optional(),
+  body: z
+    .object({
+      storage: z.object({ value: z.string() }).optional(),
+      atlas_doc_format: z.object({ value: z.string() }).optional(),
+    })
+    .optional(),
+});
+
 const pageSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -44,6 +73,8 @@ function pageSchemaFor<T extends z.ZodTypeAny>(item: T) {
 
 export type ConfluenceSpace = z.infer<typeof spaceSchema>;
 export type ConfluencePageItem = z.infer<typeof pageSchema>;
+export type ConfluenceComment = z.infer<typeof commentSchema>;
+export type ConfluenceVersion = z.infer<typeof versionSchema>;
 
 export type ConfluenceSource = {
   spaces(input?: { keys?: string[]; signal?: AbortSignal }): AsyncIterable<ConfluenceSpace>;
@@ -53,6 +84,13 @@ export type ConfluenceSource = {
     bodyFormat?: "storage" | "atlas_doc_format";
     signal?: AbortSignal;
   }): Promise<ConfluencePageItem>;
+  comments(input: { pageId: string; signal?: AbortSignal }): AsyncIterable<ConfluenceComment>;
+  versions(input: { pageId: string; signal?: AbortSignal }): AsyncIterable<ConfluenceVersion>;
+  getVersion(input: {
+    pageId: string;
+    version: number;
+    signal?: AbortSignal;
+  }): Promise<ConfluenceVersion>;
 };
 
 export type ConfluenceDiscovery = {
@@ -96,6 +134,27 @@ export class ConfluenceClient implements ConfluenceSource {
     }
   }
 
+  async *versions(input: { pageId: string; signal?: AbortSignal }) {
+    const schema = pageSchemaFor(versionSchema);
+
+    for await (const page of this.client.paginate(`/pages/${input.pageId}/versions`, schema, {
+      signal: input.signal,
+    })) {
+      yield* page;
+    }
+  }
+
+  async getVersion(input: {
+    pageId: string;
+    version: number;
+    signal?: AbortSignal;
+  }): Promise<ConfluenceVersion> {
+    return this.client.request(`/pages/${input.pageId}/versions/${input.version}`, versionSchema, {
+      query: { "body-format": "storage" },
+      signal: input.signal,
+    });
+  }
+
   async getPage(input: {
     pageId: string;
     bodyFormat?: "storage" | "atlas_doc_format";
@@ -105,6 +164,21 @@ export class ConfluenceClient implements ConfluenceSource {
       query: input.bodyFormat ? { "body-format": input.bodyFormat } : undefined,
       signal: input.signal,
     });
+  }
+
+  async *comments(input: { pageId: string; signal?: AbortSignal }) {
+    const schema = pageSchemaFor(commentSchema);
+
+    for await (const page of this.client.paginate(
+      `/pages/${input.pageId}/footer-comments`,
+      schema,
+      {
+        query: { "body-format": "storage" },
+        signal: input.signal,
+      },
+    )) {
+      yield* page;
+    }
   }
 }
 

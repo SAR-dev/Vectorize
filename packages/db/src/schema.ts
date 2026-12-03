@@ -83,7 +83,12 @@ export const users = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   },
-  (table) => [check("users_locale_check", sql`${table.locale} in ('en', 'ja')`)],
+  (table) => [
+    check("users_locale_check", sql`${table.locale} in ('en', 'ja')`),
+    uniqueIndex("users_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
+  ],
 );
 
 export const sessions = pgTable(
@@ -508,6 +513,9 @@ export const comments = pgTable(
     ),
     index("comments_issue_created_idx").on(table.issueId, table.createdAt),
     index("comments_page_created_idx").on(table.pageId, table.createdAt),
+    uniqueIndex("comments_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
   ],
 );
 
@@ -535,6 +543,9 @@ export const attachments = pgTable(
     ),
     index("attachments_issue_idx").on(table.issueId),
     index("attachments_page_idx").on(table.pageId),
+    uniqueIndex("attachments_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
   ],
 );
 

@@ -1,0 +1,3 @@
+CREATE UNIQUE INDEX "attachments_external_unique" ON "attachments" USING btree ("external_source","external_id") WHERE "attachments"."external_id" is not null;--> statement-breakpoint
+CREATE UNIQUE INDEX "comments_external_unique" ON "comments" USING btree ("external_source","external_id") WHERE "comments"."external_id" is not null;--> statement-breakpoint
+CREATE UNIQUE INDEX "users_external_unique" ON "users" USING btree ("external_source","external_id") WHERE "users"."external_id" is not null;

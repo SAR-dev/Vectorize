@@ -176,6 +176,7 @@ export {
 export {
   createPageComment,
   deletePageComment,
+  getPageCommentByExternalId,
   listPageComments,
   setPageCommentResolved,
 } from "./page-comments";
@@ -194,12 +195,20 @@ export {
   pageAuthorName,
   pageWatchState,
   permanentlyDeletePage,
+  recordPageVersion,
   restorePage,
   restorePageVersion,
   snapshotPage,
   updatePage,
   watchPage,
 } from "./pages";
+export {
+  ensurePlaceholderUser,
+  listPlaceholderUsers,
+  mergePlaceholderIntoEmail,
+  mergePlaceholderUser,
+  type PlaceholderSource,
+} from "./placeholder-users";
 export {
   type CreatedProject,
   type CreateProjectInput,

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "comment-1",
+    "pageId": "page-design",
+    "parentCommentId": null,
+    "authorId": "account-sato",
+    "body": {
+      "storage": {
+        "value": "<p>設計レビューをお願いします。</p>"
+      }
+    },
+    "createdAt": "2026-01-02T09:00:00.000Z",
+    "updatedAt": "2026-01-02T09:00:00.000Z"
+  },
+  {
+    "id": "comment-2",
+    "pageId": "page-design",
+    "parentCommentId": "comment-1",
+    "authorId": "account-tanaka",
+    "body": {
+      "storage": {
+        "value": "<p>確認しました。</p>"
+      }
+    },
+    "createdAt": "2026-01-02T10:00:00.000Z",
+    "updatedAt": "2026-01-02T10:00:00.000Z"
+  }
+]

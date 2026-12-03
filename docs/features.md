@@ -141,8 +141,11 @@ created, updated, due, start, resolved, key, is
 | Confluence storage XHTML conversion | Available | `storageToDoc` allow-list for headings, lists, tables, tasks, links, macros, and images |
 | Import run/items/secrets schema | Available | Run state, outcomes, encrypted credentials |
 | Import CLI dry-run | Available | Confluence space/page discovery with run tracking, encrypted credentials, and sanitized fixtures |
-| Import CLI commit | Partial | Spaces/page trees/bodies with idempotent reruns; versions, comments, attachments, placeholder users, resume/cancel pending |
-| Confluence Cloud import | Partial | Core page migration works from fixture; full migration UI and remaining content pending |
+| Import CLI commit | Partial | Spaces/page trees/bodies, comments, and version history with idempotent reruns; attachments/resume/cancel pending |
+| Confluence Cloud import | Partial | Pages, comments, versions, placeholders, and archived pages work from fixture; full migration UI and attachments pending |
+| Placeholder users | Partial | Created for imported authors; merge service exists, admin merge UI pending |
+| Import version history | Available | Capped at the 50 most recent versions per page |
+| Import attachments | Planned | Download and rewrite image/file references |
 | Jira Cloud import | Post-v1 | v2 epic in `docs/plan/16-post-v1.md` |
 | Health endpoint | Available | `/api/healthz` |
 | Design-system gallery | Available | `/dev/ui` |

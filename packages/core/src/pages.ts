@@ -614,6 +614,34 @@ export async function permanentlyDeletePage(
   await tx.delete(pages).where(inArray(pages.id, ids));
 }
 
+export async function recordPageVersion(
+  tx: Transaction,
+  input: {
+    pageId: string;
+    version: number;
+    title: string;
+    body: Record<string, unknown>;
+    authorId?: string | null;
+    createdAt?: Date;
+  },
+) {
+  const [created] = await tx
+    .insert(pageVersions)
+    .values({
+      id: newId(),
+      pageId: input.pageId,
+      version: input.version,
+      title: input.title,
+      body: input.body,
+      authorId: input.authorId ?? null,
+      ...(input.createdAt ? { createdAt: input.createdAt } : {}),
+    })
+    .onConflictDoNothing()
+    .returning();
+
+  return created ?? null;
+}
+
 export async function snapshotPage(
   tx: Transaction,
   input: { pageId: string; actorId: string; instanceAdmin: boolean },
