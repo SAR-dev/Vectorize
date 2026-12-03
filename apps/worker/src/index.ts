@@ -9,9 +9,10 @@ import {
   ConfluenceClient,
   type ConfluenceSource,
   executeConfluenceDryRun,
+  executeConfluenceImport,
   FixtureConfluenceSource,
 } from "@app/importers";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { purgeOrphanFiles } from "./files";
 import { sendCoalescedNotifications } from "./notifications";
@@ -26,7 +27,7 @@ const COMMANDS = [
   "trash:purge [--days 30]",
   "worker",
   "scheduler",
-  "import:confluence --config <file> [--fixture <dir>] --dry-run",
+  "import:confluence --config <file> [--fixture <dir>] [--dry-run]",
   "help",
 ] as const;
 
@@ -191,10 +192,6 @@ async function importConfluence(
   dryRun: boolean,
   fixturePath: string | null,
 ): Promise<void> {
-  if (!dryRun) {
-    throw new Error("Confluence commit imports are Sprint 9 work; use --dry-run");
-  }
-
   const raw = JSON.parse(await readFile(configPath, "utf8")) as Partial<ConfluenceCliConfig>;
   if (typeof raw.baseUrl !== "string" || !raw.baseUrl.startsWith("https://")) {
     throw new Error("config.baseUrl must be an HTTPS URL");
@@ -228,16 +225,40 @@ async function importConfluence(
       credentials = { email, token };
     }
 
-    const result = await executeConfluenceDryRun(db, {
+    if (dryRun) {
+      const result = await executeConfluenceDryRun(db, {
+        source,
+        baseUrl: raw.baseUrl,
+        spaceKeys: raw.spaceKeys,
+        startedBy: null,
+        credentials,
+        appSecret,
+      });
+
+      console.log(JSON.stringify({ runId: result.runId, dryRun: true, ...result.report }, null, 2));
+      return;
+    }
+
+    const [owner] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.status, "active"), eq(users.isAdmin, true)))
+      .limit(1);
+
+    if (!owner) {
+      throw new Error("An active instance admin is required to own imported spaces");
+    }
+
+    const result = await executeConfluenceImport(db, {
       source,
       baseUrl: raw.baseUrl,
       spaceKeys: raw.spaceKeys,
-      startedBy: null,
+      ownerId: owner.id,
       credentials,
       appSecret,
     });
 
-    console.log(JSON.stringify({ runId: result.runId, dryRun: true, ...result.report }, null, 2));
+    console.log(JSON.stringify({ dryRun: false, ...result }, null, 2));
   } finally {
     await sql.end();
   }

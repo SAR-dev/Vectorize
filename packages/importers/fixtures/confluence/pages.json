@@ -4,34 +4,94 @@
     "title": "Welcome to the imported space",
     "spaceId": "space-docs",
     "status": "current",
-    "parentId": null
+    "parentId": null,
+    "body": {
+      "storage": {
+        "value": "<h1>Welcome</h1><p>Imported from Confluence.</p>"
+      }
+    },
+    "version": {
+      "number": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    "_links": {
+      "webui": "/spaces/DOCS/pages/page-welcome"
+    }
   },
   {
     "id": "page-design",
     "title": "システム設計書の更新",
     "spaceId": "space-docs",
     "status": "current",
-    "parentId": "page-welcome"
+    "parentId": "page-welcome",
+    "body": {
+      "atlas_doc_format": {
+        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"heading\", \"attrs\": {\"level\": 1}, \"content\": [{\"type\": \"text\", \"text\": \"システム設計書の更新\"}]}, {\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"設計方針とAPI境界を整理します。\"}]}]}"
+      }
+    },
+    "version": {
+      "number": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    "_links": {
+      "webui": "/spaces/DOCS/pages/page-design"
+    }
   },
   {
     "id": "page-api",
     "title": "API 設計メモ",
     "spaceId": "space-docs",
     "status": "current",
-    "parentId": "page-design"
+    "parentId": "page-design",
+    "body": {
+      "storage": {
+        "value": "<h2>API 設計メモ</h2><p>認証と検索の境界。</p><ac:structured-macro ac:name=\"toc\" />"
+      }
+    },
+    "version": {
+      "number": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    "_links": {
+      "webui": "/spaces/DOCS/pages/page-api"
+    }
   },
   {
     "id": "page-archive",
     "title": "Archived migration notes",
     "spaceId": "space-docs",
     "status": "archived",
-    "parentId": "page-welcome"
+    "parentId": "page-welcome",
+    "body": {
+      "storage": {
+        "value": "<p>旧移行メモ。</p>"
+      }
+    },
+    "version": {
+      "number": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    "_links": {
+      "webui": "/spaces/DOCS/pages/page-archive"
+    }
   },
   {
     "id": "page-runbook",
     "title": "On-call runbook",
     "spaceId": "space-eng",
     "status": "current",
-    "parentId": null
+    "parentId": null,
+    "body": {
+      "storage": {
+        "value": "<h2>On-call</h2><ul><li>Check alerts</li><li>Page the owner</li></ul>"
+      }
+    },
+    "version": {
+      "number": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    "_links": {
+      "webui": "/spaces/DOCS/pages/page-runbook"
+    }
   }
 ]

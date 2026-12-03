@@ -159,7 +159,9 @@ The importer foundation is in place ahead of the Confluence migration:
   receive those events.
 - `packages/importers/fixtures/confluence/` is the double-run harness fixture; the integration
   test asserts zero domain writes and identical reports across two runs.
-- The Confluence mapping/commit worker and `/admin/imports` flow remain Sprint 9 work.
+- The Confluence CLI can also commit spaces and page trees from a fixture or tenant, with external-ID
+  idempotency and per-page import outcomes. Versions, comments, attachments, placeholder users, and
+  the mapping UI remain Sprint 9 work.
 
 ## Realtime
 

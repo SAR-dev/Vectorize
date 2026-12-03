@@ -32,6 +32,14 @@ export class FixtureConfluenceSource implements ConfluenceSource {
     }
   }
 
+  async getPage(input: { pageId: string }) {
+    const page = this.fixture.pages.find((candidate) => candidate.id === input.pageId);
+    if (!page) {
+      throw new Error(`Fixture page ${input.pageId} not found`);
+    }
+    return page;
+  }
+
   static async load(directory: string): Promise<FixtureConfluenceSource> {
     const spaces = JSON.parse(
       await readFile(path.join(directory, "spaces.json"), "utf8"),

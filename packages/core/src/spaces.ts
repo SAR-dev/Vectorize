@@ -69,6 +69,20 @@ export async function getSpaceByKey(
   return space ?? null;
 }
 
+export async function getSpaceByExternalId(
+  db: Database,
+  source: string,
+  externalId: string,
+): Promise<typeof spaces.$inferSelect | null> {
+  const [space] = await db
+    .select()
+    .from(spaces)
+    .where(and(eq(spaces.externalSource, source), eq(spaces.externalId, externalId)))
+    .limit(1);
+
+  return space ?? null;
+}
+
 export async function listSpaces(
   db: Database,
   input: { userId: string; instanceAdmin: boolean },
@@ -112,6 +126,8 @@ export async function createSpace(
     description?: string | null;
     defaultRole?: MemberRole | null;
     creatorId: string;
+    externalSource?: string | null;
+    externalId?: string | null;
   },
 ) {
   const key = normalizeProjectKey(input.key);
@@ -152,6 +168,8 @@ export async function createSpace(
       name,
       description: input.description ?? null,
       defaultRole: input.defaultRole === undefined ? "viewer" : input.defaultRole,
+      externalSource: input.externalSource ?? null,
+      externalId: input.externalId ?? null,
     })
     .returning();
 
@@ -204,6 +222,8 @@ export async function updateSpace(
     name?: string;
     description?: string | null;
     defaultRole?: MemberRole | null;
+    externalSource?: string | null;
+    externalId?: string | null;
     actorId: string;
     instanceAdmin: boolean;
   },
@@ -221,6 +241,8 @@ export async function updateSpace(
       name,
       ...(input.description !== undefined ? { description: input.description } : {}),
       ...(input.defaultRole !== undefined ? { defaultRole: input.defaultRole } : {}),
+      ...(input.externalSource !== undefined ? { externalSource: input.externalSource } : {}),
+      ...(input.externalId !== undefined ? { externalId: input.externalId } : {}),
     })
     .where(eq(spaces.id, space.id))
     .returning();

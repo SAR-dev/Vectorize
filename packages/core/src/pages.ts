@@ -159,6 +159,20 @@ export async function pageAuthorName(db: ReadExecutor, userId: string): Promise<
   return row?.name ?? null;
 }
 
+export async function getPageByExternalId(
+  db: Database,
+  source: string,
+  externalId: string,
+): Promise<Page | null> {
+  const [page] = await db
+    .select()
+    .from(pages)
+    .where(and(eq(pages.externalSource, source), eq(pages.externalId, externalId)))
+    .limit(1);
+
+  return page ?? null;
+}
+
 export async function createPage(
   tx: Transaction,
   input: {
@@ -170,6 +184,11 @@ export async function createPage(
     actorId: string;
     instanceAdmin: boolean;
     isTemplate?: boolean;
+    tags?: string[];
+    externalSource?: string | null;
+    externalId?: string | null;
+    externalUrl?: string | null;
+    externalUpdatedAt?: Date | null;
   },
 ) {
   await requireSpaceAccess(tx, input, "create_content");
@@ -214,6 +233,11 @@ export async function createPage(
       createdBy: input.actorId,
       updatedBy: input.actorId,
       isTemplate: input.isTemplate ?? false,
+      tags: input.tags ?? [],
+      externalSource: input.externalSource ?? null,
+      externalId: input.externalId ?? null,
+      externalUrl: input.externalUrl ?? null,
+      externalUpdatedAt: input.externalUpdatedAt ?? null,
     })
     .returning();
 
@@ -235,6 +259,10 @@ export async function updatePage(
     body?: Record<string, unknown> | null;
     bodyText?: string;
     tags?: string[];
+    externalSource?: string | null;
+    externalId?: string | null;
+    externalUrl?: string | null;
+    externalUpdatedAt?: Date | null;
     actorId: string;
     instanceAdmin: boolean;
   },
@@ -258,6 +286,12 @@ export async function updatePage(
       searchTitle: tokenizeForSearch(title),
       searchBody: tokenizeForSearch(bodyText),
       ...(input.tags !== undefined ? { tags: input.tags } : {}),
+      ...(input.externalSource !== undefined ? { externalSource: input.externalSource } : {}),
+      ...(input.externalId !== undefined ? { externalId: input.externalId } : {}),
+      ...(input.externalUrl !== undefined ? { externalUrl: input.externalUrl } : {}),
+      ...(input.externalUpdatedAt !== undefined
+        ? { externalUpdatedAt: input.externalUpdatedAt }
+        : {}),
       version: page.version + 1,
       updatedBy: input.actorId,
       updatedAt: new Date(),

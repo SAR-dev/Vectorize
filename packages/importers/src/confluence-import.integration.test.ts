@@ -1,0 +1,115 @@
+import { fileURLToPath } from "node:url";
+import { newId } from "@app/core";
+import { createDatabase, type Database, users } from "@app/db";
+import { runMigrations } from "@app/db/migrate";
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { executeConfluenceImport } from "./confluence-import";
+import { FixtureConfluenceSource } from "./fixture-source";
+
+const fixtureDirectory = fileURLToPath(new URL("../fixtures/confluence", import.meta.url));
+
+let container: StartedPostgreSqlContainer;
+let db: Database;
+let sql: ReturnType<typeof createDatabase>["sql"];
+
+async function createOwner() {
+  const [user] = await db
+    .insert(users)
+    .values({ id: newId(), email: "owner@example.com", name: "Owner", status: "active" })
+    .returning();
+  if (!user) throw new Error("owner missing");
+  return user;
+}
+
+beforeAll(async () => {
+  container = await new PostgreSqlContainer("postgres:16-alpine")
+    .withDatabase("app")
+    .withUsername("app")
+    .withPassword("app")
+    .start();
+  const connection = createDatabase(container.getConnectionUri(), { max: 5 });
+  await runMigrations(container.getConnectionUri());
+  db = connection.db;
+  sql = connection.sql;
+}, 180_000);
+
+afterAll(async () => {
+  await sql?.end();
+  await container?.stop();
+});
+
+beforeEach(async () => {
+  await sql`truncate table import_items, import_secrets, import_runs, pages, page_versions, spaces, memberships, users cascade`;
+});
+
+describe("Confluence commit importer", () => {
+  it("imports a fixture and is idempotent on the second run", async () => {
+    const owner = await createOwner();
+    const source = await FixtureConfluenceSource.load(fixtureDirectory);
+
+    const first = await executeConfluenceImport(db, {
+      source,
+      baseUrl: "https://example.atlassian.net",
+      spaceKeys: ["DOCS"],
+      ownerId: owner.id,
+    });
+    const second = await executeConfluenceImport(db, {
+      source,
+      baseUrl: "https://example.atlassian.net",
+      spaceKeys: ["DOCS"],
+      ownerId: owner.id,
+    });
+
+    expect(first).toMatchObject({
+      spaces: 1,
+      pages: 4,
+      created: 5,
+      updated: 0,
+      skipped: 0,
+      failed: 0,
+    });
+    expect(second).toMatchObject({
+      spaces: 1,
+      pages: 4,
+      created: 0,
+      updated: 0,
+      skipped: 5,
+      failed: 0,
+    });
+
+    const [space] = await sql`select id, home_page_id from spaces where key = 'DOCS'`;
+    expect(space?.home_page_id).toBeTruthy();
+
+    const pages = (await sql`
+      select id, title, parent_id, rank, body_text, deleted_at
+      from pages
+      where space_id = ${space?.id}
+      order by rank
+    `) as Array<{
+      id: string;
+      title: string;
+      parent_id: string | null;
+      rank: string;
+      body_text: string;
+      deleted_at: Date | null;
+    }>;
+
+    expect(pages).toHaveLength(4);
+    const active = pages.filter((page) => !page.deleted_at);
+    expect(active).toHaveLength(3);
+    expect(pages.some((page) => page.title === "システム設計書の更新")).toBe(true);
+    expect(pages.find((page) => page.title === "API 設計メモ")?.parent_id).toBe(
+      pages.find((page) => page.title === "システム設計書の更新")?.id,
+    );
+    expect(pages.some((page) => page.title === "Archived migration notes" && page.deleted_at)).toBe(
+      true,
+    );
+
+    const [secrets] = await sql`select count(*)::int as count from import_secrets`;
+    expect(secrets?.count).toBe(0);
+
+    const [uniquePages] = await sql`select count(distinct external_id)::int as count from pages`;
+    expect(uniquePages?.count).toBe(4);
+  });
+});

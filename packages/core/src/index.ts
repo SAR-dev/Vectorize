@@ -184,6 +184,7 @@ export {
   deletePage,
   exportPageMarkdown,
   getPage,
+  getPageByExternalId,
   listDeletedPages,
   listPageBacklinks,
   listPages,
@@ -264,6 +265,7 @@ export {
 export {
   addSpaceMember,
   createSpace,
+  getSpaceByExternalId,
   getSpaceByKey,
   listSpaceMembers,
   listSpaces,

@@ -48,6 +48,11 @@ export type ConfluencePageItem = z.infer<typeof pageSchema>;
 export type ConfluenceSource = {
   spaces(input?: { keys?: string[]; signal?: AbortSignal }): AsyncIterable<ConfluenceSpace>;
   pages(input: { spaceId: string; signal?: AbortSignal }): AsyncIterable<ConfluencePageItem>;
+  getPage(input: {
+    pageId: string;
+    bodyFormat?: "storage" | "atlas_doc_format";
+    signal?: AbortSignal;
+  }): Promise<ConfluencePageItem>;
 };
 
 export type ConfluenceDiscovery = {
