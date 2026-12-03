@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Bug, CheckSquare, FileText, Layers, ListTree, Search } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -15,6 +15,19 @@ const SEARCH_DEBOUNCE_MS = 150;
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function TypeIcon({ type }: { type: string }) {
+  if (type === "bug") {
+    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+  }
+  if (type === "epic") {
+    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+  }
+  if (type === "subtask") {
+    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+  }
+  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
 }
 
 function Highlighted({ text, terms }: { text: string; terms: string[] }) {
@@ -319,7 +332,11 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
               <div className="list-row search-result" key={`${result.type}-${result.id}`}>
                 <div className="search-result-main">
                   <div className="row">
-                    <span className="badge">{t(result.type)}</span>
+                    {result.type === "issue" ? (
+                      <TypeIcon type={result.issueType ?? "task"} />
+                    ) : (
+                      <FileText className="nav-icon" aria-hidden="true" />
+                    )}
                     {result.issueKey ? (
                       <span className="mono subtle">{result.issueKey}</span>
                     ) : null}

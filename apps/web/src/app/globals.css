@@ -441,6 +441,47 @@ textarea {
   background: var(--bg-subtle);
 }
 
+/* ---- data table (8a.5) ------------------------------------------------- */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--fg-subtle);
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr {
+  background: var(--bg-surface);
+}
+
+.table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
 /* ---- home dashboard (8a.4) -------------------------------------------- */
 .home-item {
   display: flex;

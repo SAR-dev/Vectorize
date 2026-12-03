@@ -25,6 +25,7 @@ export type SearchResult = {
   snippet: string;
   updatedAt: Date;
   issueKey: string | null;
+  issueType: string | null;
   projectKey: string | null;
   spaceKey: string | null;
   containerName: string | null;
@@ -45,6 +46,7 @@ type SearchRow = {
   body_text: string | null;
   updated_at: Date | string;
   issue_number: number | null;
+  issue_type: string | null;
   project_key: string | null;
   space_key: string | null;
   container_name: string | null;
@@ -173,6 +175,7 @@ export async function search(db: Database, input: SearchInput): Promise<SearchRe
                  left(candidate.body_text, 4000) as body_text,
                  candidate.updated_at,
                  candidate.issue_number,
+                 candidate.issue_type,
                  candidate.project_key,
                  null::text as space_key,
                  candidate.container_name,
@@ -193,6 +196,7 @@ export async function search(db: Database, input: SearchInput): Promise<SearchRe
                    i.body_text,
                    i.updated_at,
                    i.number as issue_number,
+                   i.type as issue_type,
                    i.search_vector,
                    p.key as project_key,
                    p.name as container_name,
@@ -221,6 +225,7 @@ export async function search(db: Database, input: SearchInput): Promise<SearchRe
                  left(candidate.body_text, 4000) as body_text,
                  candidate.updated_at,
                  null::int as issue_number,
+                 null::text as issue_type,
                  null::text as project_key,
                  candidate.space_key,
                  candidate.container_name,
@@ -276,6 +281,7 @@ export async function search(db: Database, input: SearchInput): Promise<SearchRe
       row.project_key && row.issue_number !== null
         ? `${row.project_key}-${row.issue_number}`
         : null,
+    issueType: row.issue_type,
     projectKey: row.project_key,
     spaceKey: row.space_key,
     containerName: row.container_name,

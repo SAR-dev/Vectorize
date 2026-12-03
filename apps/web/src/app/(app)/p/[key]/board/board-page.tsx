@@ -20,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowLeft, GripVertical, Plus } from "lucide-react";
+import { ArrowLeft, Bug, CheckSquare, GripVertical, Layers, ListTree, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -230,6 +230,7 @@ export function BoardPage({
             <div className="board-card board-card--overlay">
               <div className="board-card-main">
                 <span className="row" style={{ gap: "var(--space-2)" }}>
+                  <TypeIcon type={activeIssue.type} />
                   <span className="mono subtle">{activeIssue.key}</span>
                   <span className="badge">{t(priorityKey(activeIssue.priority))}</span>
                 </span>
@@ -360,6 +361,7 @@ function BoardCard({
     >
       <button className="board-card-main" onClick={() => onOpen(issue.id)} type="button">
         <span className="row" style={{ gap: "var(--space-2)" }}>
+          <TypeIcon type={issue.type} />
           <span className="mono subtle">{issue.key}</span>
           <span className="badge">{t(priorityKey(issue.priority))}</span>
         </span>
@@ -418,6 +420,19 @@ function BoardCard({
       </label>
     </li>
   );
+}
+
+function TypeIcon({ type }: { type: IssueRow["type"] }) {
+  if (type === "bug") {
+    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+  }
+  if (type === "epic") {
+    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+  }
+  if (type === "subtask") {
+    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+  }
+  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
 }
 
 function priorityKey(priority: IssueRow["priority"]): string {

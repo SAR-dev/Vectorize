@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { getAuthSettings, getEnv } from "@/server/env";
 import { NewProjectDialog } from "./new-project-dialog";
+import { type ProjectRowData, ProjectsTable } from "./projects-table";
 
 export const dynamic = "force-dynamic";
 
@@ -23,44 +24,31 @@ export default async function ProjectsPage() {
       })
     : [];
 
-  function roleLabel(project: (typeof rows)[number]): string {
-    if (project.defaultRole === "viewer") {
-      return t("roleView");
-    }
-
-    if (project.defaultRole === "editor") {
-      return t("roleEdit");
-    }
-
-    return t("rolePrivate");
-  }
+  const tableRows: ProjectRowData[] = rows.map((project) => ({
+    key: project.key,
+    name: project.name,
+    access:
+      project.defaultRole === "viewer"
+        ? "view"
+        : project.defaultRole === "editor"
+          ? "edit"
+          : "private",
+    member: project.membershipRole !== null,
+    openIssueCount: project.openIssueCount,
+    lastActivityAt: project.lastActivityAt.toISOString(),
+  }));
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1 className="h1">{t("title")}</h1>
-          <p className="sub">{t("subtitle")}</p>
+          <p className="sub">{auth ? t("subtitleCount", { count: rows.length }) : t("subtitle")}</p>
         </div>
         {auth ? <NewProjectDialog /> : null}
       </div>
 
-      {rows.length > 0 ? (
-        <div className="list">
-          {rows.map((project) => (
-            <Link className="list-row" href={`/p/${project.key}/list`} key={project.id}>
-              <div className="row">
-                <span className="badge badge--accent mono">{project.key}</span>
-                <div>
-                  <strong>{project.name}</strong>
-                  <div className="subtle">{roleLabel(project)}</div>
-                </div>
-              </div>
-              <span className="subtle">{project.description ?? ""}</span>
-            </Link>
-          ))}
-        </div>
-      ) : null}
+      {auth && rows.length > 0 ? <ProjectsTable rows={tableRows} /> : null}
 
       {!auth ? (
         <div className="empty">

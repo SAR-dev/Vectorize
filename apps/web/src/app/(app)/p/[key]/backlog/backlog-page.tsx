@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, Plus } from "lucide-react";
+import { Avatar } from "@app/ui";
+import { ArrowLeft, Bug, CheckSquare, Layers, ListTree, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -243,6 +244,7 @@ export function BacklogPage({
             <div className="stack" style={{ marginTop: "var(--space-4)" }}>
               {group.issues.map((issue) => (
                 <div className="backlog-row" key={issue.id}>
+                  <TypeIcon type={issue.type} />
                   <button
                     className="backlog-title"
                     onClick={() => setSelectedIssueId(issue.id)}
@@ -255,7 +257,14 @@ export function BacklogPage({
                       {issue.status.name}
                     </span>
                   </button>
-                  <span className="subtle">{issue.assignee?.name ?? t("unassigned")}</span>
+                  {issue.assignee ? (
+                    <span className="row" style={{ gap: "var(--space-2)" }}>
+                      <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
+                      <span className="subtle">{issue.assignee.name}</span>
+                    </span>
+                  ) : (
+                    <span className="subtle">{t("unassigned")}</span>
+                  )}
                   <span className="subtle">{issue.estimate ? `${issue.estimate} pts` : "—"}</span>
                   <label className="board-move">
                     <span className="visually-hidden">{t("moveTo")}</span>
@@ -295,4 +304,17 @@ export function BacklogPage({
       ) : null}
     </>
   );
+}
+
+function TypeIcon({ type }: { type: IssueRow["type"] }) {
+  if (type === "bug") {
+    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+  }
+  if (type === "epic") {
+    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+  }
+  if (type === "subtask") {
+    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+  }
+  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
 }

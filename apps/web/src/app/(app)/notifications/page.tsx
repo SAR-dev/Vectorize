@@ -1,17 +1,39 @@
 "use client";
 
+import { Avatar } from "@app/ui";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
 type NotificationRow = Awaited<ReturnType<typeof trpc.notifications.list.query>>[number];
 
+function relativeTime(iso: string, locale: string): string {
+  const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+  const abs = Math.abs(seconds);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  if (abs < 60) {
+    return rtf.format(seconds, "second");
+  }
+  if (abs < 3600) {
+    return rtf.format(Math.round(seconds / 60), "minute");
+  }
+  if (abs < 86400) {
+    return rtf.format(Math.round(seconds / 3600), "hour");
+  }
+  if (abs < 30 * 86400) {
+    return rtf.format(Math.round(seconds / 86400), "day");
+  }
+  return new Date(iso).toLocaleDateString(locale);
+}
+
 export default function NotificationsPage() {
   const t = useTranslations("notifications");
+  const locale = useLocale();
   const [rows, setRows] = useState<NotificationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<"all" | "unread">("all");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -29,6 +51,9 @@ export default function NotificationsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const unreadCount = useMemo(() => rows.filter((row) => !row.readAt).length, [rows]);
+  const visible = tab === "unread" ? rows.filter((row) => !row.readAt) : rows;
 
   async function markRead(id: string) {
     await trpc.notifications.markRead.mutate({ notificationId: id });
@@ -49,10 +74,32 @@ export default function NotificationsPage() {
       <div className="page-head">
         <div>
           <h1 className="h1">{t("title")}</h1>
-          <p className="sub">{t("subtitle")}</p>
+          <p className="sub">
+            {unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("subtitle")}
+          </p>
         </div>
         <button className="btn btn--sm" onClick={() => void markAllRead()} type="button">
           {t("markAllRead")}
+        </button>
+      </div>
+
+      <div className="row" style={{ marginBottom: "var(--space-4)" }}>
+        <button
+          aria-pressed={tab === "all"}
+          className={tab === "all" ? "btn btn--primary btn--sm" : "btn btn--sm"}
+          onClick={() => setTab("all")}
+          type="button"
+        >
+          {t("filterAll")}
+        </button>
+        <button
+          aria-pressed={tab === "unread"}
+          className={tab === "unread" ? "btn btn--primary btn--sm" : "btn btn--sm"}
+          onClick={() => setTab("unread")}
+          type="button"
+        >
+          {t("unread")}
+          {unreadCount > 0 ? <span className="badge">{unreadCount}</span> : null}
         </button>
       </div>
 
@@ -63,13 +110,16 @@ export default function NotificationsPage() {
       ) : null}
       {loading ? <p className="subtle">{t("loading")}</p> : null}
 
-      {!loading && rows.length === 0 ? (
+      {!loading && visible.length === 0 ? (
         <div className="empty">
           <strong>{t("noNotifications")}</strong>
         </div>
-      ) : (
+      ) : null}
+
+      {!loading && visible.length > 0 ? (
         <div className="list">
-          {rows.map((row) => {
+          {visible.map((row) => {
+            const unread = !row.readAt;
             const excerpt =
               typeof row.payload === "object" &&
               row.payload !== null &&
@@ -79,27 +129,34 @@ export default function NotificationsPage() {
                 : null;
 
             return (
-              <div
-                className={row.readAt ? "list-row" : "list-row notification-unread"}
-                key={row.id}
-              >
-                <div className="row">
+              <div className={unread ? "list-row notification-unread" : "list-row"} key={row.id}>
+                <div className="row" style={{ minWidth: 0 }}>
+                  <span style={{ width: "var(--space-2)" }} aria-hidden="true">
+                    {unread ? <span className="dot" style={{ color: "var(--accent)" }} /> : null}
+                  </span>
+                  {row.actorId ? (
+                    <Avatar name={row.actorName ?? ""} size="sm" userId={row.actorId} />
+                  ) : null}
+                  {row.actorName ? <strong>{row.actorName}</strong> : null}
                   <span className="badge">{row.type.replaceAll("_", " ")}</span>
                   {row.projectKey && row.issueNumber ? (
-                    <span className="mono subtle">
+                    <Link
+                      className="mono subtle"
+                      href={`/p/${row.projectKey}/list?issue=${row.issueId}`}
+                    >
                       {row.projectKey}-{row.issueNumber}
-                    </span>
+                    </Link>
                   ) : null}
                   {row.pageId && row.spaceKey && row.pageTitle ? (
                     <Link className="subtle" href={`/s/${row.spaceKey}/${row.pageId}`}>
                       {row.pageTitle}
                     </Link>
                   ) : null}
-                  <span>{excerpt ?? row.actorName ?? ""}</span>
-                </div>
-                <div className="row">
-                  <span className="subtle">{row.createdAt.slice(0, 16).replace("T", " ")}</span>
-                  {!row.readAt ? (
+                  {excerpt ? <span className="subtle">{excerpt}</span> : null}
+                  <span className="subtle" style={{ marginLeft: "auto", whiteSpace: "nowrap" }}>
+                    {relativeTime(row.createdAt, locale)}
+                  </span>
+                  {!unread ? null : (
                     <button
                       className="btn btn--ghost btn--sm"
                       onClick={() => void markRead(row.id)}
@@ -107,13 +164,13 @@ export default function NotificationsPage() {
                     >
                       {t("markRead")}
                     </button>
-                  ) : null}
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
-      )}
+      ) : null}
     </>
   );
 }

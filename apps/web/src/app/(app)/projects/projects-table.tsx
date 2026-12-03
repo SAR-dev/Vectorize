@@ -1,0 +1,156 @@
+"use client";
+
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+
+export type ProjectRowData = {
+  key: string;
+  name: string;
+  access: "view" | "edit" | "private";
+  member: boolean;
+  openIssueCount: number;
+  lastActivityAt: string;
+};
+
+type Filter = "all" | "workspace" | "private" | "mine";
+
+function relativeTime(iso: string, locale: string): string {
+  const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+  const abs = Math.abs(seconds);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  if (abs < 60) {
+    return rtf.format(seconds, "second");
+  }
+  if (abs < 3600) {
+    return rtf.format(Math.round(seconds / 60), "minute");
+  }
+  if (abs < 86400) {
+    return rtf.format(Math.round(seconds / 3600), "hour");
+  }
+  if (abs < 30 * 86400) {
+    return rtf.format(Math.round(seconds / 86400), "day");
+  }
+  return new Date(iso).toLocaleDateString(locale);
+}
+
+export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
+  const t = useTranslations("projects");
+  const locale = useLocale();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (filter === "workspace" && row.access === "private") {
+        return false;
+      }
+      if (filter === "private" && row.access !== "private") {
+        return false;
+      }
+      if (filter === "mine" && !row.member) {
+        return false;
+      }
+      if (q && !`${row.key} ${row.name}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [rows, query, filter]);
+
+  const filters: { id: Filter; label: string }[] = [
+    { id: "all", label: t("filterAll") },
+    { id: "workspace", label: t("filterWorkspace") },
+    { id: "private", label: t("filterPrivate") },
+    { id: "mine", label: t("filterMine") },
+  ];
+
+  function accessLabel(access: ProjectRowData["access"]): string {
+    if (access === "view") {
+      return t("roleView");
+    }
+    if (access === "edit") {
+      return t("roleEdit");
+    }
+    return t("rolePrivate");
+  }
+
+  function clear() {
+    setQuery("");
+    setFilter("all");
+  }
+
+  return (
+    <>
+      <div className="row" style={{ marginBottom: "var(--space-4)" }}>
+        <label>
+          <span className="visually-hidden">{t("searchPlaceholder")}</span>
+          <input
+            className="input"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("searchPlaceholder")}
+            style={{ maxWidth: 280 }}
+            type="search"
+            value={query}
+          />
+        </label>
+        <div className="row" style={{ gap: "var(--space-2)" }}>
+          {filters.map((item) => (
+            <button
+              aria-pressed={filter === item.id}
+              className={filter === item.id ? "btn btn--primary btn--sm" : "btn btn--sm"}
+              key={item.id}
+              onClick={() => setFilter(item.id)}
+              type="button"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th scope="col">{t("colKey")}</th>
+              <th scope="col">{t("colName")}</th>
+              <th scope="col">{t("colAccess")}</th>
+              <th scope="col">{t("colOpen")}</th>
+              <th scope="col">{t("colUpdated")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((row) => (
+              <tr key={row.key}>
+                <td className="mono">{row.key}</td>
+                <td>
+                  <Link href={`/p/${row.key}/list`}>{row.name}</Link>
+                </td>
+                <td>
+                  <span className="badge">{accessLabel(row.access)}</span>
+                </td>
+                <td>{row.openIssueCount}</td>
+                <td className="subtle">{relativeTime(row.lastActivityAt, locale)}</td>
+              </tr>
+            ))}
+
+            {visible.length === 0 ? (
+              <tr>
+                <td colSpan={5}>
+                  <div className="row" style={{ padding: "var(--space-6)", gap: "var(--space-4)" }}>
+                    <strong>{t("noResults")}</strong>
+                    <button className="btn btn--sm" onClick={clear} type="button">
+                      {t("clearSearch")}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}

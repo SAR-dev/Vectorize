@@ -1,5 +1,6 @@
 import {
   type Database,
+  issues,
   type MemberRole,
   memberships,
   type Project,
@@ -8,7 +9,7 @@ import {
   statuses,
   transitions,
 } from "@app/db";
-import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { ResourceContext } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
@@ -46,6 +47,8 @@ export type ProjectSummary = {
   membershipRole: MemberRole | null;
   archivedAt: Date | null;
   createdAt: Date;
+  openIssueCount: number;
+  lastActivityAt: Date;
 };
 
 export type ProjectContext = {
@@ -260,8 +263,31 @@ export async function listProjects(
     ? undefined
     : or(isNotNull(memberships.id), isNotNull(projects.defaultRole));
 
+  const openIssueCount = sql<number>`(
+    select count(*)
+    from ${issues}
+    join ${statuses} on ${statuses.id} = ${issues.statusId}
+    where ${issues.projectId} = ${projects.id}
+      and ${issues.deletedAt} is null
+      and ${statuses.category} <> 'done'
+  )`;
+  const lastActivityAt = sql<Date>`coalesce(
+    (
+      select max(${issues.updatedAt})
+      from ${issues}
+      where ${issues.projectId} = ${projects.id}
+        and ${issues.deletedAt} is null
+    ),
+    ${projects.createdAt}
+  )`;
+
   const rows = await db
-    .select({ project: projects, membershipRole: memberships.role })
+    .select({
+      project: projects,
+      membershipRole: memberships.role,
+      openIssueCount,
+      lastActivityAt,
+    })
     .from(projects)
     .leftJoin(
       memberships,
@@ -274,7 +300,7 @@ export async function listProjects(
     .where(and(isNull(projects.archivedAt), visibility))
     .orderBy(projects.createdAt);
 
-  return rows.map(({ project, membershipRole }) => ({
+  return rows.map(({ project, membershipRole, ...extra }) => ({
     id: project.id,
     key: project.key,
     name: project.name,
@@ -283,6 +309,7 @@ export async function listProjects(
     membershipRole,
     archivedAt: project.archivedAt,
     createdAt: project.createdAt,
+    ...extra,
   }));
 }
 
