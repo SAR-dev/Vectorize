@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import { parseEnv } from "@app/config";
 import { purgeDeletedIssues, rebalanceRanks, recordSprintSnapshot, reindexSearch } from "@app/core";
 import { createDatabase, projects, sprints, users } from "@app/db";
@@ -17,6 +18,7 @@ const COMMANDS = [
   "files:orphans [--hours 24]",
   "trash:purge [--days 30]",
   "worker",
+  "scheduler",
   "help",
 ] as const;
 
@@ -25,6 +27,26 @@ function printHelp(): void {
   for (const command of COMMANDS) {
     console.log(`  ${command}`);
   }
+}
+
+const HEARTBEAT_FILE = "/tmp/vectorize-worker-heartbeat";
+
+async function touchHeartbeat(): Promise<void> {
+  try {
+    await writeFile(HEARTBEAT_FILE, new Date().toISOString());
+  } catch {
+    // Health checks are advisory; never stop a job because /tmp is unavailable.
+  }
+}
+
+function msUntilNextUtcHour(hour: number): number {
+  const now = new Date();
+  const next = new Date(now);
+  next.setUTCHours(hour, 0, 0, 0);
+  if (next.getTime() <= now.getTime()) {
+    next.setUTCDate(next.getUTCDate() + 1);
+  }
+  return next.getTime() - now.getTime();
 }
 
 function databaseUrl(): string {
@@ -169,9 +191,10 @@ async function startWorker(): Promise<void> {
   };
 
   await tick();
+  await touchHeartbeat();
   const timer = setInterval(() => {
     if (!stopped) {
-      void tick();
+      void touchHeartbeat().then(tick);
     }
   }, 60_000);
 
@@ -179,6 +202,84 @@ async function startWorker(): Promise<void> {
     const shutdown = (): void => {
       stopped = true;
       clearInterval(timer);
+      process.off("SIGINT", shutdown);
+      process.off("SIGTERM", shutdown);
+      void sql.end().finally(resolve);
+    };
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+  });
+}
+
+async function startScheduler(): Promise<void> {
+  const url = databaseUrl();
+  const env = parseEnv();
+  const { db, sql } = createDatabase(url, { max: 2 });
+  let stopped = false;
+  let maintenanceTimer: NodeJS.Timeout | null = null;
+
+  const emailTick = async () => {
+    try {
+      const sent = await sendCoalescedNotifications(db, env);
+      if (sent > 0) {
+        console.log(`Sent ${sent} coalesced notification email(s)`);
+      }
+    } catch (error) {
+      console.error("[scheduler] notification email tick failed", error);
+    }
+    await touchHeartbeat();
+  };
+
+  const runStep = async (name: string, task: () => Promise<void>) => {
+    const started = Date.now();
+    try {
+      await task();
+      console.log(`[scheduler] ${name} finished in ${Math.round((Date.now() - started) / 1000)}s`);
+    } catch (error) {
+      console.error(`[scheduler] ${name} failed`, error);
+    }
+  };
+
+  const runMaintenance = async () => {
+    console.log("[scheduler] daily maintenance started");
+    await runStep("trash purge", () => purgeTrash(30));
+    await runStep("sprint snapshots", () => snapshotActiveSprints());
+    await runStep("rank rebalance", () => rebalanceProjectRanks());
+    await runStep("search reindex", () => reindexAllSearch(1_000));
+    await runStep("orphan files", () => purgeOrphanStorage(24));
+    await touchHeartbeat();
+    console.log("[scheduler] daily maintenance finished");
+  };
+
+  const scheduleMaintenance = () => {
+    maintenanceTimer = setTimeout(async () => {
+      if (stopped) {
+        return;
+      }
+      await runMaintenance();
+      if (!stopped) {
+        scheduleMaintenance();
+      }
+    }, msUntilNextUtcHour(3));
+  };
+
+  await emailTick();
+  scheduleMaintenance();
+  console.log("[scheduler] running; maintenance starts at 03:00 UTC");
+
+  const timer = setInterval(() => {
+    if (!stopped) {
+      void emailTick();
+    }
+  }, 60_000);
+
+  await new Promise<void>((resolve) => {
+    const shutdown = (): void => {
+      stopped = true;
+      clearInterval(timer);
+      if (maintenanceTimer) {
+        clearTimeout(maintenanceTimer);
+      }
       process.off("SIGINT", shutdown);
       process.off("SIGTERM", shutdown);
       void sql.end().finally(resolve);
@@ -242,6 +343,9 @@ async function main(): Promise<void> {
     }
     case "worker":
       await startWorker();
+      break;
+    case "scheduler":
+      await startScheduler();
       break;
     case undefined:
     case "help":

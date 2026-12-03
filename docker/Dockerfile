@@ -47,6 +47,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
 USER nextjs
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/api/healthz || exit 1
 CMD ["node", "apps/web/server.js"]
 
 FROM worker-deps AS worker
@@ -59,4 +61,6 @@ COPY packages/db ./packages/db
 COPY packages/editor ./packages/editor
 COPY packages/ui ./packages/ui
 RUN rm -rf /pnpm/store /root/.cache
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD test -f /tmp/vectorize-worker-heartbeat || exit 1
 CMD ["./apps/worker/node_modules/.bin/tsx", "apps/worker/src/index.ts", "worker"]

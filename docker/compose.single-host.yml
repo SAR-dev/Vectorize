@@ -1,0 +1,88 @@
+name: vectorize
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    image: ${VECTORIZE_IMAGE_PREFIX:-ghcr.io/owner/repo}/worker:${VECTORIZE_VERSION:-latest}
+    command:
+      - ./apps/worker/node_modules/.bin/tsx
+      - apps/worker/src/index.ts
+      - db:migrate
+    env_file:
+      - ${VECTORIZE_ENV_FILE:-../.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    image: ${VECTORIZE_IMAGE_PREFIX:-ghcr.io/owner/repo}/web:${VECTORIZE_VERSION:-latest}
+    restart: unless-stopped
+    env_file:
+      - ${VECTORIZE_ENV_FILE:-../.env}
+    environment:
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_PATH: /data/files
+    volumes:
+      - files:/data/files
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    image: ${VECTORIZE_IMAGE_PREFIX:-ghcr.io/owner/repo}/worker:${VECTORIZE_VERSION:-latest}
+    command:
+      - ./apps/worker/node_modules/.bin/tsx
+      - apps/worker/src/index.ts
+      - scheduler
+    restart: unless-stopped
+    env_file:
+      - ${VECTORIZE_ENV_FILE:-../.env}
+    environment:
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_PATH: /data/files
+    volumes:
+      - files:/data/files
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+    name: vectorize-pgdata
+  files:
+    name: vectorize-files
+  caddy_data:
+    name: vectorize-caddy-data
+  caddy_config:
+    name: vectorize-caddy-config

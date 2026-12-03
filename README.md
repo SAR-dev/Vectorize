@@ -93,7 +93,8 @@ The release workflow also publishes `X.Y`, `latest`, and `sha-*` tags for the sa
 images with the repository's package permissions; make the GHCR packages public if you want
 anonymous pulls. The images are built from [`docker/Dockerfile`](docker/Dockerfile) and are not
 published from branch pushes or pull requests. See
-[`docs/deploy/docker.md`](docs/deploy/docker.md) for a self-host Compose example.
+[`docs/deploy/docker.md`](docs/deploy/docker.md) for the single-host production Compose stack
+(TLS, scheduler, health checks, backups) and the multi-replica limitations.
 
 ## Layout
 

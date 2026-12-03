@@ -177,8 +177,8 @@ pnpm --filter @app/worker cli trash:purge [--days 30]
 pnpm --filter @app/worker worker
 ```
 
-The worker sends coalesced notification email on a 60-second polling loop and hosts maintenance
-commands. Page notifications
+The worker sends coalesced notification email on a 60-second polling loop. The `scheduler` command
+runs the same email loop plus daily maintenance at 03:00 UTC. Page notifications
 are intentionally excluded from instant email and are in-app only until the digest cut-line item is
 implemented.
 
