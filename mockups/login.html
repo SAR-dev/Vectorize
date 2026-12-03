@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign in — Vectorize mockup</title>
+<script>
+  (function(){var s=localStorage.getItem("vectorize-mockup-theme");if(s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();
+</script>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="base.css" />
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="logo-mark" style="width:28px;height:28px;font-size:var(--text-md)">V</span>
+      Vectorize
+    </div>
+    <h1 class="auth-title">Sign in</h1>
+    <p class="auth-sub">Use your workspace email, or continue with SSO.</p>
+
+    <form style="display:grid;gap:var(--space-4)">
+      <div class="field">
+        <label class="field-label" for="email">Email</label>
+        <input class="input" id="email" type="email" placeholder="ken@acme.dev" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <input class="input" id="password" type="password" placeholder="••••••••••" />
+        <div class="field-hint" style="display:flex;justify-content:flex-end"><a href="#" style="font-size:var(--text-xs)">Forgot password?</a></div>
+      </div>
+      <button class="btn btn-primary btn-lg" type="button">Continue</button>
+    </form>
+
+    <div style="display:flex;align-items:center;gap:var(--space-4);margin:var(--space-5) 0">
+      <span style="flex:1;height:1px;background:var(--border-subtle)"></span>
+      <span class="small subtle">or</span>
+      <span style="flex:1;height:1px;background:var(--border-subtle)"></span>
+    </div>
+    <button class="btn btn-ghost btn-lg" type="button" style="width:100%">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
+      Continue with single sign-on
+    </button>
+
+    <div class="auth-foot">
+      Self-hosted · AGPL · <a href="#">Instance admin?</a>
+    </div>
+  </div>
+</div>
+
+<nav class="mockup-nav" aria-label="Mockup pages">
+  <a href="index.html">Index</a><span class="divider"></span>
+  <a href="home.html">Home</a>
+  <a href="projects.html">Projects</a>
+  <a href="issues-list.html">Issues</a>
+  <a href="board.html">Board</a>
+  <a href="backlog.html">Backlog</a>
+  <a href="timeline.html">Timeline</a>
+  <a href="issue-detail.html">Issue</a>
+  <a href="space-page.html">Space</a>
+  <a href="search.html">Search</a>
+  <a href="notifications.html">Alerts</a>
+  <a href="login.html" class="active">Sign in</a>
+</nav>
+<button class="icon-btn" data-theme-toggle aria-label="Toggle theme" style="position:fixed;top:12px;right:16px;z-index:var(--z-overlay)">☾</button>
+<script src="theme-toggle.js"></script>
+</body>
+</html>

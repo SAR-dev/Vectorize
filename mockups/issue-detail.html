@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PROJ-127 — Vectorize mockup</title>
+<script>
+  (function(){var s=localStorage.getItem("vectorize-mockup-theme");if(s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();
+</script>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="base.css" />
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="logo" href="index.html"><span class="logo-mark">V</span>Vectorize</a>
+    <a class="search-pill" href="search.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Search issues, pages…
+      <span class="kbd" style="margin-left:auto">⌘K</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="icon-btn" href="notifications.html" aria-label="Notifications">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="count-pill">3</span>
+      </a>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">☾</button>
+      <a class="avatar av-b" href="#" title="K. Sato">KS</a>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="sidebar">
+      <div class="nav">
+        <a class="nav-item" href="home.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          Home
+        </a>
+        <a class="nav-item" href="issues-list.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          My issues <span class="nav-meta">12</span>
+        </a>
+        <a class="nav-item active" href="projects.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Projects
+        </a>
+        <a class="nav-item" href="space-page.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M20 21H6.5A2.5 2.5 0 0 1 4 18.5V5.5"/></svg>
+          Spaces
+        </a>
+        <a class="nav-item" href="notifications.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          Notifications <span class="nav-meta">3</span>
+        </a>
+      </div>
+      <div class="nav">
+        <div class="nav-label">Pinned</div>
+        <a class="nav-item" href="issues-list.html" style="font-weight:var(--weight-semibold)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Platform
+        </a>
+        <a class="nav-item" href="space-page.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M20 21H6.5A2.5 2.5 0 0 1 4 18.5V5.5"/></svg>
+          DOCS
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="nav">
+          <a class="nav-item" href="#">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            Settings
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="canvas">
+      <div class="canvas-inner issue-layout">
+        <div class="issue-main">
+          <div class="crumbs" style="margin-bottom:var(--space-3)">
+            <a href="projects.html">Platform</a><span class="sep">/</span><a href="issues-list.html">Issues</a><span class="sep">/</span><span class="key">PROJ-127</span>
+          </div>
+
+          <div class="issue-head">
+            <span class="type-icon type-task"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="key">PROJ-127</span>
+            <h1>システム設計書の更新</h1>
+            <span class="badge badge-progress" style="margin-left:auto"><span class="dot"></span>In Progress</span>
+          </div>
+          <p style="color:var(--fg-muted);font-size:var(--text-sm);margin:0 0 var(--space-5)">
+            Bring the system design doc in line with the current import architecture — modules,
+            data flow, and the Confluence import pipeline. 設計書の構造見直しを含む。
+          </p>
+
+          <div class="card card-pad">
+            <h3 style="font-size:var(--text-sm);font-weight:var(--weight-semibold);margin-bottom:var(--space-3)">Description</h3>
+            <div style="font-size:var(--text-sm);line-height:var(--leading-doc);color:var(--fg-default)">
+              <p style="margin:0 0 var(--space-3)">The design doc still describes the pre-Sprint-5 layout. It needs:</p>
+              <ul style="margin:0 0 var(--space-3);padding-left:var(--space-5);display:grid;gap:var(--space-1)">
+                <li>Updated module diagram (worker split, pg-boss queues)</li>
+                <li>Import pipeline section: auth, page fetch, conversion, conflict handling</li>
+                <li>検索インデックスの構成 (JP tokenizer, fallback rules)</li>
+              </ul>
+              <p style="margin:0">Acceptance: architecture review passes with M. Chen and T. Yamamoto; doc linked from the Platform project description.</p>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:var(--space-3);margin:var(--space-5) 0 var(--space-3)">
+            <h3 style="font-size:var(--text-sm);font-weight:var(--weight-semibold)">Comments</h3>
+            <span class="badge badge-muted">2</span>
+          </div>
+
+          <div class="comment-card">
+            <div class="head">
+              <span class="avatar sm av-a">AI</span>
+              <span class="who">A. Ito</span>
+              <span class="when">Nov 28 · 2d ago</span>
+              <span class="badge badge-muted" style="margin-left:auto">edited</span>
+            </div>
+            <p>Reviewed the outline — the import section should mention the 0-conflict rule: re-runs must be idempotent. 再実行でページが重複しないこと。</p>
+          </div>
+          <div class="comment-card">
+            <div class="head">
+              <span class="avatar sm av-b">KS</span>
+              <span class="who">K. Sato <span class="small subtle" style="font-weight:var(--weight-regular)">(you)</span></span>
+              <span class="when">Nov 30 · 3h ago</span>
+            </div>
+            <p>Agreed. I’ll add the idempotency note and a short sequence diagram for the conversion step. Updated draft in the DOCS space.</p>
+          </div>
+
+          <div class="card card-pad" style="margin-top:var(--space-4)">
+            <div style="display:flex;gap:var(--space-3)">
+              <span class="avatar sm av-b">KS</span>
+              <textarea class="textarea" rows="2" placeholder="Add a comment… (Markdown supported)" style="flex:1"></textarea>
+            </div>
+            <div class="form-actions" style="margin-top:var(--space-3)">
+              <button class="btn btn-primary btn-sm">Comment</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="prop-sticky">
+          <div class="card card-pad">
+            <dl class="prop-list">
+              <dt>Status</dt><dd><span class="badge badge-progress"><span class="dot"></span>In Progress</span></dd>
+              <dt>Assignee</dt><dd><span class="avatar sm av-b">KS</span>K. Sato</dd>
+              <dt>Reporter</dt><dd><span class="avatar sm av-a">AI</span>A. Ito</dd>
+              <dt>Priority</dt><dd><span class="priority p2"><span class="tri"></span>P2</span></dd>
+              <dt>Estimate</dt><dd><span class="estimate">2 pts</span></dd>
+              <dt>Due</dt><dd>Dec 8</dd>
+              <dt>Sprint</dt><dd>Sprint 12</dd>
+              <dt>Labels</dt><dd><span class="badge badge-muted">docs</span><span class="badge badge-muted">design</span></dd>
+              <dt>Project</dt><dd><a href="projects.html" style="color:var(--fg-default)">Platform</a></dd>
+              <dt>Created</dt><dd>Nov 20</dd>
+              <dt>Updated</dt><dd>3h ago</dd>
+            </dl>
+            <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-4)">
+              <button class="btn btn-sm">Move to Done</button>
+              <button class="btn btn-ghost btn-sm">Add to timeline</button>
+              <button class="btn btn-ghost btn-sm" style="color:var(--danger)">Delete issue</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:var(--space-4)">
+            <div class="card-head"><h3>Activity</h3></div>
+            <div class="activity-row"><span class="avatar sm av-b">KS</span><span class="a-body">moved to <b>In Progress</b></span><span class="a-when">3h</span></div>
+            <div class="activity-row"><span class="avatar sm av-a">AI</span><span class="a-body">created the issue</span><span class="a-when">2d</span></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mockup-nav" aria-label="Mockup pages">
+  <a href="index.html">Index</a><span class="divider"></span>
+  <a href="home.html">Home</a>
+  <a href="projects.html">Projects</a>
+  <a href="issues-list.html">Issues</a>
+  <a href="board.html">Board</a>
+  <a href="backlog.html">Backlog</a>
+  <a href="timeline.html">Timeline</a>
+  <a href="issue-detail.html" class="active">Issue</a>
+  <a href="space-page.html">Space</a>
+  <a href="search.html">Search</a>
+  <a href="notifications.html">Alerts</a>
+  <a href="login.html">Sign in</a>
+</nav>
+<script src="theme-toggle.js"></script>
+</body>
+</html>

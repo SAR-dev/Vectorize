@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Home — Vectorize mockup</title>
+<script>
+  (function(){var s=localStorage.getItem("vectorize-mockup-theme");if(s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();
+</script>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="base.css" />
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="logo" href="index.html"><span class="logo-mark">V</span>Vectorize</a>
+    <a class="search-pill" href="search.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Search issues, pages…
+      <span class="kbd" style="margin-left:auto">⌘K</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="icon-btn" href="notifications.html" aria-label="Notifications">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="count-pill">3</span>
+      </a>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">☾</button>
+      <a class="avatar av-b" href="#" title="K. Sato">KS</a>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="sidebar">
+      <div class="nav">
+        <a class="nav-item active" href="home.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          Home
+        </a>
+        <a class="nav-item" href="issues-list.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          My issues <span class="nav-meta">12</span>
+        </a>
+        <a class="nav-item" href="projects.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Projects
+        </a>
+        <a class="nav-item" href="space-page.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M20 21H6.5A2.5 2.5 0 0 1 4 18.5V5.5"/></svg>
+          Spaces
+        </a>
+        <a class="nav-item" href="notifications.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          Notifications <span class="nav-meta">3</span>
+        </a>
+      </div>
+      <div class="nav">
+        <div class="nav-label">Pinned</div>
+        <a class="nav-item" href="issues-list.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Platform
+        </a>
+        <a class="nav-item" href="space-page.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M20 21H6.5A2.5 2.5 0 0 1 4 18.5V5.5"/></svg>
+          DOCS
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="nav">
+          <a class="nav-item" href="#">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            Settings
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="canvas">
+      <div class="canvas-inner">
+        <div class="page-header">
+          <div>
+            <div class="greeting">Good morning, Ken</div>
+            <div class="greeting-sub">Sprint 12 in progress · 3 issues due this week · <a href="#">日本語の挨拶</a></div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            New issue
+          </button>
+        </div>
+
+        <div class="home-grid">
+          <section class="card">
+            <div class="card-head">
+              <h3>My open issues</h3>
+              <span class="badge badge-muted">7</span>
+              <span class="spacer"></span>
+              <a class="btn btn-ghost btn-sm" href="issues-list.html">View all</a>
+            </div>
+            <div class="mini-row"><span class="type-icon type-bug"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="6"/><path d="M12 7V4M7 9l-2-2m14 2 2-2M5 13H3m18 0h-2M8 18l-2 2m12-2 2 2"/></svg></span><span class="key">PROJ-128</span><a class="issue-title-cell" href="issue-detail.html" style="min-width:0"><span style="overflow:hidden;text-overflow:ellipsis">Fix login redirect after SSO</span></a><span class="spacer"></span><span class="priority p1"><span class="tri"></span>P1</span><span class="badge badge-progress"><span class="dot"></span>In Progress</span></div>
+            <div class="mini-row"><span class="type-icon type-task"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><span class="key">PROJ-127</span><a href="issue-detail.html">システム設計書の更新</a><span class="spacer"></span><span class="priority p2"><span class="tri"></span>P2</span><span class="due">Dec 8</span></div>
+            <div class="mini-row"><span class="type-icon type-story"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m0 1h13l-2.5 4L18 13H5"/></svg></span><span class="key">PROJ-126</span><a href="issue-detail.html">Add dark mode to token gallery</a><span class="spacer"></span><span class="priority p4"><span class="tri"></span>P4</span><span class="badge badge-todo"><span class="dot"></span>To Do</span></div>
+            <div class="mini-row"><span class="type-icon type-task"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><span class="key">PROJ-125</span><a href="issue-detail.html">Import Confluence spaces</a><span class="spacer"></span><span class="priority p2"><span class="tri"></span>P2</span><span class="due">Dec 12</span></div>
+            <div class="mini-row"><span class="type-icon type-task"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg></span><span class="key">PROJ-124</span><a href="issue-detail.html">Update deployment runbook</a><span class="spacer"></span><span class="priority p4"><span class="tri"></span>P4</span><span class="badge badge-done"><span class="dot"></span>Done</span></div>
+            <div class="card-foot">Showing 5 of 7 · <a href="issues-list.html">open the full list</a></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>Recent pages</h3>
+              <span class="spacer"></span>
+              <a class="btn btn-ghost btn-sm" href="space-page.html">Open DOCS</a>
+            </div>
+            <div class="mini-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="color:var(--fg-subtle)"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><a href="space-page.html">設計書 — System design doc</a><span class="spacer"></span><span class="small subtle">2h</span></div>
+            <div class="mini-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="color:var(--fg-subtle)"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><a href="space-page.html">API — Gateway routes</a><span class="spacer"></span><span class="small subtle">1d</span></div>
+            <div class="mini-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="color:var(--fg-subtle)"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><a href="space-page.html">Runbook — Production deploy</a><span class="spacer"></span><span class="small subtle">2d</span></div>
+            <div class="mini-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="color:var(--fg-subtle)"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><a href="space-page.html">Product — v1 scope notes</a><span class="spacer"></span><span class="small subtle">3d</span></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head"><h3>Recent activity</h3></div>
+          <div class="activity-row"><span class="avatar sm av-a">AI</span><span class="a-body"><b>A. Ito</b> commented on <b>PROJ-128</b> — “Can you review the redirect fix? 確認お願いします。”</span><span class="a-when">25m</span></div>
+          <div class="activity-row"><span class="avatar sm av-d">TY</span><span class="a-body"><b>T. Yamamoto</b> assigned <b>PROJ-125</b> to you</span><span class="a-when">1h</span></div>
+          <div class="activity-row"><span class="avatar sm av-b">KS</span><span class="a-body"><b>You</b> updated the page <b>設計書</b> in DOCS</span><span class="a-when">2h</span></div>
+          <div class="activity-row"><span class="avatar sm av-c">MC</span><span class="a-body"><b>M. Chen</b> completed <b>PROJ-124</b> Update deployment runbook</span><span class="a-when">5h</span></div>
+          <div class="activity-row"><span class="avatar sm av-e">IM</span><span class="a-body"><b>Importer</b> finished Confluence import — 142 pages, 0 conflicts</span><span class="a-when">1d</span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mockup-nav" aria-label="Mockup pages">
+  <a href="index.html">Index</a><span class="divider"></span>
+  <a href="home.html" class="active">Home</a>
+  <a href="projects.html">Projects</a>
+  <a href="issues-list.html">Issues</a>
+  <a href="board.html">Board</a>
+  <a href="backlog.html">Backlog</a>
+  <a href="timeline.html">Timeline</a>
+  <a href="issue-detail.html">Issue</a>
+  <a href="space-page.html">Space</a>
+  <a href="search.html">Search</a>
+  <a href="notifications.html">Alerts</a>
+  <a href="login.html">Sign in</a>
+</nav>
+<script src="theme-toggle.js"></script>
+</body>
+</html>

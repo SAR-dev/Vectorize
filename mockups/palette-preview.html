@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vectorize — Theme direction preview</title>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var saved = localStorage.getItem("vectorize-mockup-theme");
+    if (saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches)) {
+      root.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
+<style>
+  /* ============================================================
+     Base reset + page chrome (neutral, not tied to a direction)
+     ============================================================ */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+      "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+    font-size: 14px; line-height: 1.5;
+    background: #eef1f0; color: #1d2b28;
+    -webkit-font-smoothing: antialiased;
+  }
+  [data-theme="dark"] body { background: #0a0f0e; color: #e8efec; }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 96px; }
+  .masthead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+  .masthead h1 { font-size: 24px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+  .masthead p { margin: 4px 0 0; color: #5d6f6a; font-size: 14px; }
+  [data-theme="dark"] .masthead p { color: #a3b3ae; }
+
+  .theme-toggle {
+    border: 1px solid #c4d2cd; background: #fff; color: #1d2b28;
+    font: inherit; font-size: 13px; font-weight: 550;
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  [data-theme="dark"] .theme-toggle { background: #141d1b; border-color: #2b3935; color: #e8efec; }
+
+  /* ============================================================
+     Direction sections. Each .dir sets its own token variables.
+     Swatches + sample components read those variables.
+     ============================================================ */
+  .dir {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+    color: var(--fg-default);
+  }
+  .dir-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .dir-head .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid var(--border-default);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .dir-head h2 { font-size: 18px; font-weight: 650; margin: 0; }
+  .dir-head .feel { color: var(--fg-subtle); font-size: 13px; }
+  .ramps { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 18px 0 22px; }
+  @media (max-width: 720px) { .ramps { grid-template-columns: 1fr; } }
+  .ramp-label { font-size: 12px; font-weight: 600; color: var(--fg-muted); margin-bottom: 8px; }
+  .swatches { display: flex; gap: 6px; }
+  .sw { flex: 1; height: 46px; border-radius: 8px; border: 1px solid rgb(0 0 0 / 0.08); position: relative; }
+  .sw small {
+    position: absolute; left: 0; right: 0; bottom: -18px;
+    font-size: 10px; text-align: center; color: var(--fg-subtle);
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  .swatches { margin-bottom: 20px; }
+
+  .sample { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn { font: inherit; font-weight: 550; font-size: 13px; border-radius: 8px; padding: 8px 16px; cursor: pointer; border: 1px solid transparent; }
+  .btn-primary { background: var(--accent); color: var(--fg-on-accent); }
+  .btn-secondary { background: var(--bg-surface); color: var(--fg-default); border-color: var(--border-default); }
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    border-radius: 12px; padding: 14px 16px; min-width: 240px; flex: 1;
+    box-shadow: var(--shadow-sm);
+  }
+  .card h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card p { margin: 0; color: var(--fg-muted); font-size: 13px; }
+  .key { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 12px; color: var(--fg-subtle); }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-subtle); color: var(--accent); }
+  .status-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+  .link { color: var(--accent); text-decoration: none; font-weight: 550; font-size: 13px; }
+  .link:hover { text-decoration: underline; }
+
+  /* ============================================================
+     DIRECTION: baseline (current tokens.css, light)
+     ============================================================ */
+  .base {
+    --gray-0:#fff;--gray-50:#fbfcfc;--gray-100:#f4f7f6;--gray-200:#eaf0ee;--gray-300:#dfe7e4;
+    --gray-400:#c4d2cd;--gray-500:#a3b3ae;--gray-600:#5d6f6a;--gray-700:#556762;--gray-800:#384845;--gray-900:#1d2b28;
+    --accent-50:#effaf7;--accent-100:#d7f0e9;--accent-200:#afe0d5;--accent-300:#79c9ba;--accent-400:#45ad9c;
+    --accent-500:#279382;--accent-600:#0f766e;--accent-700:#0b5f59;--accent-800:#084b47;--accent-900:#063a37;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-0);
+    --fg-default:var(--gray-900);--fg-muted:var(--gray-700);--fg-subtle:var(--gray-600);--fg-on-accent:#fff;
+    --border-subtle:var(--gray-200);--border-default:var(--gray-300);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-50);
+    --shadow-sm:0 1px 2px rgb(15 23 22 / 0.05);
+  }
+  [data-theme="dark"] .base {
+    --gray-0:#0b100f;--gray-50:#0e1514;--gray-100:#141d1b;--gray-200:#1c2724;--gray-300:#24312e;
+    --gray-400:#2b3935;--gray-500:#3d4f4a;--gray-600:#8c9c97;--gray-700:#a3b3ae;--gray-800:#b9c7c3;--gray-900:#e8efec;
+    --accent-50:#0a2421;--accent-100:#0e332e;--accent-200:#12473f;--accent-300:#176055;--accent-400:#1e8072;
+    --accent-500:#2fb3a2;--accent-600:#45c4b1;--accent-700:#74d8c9;--accent-800:#a5e8de;--accent-900:#d4f5ef;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-100);
+    --fg-default:var(--gray-900);--fg-muted:#a3b3ae;--fg-subtle:#8c9c97;--fg-on-accent:#06201c;
+    --border-subtle:var(--gray-300);--border-default:var(--gray-400);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-100);
+    --shadow-sm:0 1px 2px rgb(0 0 0 / 0.30);
+  }
+
+  /* ============================================================
+     DIRECTION A — "Calm Teal" (evolutionary, cleaner + friendlier)
+     Cooler near-neutral grays, a more vivid modern teal, larger radii.
+     ============================================================ */
+  .dir-a {
+    --gray-0:#ffffff;--gray-50:#fafbfb;--gray-100:#f3f5f5;--gray-200:#e7ebeb;--gray-300:#d5dedd;
+    --gray-400:#b3c2c0;--gray-500:#849694;--gray-600:#576967;--gray-700:#485755;--gray-800:#31403e;--gray-900:#192221;
+    --accent-50:#f0fbf9;--accent-100:#d5f4f0;--accent-200:#b0e9e2;--accent-300:#7dd6cc;--accent-400:#41bdae;
+    --accent-500:#16a08d;--accent-600:#0d9488;--accent-700:#0f766e;--accent-800:#115e59;--accent-900:#0d4a47;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-0);
+    --fg-default:var(--gray-900);--fg-muted:var(--gray-700);--fg-subtle:var(--gray-600);--fg-on-accent:#fff;
+    --border-subtle:var(--gray-200);--border-default:var(--gray-300);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-50);
+    --shadow-sm:0 1px 2px rgb(16 24 23 / 0.06);
+  }
+  [data-theme="dark"] .dir-a {
+    --gray-0:#0a0f0f;--gray-50:#0d1414;--gray-100:#121b1b;--gray-200:#1a2525;--gray-300:#223030;
+    --gray-400:#2b3a39;--gray-500:#3c4f4e;--gray-600:#7f9391;--gray-700:#9fb0ae;--gray-800:#b8c6c5;--gray-900:#e7eded;
+    --accent-50:#082420;--accent-100:#0c332e;--accent-200:#114a42;--accent-300:#16635a;--accent-400:#1c8577;
+    --accent-500:#27a998;--accent-600:#33c7b3;--accent-700:#5bd9c8;--accent-800:#8ce8db;--accent-900:#c2f6ee;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-100);
+    --fg-default:var(--gray-900);--fg-muted:#9fb0ae;--fg-subtle:#7f9391;--fg-on-accent:#05201c;
+    --border-subtle:var(--gray-300);--border-default:var(--gray-400);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-100);
+    --shadow-sm:0 1px 2px rgb(0 0 0 / 0.30);
+  }
+
+  /* ============================================================
+     DIRECTION B — "Indigo Slate" (cool, professional, trustworthy)
+     Indigo accent on cool slate grays.
+     ============================================================ */
+  .dir-b {
+    --gray-0:#ffffff;--gray-50:#f9fafc;--gray-100:#f1f3f8;--gray-200:#e5e8f0;--gray-300:#d3d8e5;
+    --gray-400:#aeb6cb;--gray-500:#828da6;--gray-600:#566076;--gray-700:#464f63;--gray-800:#313848;--gray-900:#1a1f2b;
+    --accent-50:#eef1fe;--accent-100:#dde3fc;--accent-200:#c0cbfa;--accent-300:#99a7f5;--accent-400:#6f80ec;
+    --accent-500:#4f5fe0;--accent-600:#4351c9;--accent-700:#3a46b0;--accent-800:#333d92;--accent-900:#2c347a;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-0);
+    --fg-default:var(--gray-900);--fg-muted:var(--gray-700);--fg-subtle:var(--gray-600);--fg-on-accent:#fff;
+    --border-subtle:var(--gray-200);--border-default:var(--gray-300);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-50);
+    --shadow-sm:0 1px 2px rgb(20 24 40 / 0.06);
+  }
+  [data-theme="dark"] .dir-b {
+    --gray-0:#0a0d14;--gray-50:#0e111a;--gray-100:#141824;--gray-200:#1b2130;--gray-300:#232a3c;
+    --gray-400:#2c3448;--gray-500:#3e4863;--gray-600:#8891ab;--gray-700:#a7afc6;--gray-800:#c2c8d8;--gray-900:#e9ebf3;
+    --accent-50:#11162e;--accent-100:#171d3e;--accent-200:#222b5c;--accent-300:#2e3a7d;--accent-400:#3d4aa3;
+    --accent-500:#5463d6;--accent-600:#7482ef;--accent-700:#98a3f4;--accent-800:#bcc2f9;--accent-900:#dde0fd;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-100);
+    --fg-default:var(--gray-900);--fg-muted:#a7afc6;--fg-subtle:#8891ab;--fg-on-accent:#0a0f24;
+    --border-subtle:var(--gray-300);--border-default:var(--gray-400);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-100);
+    --shadow-sm:0 1px 2px rgb(0 0 0 / 0.30);
+  }
+
+  /* ============================================================
+     DIRECTION C — "Sage & Paper" (warm, organic, document-first)
+     Muted sage accent on warm paper grays, with a clay highlight.
+     ============================================================ */
+  .dir-c {
+    --gray-0:#fffdf9;--gray-50:#f7f6f1;--gray-100:#f0efe8;--gray-200:#e4e2d8;--gray-300:#d0cec2;
+    --gray-400:#adaaa0;--gray-500:#83806f;--gray-600:#5f5d51;--gray-700:#4e4c43;--gray-800:#36352f;--gray-900:#22211d;
+    --accent-50:#f1f5ef;--accent-100:#dde7d9;--accent-200:#c0d3b8;--accent-300:#9cb992;--accent-400:#779a6c;
+    --accent-500:#5a7f50;--accent-600:#4a6b42;--accent-700:#3c5636;--accent-800:#31452d;--accent-900:#283927;
+    --clay:#b4633a;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-0);
+    --fg-default:var(--gray-900);--fg-muted:var(--gray-700);--fg-subtle:var(--gray-600);--fg-on-accent:#fff;
+    --border-subtle:var(--gray-200);--border-default:var(--gray-300);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-50);
+    --shadow-sm:0 1px 2px rgb(40 36 24 / 0.06);
+  }
+  [data-theme="dark"] .dir-c {
+    --gray-0:#100f0b;--gray-50:#151410;--gray-100:#1c1b15;--gray-200:#25241d;--gray-300:#302f27;
+    --gray-400:#3b3a31;--gray-500:#55534a;--gray-600:#8f8d80;--gray-700:#adb0a1;--gray-800:#c8cabf;--gray-900:#edece2;
+    --accent-50:#14200f;--accent-100:#1d2a1a;--accent-200:#2a3d26;--accent-300:#3a5334;--accent-400:#4d6d45;
+    --accent-500:#678d5d;--accent-600:#84ac7b;--accent-700:#a5c79b;--accent-800:#c8dfc0;--accent-900:#e6f2e0;
+    --clay:#e0905f;
+    --bg-canvas:var(--gray-50);--bg-surface:var(--gray-100);
+    --fg-default:var(--gray-900);--fg-muted:#adb0a1;--fg-subtle:#8f8d80;--fg-on-accent:#0c140a;
+    --border-subtle:var(--gray-300);--border-default:var(--gray-400);
+    --accent:var(--accent-600);--accent-subtle:var(--accent-100);
+    --shadow-sm:0 1px 2px rgb(0 0 0 / 0.30);
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="masthead">
+      <div>
+        <h1>Vectorize — theme direction</h1>
+        <p>Three refreshed options against the current baseline. Toggle light/dark, then pick a direction.</p>
+      </div>
+      <button class="theme-toggle" data-theme-toggle>◐ Theme</button>
+    </div>
+
+    <!-- ===================== BASELINE ===================== -->
+    <section class="dir base">
+      <div class="dir-head">
+        <span class="tag">Current</span>
+        <h2>Baseline (tokens.css today)</h2>
+        <span class="feel">Teal accent · green-tinted neutrals</span>
+      </div>
+      <div class="ramps">
+        <div>
+          <div class="ramp-label">Accent ramp (50 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--accent-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--accent-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--accent-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--accent-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--accent-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--accent-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--accent-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--accent-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--accent-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--accent-900)"><small>900</small></div>
+          </div>
+        </div>
+        <div>
+          <div class="ramp-label">Neutral ramp (0 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--gray-0)"><small>0</small></div>
+            <div class="sw" style="background:var(--gray-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--gray-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--gray-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--gray-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--gray-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--gray-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--gray-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--gray-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--gray-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--gray-900)"><small>900</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="sample">
+        <button class="btn btn-primary">New issue</button>
+        <button class="btn btn-secondary">Cancel</button>
+        <span class="badge">In Progress</span>
+        <a class="link" href="#">PROJ-124</a>
+        <div class="card"><h3><span class="status-dot" style="background:var(--accent-600)"></span>Fix login redirect <span class="key">PROJ-128</span></h3><p>Keep the redirect target after sign-in…</p></div>
+      </div>
+    </section>
+
+    <!-- ===================== A ===================== -->
+    <section class="dir dir-a">
+      <div class="dir-head">
+        <span class="tag">A</span>
+        <h2>Calm Teal</h2>
+        <span class="feel">A cleaner, more vivid teal on near-neutral cool grays; slightly friendlier radii. Closest to today.</span>
+      </div>
+      <div class="ramps">
+        <div>
+          <div class="ramp-label">Accent ramp (50 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--accent-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--accent-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--accent-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--accent-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--accent-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--accent-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--accent-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--accent-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--accent-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--accent-900)"><small>900</small></div>
+          </div>
+        </div>
+        <div>
+          <div class="ramp-label">Neutral ramp (0 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--gray-0)"><small>0</small></div>
+            <div class="sw" style="background:var(--gray-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--gray-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--gray-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--gray-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--gray-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--gray-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--gray-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--gray-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--gray-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--gray-900)"><small>900</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="sample">
+        <button class="btn btn-primary">New issue</button>
+        <button class="btn btn-secondary">Cancel</button>
+        <span class="badge">In Progress</span>
+        <a class="link" href="#">PROJ-124</a>
+        <div class="card"><h3><span class="status-dot" style="background:var(--accent-600)"></span>Fix login redirect <span class="key">PROJ-128</span></h3><p>Keep the redirect target after sign-in…</p></div>
+      </div>
+    </section>
+
+    <!-- ===================== B ===================== -->
+    <section class="dir dir-b">
+      <div class="dir-head">
+        <span class="tag">B</span>
+        <h2>Indigo Slate</h2>
+        <span class="feel">A cool indigo accent on slate grays — professional, trustworthy, a clear departure from green.</span>
+      </div>
+      <div class="ramps">
+        <div>
+          <div class="ramp-label">Accent ramp (50 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--accent-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--accent-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--accent-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--accent-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--accent-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--accent-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--accent-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--accent-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--accent-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--accent-900)"><small>900</small></div>
+          </div>
+        </div>
+        <div>
+          <div class="ramp-label">Neutral ramp (0 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--gray-0)"><small>0</small></div>
+            <div class="sw" style="background:var(--gray-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--gray-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--gray-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--gray-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--gray-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--gray-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--gray-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--gray-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--gray-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--gray-900)"><small>900</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="sample">
+        <button class="btn btn-primary">New issue</button>
+        <button class="btn btn-secondary">Cancel</button>
+        <span class="badge">In Progress</span>
+        <a class="link" href="#">PROJ-124</a>
+        <div class="card"><h3><span class="status-dot" style="background:var(--accent-600)"></span>Fix login redirect <span class="key">PROJ-128</span></h3><p>Keep the redirect target after sign-in…</p></div>
+      </div>
+    </section>
+
+    <!-- ===================== C ===================== -->
+    <section class="dir dir-c">
+      <div class="dir-head">
+        <span class="tag">C</span>
+        <h2>Sage &amp; Paper</h2>
+        <span class="feel">A muted sage accent on warm paper grays with a clay highlight — organic, calm, most "document-first."</span>
+      </div>
+      <div class="ramps">
+        <div>
+          <div class="ramp-label">Accent ramp (50 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--accent-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--accent-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--accent-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--accent-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--accent-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--accent-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--accent-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--accent-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--accent-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--accent-900)"><small>900</small></div>
+          </div>
+        </div>
+        <div>
+          <div class="ramp-label">Neutral ramp (0 → 900)</div>
+          <div class="swatches">
+            <div class="sw" style="background:var(--gray-0)"><small>0</small></div>
+            <div class="sw" style="background:var(--gray-50)"><small>50</small></div>
+            <div class="sw" style="background:var(--gray-100)"><small>100</small></div>
+            <div class="sw" style="background:var(--gray-200)"><small>200</small></div>
+            <div class="sw" style="background:var(--gray-300)"><small>300</small></div>
+            <div class="sw" style="background:var(--gray-400)"><small>400</small></div>
+            <div class="sw" style="background:var(--gray-500)"><small>500</small></div>
+            <div class="sw" style="background:var(--gray-600)"><small>600</small></div>
+            <div class="sw" style="background:var(--gray-700)"><small>700</small></div>
+            <div class="sw" style="background:var(--gray-800)"><small>800</small></div>
+            <div class="sw" style="background:var(--gray-900)"><small>900</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="sample">
+        <button class="btn btn-primary">New issue</button>
+        <button class="btn btn-secondary">Cancel</button>
+        <span class="badge">In Progress</span>
+        <a class="link" href="#" style="color:var(--clay)">PROJ-124</a>
+        <div class="card"><h3><span class="status-dot" style="background:var(--accent-600)"></span>Fix login redirect <span class="key">PROJ-128</span></h3><p>Keep the redirect target after sign-in…</p></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var root = document.documentElement;
+        var dark = root.getAttribute("data-theme") === "dark";
+        if (dark) { root.removeAttribute("data-theme"); localStorage.setItem("vectorize-mockup-theme", "light"); }
+        else { root.setAttribute("data-theme", "dark"); localStorage.setItem("vectorize-mockup-theme", "dark"); }
+      });
+    });
+  </script>
+</body>
+</html>

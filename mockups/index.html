@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockups — Vectorize (Indigo Slate proposal)</title>
+<script>
+  (function(){var s=localStorage.getItem("vectorize-mockup-theme");if(s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");})();
+</script>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  .hub { max-width: 980px; margin: 0 auto; padding: var(--space-9) var(--space-6) var(--space-11); }
+  .hub-head { display: flex; align-items: flex-start; gap: var(--space-5); margin-bottom: var(--space-4); }
+  .hub-head h1 { font-size: var(--text-2xl); font-weight: var(--weight-bold); }
+  .hub-head .spacer { flex: 1; }
+  .hub-note { color: var(--fg-muted); font-size: var(--text-sm); max-width: 640px; margin: 0 0 var(--space-7); }
+  .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
+  .hub-card { display: block; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-5); box-shadow: var(--shadow-sm); color: var(--fg-default); }
+  .hub-card:hover { text-decoration: none; border-color: var(--accent); box-shadow: var(--shadow-md); }
+  .hub-card h3 { font-size: var(--text-sm); font-weight: var(--weight-semibold); display: flex; align-items: center; gap: var(--space-3); }
+  .hub-card h3 .n { font-family: var(--font-mono); font-size: 11px; color: var(--fg-subtle); font-weight: var(--weight-regular); }
+  .hub-card p { font-size: var(--text-xs); color: var(--fg-muted); margin: var(--space-2) 0 0; }
+  .hub-card .ref { font-family: var(--font-mono); font-size: 11px; color: var(--fg-subtle); }
+</style>
+</head>
+<body>
+  <div class="hub">
+    <div class="hub-head">
+      <div>
+        <h1>Vectorize — mockups</h1>
+        <div class="page-sub">Indigo Slate proposal · light/dark · not yet product code</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-sm" data-theme-toggle>Theme: <span data-toggle-label>Dark</span></button>
+    </div>
+    <p class="hub-note">
+      Refreshed token set (<a href="theme.css">theme.css</a>) proposed against the frozen v1.0 tokens in
+      <span class="mono">packages/ui/src/tokens.css</span>. Open <a href="palette-preview.html">palette-preview.html</a> to compare
+      the three candidate directions. Layouts follow <span class="mono">docs/plan/08a-ui-layouts.md</span>; sample data is
+      bilingual (EN/JP) as in the plan.
+    </p>
+
+    <div class="hub-grid">
+      <a class="hub-card" href="home.html"><h3><span class="n">01</span>Home</h3><p>Greeting, My open issues, Recent pages, Recent activity.</p><span class="ref">8a.4</span></a>
+      <a class="hub-card" href="projects.html"><h3><span class="n">02</span>Projects</h3><p>Project table: key, access, open count, updated.</p><span class="ref">8a.5</span></a>
+      <a class="hub-card" href="issues-list.html"><h3><span class="n">03</span>Issue list</h3><p>View switcher, filter chips, table, count footer.</p><span class="ref">8a.6</span></a>
+      <a class="hub-card" href="board.html"><h3><span class="n">04</span>Board</h3><p>Three-column kanban with points and cards.</p><span class="ref">8a.7</span></a>
+      <a class="hub-card" href="backlog.html"><h3><span class="n">05</span>Backlog</h3><p>Sprint card + backlog list, 480px detail panel.</p><span class="ref">8a.8</span></a>
+      <a class="hub-card" href="timeline.html"><h3><span class="n">06</span>Timeline</h3><p>Gantt: epics, bars, milestone, today line.</p><span class="ref">8a.9</span></a>
+      <a class="hub-card" href="issue-detail.html"><h3><span class="n">07</span>Issue detail</h3><p>Full-page issue with properties rail and comments.</p><span class="ref">8a.10</span></a>
+      <a class="hub-card" href="space-page.html"><h3><span class="n">08</span>Space page</h3><p>Page tree, document (Normal/Wide), TOC rail.</p><span class="ref">8a.11</span></a>
+      <a class="hub-card" href="search.html"><h3><span class="n">09</span>Search</h3><p>⌘K palette with grouped results, JP query.</p><span class="ref">8a.12</span></a>
+      <a class="hub-card" href="notifications.html"><h3><span class="n">10</span>Notifications</h3><p>Tabs, unread dots, actions.</p><span class="ref">8a.13</span></a>
+      <a class="hub-card" href="login.html"><h3><span class="n">11</span>Sign in</h3><p>Centered 400px auth card.</p><span class="ref">8a.3</span></a>
+      <a class="hub-card" href="palette-preview.html"><h3><span class="n">+</span>Palette preview</h3><p>The three candidate directions, side by side.</p><span class="ref">A/B/C</span></a>
+    </div>
+  </div>
+  <script src="theme-toggle.js"></script>
+</body>
+</html>
