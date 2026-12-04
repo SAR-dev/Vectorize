@@ -141,7 +141,7 @@ export const projectsRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       const user = await getUserByEmail(ctx.db, input.email);
-      if (!user || user.status !== "active" || user.isPlaceholder) {
+      if (user?.status !== "active" || user.isPlaceholder) {
         throw new AppError("NOT_FOUND", "User not found");
       }
 

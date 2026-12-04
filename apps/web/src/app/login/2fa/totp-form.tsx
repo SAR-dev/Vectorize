@@ -41,50 +41,48 @@ export function TotpLoginForm() {
   }
 
   return (
-    <>
-      <form onSubmit={onSubmit}>
-        <label className="field" htmlFor="totp-code">
-          <span className="label">{t("code")}</span>
-          <input
-            autoComplete="one-time-code"
-            className="input mono"
-            id="totp-code"
-            inputMode="numeric"
-            maxLength={6}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-            pattern="[0-9]{6}"
-            placeholder={t("codePlaceholder")}
-            required
-            type="text"
-            value={code}
-          />
-        </label>
+    <form onSubmit={onSubmit}>
+      <label className="field" htmlFor="totp-code">
+        <span className="label">{t("code")}</span>
+        <input
+          autoComplete="one-time-code"
+          className="input mono"
+          id="totp-code"
+          inputMode="numeric"
+          maxLength={6}
+          onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+          pattern="[0-9]{6}"
+          placeholder={t("codePlaceholder")}
+          required
+          type="text"
+          value={code}
+        />
+      </label>
 
-        <button
-          className="btn btn--primary"
-          disabled={pending || code.length !== 6}
-          style={{ width: "100%" }}
-          type="submit"
-        >
-          {pending ? t("verifying") : t("twoFactorVerify")}
-        </button>
+      <button
+        className="btn btn--primary"
+        disabled={pending || code.length !== 6}
+        style={{ width: "100%" }}
+        type="submit"
+      >
+        {pending ? t("verifying") : t("twoFactorVerify")}
+      </button>
 
-        <button
-          className="btn btn--ghost"
-          disabled={pending}
-          onClick={() => void cancel()}
-          style={{ marginTop: "var(--space-3)", width: "100%" }}
-          type="button"
-        >
-          {t("twoFactorCancel")}
-        </button>
+      <button
+        className="btn btn--ghost"
+        disabled={pending}
+        onClick={() => void cancel()}
+        style={{ marginTop: "var(--space-3)", width: "100%" }}
+        type="button"
+      >
+        {t("twoFactorCancel")}
+      </button>
 
-        {error ? (
-          <p className="notice notice--danger" role="alert">
-            {error}
-          </p>
-        ) : null}
-      </form>
-    </>
+      {error ? (
+        <p className="notice notice--danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </form>
   );
 }
