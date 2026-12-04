@@ -1,13 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import "@app/ui/tokens.css";
 import "./globals.css";
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   applicationName: "Vectorize",
+  metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
+  manifest: "/manifest.webmanifest",
   title: {
     default: "Vectorize",
     template: "%s · Vectorize",
@@ -29,6 +32,13 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0369a1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+  ],
+};
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -46,6 +56,7 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>{children}</ThemeProvider>
         </NextIntlClientProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
