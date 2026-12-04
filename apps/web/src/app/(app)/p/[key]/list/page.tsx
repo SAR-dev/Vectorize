@@ -62,12 +62,13 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
   return (
     <IssueListPage
       initialCursor={
-        issuePage.nextCursor
+        issuePage.nextCursor?.kind === "updated"
           ? {
+              kind: "updated" as const,
               updatedAt: issuePage.nextCursor.updatedAt.toISOString(),
               id: issuePage.nextCursor.id,
             }
-          : null
+          : issuePage.nextCursor
       }
       initialIssueId={initialIssueId ?? null}
       initialIssues={issuePage.items.map((issue) => ({

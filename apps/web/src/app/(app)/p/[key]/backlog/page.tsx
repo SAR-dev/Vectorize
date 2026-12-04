@@ -62,6 +62,7 @@ export default async function ProjectBacklogPage({ params }: PageProps) {
     <BacklogPage
       canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
+      initialCursor={issues.nextCursor?.kind === "rank" ? issues.nextCursor : null}
       initialIssues={issues.items.map((issue) => ({
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),

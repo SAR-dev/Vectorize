@@ -18,6 +18,11 @@ import { IssueDetailPanel } from "../list/issue-detail-panel";
 
 type Destination = "backlog" | "next" | "new";
 
+type BacklogCursor =
+  | { kind: "rank"; rank: string; id: string }
+  | { kind: "updated"; updatedAt: string; id: string }
+  | null;
+
 export function BacklogPage({
   project,
   statuses,
@@ -25,6 +30,7 @@ export function BacklogPage({
   labels,
   sprints: initialSprints,
   initialIssues,
+  initialCursor,
   canComment,
   canEdit,
 }: {
@@ -34,11 +40,14 @@ export function BacklogPage({
   labels: ProjectLabel[];
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
+  initialCursor: BacklogCursor;
   canComment: boolean;
   canEdit: boolean;
 }) {
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
+  const [cursor, setCursor] = useState(initialCursor);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [sprints, setSprints] = useState(initialSprints);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [sprintName, setSprintName] = useState("");
@@ -61,7 +70,30 @@ export function BacklogPage({
     ]);
     setSprints(nextSprints);
     setIssues(nextIssues.items);
+    setCursor(nextIssues.nextCursor);
     setBlockedIds(new Set(links.map((l) => l.targetId)));
+  }
+
+  async function loadMore() {
+    if (!cursor || loadingMore) {
+      return;
+    }
+    setLoadingMore(true);
+    setError(null);
+    try {
+      const result = await trpc.issues.list.query({
+        projectId: project.id,
+        limit: 100,
+        order: "rank",
+        cursor,
+      });
+      setIssues((current) => [...current, ...result.items]);
+      setCursor(result.nextCursor);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : t("updateFailed"));
+    } finally {
+      setLoadingMore(false);
+    }
   }
 
   async function run(action: () => Promise<unknown>, message: string) {
@@ -314,6 +346,19 @@ export function BacklogPage({
           </section>
         ))}
       </div>
+
+      {cursor ? (
+        <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
+          <button
+            className="btn btn--sm"
+            disabled={loadingMore}
+            onClick={() => void loadMore()}
+            type="button"
+          >
+            {t("loadMore")}
+          </button>
+        </div>
+      ) : null}
 
       {selectedIssueId ? (
         <IssueDetailPanel

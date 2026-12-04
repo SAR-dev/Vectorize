@@ -45,6 +45,11 @@ import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
 import { NewIssueDialog } from "../list/new-issue-dialog";
 
+type BoardCursor =
+  | { kind: "rank"; rank: string; id: string }
+  | { kind: "updated"; updatedAt: string; id: string }
+  | null;
+
 export function BoardPage({
   project,
   statuses,
@@ -52,6 +57,7 @@ export function BoardPage({
   labels,
   sprints,
   initialIssues,
+  initialCursor,
   canComment,
   canEdit,
 }: {
@@ -61,11 +67,14 @@ export function BoardPage({
   labels: ProjectLabel[];
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
+  initialCursor: BoardCursor;
   canComment: boolean;
   canEdit: boolean;
 }) {
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
+  const [cursor, setCursor] = useState(initialCursor);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [scope, setScope] = useState<"active" | "all">("active");
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +107,30 @@ export function BoardPage({
       trpc.issues.timelineLinks.query({ projectId: project.id }),
     ]);
     setIssues(result.items);
+    setCursor(result.nextCursor);
     setBlockedIds(new Set(links.map((l) => l.targetId)));
+  }
+
+  async function loadMore() {
+    if (!cursor || loadingMore) {
+      return;
+    }
+    setLoadingMore(true);
+    setError(null);
+    try {
+      const result = await trpc.issues.list.query({
+        projectId: project.id,
+        limit: 100,
+        order: "rank",
+        cursor,
+      });
+      setIssues((current) => [...current, ...result.items]);
+      setCursor(result.nextCursor);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : t("updateFailed"));
+    } finally {
+      setLoadingMore(false);
+    }
   }
 
   async function move(
@@ -268,6 +300,19 @@ export function BoardPage({
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      {cursor ? (
+        <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
+          <button
+            className="btn btn--sm"
+            disabled={loadingMore}
+            onClick={() => void loadMore()}
+            type="button"
+          >
+            {t("loadMore")}
+          </button>
+        </div>
+      ) : null}
 
       <NewIssueDialog
         members={members}

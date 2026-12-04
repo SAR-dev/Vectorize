@@ -50,6 +50,9 @@ const createInput = z.object({
   dueDate: isoDate.nullable().optional(),
   parentId: nullableId.optional(),
   sprintId: nullableId.optional(),
+  componentId: nullableId.optional(),
+  fixVersionId: nullableId.optional(),
+  affectsVersionId: nullableId.optional(),
   labelIds: z.array(z.string().uuid()).max(20).optional(),
 });
 
@@ -67,6 +70,9 @@ const updateInput = z.object({
   dueDate: isoDate.nullable().optional(),
   parentId: nullableId.optional(),
   sprintId: nullableId.optional(),
+  componentId: nullableId.optional(),
+  fixVersionId: nullableId.optional(),
+  affectsVersionId: nullableId.optional(),
   labelIds: z.array(z.string().uuid()).max(20).optional(),
 });
 
@@ -92,7 +98,18 @@ export const issuesRouter = router({
           .optional(),
         direction: z.enum(["asc", "desc"]).optional(),
         cursor: z
-          .object({ updatedAt: z.string().datetime(), id: z.string().uuid() })
+          .discriminatedUnion("kind", [
+            z.object({
+              kind: z.literal("updated"),
+              updatedAt: z.string().datetime(),
+              id: z.string().uuid(),
+            }),
+            z.object({
+              kind: z.literal("rank"),
+              rank: z.string().max(100),
+              id: z.string().uuid(),
+            }),
+          ])
           .nullable()
           .optional(),
       }),
@@ -107,9 +124,12 @@ export const issuesRouter = router({
         order: input.order,
         sort: input.sort,
         direction: input.direction,
-        cursor: input.cursor
-          ? { updatedAt: new Date(input.cursor.updatedAt), id: input.cursor.id }
-          : null,
+        cursor:
+          input.cursor?.kind === "updated"
+            ? { kind: "updated", updatedAt: new Date(input.cursor.updatedAt), id: input.cursor.id }
+            : input.cursor?.kind === "rank"
+              ? { kind: "rank", rank: input.cursor.rank, id: input.cursor.id }
+              : null,
       });
 
       return {
@@ -117,12 +137,14 @@ export const issuesRouter = router({
           ...item,
           updatedAt: item.updatedAt.toISOString(),
         })),
-        nextCursor: result.nextCursor
-          ? {
-              updatedAt: result.nextCursor.updatedAt.toISOString(),
-              id: result.nextCursor.id,
-            }
-          : null,
+        nextCursor:
+          result.nextCursor?.kind === "updated"
+            ? {
+                kind: "updated" as const,
+                updatedAt: result.nextCursor.updatedAt.toISOString(),
+                id: result.nextCursor.id,
+              }
+            : result.nextCursor,
       };
     }),
 
@@ -201,6 +223,9 @@ export const issuesRouter = router({
         dueDate: input.dueDate,
         parentId: input.parentId,
         sprintId: input.sprintId,
+        componentId: input.componentId,
+        fixVersionId: input.fixVersionId,
+        affectsVersionId: input.affectsVersionId,
         labelIds: input.labelIds,
       }),
     );

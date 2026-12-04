@@ -31,7 +31,10 @@ import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "./issue-detail-panel";
 import { NewIssueDialog } from "./new-issue-dialog";
 
-type Cursor = { updatedAt: string; id: string } | null;
+type Cursor =
+  | { kind: "updated"; updatedAt: string; id: string }
+  | { kind: "rank"; rank: string; id: string }
+  | null;
 type SortKey = "updated" | "created" | "key" | "priority" | "due" | "title" | "status";
 type GroupKey = "none" | "status" | "assignee" | "priority" | "sprint";
 

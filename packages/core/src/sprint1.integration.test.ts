@@ -2075,4 +2075,57 @@ describe("comments and notifications", () => {
     await db.transaction((tx) => markAllNotificationsRead(tx, editor.id));
     expect(await unreadNotificationCount(db, editor.id)).toBe(0);
   });
+
+  it("paginates rank-ordered issues without duplicates", async () => {
+    const user = await createUser({ email: "paging@example.com" });
+    const project = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Paging project",
+        key: "PAGE",
+        access: "private",
+        creatorId: user.id,
+      }),
+    );
+    const statusId = project.statuses.find((status) => status.isInitial)?.id;
+    if (!statusId) {
+      throw new Error("Initial status missing");
+    }
+
+    await db.transaction(async (tx) => {
+      for (let index = 0; index < 105; index += 1) {
+        await createIssue(tx, {
+          projectId: project.project.id,
+          actorId: user.id,
+          instanceAdmin: false,
+          type: "task",
+          title: `Paged issue ${index}`,
+          statusId,
+        });
+      }
+    });
+
+    const first = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      limit: 100,
+      order: "rank",
+    });
+    expect(first.items).toHaveLength(100);
+    expect(first.nextCursor?.kind).toBe("rank");
+
+    const second = await listIssues(db, {
+      projectId: project.project.id,
+      actorId: user.id,
+      instanceAdmin: false,
+      limit: 100,
+      order: "rank",
+      cursor: first.nextCursor,
+    });
+    expect(second.items).toHaveLength(5);
+    expect(second.nextCursor).toBeNull();
+
+    const ids = new Set([...first.items, ...second.items].map((issue) => issue.id));
+    expect(ids.size).toBe(105);
+  });
 });

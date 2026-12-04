@@ -1,4 +1,5 @@
 import {
+  components,
   type Database,
   type IssuePriority,
   type IssueType,
@@ -9,6 +10,7 @@ import {
   labels,
   memberships,
   projects,
+  projectVersions,
   type StatusCategory,
   sprints,
   statuses,
@@ -188,6 +190,48 @@ async function ensureSprint(
   return sprint;
 }
 
+async function ensureComponent(
+  tx: Transaction,
+  projectId: string,
+  componentId: string | null | undefined,
+) {
+  if (!componentId) {
+    return null;
+  }
+  const [component] = await tx
+    .select({ id: components.id })
+    .from(components)
+    .where(and(eq(components.id, componentId), eq(components.projectId, projectId)))
+    .limit(1);
+  if (!component) {
+    throw new AppError("BAD_REQUEST", "Component not found in this project", {
+      reason: "COMPONENT_NOT_FOUND",
+    });
+  }
+  return component;
+}
+
+async function ensureVersion(
+  tx: Transaction,
+  projectId: string,
+  versionId: string | null | undefined,
+) {
+  if (!versionId) {
+    return null;
+  }
+  const [version] = await tx
+    .select({ id: projectVersions.id })
+    .from(projectVersions)
+    .where(and(eq(projectVersions.id, versionId), eq(projectVersions.projectId, projectId)))
+    .limit(1);
+  if (!version) {
+    throw new AppError("BAD_REQUEST", "Version not found in this project", {
+      reason: "VERSION_NOT_FOUND",
+    });
+  }
+  return version;
+}
+
 async function ensureAssignee(
   tx: Transaction,
   projectId: string,
@@ -262,6 +306,9 @@ export type CreateIssueInput = {
   dueDate?: string | null;
   parentId?: string | null;
   sprintId?: string | null;
+  componentId?: string | null;
+  fixVersionId?: string | null;
+  affectsVersionId?: string | null;
   labelIds?: string[];
 };
 
@@ -300,6 +347,9 @@ export async function createIssue(
   const status = await ensureStatus(tx, input.projectId, input.statusId);
   const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
   const sprint = await ensureSprint(tx, input.projectId, input.sprintId);
+  const component = await ensureComponent(tx, input.projectId, input.componentId);
+  const fixVersion = await ensureVersion(tx, input.projectId, input.fixVersionId);
+  const affectsVersion = await ensureVersion(tx, input.projectId, input.affectsVersionId);
   const assigneeId = await ensureAssignee(tx, input.projectId, input.assigneeId);
   const labelIds = await ensureLabels(tx, input.projectId, input.labelIds);
 
@@ -338,6 +388,9 @@ export async function createIssue(
     dueDate: input.dueDate ?? null,
     parentId: parent?.id ?? null,
     sprintId: sprint?.id ?? null,
+    componentId: component?.id ?? null,
+    fixVersionId: fixVersion?.id ?? null,
+    affectsVersionId: affectsVersion?.id ?? null,
     rank,
   });
 
@@ -397,6 +450,9 @@ export type UpdateIssueInput = {
   dueDate?: string | null;
   parentId?: string | null;
   sprintId?: string | null;
+  componentId?: string | null;
+  fixVersionId?: string | null;
+  affectsVersionId?: string | null;
   labelIds?: string[];
 };
 
@@ -544,6 +600,18 @@ export async function updateIssue(
   if (input.sprintId !== undefined) {
     const sprint = await ensureSprint(tx, issue.projectId, input.sprintId);
     assign("sprintId", "sprintId", sprint?.id ?? null);
+  }
+  if (input.componentId !== undefined) {
+    const component = await ensureComponent(tx, issue.projectId, input.componentId);
+    assign("componentId", "componentId", component?.id ?? null);
+  }
+  if (input.fixVersionId !== undefined) {
+    const version = await ensureVersion(tx, issue.projectId, input.fixVersionId);
+    assign("fixVersionId", "fixVersionId", version?.id ?? null);
+  }
+  if (input.affectsVersionId !== undefined) {
+    const version = await ensureVersion(tx, issue.projectId, input.affectsVersionId);
+    assign("affectsVersionId", "affectsVersionId", version?.id ?? null);
   }
 
   const [updated] = await tx
@@ -820,13 +888,17 @@ export type IssueListItem = {
   labels: Array<{ id: string; name: string; color: string | null }>;
 };
 
+export type IssueListCursor =
+  | { kind: "updated"; updatedAt: Date; id: string }
+  | { kind: "rank"; rank: string; id: string };
+
 export type ListIssuesInput = {
   projectId: string;
   actorId: string;
   instanceAdmin: boolean;
   query?: string;
   limit?: number;
-  cursor?: { updatedAt: Date; id: string } | null;
+  cursor?: IssueListCursor | null;
   order?: "updated" | "rank";
   sort?: "updated" | "created" | "key" | "priority" | "due" | "title" | "status";
   direction?: "asc" | "desc";
@@ -872,7 +944,7 @@ function orderByFor(
 export async function listIssues(
   db: Database,
   input: ListIssuesInput,
-): Promise<{ items: IssueListItem[]; nextCursor: { updatedAt: Date; id: string } | null }> {
+): Promise<{ items: IssueListItem[]; nextCursor: IssueListCursor | null }> {
   const context = await requireProject(
     db,
     {
@@ -912,12 +984,18 @@ export async function listIssues(
   }
   const sort = input.sort ?? "updated";
   const direction = input.direction ?? "desc";
-  const useCursor =
-    input.cursor && sort === "updated" && direction === "desc" && input.order !== "rank";
+  const byRank = input.order === "rank";
+  const rankCursor = byRank && input.cursor?.kind === "rank" ? input.cursor : null;
+  const updatedCursor =
+    !byRank && sort === "updated" && direction === "desc" && input.cursor?.kind === "updated"
+      ? input.cursor
+      : null;
 
-  if (useCursor && input.cursor) {
+  if (rankCursor) {
+    conditions.push(sql`(${issues.rank}, ${issues.id}) > (${rankCursor.rank}, ${rankCursor.id})`);
+  } else if (updatedCursor) {
     conditions.push(
-      sql`(${issues.updatedAt}, ${issues.id}) < (${input.cursor.updatedAt}, ${input.cursor.id})`,
+      sql`(${issues.updatedAt}, ${issues.id}) < (${updatedCursor.updatedAt}, ${updatedCursor.id})`,
     );
   }
 
@@ -1002,14 +1080,17 @@ export async function listIssues(
   }));
 
   const last = page.at(-1);
-  const cursorCapable = sort === "updated" && direction === "desc" && input.order !== "rank";
-  return {
-    items,
-    nextCursor:
-      cursorCapable && rows.length > limit && last
-        ? { updatedAt: last.updatedAt, id: last.id }
-        : null,
-  };
+  const hasMore = rows.length > limit && last !== undefined;
+  const nextCursor: IssueListCursor | null =
+    !hasMore || !last
+      ? null
+      : byRank
+        ? { kind: "rank", rank: last.rank, id: last.id }
+        : sort === "updated" && direction === "desc"
+          ? { kind: "updated", updatedAt: last.updatedAt, id: last.id }
+          : null;
+
+  return { items, nextCursor };
 }
 
 export type TimelineIssue = {
@@ -1162,6 +1243,9 @@ export type IssueDetail = {
   dueDate: string | null;
   parent: { id: string; key: string; title: string } | null;
   sprintId: string | null;
+  component: { id: string; name: string } | null;
+  fixVersion: { id: string; name: string } | null;
+  affectsVersion: { id: string; name: string } | null;
   resolvedAt: Date | null;
   version: number;
   createdAt: Date;
@@ -1275,6 +1359,30 @@ export async function getIssueDetail(
         .limit(1)
     : [];
 
+  const [componentRow] = issue.componentId
+    ? await db
+        .select({ id: components.id, name: components.name })
+        .from(components)
+        .where(eq(components.id, issue.componentId))
+        .limit(1)
+    : [];
+
+  const [fixVersionRow] = issue.fixVersionId
+    ? await db
+        .select({ id: projectVersions.id, name: projectVersions.name })
+        .from(projectVersions)
+        .where(eq(projectVersions.id, issue.fixVersionId))
+        .limit(1)
+    : [];
+
+  const [affectsVersionRow] = issue.affectsVersionId
+    ? await db
+        .select({ id: projectVersions.id, name: projectVersions.name })
+        .from(projectVersions)
+        .where(eq(projectVersions.id, issue.affectsVersionId))
+        .limit(1)
+    : [];
+
   const labelRows = await db
     .select({ id: labels.id, name: labels.name, color: labels.color })
     .from(issueLabels)
@@ -1335,6 +1443,9 @@ export async function getIssueDetail(
     dueDate: issue.dueDate,
     parent,
     sprintId: issue.sprintId,
+    component: componentRow ?? null,
+    fixVersion: fixVersionRow ?? null,
+    affectsVersion: affectsVersionRow ?? null,
     resolvedAt: issue.resolvedAt,
     version: issue.version,
     createdAt: issue.createdAt,
