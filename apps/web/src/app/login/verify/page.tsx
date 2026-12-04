@@ -1,5 +1,6 @@
 import { peekLoginToken } from "@app/core";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
@@ -24,9 +25,14 @@ export default async function VerifyPage({ searchParams }: VerifyPageProps) {
     <main className="auth">
       <div className="auth-card">
         <Link className="auth-brand" href="/">
-          <span className="brand-mark" aria-hidden="true">
-            V
-          </span>
+          <Image
+            alt=""
+            className="brand-mark"
+            height={24}
+            src="/vectorize-icon.svg"
+            unoptimized
+            width={24}
+          />
           <span>Vectorize</span>
         </Link>
 

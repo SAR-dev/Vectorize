@@ -325,6 +325,7 @@ export function TimelinePage({
   const todayLeftDays = layout.todayDay - windowStartDay;
   const showToday = todayLeftDays >= 0 && todayLeftDays < totalDays;
   const issueById = useMemo(() => new Map(issues.map((issue) => [issue.id, issue])), [issues]);
+  const blockedIds = useMemo(() => new Set(links.map((l) => l.targetId)), [links]);
 
   const dragActive = drag !== null;
 
@@ -652,6 +653,8 @@ export function TimelinePage({
                     type={issueById.get(row.id)?.type ?? "task"}
                     keyLabel={issueById.get(row.id)?.key ?? ""}
                     expanded={!collapsed.has(row.id)}
+                    blocked={blockedIds.has(row.id)}
+                    blockedLabel={t("blocked")}
                   />
                 ),
               )}
@@ -923,6 +926,8 @@ function GanttRowLabel({
   expanded,
   onOpen,
   onToggle,
+  blocked,
+  blockedLabel,
 }: {
   keyLabel: string;
   title: string;
@@ -933,6 +938,8 @@ function GanttRowLabel({
   expanded: boolean;
   onOpen: () => void;
   onToggle?: () => void;
+  blocked?: boolean;
+  blockedLabel?: string;
 }) {
   const className = [
     "gantt-row",
@@ -969,8 +976,18 @@ function GanttRowLabel({
         </span>
       )}
       <span className="gantt-key mono">{keyLabel}</span>
-      <button className="gantt-title issue-title-button" onClick={onOpen} type="button">
+      <button
+        className="gantt-title issue-title-button"
+        onClick={onOpen}
+        type="button"
+        title={title}
+      >
         {title}
+        {blocked ? (
+          <span className="badge badge--warning gantt-blocked" title={blockedLabel ?? "Blocked"}>
+            <AlertTriangle className="nav-icon" aria-hidden="true" />
+          </span>
+        ) : null}
       </button>
     </div>
   );

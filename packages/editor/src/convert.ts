@@ -313,3 +313,82 @@ export function fromMarkdown(markdown: string): JSONContent {
 
   return { type: "doc", content: content.length > 0 ? content : [{ type: "paragraph" }] };
 }
+
+/**
+ * Minimal wiki→Markdown pre-pass for Jira/Confluence wiki-ish markup (best-effort).
+ * Covers: h1..h6., * / # lists, {code[:lang]}…{code}, horizontal rule ----, basic bold (*text*) / italic (_text_).
+ * Documented limitations: tables/macros beyond {code} are not converted here.
+ */
+export function wikiToMarkdown(wiki: string): string {
+  const text = wiki.replaceAll("\r\n", "\n");
+  const lines = text.split("\n");
+  const out: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i] ?? "";
+
+    // {code:lang} or {code}
+    const codeOpen = /^\{code(?::([^}]*))?\}\s*$/i.exec(line.trim());
+    if (codeOpen) {
+      const lang = (codeOpen[1] ?? "").trim();
+      i += 1;
+      const codeLines: string[] = [];
+      while (i < lines.length) {
+        const cur = lines[i] ?? "";
+        if (/^\{code\}\s*$/i.test(cur.trim())) {
+          i += 1;
+          break;
+        }
+        codeLines.push(cur);
+        i += 1;
+      }
+      out.push(`\`\`\`${lang}`);
+      out.push(...codeLines);
+      out.push("```");
+      continue;
+    }
+
+    // Headings: h1. ... h6.
+    const h = /^h([1-6])\.\s*(.*)$/.exec(line);
+    if (h) {
+      const level = Math.min(Math.max(Number(h[1]), 1), 6);
+      out.push(`${"#".repeat(level)} ${h[2] ?? ""}`);
+      i += 1;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^-{4,}$/.test(line.trim())) {
+      out.push("---");
+      i += 1;
+      continue;
+    }
+
+    // Lists: * item, ** item (treat as bullet), # item (ordered)
+    if (/^\*+\s+/.test(line)) {
+      const item = line.replace(/^\*+\s+/, "");
+      out.push(`- ${inlineWikiMarks(item)}`);
+      i += 1;
+      continue;
+    }
+    if (/^#+\s+/.test(line)) {
+      const item = line.replace(/^#+\s+/, "");
+      out.push(`1. ${inlineWikiMarks(item)}`);
+      i += 1;
+      continue;
+    }
+
+    out.push(inlineWikiMarks(line));
+    i += 1;
+  }
+
+  return out.join("\n");
+}
+
+function inlineWikiMarks(s: string): string {
+  // Bold *text* (avoid ** already markdown-ish). Italic _text_.
+  let r = s.replace(/\*(?!\*)([^*]+)\*(?!\*)/g, "**$1**");
+  r = r.replace(/_([^_]+)_/g, "*$1*");
+  return r;
+}

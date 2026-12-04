@@ -286,6 +286,12 @@ export async function createIssue(
     validateDoc(input.body);
   }
 
+  if (input.startDate && input.dueDate && input.dueDate < input.startDate) {
+    throw new AppError("BAD_REQUEST", "Due date cannot be before start date", {
+      reason: "DUE_BEFORE_START",
+    });
+  }
+
   const status = await ensureStatus(tx, input.projectId, input.statusId);
   const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
   const sprint = await ensureSprint(tx, input.projectId, input.sprintId);
@@ -469,6 +475,14 @@ export async function updateIssue(
 
   if (input.title !== undefined && !input.title.trim()) {
     throw new AppError("BAD_REQUEST", "Issue title is required", { reason: "TITLE_REQUIRED" });
+  }
+
+  const nextStartDate = input.startDate === undefined ? issue.startDate : input.startDate;
+  const nextDueDate = input.dueDate === undefined ? issue.dueDate : input.dueDate;
+  if (nextStartDate && nextDueDate && nextDueDate < nextStartDate) {
+    throw new AppError("BAD_REQUEST", "Due date cannot be before start date", {
+      reason: "DUE_BEFORE_START",
+    });
   }
 
   const labelIds =

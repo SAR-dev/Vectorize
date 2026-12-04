@@ -34,7 +34,7 @@ beforeEach(async () => {
 });
 
 describe("Confluence dry-run harness", () => {
-  it("is deterministic and writes no domain rows on repeated runs", async () => {
+  it("imports a fixture twice (dry-run): deterministic report, zero domain writes, no import items, no secrets", async () => {
     const source = await FixtureConfluenceSource.load(fixtureDirectory);
 
     const first = await executeConfluenceDryRun(db, {
@@ -64,6 +64,7 @@ describe("Confluence dry-run harness", () => {
     const [spaces] = await sql`select count(*)::int as count from spaces`;
     const [pages] = await sql`select count(*)::int as count from pages`;
 
+    // Two dry-run runs recorded, but no domain/import-item side effects and no secrets retained.
     expect(runs?.count).toBe(2);
     expect(items?.count).toBe(0);
     expect(secrets?.count).toBe(0);

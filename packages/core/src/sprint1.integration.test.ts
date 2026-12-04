@@ -222,6 +222,7 @@ describe("passwordless auth", () => {
 
     expect(known.eligible).toBe(true);
     expect(known.email?.to).toBe("active@example.com");
+    expect(known.email?.html).toContain('src="http://localhost:3000/icons/icon-192.png"');
     expect(unknown.eligible).toBe(false);
     expect(unknown.email).toBeNull();
 
@@ -682,6 +683,7 @@ describe("issues and query language", () => {
     type?: "epic" | "story" | "task" | "bug" | "subtask";
     priority?: "lowest" | "low" | "medium" | "high" | "highest";
     assigneeId?: string | null;
+    startDate?: string | null;
     dueDate?: string | null;
     parentId?: string | null;
   }) {
@@ -695,6 +697,7 @@ describe("issues and query language", () => {
         statusId: input.statusId,
         priority: input.priority,
         assigneeId: input.assigneeId,
+        startDate: input.startDate,
         dueDate: input.dueDate,
         parentId: input.parentId,
       }),
@@ -718,6 +721,44 @@ describe("issues and query language", () => {
     expect(created.map((issue) => issue.number).sort((a, b) => a - b)).toEqual(
       Array.from({ length: 50 }, (_, index) => index + 1),
     );
+  });
+
+  it("rejects due date before start date on create", async () => {
+    const { user, project, todo } = await setupIssueProject("due-create@example.com");
+    await expect(
+      makeIssue({
+        projectId: project.id,
+        actorId: user.id,
+        statusId: todo.id,
+        title: "Bad dates",
+        startDate: "2026-01-10",
+        dueDate: "2026-01-09",
+      }),
+    ).rejects.toMatchObject({ reason: "DUE_BEFORE_START" });
+  });
+
+  it("rejects due date before start date on update", async () => {
+    const { user, project, todo } = await setupIssueProject("due-update@example.com");
+    const issue = await makeIssue({
+      projectId: project.id,
+      actorId: user.id,
+      statusId: todo.id,
+      title: "Date issue",
+      startDate: "2026-01-10",
+      dueDate: "2026-01-12",
+    });
+
+    await expect(
+      db.transaction((tx) =>
+        updateIssue(tx, {
+          issueId: issue.id,
+          actorId: user.id,
+          instanceAdmin: false,
+          version: 1,
+          dueDate: "2026-01-09",
+        }),
+      ),
+    ).rejects.toMatchObject({ reason: "DUE_BEFORE_START" });
   });
 
   it("rejects hierarchy violations", async () => {

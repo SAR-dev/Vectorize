@@ -11,6 +11,7 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -45,9 +46,14 @@ export default async function LandingPage() {
 
       <header className="landing-nav">
         <Link className="landing-brand" href="/landing">
-          <span className="brand-mark" aria-hidden="true">
-            V
-          </span>
+          <Image
+            alt=""
+            className="brand-mark"
+            height={24}
+            src="/vectorize-icon.svg"
+            unoptimized
+            width={24}
+          />
           <span>Vectorize</span>
         </Link>
         <nav aria-label={t("navLabel")} className="landing-nav-links">

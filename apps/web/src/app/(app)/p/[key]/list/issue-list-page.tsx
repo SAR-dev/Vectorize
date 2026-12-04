@@ -3,6 +3,7 @@
 import { type IssueQuery, parseQuery, QueryParseError, serializeQuery } from "@app/core/query";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowUp,
   Bug,
@@ -62,6 +63,7 @@ export function IssueListPage({
   const t = useTranslations("issues");
   const [items, setItems] = useState(initialIssues);
   const [cursor, setCursor] = useState(initialCursor);
+  const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [queryText, setQueryText] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [ast, setAst] = useState<IssueQuery>({ terms: [] });
@@ -98,18 +100,22 @@ export function IssueListPage({
       setError(null);
 
       try {
-        const result = await trpc.issues.list.query({
-          projectId: project.id,
-          query: query || undefined,
-          limit: 50,
-          cursor: nextCursor,
-          sort: nextSort,
-          direction: nextDirection,
-        });
+        const [result, links] = await Promise.all([
+          trpc.issues.list.query({
+            projectId: project.id,
+            query: query || undefined,
+            limit: 50,
+            cursor: nextCursor,
+            sort: nextSort,
+            direction: nextDirection,
+          }),
+          trpc.issues.timelineLinks.query({ projectId: project.id }),
+        ]);
 
         setItems((current) => (append ? [...current, ...result.items] : result.items));
         setCursor(result.nextCursor);
         setAppliedQuery(query);
+        setBlockedIds(new Set(links.map((l) => l.targetId)));
         if (!append && !preserveSelection) {
           setSelectedIds(new Set());
         }
@@ -443,6 +449,16 @@ export function IssueListPage({
             >
               {issue.title}
             </button>
+            {blockedIds.has(issue.id) ? (
+              <span
+                className="badge badge--warning"
+                style={{ marginTop: "var(--space-1)" }}
+                title={t("blocked")}
+              >
+                <AlertTriangle className="nav-icon" aria-hidden="true" />
+                {t("blocked")}
+              </span>
+            ) : null}
             {issue.labels.length > 0 ? (
               <span className="row" style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}>
                 {issue.labels.slice(0, 3).map((label) => (

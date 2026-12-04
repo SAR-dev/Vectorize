@@ -8,6 +8,7 @@ import {
   toMarkdown,
   toPlainText,
   validateDoc,
+  wikiToMarkdown,
 } from "./index";
 import { editorExtensions } from "./schema";
 
@@ -43,6 +44,26 @@ describe("editor conversions", () => {
     validateDoc(doc);
     expect(toMarkdown(doc)).toBe(markdown);
     expect(toPlainText(doc)).toContain("const value = 1;");
+  });
+
+  it("converts Jira/wiki-like markup via wikiToMarkdown into Markdown then doc", () => {
+    const wiki = [
+      "h1. 設計メモ",
+      "",
+      "* 項目A",
+      "* 項目B",
+      "",
+      "{code:ts}",
+      'const x = "日本語";',
+      "{code}",
+    ].join("\n");
+    const md = wikiToMarkdown(wiki);
+    const doc = fromMarkdown(md);
+    validateDoc(doc);
+    const text = toPlainText(doc);
+    expect(text).toContain("設計メモ");
+    expect(text).toContain("項目A");
+    expect(text).toContain("日本語");
   });
 
   it("validates callouts, toggles, attachments, macros, and tables", () => {

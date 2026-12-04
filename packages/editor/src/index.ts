@@ -7,6 +7,7 @@ export {
   fromMarkdown,
   toMarkdown,
   toPlainText,
+  wikiToMarkdown,
 } from "./convert";
 export { editorExtensions } from "./schema";
 export { storageToDoc } from "./storage";

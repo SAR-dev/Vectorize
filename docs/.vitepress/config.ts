@@ -1,6 +1,8 @@
 import { defineConfig } from "vitepress";
 
 const repository = "https://github.com/SAR-dev/Vectorize";
+const base = (process.env.DOCS_BASE ?? "/").replace(/\/?$/, "/");
+const asset = (path: string) => `${base}${path.replace(/^\/+/, "")}`;
 
 export default defineConfig({
   title: "Vectorize",
@@ -8,8 +10,17 @@ export default defineConfig({
   lang: "en-US",
   cleanUrls: true,
   lastUpdated: true,
-  base: process.env.DOCS_BASE ?? "/",
+  base,
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: asset("vectorize-icon.svg") }],
+    ["link", { rel: "icon", type: "image/png", sizes: "32x32", href: asset("icons/icon-32.png") }],
+    [
+      "link",
+      { rel: "apple-touch-icon", sizes: "180x180", href: asset("icons/apple-touch-icon.png") },
+    ],
+  ],
   themeConfig: {
+    logo: { src: "/vectorize-icon.svg", alt: "Vectorize", width: 24, height: 24 },
     nav: [
       { text: "Home", link: "/" },
       { text: "Features", link: "/features" },

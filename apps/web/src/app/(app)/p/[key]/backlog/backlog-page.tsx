@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar } from "@app/ui";
-import { ArrowLeft, Bug, CheckSquare, Layers, ListTree, Plus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bug, CheckSquare, Layers, ListTree, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -40,6 +40,7 @@ export function BacklogPage({
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
   const [sprints, setSprints] = useState(initialSprints);
+  const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [sprintName, setSprintName] = useState("");
   const [destination, setDestination] = useState<Destination>("backlog");
   const [error, setError] = useState<string | null>(null);
@@ -53,12 +54,14 @@ export function BacklogPage({
   );
 
   async function reload() {
-    const [nextSprints, nextIssues] = await Promise.all([
+    const [nextSprints, nextIssues, links] = await Promise.all([
       trpc.projects.sprints.query({ projectId: project.id }),
       trpc.issues.list.query({ projectId: project.id, limit: 100, order: "rank" }),
+      trpc.issues.timelineLinks.query({ projectId: project.id }),
     ]);
     setSprints(nextSprints);
     setIssues(nextIssues.items);
+    setBlockedIds(new Set(links.map((l) => l.targetId)));
   }
 
   async function run(action: () => Promise<unknown>, message: string) {
@@ -258,6 +261,12 @@ export function BacklogPage({
                   >
                     <span className="mono subtle">{issue.key}</span>
                     <span>{issue.title}</span>
+                    {blockedIds.has(issue.id) ? (
+                      <span className="badge badge--warning" title={t("blocked")}>
+                        <AlertTriangle className="nav-icon" aria-hidden="true" />
+                        {t("blocked")}
+                      </span>
+                    ) : null}
                     <span className={`badge badge--${issue.status.category}`}>
                       <span className="dot" aria-hidden="true" />
                       {issue.status.name}

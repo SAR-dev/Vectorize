@@ -20,7 +20,16 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowLeft, Bug, CheckSquare, GripVertical, Layers, ListTree, Plus } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Bug,
+  CheckSquare,
+  GripVertical,
+  Layers,
+  ListTree,
+  Plus,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -58,6 +67,7 @@ export function BoardPage({
 }) {
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
+  const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [scope, setScope] = useState<"active" | "all">("active");
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -80,12 +90,16 @@ export function BoardPage({
   const activeIssue = activeId ? issues.find((issue) => issue.id === activeId) : null;
 
   async function reload() {
-    const result = await trpc.issues.list.query({
-      projectId: project.id,
-      limit: 100,
-      order: "rank",
-    });
+    const [result, links] = await Promise.all([
+      trpc.issues.list.query({
+        projectId: project.id,
+        limit: 100,
+        order: "rank",
+      }),
+      trpc.issues.timelineLinks.query({ projectId: project.id }),
+    ]);
     setIssues(result.items);
+    setBlockedIds(new Set(links.map((l) => l.targetId)));
   }
 
   async function move(
@@ -227,6 +241,7 @@ export function BoardPage({
               status={status}
               statuses={statuses}
               t={t}
+              blockedIds={blockedIds}
             />
           ))}
         </div>
@@ -286,6 +301,7 @@ function BoardColumn({
   onOpen,
   onMove,
   t,
+  blockedIds,
 }: {
   status: ProjectStatus;
   cards: IssueRow[];
@@ -298,6 +314,7 @@ function BoardColumn({
     nextIssueId: string | null,
   ) => Promise<void>;
   t: ReturnType<typeof useTranslations<"issues">>;
+  blockedIds: Set<string>;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column:${status.id}` });
   const estimate = cards.reduce(
@@ -329,6 +346,7 @@ function BoardColumn({
               onOpen={onOpen}
               statuses={statuses}
               t={t}
+              blocked={blockedIds.has(issue.id)}
             />
           ))}
 
@@ -345,6 +363,7 @@ function BoardCard({
   onOpen,
   onMove,
   t,
+  blocked,
 }: {
   issue: IssueRow;
   statuses: ProjectStatus[];
@@ -356,6 +375,7 @@ function BoardCard({
     nextIssueId: string | null,
   ) => Promise<void>;
   t: ReturnType<typeof useTranslations<"issues">>;
+  blocked?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: issue.id,
@@ -375,6 +395,12 @@ function BoardCard({
           <span className="badge">{t(priorityKey(issue.priority))}</span>
         </span>
         <strong className="board-card-title">{issue.title}</strong>
+        {blocked ? (
+          <span className="badge badge--warning" title={t("blocked")}>
+            <AlertTriangle className="nav-icon" aria-hidden="true" />
+            {t("blocked")}
+          </span>
+        ) : null}
         <span className="row" style={{ gap: "var(--space-2)" }}>
           {issue.assignee ? (
             <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />

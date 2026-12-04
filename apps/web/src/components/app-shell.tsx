@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -269,12 +270,14 @@ export function AppShell({
               )}
               href="/"
             >
-              <span
-                aria-hidden="true"
-                className="flex size-[var(--space-7)] shrink-0 items-center justify-center rounded-md bg-accent text-[length:var(--text-sm)] font-[number:var(--weight-bold)] text-on-accent"
-              >
-                V
-              </span>
+              <Image
+                alt=""
+                className="size-[var(--space-7)] shrink-0 rounded-md"
+                height={24}
+                src="/vectorize-icon.svg"
+                unoptimized
+                width={24}
+              />
               <span className={labelClass}>Vectorize</span>
             </Link>
             {mobileOpen ? (

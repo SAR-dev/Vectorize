@@ -187,6 +187,7 @@ function buildLoginEmail(input: {
 }): OutgoingEmail {
   const greeting = input.name ? `Hi ${input.name},` : "Hi,";
   const htmlGreeting = escapeHtml(greeting);
+  const iconUrl = escapeHtml(new URL("/icons/icon-192.png", input.link).toString());
   const text = [
     greeting,
     "",
@@ -203,6 +204,14 @@ function buildLoginEmail(input: {
 <html lang="en">
   <body style="margin:0;background:#f9fafc;padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1f2b;">
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e5e8f0;border-radius:16px;padding:32px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border-collapse:collapse;">
+        <tr>
+          <td style="padding:0 10px 0 0;">
+            <img src="${iconUrl}" width="36" height="36" alt="Vectorize" style="display:block;width:36px;height:36px;border:0;border-radius:9px;" />
+          </td>
+          <td style="font-size:15px;font-weight:600;color:#1a1f2b;">Vectorize</td>
+        </tr>
+      </table>
       <p style="margin:0 0 16px;">${htmlGreeting}</p>
       <p style="margin:0 0 24px;">Use the button below to sign in to Vectorize.</p>
       <p style="margin:0 0 24px;">
