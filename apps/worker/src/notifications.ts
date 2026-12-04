@@ -23,12 +23,26 @@ type PendingNotification = {
 };
 
 let transporter: Transporter | null = null;
+let emailTickInFlight = false;
+const EMAIL_BATCH_LIMIT = 200;
 
 export async function sendCoalescedNotifications(
   db: Database,
   env: Env,
   now = new Date(),
 ): Promise<number> {
+  if (emailTickInFlight) {
+    return 0;
+  }
+  emailTickInFlight = true;
+  try {
+    return await sendCoalescedNotificationsOnce(db, env, now);
+  } finally {
+    emailTickInFlight = false;
+  }
+}
+
+async function sendCoalescedNotificationsOnce(db: Database, env: Env, now: Date): Promise<number> {
   const cutoff = new Date(now.getTime() - 60_000);
   const rows = await db
     .select({
@@ -60,7 +74,8 @@ export async function sendCoalescedNotifications(
         isNull(notifications.emailedAt),
         lte(notifications.createdAt, cutoff),
       ),
-    );
+    )
+    .limit(EMAIL_BATCH_LIMIT);
 
   const groups = new Map<string, PendingNotification[]>();
   for (const row of rows) {
@@ -143,9 +158,9 @@ export async function sendCoalescedNotifications(
       await markEmailed(db, group, now);
       sent += 1;
     } catch (error) {
-      // One bad recipient must not starve the rest of the queue.
+      // One bad recipient must not starve the rest of the queue. Leave the rows pending so a
+      // transient SMTP failure is retried on the next tick.
       console.error(`[mail] notification delivery failed for ${first.userId}`, error);
-      await markEmailed(db, group, now).catch(() => undefined);
     }
   }
 
