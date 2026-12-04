@@ -54,6 +54,9 @@ const ZOOM_LABELS: {
 
 const DAY_MS = 86_400_000;
 const HEAD_SIZE = 6;
+const HEADER_ROW_HEIGHT = 32;
+const VIRTUAL_THRESHOLD = 200;
+const VIRTUAL_OVERSCAN = 10;
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS);
@@ -174,6 +177,7 @@ export function TimelinePage({
   const [drag, setDrag] = useState<DragState | null>(null);
   const [dragError, setDragError] = useState<string | null>(null);
   const [rowHeight, setRowHeight] = useState(36);
+  const [scrollView, setScrollView] = useState({ top: 0, height: 0 });
   const scrollRef = useRef<HTMLDivElement>(null);
   const chartBodyRef = useRef<HTMLDivElement>(null);
   const issuesRef = useRef(issues);
@@ -209,6 +213,22 @@ export function TimelinePage({
       }
     }
   }, [narrow]);
+
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (!node) {
+      return;
+    }
+    const update = () => setScrollView({ top: node.scrollTop, height: node.clientHeight });
+    update();
+    node.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => {
+      node.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -562,6 +582,22 @@ export function TimelinePage({
 
   const bodyHeight = layout.rows.length * rowHeight;
 
+  const virtualize = layout.rows.length > VIRTUAL_THRESHOLD;
+  const viewportTop = Math.max(0, scrollView.top - HEADER_ROW_HEIGHT);
+  const viewportHeight = scrollView.height || 720;
+  const startIndex = virtualize
+    ? Math.max(0, Math.floor(viewportTop / rowHeight) - VIRTUAL_OVERSCAN)
+    : 0;
+  const endIndex = virtualize
+    ? Math.min(
+        layout.rows.length,
+        Math.ceil((viewportTop + viewportHeight) / rowHeight) + VIRTUAL_OVERSCAN,
+      )
+    : layout.rows.length;
+  const visibleRows = layout.rows.slice(startIndex, endIndex);
+  const topSpacer = virtualize ? startIndex * rowHeight : 0;
+  const bottomSpacer = virtualize ? (layout.rows.length - endIndex) * rowHeight : 0;
+
   return (
     <>
       <div className="page-head">
@@ -636,7 +672,8 @@ export function TimelinePage({
           <div className="gantt" ref={scrollRef}>
             <div className="gantt-list">
               <div className="gantt-headrow">{t("key")}</div>
-              {layout.rows.map((row) =>
+              {topSpacer > 0 ? <div aria-hidden="true" style={{ height: topSpacer }} /> : null}
+              {visibleRows.map((row) =>
                 row.kind === "label" ? (
                   <div className="gantt-rowlabel" key={row.label}>
                     {row.label}
@@ -658,6 +695,9 @@ export function TimelinePage({
                   />
                 ),
               )}
+              {bottomSpacer > 0 ? (
+                <div aria-hidden="true" style={{ height: bottomSpacer }} />
+              ) : null}
             </div>
 
             <div className="gantt-chart" style={{ width: `${chartWidth}px` }}>
@@ -701,7 +741,8 @@ export function TimelinePage({
                     style={{ left: `${(todayLeftDays + 0.5) * pxPerDay}px` }}
                   />
                 ) : null}
-                {layout.rows.map((row) =>
+                {topSpacer > 0 ? <div aria-hidden="true" style={{ height: topSpacer }} /> : null}
+                {visibleRows.map((row) =>
                   row.kind === "label" ? (
                     <div className="gantt-rowline" key={`line-${row.label}`} />
                   ) : (
@@ -751,6 +792,9 @@ export function TimelinePage({
                     </div>
                   ),
                 )}
+                {bottomSpacer > 0 ? (
+                  <div aria-hidden="true" style={{ height: bottomSpacer }} />
+                ) : null}
                 {layout.arrows.length > 0 ? (
                   <svg
                     aria-hidden="true"
