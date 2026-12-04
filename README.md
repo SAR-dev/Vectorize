@@ -1,7 +1,7 @@
 # Vectorize
 
-Calm, document-first issue tracking and knowledge base, built from the reviewed plan in
-[`docs/plan/`](docs/plan/README.md).
+Calm, document-first issue tracking and knowledge base. See
+[`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) for the remaining delivery phases.
 
 ## Status
 
@@ -10,7 +10,7 @@ timeline/Gantt), spaces with page trees, passwordless sign-in, English/Japanese 
 gallery, search, notifications, invite-only onboarding, TOTP two-factor authentication, and the Confluence Cloud importer
 (discovery/mapping, dry run, version history, comments, attachments, labels → page tags, placeholder
 merge, and CSV/JSON run reports). Sprint 8 is the post-v1 Jira importer; Sprints 10–11 (hardening,
-pilot, and v1 release) remain.
+pilot, and v1 release) remain and are tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 ## Prerequisites
 
@@ -116,21 +116,20 @@ packages/editor Tiptap schema and pure content conversions
 packages/importers Atlassian client and Confluence Cloud importer
 packages/storage Local file storage and storage-key helpers
 packages/ui     Shared tokens and UI primitives
-docs/plan       The reviewed product, architecture, design, and delivery plan
+IMPLEMENTATION_PLAN.md Remaining delivery phases and post-v1 work
 docs            Architecture, feature, page, deploy, and retro docs
 ```
 
-## Plan
+## Delivery plan
 
-Start at the [plan index](docs/plan/README.md). The stable Part I is
-[`docs/plan/00-foundations.md`](docs/plan/00-foundations.md). UI contracts live in
-[`docs/plan/08-design-system.md`](docs/plan/08-design-system.md) and
-[`docs/plan/08a-ui-layouts.md`](docs/plan/08a-ui-layouts.md); tokens live in
-[`packages/ui/src/tokens.css`](packages/ui/src/tokens.css) and the live gallery is `/dev/ui`.
+Remaining phases (Sprints 10–11: hardening, pilot, and v1.0 release) and the post-v1 backlog are in
+[`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 Current implementation docs: [architecture](docs/architecture.md), [features](docs/features.md),
 [pages](docs/pages.md), the [release guide](docs/release.md),
 [current limitations](docs/limitations.md), and the [Jira-baseline future backlog](docs/future-features.md).
+The UI contract is in [docs/ui-guide.md](docs/ui-guide.md); tokens live in
+[`packages/ui/src/tokens.css`](packages/ui/src/tokens.css) and the live gallery is `/dev/ui`.
 
 Browse the docs with VitePress:
 

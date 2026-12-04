@@ -24,7 +24,6 @@ export default defineConfig({
     nav: [
       { text: "Home", link: "/" },
       { text: "Features", link: "/features" },
-      { text: "Plan", link: "/plan/" },
       { text: "Deploy", link: "/deploy/docker" },
       { text: "Future", link: "/future-features" },
     ],
@@ -59,27 +58,6 @@ export default defineConfig({
         text: "Design and UI",
         items: [
           { text: "UI guide", link: "/ui-guide" },
-          { text: "Design system", link: "/plan/08-design-system" },
-          { text: "UI layouts", link: "/plan/08a-ui-layouts" },
-        ],
-      },
-      {
-        text: "Product plan",
-        collapsed: true,
-        items: [
-          { text: "Plan index", link: "/plan/" },
-          { text: "Foundations", link: "/plan/00-foundations" },
-          { text: "Feature specifications", link: "/plan/06-feature-specifications" },
-          { text: "Importers", link: "/plan/07-importers" },
-          { text: "Roadmap", link: "/plan/09-roadmap" },
-          { text: "Phase roadmap", link: "/plan/09a-phase-roadmap" },
-          { text: "Ways of working", link: "/plan/10-ways-of-working" },
-          { text: "Open-source setup", link: "/plan/11-open-source-setup" },
-          { text: "Risks", link: "/plan/12-risks" },
-          { text: "Week 0 / day 1", link: "/plan/13-week0-day1" },
-          { text: "Appendices", link: "/plan/14-appendices" },
-          { text: "AI tooling", link: "/plan/15-ai-tooling" },
-          { text: "Post-v1 plan", link: "/plan/16-post-v1" },
         ],
       },
       {

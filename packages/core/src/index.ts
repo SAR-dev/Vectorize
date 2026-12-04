@@ -89,6 +89,7 @@ export {
   updateComponent,
   updateVersion,
 } from "./components";
+export { exportIssuesCsv, importIssuesCsv, parseCsv } from "./csv";
 export { syncEntityLinks } from "./entity-links";
 export { AppError, type AppErrorCode, isAppError } from "./errors";
 export { type IssueEventInput, writeIssueEvent } from "./events";
@@ -137,6 +138,34 @@ export {
 } from "./imports";
 export { inviteUser, listInvitations, revokeInvitation } from "./invitations";
 export {
+  applyIssueFieldValues,
+  archiveProjectField,
+  archiveProjectIssueType,
+  createProjectField,
+  createProjectIssueType,
+  customFieldSearchText,
+  FIELD_KEY_PATTERN,
+  type FieldConfig,
+  getDefaultIssueType,
+  ISSUE_TYPE_KEY_PATTERN,
+  type IssueFieldValueInput,
+  type IssueListField,
+  issueCustomSearchText,
+  listIssueFieldValues,
+  listIssueFieldValuesForIssues,
+  listProjectFields,
+  listProjectIssueTypes,
+  normalizeFieldConfig,
+  normalizeFieldValue,
+  type ProjectActor,
+  reorderProjectFields,
+  resolveIssueType,
+  type SelectOption,
+  updateProjectField,
+  updateProjectIssueType,
+  validateIssueFieldValues,
+} from "./issue-types";
+export {
   addIssueLink,
   bulkUpdateIssues,
   type CreateIssueInput,
@@ -148,6 +177,7 @@ export {
   type IssueKey,
   type IssueLinkSummary,
   type IssueListItem,
+  isOpenIssue,
   type ListIssuesInput,
   listDeletedIssues,
   listIssueEvents,
@@ -241,6 +271,7 @@ export {
 } from "./placeholder-users";
 export {
   addProjectMember,
+  type BoardSwimlane,
   type CreatedProject,
   type CreateProjectInput,
   createProject,
@@ -259,6 +290,7 @@ export {
   removeProjectMember,
   resolveProjectContext,
   suggestProjectKey,
+  updateProjectBoard,
   updateProjectMember,
 } from "./projects";
 export {
@@ -291,6 +323,7 @@ export {
   type RateLimitInput,
   type RateLimitResult,
 } from "./rate-limit";
+export { getProjectReports, type SprintBurndownPoint, type SprintReportSummary } from "./reports";
 export { type ReindexResult, reindexSearch } from "./search/reindex";
 export {
   type SearchInput,
@@ -329,6 +362,14 @@ export {
   startSprint,
   updateSprint,
 } from "./sprints";
+export {
+  type DueFilterDigest,
+  type FilterCadence,
+  listDueFilterSubscriptions,
+  listFilterSubscriptions,
+  markFilterSubscriptionSent,
+  setFilterSubscription,
+} from "./subscriptions";
 export { type Transaction, withTransaction } from "./transaction";
 export {
   type AllowedTransition,
@@ -355,3 +396,10 @@ export {
   type WorkflowTemplateId,
   type WorkflowTransitionDefinition,
 } from "./workflows";
+export {
+  createWorklog,
+  deleteWorklog,
+  listWorklogs,
+  updateWorklog,
+  type WorklogRow,
+} from "./worklogs";

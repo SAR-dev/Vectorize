@@ -47,6 +47,8 @@ export type Patch = {
   title?: string;
   body?: Record<string, unknown> | null;
   bodyText?: string;
+  issueTypeId?: string | null;
+  fieldValues?: Array<{ fieldId: string; value: unknown }>;
   assigneeId?: string | null;
   priority?: IssuePriority;
   estimate?: string | null;
@@ -360,16 +362,32 @@ export function useIssueDetail({
         ...patch,
       });
 
-      setDetail((current) =>
-        current
-          ? {
-              ...current,
-              ...patch,
-              version: result.version,
-              updatedAt: result.updatedAt,
+      setDetail((current) => {
+        if (!current) {
+          return current;
+        }
+
+        const { fieldValues, ...rest } = patch;
+        const next = {
+          ...current,
+          ...rest,
+          version: result.version,
+          updatedAt: result.updatedAt,
+        };
+
+        if (fieldValues) {
+          const byId = new Map(current.fieldValues.map((row) => [row.field.id, row]));
+          for (const entry of fieldValues) {
+            const existing = byId.get(entry.fieldId);
+            if (existing) {
+              byId.set(entry.fieldId, { ...existing, value: entry.value });
             }
-          : current,
-      );
+          }
+          next.fieldValues = [...byId.values()];
+        }
+
+        return next;
+      });
       setConflict(false);
       setNotice(t("saved"));
       onSaved?.();

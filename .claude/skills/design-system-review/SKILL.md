@@ -10,8 +10,7 @@ Use this skill after any UI change and before a sprint demo. For implementation 
 with the `ui-polish` skill and run `pnpm design:audit` first (token contrast in light/dark plus a
 raw-color scan).
 
-1. Read `docs/plan/08-design-system.md` and the relevant layout in
-   `docs/plan/08a-ui-layouts.md`.
+1. Read `docs/ui-guide.md` and the canonical tokens in `packages/ui/src/tokens.css`.
 2. Check that every color, spacing, radius, shadow, and z-index comes from
    `packages/ui/src/tokens.css`. Flag raw hex values, arbitrary pixel
    spacing, and invented z-index values.

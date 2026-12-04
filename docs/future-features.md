@@ -11,9 +11,9 @@ Related documents:
 
 - [Current feature inventory](features.md)
 - [Known limitations](limitations.md)
-- [Post-v1 plan](plan/16-post-v1.md)
-- [Feature specifications](plan/06-feature-specifications.md)
-- [Design system](plan/08-design-system.md)
+- [Post-v1 and implementation plan](https://github.com/SAR-dev/Vectorize/blob/develop/IMPLEMENTATION_PLAN.md)
+- [Architecture](architecture.md)
+- [UI guide](ui-guide.md)
 
 ## 1. What “Jira standard” means here
 

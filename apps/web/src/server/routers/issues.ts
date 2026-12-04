@@ -35,10 +35,15 @@ const estimateValue = z.union([
   z.string().regex(/^\d{1,6}(\.\d{1,2})?$/, "Invalid estimate"),
 ]);
 const nullableId = z.string().uuid().nullable();
+const fieldValuesInput = z
+  .array(z.object({ fieldId: z.string().uuid(), value: z.unknown() }))
+  .max(100);
 
 const createInput = z.object({
   projectId: z.string().uuid(),
   type: issueType.default("task"),
+  issueTypeId: z.string().uuid().nullable().optional(),
+  fieldValues: fieldValuesInput.optional(),
   title: z.string().trim().min(1).max(255),
   body: z.record(z.string(), z.unknown()).nullable().optional(),
   bodyText: z.string().max(100_000).optional(),
@@ -63,6 +68,8 @@ const updateInput = z.object({
   body: z.record(z.string(), z.unknown()).nullable().optional(),
   bodyText: z.string().max(100_000).optional(),
   type: issueType.optional(),
+  issueTypeId: z.string().uuid().nullable().optional(),
+  fieldValues: fieldValuesInput.optional(),
   assigneeId: nullableId.optional(),
   priority: issuePriority.optional(),
   estimate: estimateValue.nullable().optional(),
@@ -82,6 +89,14 @@ function serializeDetail(detail: IssueDetail) {
     resolvedAt: detail.resolvedAt?.toISOString() ?? null,
     createdAt: detail.createdAt.toISOString(),
     updatedAt: detail.updatedAt.toISOString(),
+    fieldValues: detail.fieldValues.map((entry) => ({
+      ...entry,
+      field: {
+        ...entry.field,
+        archivedAt: entry.field.archivedAt?.toISOString() ?? null,
+        createdAt: entry.field.createdAt.toISOString(),
+      },
+    })),
   };
 }
 
@@ -212,6 +227,8 @@ export const issuesRouter = router({
         actorId: ctx.auth.user.id,
         instanceAdmin: ctx.auth.user.isAdmin,
         type: input.type,
+        issueTypeId: input.issueTypeId,
+        fieldValues: input.fieldValues,
         title: input.title,
         body: input.body,
         bodyText: input.bodyText,

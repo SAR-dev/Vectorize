@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@app/ui";
-import { ListTree, SlidersHorizontal, Users } from "lucide-react";
+import { ListPlus, ListTree, Shapes, SlidersHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,6 +11,8 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
   const nav = useTranslations("nav");
   const fields = useTranslations("fields");
   const members = useTranslations("members");
+  const issueTypes = useTranslations("issueTypes");
+  const customFields = useTranslations("customFields");
   const pathname = usePathname();
   const items = [
     {
@@ -20,6 +22,16 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
       exact: true,
     },
     { href: `/p/${projectKey}/settings/workflow`, label: t("workflowSettings"), icon: ListTree },
+    {
+      href: `/p/${projectKey}/settings/issue-types`,
+      label: issueTypes("title"),
+      icon: Shapes,
+    },
+    {
+      href: `/p/${projectKey}/settings/custom-fields`,
+      label: customFields("title"),
+      icon: ListPlus,
+    },
     { href: `/p/${projectKey}/settings/fields`, label: fields("title"), icon: SlidersHorizontal },
     { href: `/p/${projectKey}/settings/members`, label: members("title"), icon: Users },
   ];

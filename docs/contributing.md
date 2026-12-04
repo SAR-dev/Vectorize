@@ -40,7 +40,7 @@ pnpm docs:build
 - Test Japanese text when touching the editor, search, email, or file names.
 - Never edit a merged migration.
 - Use design tokens instead of raw colors, spacing, radii, shadows, or z-index values.
-- Update the plan when behavior or scope changes.
+- Update the relevant doc when behavior or scope changes.
 - Keep `docs/limitations.md` honest.
 
 See the [full guide](https://github.com/SAR-dev/Vectorize/blob/develop/CONTRIBUTING.md) for the

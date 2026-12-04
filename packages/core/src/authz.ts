@@ -12,8 +12,13 @@ export type Action =
   | "comment"
   | "delete_own_comment"
   | "delete_any_comment"
+  | "log_time"
+  | "delete_any_worklog"
   | "manage_workflow"
   | "manage_labels"
+  | "manage_fields"
+  | "manage_issue_types"
+  | "manage_board"
   | "manage_members"
   | "manage_access"
   | "archive"
@@ -43,6 +48,7 @@ const editorActions = new Set<Action>([
   "delete_content",
   "comment",
   "delete_own_comment",
+  "log_time",
 ]);
 
 const adminActions = new Set<Action>([
@@ -54,8 +60,13 @@ const adminActions = new Set<Action>([
   "comment",
   "delete_own_comment",
   "delete_any_comment",
+  "log_time",
+  "delete_any_worklog",
   "manage_workflow",
   "manage_labels",
+  "manage_fields",
+  "manage_issue_types",
+  "manage_board",
   "manage_members",
   "manage_access",
   "archive",

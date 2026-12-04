@@ -1,8 +1,17 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { createDatabase } from "./client";
+import { seedProjectIssueTypes } from "./issue-types";
 import { loadRootEnv } from "./load-env";
-import { issues, memberships, projects, statuses, transitions, users } from "./schema";
+import {
+  issues,
+  memberships,
+  projectIssueTypes,
+  projects,
+  statuses,
+  transitions,
+  users,
+} from "./schema";
 
 const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const BASE = BigInt(ALPHABET.length);
@@ -135,6 +144,24 @@ async function seedLarge(): Promise<void> {
       })
       .onConflictDoNothing();
 
+    let [taskType] = await db
+      .select({ id: projectIssueTypes.id })
+      .from(projectIssueTypes)
+      .where(and(eq(projectIssueTypes.projectId, project.id), eq(projectIssueTypes.key, "task")))
+      .limit(1);
+
+    if (!taskType) {
+      const seeded = await db.transaction((tx) => seedProjectIssueTypes(tx, project.id));
+      const seededTask = seeded.find((type) => type.key === "task");
+      if (seededTask) {
+        taskType = { id: seededTask.id };
+      }
+    }
+
+    if (!taskType) {
+      throw new Error("Performance project has no task issue type");
+    }
+
     const existing = await db
       .select({ number: issues.number })
       .from(issues)
@@ -165,6 +192,7 @@ async function seedLarge(): Promise<void> {
           projectId: project.id,
           number,
           type: "task" as const,
+          issueTypeId: taskType.id,
           title: `Perf issue ${number} 請求書のエクスポート`,
           bodyText: `Generated issue ${number} for the 100k performance profile. 日本語の本文。`,
           statusId,

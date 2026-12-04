@@ -1,9 +1,10 @@
 # Agent guide
 
-This repository implements the reviewed plan in [`docs/plan/`](docs/plan/README.md). Read Part I
-(`docs/plan/00-foundations.md`), the relevant feature spec, and the design contract before changing
-behavior. The plan is the source of truth; update the affected plan section in the same change when
-behavior or scope changes.
+Shipped behavior is documented in [`docs/features.md`](docs/features.md); the UI contract is
+[`docs/ui-guide.md`](docs/ui-guide.md) plus `packages/ui/src/tokens.css`; the system design is
+[`docs/architecture.md`](docs/architecture.md); remaining delivery work is
+[`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md). Read the relevant doc before changing behavior,
+and update it in the same change when behavior or scope changes.
 
 ## Product in one paragraph
 
@@ -70,7 +71,7 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
   `design-system-review` skill before reporting completion.
 - Test Japanese text when touching the editor, search, email, or file names.
 - Keep server secrets out of client bundles and logs.
-- Update the plan, ADR, or design artifact when the contract changes.
+- Update the affected doc or design artifact when the contract changes.
 
 ## Never
 
@@ -83,13 +84,13 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 
 ## Where to look
 
-- Plan index: `docs/plan/README.md`
-- Behavior and acceptance criteria: `docs/plan/06-feature-specifications.md`
-- Design system: `docs/plan/08-design-system.md`
+- Remaining delivery phases: `IMPLEMENTATION_PLAN.md`
+- Shipped feature inventory and acceptance notes: `docs/features.md`
+- Known limitations: `docs/limitations.md`
 - UI behavior guide (how the UI should behave; tokens, states, keyboard, EN/JA, do's/don'ts): `docs/ui-guide.md`
-- Page layouts: `docs/plan/08a-ui-layouts.md`
-- Sprint tasks: `docs/plan/09-roadmap.md`
-- Security and AI workflow: `docs/plan/10-ways-of-working.md`, `docs/plan/15-ai-tooling.md`
+- Canonical design tokens: `packages/ui/src/tokens.css`; live gallery at `/dev/ui`
+- System design and package boundaries: `docs/architecture.md`
+- Post-v1 feature backlog: `docs/future-features.md`
 - UI polish workflow: `.opencode/skills/ui-polish/SKILL.md`
 - Design review skill: `.opencode/skills/design-system-review/SKILL.md`
 - Editor extension skill: `.opencode/skills/editor-extension/SKILL.md`
@@ -99,15 +100,14 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 ## Codebase graph (graphify)
 
 Graphify is installed and the code-only graph exists at `graphify-out/`. The committed architecture
-summary is [`GRAPH_REPORT.md`](GRAPH_REPORT.md); generated graph data stays ignored until the
-Sprint 2 decision in Part XI §15.2.
+summary is [`GRAPH_REPORT.md`](GRAPH_REPORT.md); generated graph data stays ignored.
 
 Use the graph before broad exploration:
 
 - `graphify query "where is project visibility decided?"` for a focused subgraph.
 - `graphify path "authRouter" "createProject()"` for relationships.
 - `graphify explain "AuthSettings"` for a concept.
-- `graphify section "6.4 Issues"` to print a plan section without opening the file.
+- `graphify section "6.4 Issues"` to print a Markdown section without opening the file.
 - Put the same "query graphify first" instruction in every code-exploring subagent prompt.
 
 Read `GRAPH_REPORT.md` for broad architecture context. Read raw source only for lines the graph or
@@ -120,7 +120,7 @@ Keep it current:
 - At sprint end: `graphify update .`, then
   `graphify cluster-only . --no-label --no-viz` and copy `graphify-out/GRAPH_REPORT.md` into the
   committed `GRAPH_REPORT.md`. The graph is code-only until an LLM backend key is configured, so it
-  does not model the plan prose semantically.
+  does not model the prose docs semantically.
 - Do not commit `graphify-out/` or `.claude/settings.json` (machine-specific hook paths). Run
   `graphify opencode install` and `graphify claude install` once per developer machine.
 - Dirty files under `graphify-out/` are expected. A stale graph is the only reason to skip it.

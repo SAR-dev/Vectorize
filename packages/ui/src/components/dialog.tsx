@@ -74,7 +74,7 @@ export const DialogContent = forwardRef<
 });
 
 export function DialogHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("grid gap-[var(--space-2)]", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-[var(--space-2)]", className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

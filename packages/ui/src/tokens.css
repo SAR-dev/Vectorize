@@ -1,6 +1,6 @@
 /*
  * Design tokens — v1.2 (Sky Blue)
- * Source of truth for docs/plan/08-design-system.md.
+ * Canonical token source; documented in docs/ui-guide.md.
  * Implementation target: packages/ui/src/tokens.css (Tailwind v4 @theme reads these).
  * Rule: components never use raw values; they consume these variables only.
  */

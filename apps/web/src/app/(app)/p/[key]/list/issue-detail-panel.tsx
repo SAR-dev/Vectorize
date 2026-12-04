@@ -14,20 +14,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
+import { IssueProperties } from "@/components/issue-properties";
+import { IssueWorklogs } from "@/components/issue-worklogs";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { ProjectLabel, ProjectMember, ProjectSprint, ProjectStatus } from "@/lib/issue-types";
-import { trpc } from "@/lib/trpc";
-import {
-  formatDateTime,
-  type IssuePriority,
-  type LinkType,
-  TypeIcon,
-  useIssueDetail,
-} from "@/lib/use-issue-detail";
+import { formatDateTime, type LinkType, TypeIcon, useIssueDetail } from "@/lib/use-issue-detail";
 
 export function IssueDetailPanel({
   issueId,
@@ -37,6 +32,8 @@ export function IssueDetailPanel({
   members,
   labels,
   sprints,
+  from,
+  returnTo,
   onClose,
   onChanged,
 }: {
@@ -47,6 +44,8 @@ export function IssueDetailPanel({
   members: ProjectMember[];
   labels: ProjectLabel[];
   sprints: ProjectSprint[];
+  from?: string | null;
+  returnTo?: string | null;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -114,30 +113,6 @@ export function IssueDetailPanel({
     onSaved: onChanged,
     onRemoved: onClose,
   });
-  const [components, setComponents] = useState<Array<{ id: string; name: string }>>([]);
-  const [versions, setVersions] = useState<Array<{ id: string; name: string }>>([]);
-
-  useEffect(() => {
-    const projectId = detail?.project.id;
-    if (!projectId) {
-      return;
-    }
-    let cancelled = false;
-    void Promise.all([
-      trpc.projects.components.query({ projectId }),
-      trpc.projects.versions.query({ projectId }),
-    ])
-      .then(([nextComponents, nextVersions]) => {
-        if (!cancelled) {
-          setComponents(nextComponents);
-          setVersions(nextVersions);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [detail?.project.id]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -150,17 +125,25 @@ export function IssueDetailPanel({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
+  const browseHref = detail
+    ? `/browse/${detail.key}${
+        returnTo
+          ? `?from=${encodeURIComponent(from ?? "list")}&returnTo=${encodeURIComponent(returnTo)}`
+          : ""
+      }`
+    : null;
+
   return (
     <div className="panel-backdrop" role="presentation">
       <aside aria-modal="true" className="side-panel" role="dialog">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span className="mono subtle">{detail?.key ?? "…"}</span>
           <div className="row">
-            {detail ? (
+            {detail && browseHref ? (
               <>
                 <Link
                   className="btn btn--ghost btn--sm"
-                  href={`/browse/${detail.key}`}
+                  href={browseHref}
                   title={t("openFullPage")}
                 >
                   <ExternalLink aria-hidden="true" className="nav-icon" />
@@ -168,7 +151,7 @@ export function IssueDetailPanel({
                 </Link>
                 <Link
                   className="btn btn--ghost btn--sm"
-                  href={`/browse/${detail.key}`}
+                  href={browseHref}
                   target="_blank"
                   title={t("openInNewTab")}
                 >
@@ -208,7 +191,7 @@ export function IssueDetailPanel({
             <div className="issue-head">
               <TypeIcon type={detail.type} />
               <input
-                aria-label={t("title")}
+                aria-label={t("summary")}
                 className="issue-title-input"
                 disabled={saving || !canEdit}
                 onBlur={() => {
@@ -264,160 +247,21 @@ export function IssueDetailPanel({
                 </select>
               </label>
 
-              <label className="field" htmlFor="detail-assignee">
-                <span className="label">{t("assignee")}</span>
-                <select
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-assignee"
-                  onChange={(event) => void save({ assigneeId: event.target.value || null })}
-                  value={detail.assignee?.id ?? ""}
-                >
-                  <option value="">{t("unassigned")}</option>
-                  {members.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="field" htmlFor="detail-priority">
-                <span className="label">{t("priority")}</span>
-                <select
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-priority"
-                  onChange={(event) => void save({ priority: event.target.value as IssuePriority })}
-                  value={detail.priority}
-                >
-                  <option value="lowest">{t("priorityLowest")}</option>
-                  <option value="low">{t("priorityLow")}</option>
-                  <option value="medium">{t("priorityMedium")}</option>
-                  <option value="high">{t("priorityHigh")}</option>
-                  <option value="highest">{t("priorityHighest")}</option>
-                </select>
-              </label>
-
-              <label className="field" htmlFor="detail-estimate">
-                <span className="label">{t("estimate")}</span>
-                <input
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-estimate"
-                  inputMode="decimal"
-                  onBlur={() => {
-                    const next = estimate.trim();
-                    if (next !== (detail.estimate ?? "")) {
-                      void save({ estimate: next || null });
-                    }
-                  }}
-                  onChange={(event) => setEstimate(event.target.value)}
-                  value={estimate}
-                />
-              </label>
-
-              <label className="field" htmlFor="detail-start">
-                <span className="label">{t("startDate")}</span>
-                <input
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-start"
-                  onChange={(event) => {
-                    setStartDate(event.target.value);
-                    void save({ startDate: event.target.value || null });
-                  }}
-                  type="date"
-                  value={startDate}
-                />
-              </label>
-
-              <label className="field" htmlFor="detail-due">
-                <span className="label">{t("dueDate")}</span>
-                <input
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-due"
-                  onChange={(event) => {
-                    setDueDate(event.target.value);
-                    void save({ dueDate: event.target.value || null });
-                  }}
-                  type="date"
-                  value={dueDate}
-                />
-              </label>
-
-              <label className="field" htmlFor="detail-sprint">
-                <span className="label">{t("sprint")}</span>
-                <select
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-sprint"
-                  onChange={(event) => void save({ sprintId: event.target.value || null })}
-                  value={detail.sprintId ?? ""}
-                >
-                  <option value="">{t("none")}</option>
-                  {sprints.map((sprint) => (
-                    <option key={sprint.id} value={sprint.id}>
-                      {sprint.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="field" htmlFor="detail-component">
-                <span className="label">{t("component")}</span>
-                <select
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-component"
-                  onChange={(event) => void save({ componentId: event.target.value || null })}
-                  value={detail.component?.id ?? ""}
-                >
-                  <option value="">{t("none")}</option>
-                  {components.map((component) => (
-                    <option key={component.id} value={component.id}>
-                      {component.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="field" htmlFor="detail-fix-version">
-                <span className="label">{t("fixVersion")}</span>
-                <select
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-fix-version"
-                  onChange={(event) => void save({ fixVersionId: event.target.value || null })}
-                  value={detail.fixVersion?.id ?? ""}
-                >
-                  <option value="">{t("none")}</option>
-                  {versions.map((version) => (
-                    <option key={version.id} value={version.id}>
-                      {version.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="field" htmlFor="detail-affects-version">
-                <span className="label">{t("affectsVersion")}</span>
-                <select
-                  className="input"
-                  disabled={saving || !canEdit}
-                  id="detail-affects-version"
-                  onChange={(event) => void save({ affectsVersionId: event.target.value || null })}
-                  value={detail.affectsVersion?.id ?? ""}
-                >
-                  <option value="">{t("none")}</option>
-                  {versions.map((version) => (
-                    <option key={version.id} value={version.id}>
-                      {version.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <IssueProperties
+                canEdit={canEdit}
+                detail={detail}
+                dueDate={dueDate}
+                estimate={estimate}
+                idPrefix="detail"
+                members={members}
+                save={save}
+                saving={saving}
+                setDueDate={setDueDate}
+                setEstimate={setEstimate}
+                setStartDate={setStartDate}
+                sprints={sprints}
+                startDate={startDate}
+              />
             </div>
 
             <div className="card" style={{ marginTop: "var(--space-5)" }}>
@@ -455,6 +299,10 @@ export function IssueDetailPanel({
               ) : (
                 <RichContent doc={detail.body as JSONContent | null} fallback={detail.bodyText} />
               )}
+            </div>
+
+            <div style={{ marginTop: "var(--space-5)" }}>
+              <IssueWorklogs canLog={canEdit} issueId={issueId} />
             </div>
 
             <section style={{ marginTop: "var(--space-6)" }}>

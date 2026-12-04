@@ -1,15 +1,21 @@
 import {
   AppError,
   addProjectMember,
+  archiveProjectField,
+  archiveProjectIssueType,
   createComponent,
   createLabel,
   createProject,
+  createProjectField,
+  createProjectIssueType,
   createVersion,
   deleteComponent,
   deleteLabel,
   deleteVersion,
   getUserByEmail,
   listProjectComponents,
+  listProjectFields,
+  listProjectIssueTypes,
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
@@ -18,15 +24,36 @@ import {
   listProjectVersions,
   releaseVersion,
   removeProjectMember,
+  reorderProjectFields,
   updateComponent,
   updateLabel,
+  updateProjectBoard,
+  updateProjectField,
+  updateProjectIssueType,
   updateProjectMember,
   updateVersion,
   WORKFLOW_TEMPLATE_LIST,
 } from "@app/core";
+import type { ProjectField, ProjectIssueType } from "@app/db";
 import { z } from "zod";
 import { requireProjectView } from "../access";
 import { protectedProcedure, publicProcedure, router } from "../trpc";
+
+function serializeIssueType(type: ProjectIssueType) {
+  return {
+    ...type,
+    archivedAt: type.archivedAt?.toISOString() ?? null,
+    createdAt: type.createdAt.toISOString(),
+  };
+}
+
+function serializeField(field: ProjectField) {
+  return {
+    ...field,
+    archivedAt: field.archivedAt?.toISOString() ?? null,
+    createdAt: field.createdAt.toISOString(),
+  };
+}
 
 const createProjectInput = z.object({
   name: z.string().trim().min(1).max(120),
@@ -339,6 +366,193 @@ export const projectsRouter = router({
         startedAt: sprint.startedAt?.toISOString() ?? null,
         closedAt: sprint.closedAt?.toISOString() ?? null,
       }));
+    }),
+
+  issueTypes: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      const rows = await listProjectIssueTypes(ctx.db, input.projectId, {
+        includeArchived: true,
+      });
+      return rows.map(serializeIssueType);
+    }),
+
+  createIssueType: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        key: z.string().trim().min(2).max(20),
+        name: z.string().trim().min(1).max(60),
+        baseType: z.enum(["epic", "story", "task", "bug", "subtask"]),
+        icon: z.string().trim().max(32).optional(),
+        color: z.string().trim().max(32).nullable().optional(),
+        isDefault: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const created = await ctx.db.transaction((tx) =>
+        createProjectIssueType(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return serializeIssueType(created);
+    }),
+
+  updateIssueType: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        issueTypeId: z.string().uuid(),
+        name: z.string().trim().min(1).max(60).optional(),
+        icon: z.string().trim().max(32).optional(),
+        color: z.string().trim().max(32).nullable().optional(),
+        position: z.number().int().min(0).optional(),
+        isDefault: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const updated = await ctx.db.transaction((tx) =>
+        updateProjectIssueType(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return serializeIssueType(updated);
+    }),
+
+  archiveIssueType: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        issueTypeId: z.string().uuid(),
+        replacementTypeId: z.string().uuid().nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const archived = await ctx.db.transaction((tx) =>
+        archiveProjectIssueType(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return serializeIssueType(archived);
+    }),
+
+  fields: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      const rows = await listProjectFields(ctx.db, input.projectId, { includeArchived: true });
+      return rows.map(serializeField);
+    }),
+
+  createField: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        key: z.string().trim().min(2).max(40),
+        name: z.string().trim().min(1).max(80),
+        type: z.enum([
+          "text",
+          "textarea",
+          "number",
+          "select",
+          "multi_select",
+          "date",
+          "checkbox",
+          "user",
+          "url",
+        ]),
+        config: z.record(z.string(), z.unknown()).optional(),
+        required: z.boolean().optional(),
+        position: z.number().int().min(0).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const created = await ctx.db.transaction((tx) =>
+        createProjectField(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return serializeField(created);
+    }),
+
+  updateField: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        fieldId: z.string().uuid(),
+        name: z.string().trim().min(1).max(80).optional(),
+        config: z.record(z.string(), z.unknown()).optional(),
+        required: z.boolean().optional(),
+        position: z.number().int().min(0).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const updated = await ctx.db.transaction((tx) =>
+        updateProjectField(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return serializeField(updated);
+    }),
+
+  archiveField: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid(), fieldId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const archived = await ctx.db.transaction((tx) =>
+        archiveProjectField(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return serializeField(archived);
+    }),
+
+  reorderFields: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        fieldIds: z.array(z.string().uuid()).min(1).max(100),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.transaction((tx) =>
+        reorderProjectFields(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { ok: true as const };
+    }),
+
+  updateBoard: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        swimlane: z.enum(["none", "assignee", "priority"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const updated = await ctx.db.transaction((tx) =>
+        updateProjectBoard(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+      return { boardSwimlane: updated.boardSwimlane };
     }),
 
   create: protectedProcedure.input(createProjectInput).mutation(async ({ ctx, input }) => {

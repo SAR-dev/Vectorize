@@ -1,7 +1,9 @@
 import {
   createSavedFilter,
   deleteSavedFilter,
+  listFilterSubscriptions,
   listSavedFilters,
+  setFilterSubscription,
   updateSavedFilter,
 } from "@app/core";
 import { z } from "zod";
@@ -65,5 +67,32 @@ export const filtersRouter = router({
         deleteSavedFilter(tx, { id: input.id, ownerId: ctx.auth.user.id }),
       );
       return { ok: true as const };
+    }),
+
+  subscriptions: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      return listFilterSubscriptions(ctx.db, {
+        userId: ctx.auth.user.id,
+        projectId: input.projectId,
+      });
+    }),
+
+  subscribe: protectedProcedure
+    .input(
+      z.object({
+        filterId: z.string().uuid(),
+        cadence: z.enum(["off", "daily", "weekly"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        setFilterSubscription(tx, {
+          filterId: input.filterId,
+          userId: ctx.auth.user.id,
+          cadence: input.cadence,
+        }),
+      );
     }),
 });

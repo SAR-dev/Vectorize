@@ -1,6 +1,7 @@
 import {
   can,
   getProjectByKey,
+  isOpenIssue,
   listIssues,
   listNotifications,
   listProjectMembers,
@@ -128,7 +129,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
   const locale = await getLocale();
   const now = Date.now();
   const activeSprint = sprints.find((sprint) => sprint.state === "active");
-  const openIssues = issues.filter((issue) => issue.status.category !== "done");
+  const openIssues = issues.filter(isOpenIssue);
   const statusCounts = countBy(issues, (issue) => issue.status.category);
   const priorityCounts = countBy(openIssues, (issue) => issue.priority);
   const typeCounts = countBy(openIssues, (issue) => issue.type);
@@ -202,6 +203,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <CircleDot aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("statusOverview")}</h2>
+              <span className="subtle">{t("allIssues")}</span>
             </div>
             <span className="count-pill">{issues.length}</span>
           </div>
@@ -251,6 +253,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <ListChecks aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("priorityBreakdown")}</h2>
+              <span className="subtle">{t("summaryOpen")}</span>
             </div>
           </div>
           <div className="summary-bars">
@@ -282,6 +285,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <ListChecks aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("typesOfWork")}</h2>
+              <span className="subtle">{t("summaryOpen")}</span>
             </div>
           </div>
           <div className="summary-bars">
@@ -314,6 +318,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <Users aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("teamWorkload")}</h2>
+              <span className="subtle">{t("summaryOpen")}</span>
             </div>
           </div>
           <div className="summary-people">
@@ -342,7 +347,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               <span className="card-icon card-icon--neutral">
                 <Clock3 aria-hidden="true" className="nav-icon" />
               </span>
-              <h2 className="h2">{home("recentActivity")}</h2>
+              <h2 className="h2">{home("recentNotifications")}</h2>
             </div>
             <Link className="btn btn--ghost btn--sm" href={`/p/${project.key}/list`}>
               {home("viewAll")}
@@ -367,9 +372,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
             ))}
             {activity.length === 0 ? (
               <EmptyState
-                description={home("noActivityCopy")}
+                description={home("noNotificationsCopy")}
                 icon={<CheckCircle2 aria-hidden="true" className="nav-icon" />}
-                title={home("noActivity")}
+                title={home("noNotifications")}
               />
             ) : null}
           </div>

@@ -90,6 +90,37 @@ async function seed(
     issueCounter: 6,
   });
 
+  const demoIssueTypes = await db
+    .insert(schema.projectIssueTypes)
+    .values(
+      [
+        { key: "epic", name: "Epic", baseType: "epic" as const, icon: "epic", position: 0 },
+        { key: "story", name: "Story", baseType: "story" as const, icon: "story", position: 1 },
+        {
+          key: "task",
+          name: "Task",
+          baseType: "task" as const,
+          icon: "task",
+          position: 2,
+          isDefault: true,
+        },
+        { key: "bug", name: "Bug", baseType: "bug" as const, icon: "bug", position: 3 },
+        {
+          key: "subtask",
+          name: "Subtask",
+          baseType: "subtask" as const,
+          icon: "subtask",
+          position: 4,
+        },
+      ].map((type) => ({ ...type, id: uuidv7(), projectId })),
+    )
+    .returning();
+
+  const demoTaskType = demoIssueTypes.find((type) => type.key === "task");
+  if (!demoTaskType) {
+    throw new Error("Mock project has no task issue type");
+  }
+
   await db.insert(schema.statuses).values([
     {
       id: todoId,
@@ -193,6 +224,7 @@ async function seed(
       projectId,
       number: index + 1,
       type: "task" as const,
+      issueTypeId: demoTaskType.id,
       title: issue.title,
       bodyText: issue.body,
       body: pageBody(issue.title, [issue.body], 2),

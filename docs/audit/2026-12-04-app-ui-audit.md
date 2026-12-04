@@ -3,7 +3,7 @@
 Status: **audit complete; package fixes applied in this change.**
 
 Scope: `packages/ui/src` (tokens, theme bridge, exports, primitives) and its usage in
-`apps/web/src`. Contract: `docs/plan/08-design-system.md` §8.5 and §8.10.
+`apps/web/src`. Contract: `docs/ui-guide.md` and `packages/ui/src/tokens.css`.
 
 ## Verdict
 

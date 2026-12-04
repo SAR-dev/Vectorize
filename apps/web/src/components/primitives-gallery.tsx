@@ -7,6 +7,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Checkbox,
   Dialog,
   DialogClose,
   DialogContent,
@@ -27,6 +28,7 @@ import {
   Select,
   Skeleton,
   Textarea,
+  Toast,
   Tooltip,
 } from "@app/ui";
 import { LogOut, MoreHorizontal, Plus, Settings, Trash2 } from "lucide-react";
@@ -55,6 +57,16 @@ export function PrimitivesGallery() {
           <Field style={{ gridColumn: "span 12" }}>
             <FieldLabel htmlFor="gallery-textarea">Description</FieldLabel>
             <Textarea defaultValue="落ち着いた、文書中心のワークスペース。" id="gallery-textarea" />
+          </Field>
+          <Field style={{ gridColumn: "span 6" }}>
+            <FieldLabel htmlFor="gallery-checkbox">Checkbox</FieldLabel>
+            <label
+              className="flex items-center gap-[var(--space-2)] text-[length:var(--text-sm)]"
+              htmlFor="gallery-checkbox"
+            >
+              <Checkbox defaultChecked id="gallery-checkbox" />
+              Required field
+            </label>
           </Field>
         </div>
       </section>
@@ -105,6 +117,14 @@ export function PrimitivesGallery() {
             <Trash2 aria-hidden="true" />
           </IconButton>
         </div>
+      </section>
+
+      <section className="card">
+        <h3 className="card-title">Toast</h3>
+        <Toast className="static mt-[var(--space-4)] max-w-[360px]">Saved</Toast>
+        <Toast className="static mt-[var(--space-3)] max-w-[360px]" role="alert" tone="danger">
+          Could not update the issue
+        </Toast>
       </section>
 
       <section className="card">

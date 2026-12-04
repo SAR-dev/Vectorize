@@ -17,10 +17,12 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ key: string }>;
+  searchParams: Promise<{ issue?: string }>;
 };
 
-export default async function ProjectBacklogPage({ params }: PageProps) {
+export default async function ProjectBacklogPage({ params, searchParams }: PageProps) {
   const { key } = await params;
+  const { issue: initialIssueId } = await searchParams;
   const auth = await getSessionAuth();
 
   if (!auth) {
@@ -62,6 +64,7 @@ export default async function ProjectBacklogPage({ params }: PageProps) {
     <BacklogPage
       canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
+      initialIssueId={initialIssueId ?? null}
       initialCursor={issues.nextCursor?.kind === "rank" ? issues.nextCursor : null}
       initialIssues={issues.items.map((issue) => ({
         ...issue,
@@ -74,6 +77,7 @@ export default async function ProjectBacklogPage({ params }: PageProps) {
         key: project.key,
         name: project.name,
         description: project.description,
+        boardSwimlane: project.boardSwimlane as "none" | "assignee" | "priority",
       }}
       sprints={sprints.map((sprint) => ({
         ...sprint,

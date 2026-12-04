@@ -20,18 +20,14 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
+import { IssueProperties } from "@/components/issue-properties";
+import { IssueWorklogs } from "@/components/issue-worklogs";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { IssueDetail, ProjectLabel, ProjectMember, ProjectSprint } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
-import {
-  formatDateTime,
-  type IssuePriority,
-  type LinkType,
-  TypeIcon,
-  useIssueDetail,
-} from "@/lib/use-issue-detail";
+import { formatDateTime, type LinkType, TypeIcon, useIssueDetail } from "@/lib/use-issue-detail";
 
 type DeletedIssue = {
   id: string;
@@ -48,20 +44,31 @@ export function IssueFullPage({
   project,
   detail,
   deleted,
+  issueKey,
   labels,
   members,
+  returnTo,
   sprints,
 }: {
   canEdit: boolean;
   project: { key: string; name: string };
   detail?: IssueDetail;
   deleted?: DeletedIssue;
+  issueKey?: string;
   labels: ProjectLabel[];
   members: ProjectMember[];
+  returnTo?: string | null;
   sprints: ProjectSprint[];
 }) {
   if (deleted) {
-    return <DeletedIssueView project={project} deleted={deleted} />;
+    return (
+      <DeletedIssueView
+        deleted={deleted}
+        issueKey={issueKey}
+        project={project}
+        returnTo={returnTo}
+      />
+    );
   }
 
   if (!detail) {
@@ -71,22 +78,35 @@ export function IssueFullPage({
   return (
     <IssueDocument
       canEdit={canEdit}
-      project={project}
       detail={detail}
+      issueKey={issueKey}
       labels={labels}
       members={members}
+      project={project}
+      returnTo={returnTo}
       sprints={sprints}
     />
   );
 }
 
-function Crumb({ project }: { project: { key: string; name: string } }) {
+function Crumb({
+  project,
+  issueKey,
+  returnTo,
+}: {
+  project: { key: string; name: string };
+  issueKey?: string;
+  returnTo?: string | null;
+}) {
   return (
     <nav aria-label="Breadcrumb">
-      <Link className="issue-crumb" href={`/p/${project.key}/list`}>
-        <ArrowLeft className="nav-icon" aria-hidden="true" />
-        <span>{project.name}</span>
-      </Link>
+      <span className="issue-crumb-row">
+        <Link className="issue-crumb" href={returnTo ?? `/p/${project.key}/list`}>
+          <ArrowLeft className="nav-icon" aria-hidden="true" />
+          <span>{project.name}</span>
+        </Link>
+        {issueKey ? <span className="mono subtle">/ {issueKey}</span> : null}
+      </span>
     </nav>
   );
 }
@@ -94,9 +114,13 @@ function Crumb({ project }: { project: { key: string; name: string } }) {
 function DeletedIssueView({
   project,
   deleted,
+  issueKey,
+  returnTo,
 }: {
   project: { key: string; name: string };
   deleted: DeletedIssue;
+  issueKey?: string;
+  returnTo?: string | null;
 }) {
   const t = useTranslations("issues");
   const router = useRouter();
@@ -120,7 +144,7 @@ function DeletedIssueView({
 
   return (
     <div className="page">
-      <Crumb project={project} />
+      <Crumb issueKey={issueKey} project={project} returnTo={returnTo} />
 
       <header className="issue-page-head">
         <div className="issue-head">
@@ -171,15 +195,19 @@ function IssueDocument({
   canEdit,
   project,
   detail,
+  issueKey,
   labels,
   members,
+  returnTo,
   sprints,
 }: {
   canEdit: boolean;
   project: { key: string; name: string };
   detail: IssueDetail;
+  issueKey?: string;
   labels: ProjectLabel[];
   members: ProjectMember[];
+  returnTo?: string | null;
   sprints: ProjectSprint[];
 }) {
   const t = useTranslations("issues");
@@ -336,7 +364,7 @@ function IssueDocument({
   if (loading && !live) {
     return (
       <div className="page">
-        <Crumb project={project} />
+        <Crumb issueKey={issueKey} project={project} returnTo={returnTo} />
         <LoadingOverlay label={common("loading")} />
       </div>
     );
@@ -345,7 +373,7 @@ function IssueDocument({
   if (!live) {
     return (
       <div className="page">
-        <Crumb project={project} />
+        <Crumb issueKey={issueKey} project={project} returnTo={returnTo} />
         {error ? (
           <p className="notice notice--danger" role="alert">
             {error}
@@ -357,7 +385,7 @@ function IssueDocument({
 
   return (
     <div className="page">
-      <Crumb project={project} />
+      <Crumb issueKey={issueKey} project={project} returnTo={returnTo} />
 
       <header className="issue-page-head">
         <div className="issue-head">
@@ -372,7 +400,7 @@ function IssueDocument({
             <Copy className="nav-icon" aria-hidden="true" />
           </button>
           <input
-            aria-label={t("title")}
+            aria-label={t("summary")}
             className="issue-title-input"
             disabled={!canEdit || saving}
             onBlur={() => {
@@ -586,6 +614,8 @@ function IssueDocument({
               </div>
             </section>
           ) : null}
+
+          <IssueWorklogs canLog={canEdit} issueId={live.id} />
 
           <section>
             <h3 className="card-title">{t("labels")}</h3>
@@ -925,106 +955,21 @@ function IssueDocument({
         </div>
 
         <aside className="issue-props" aria-label={t("properties")}>
-          <label className="field" htmlFor="full-assignee">
-            <span className="label">{t("assignee")}</span>
-            <select
-              className="input"
-              disabled={!canEdit || saving}
-              id="full-assignee"
-              onChange={(event) => void save({ assigneeId: event.target.value || null })}
-              value={live.assignee?.id ?? ""}
-            >
-              <option value="">{t("unassigned")}</option>
-              {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field" htmlFor="full-priority">
-            <span className="label">{t("priority")}</span>
-            <select
-              className="input"
-              disabled={!canEdit || saving}
-              id="full-priority"
-              onChange={(event) => void save({ priority: event.target.value as IssuePriority })}
-              value={live.priority}
-            >
-              <option value="lowest">{t("priorityLowest")}</option>
-              <option value="low">{t("priorityLow")}</option>
-              <option value="medium">{t("priorityMedium")}</option>
-              <option value="high">{t("priorityHigh")}</option>
-              <option value="highest">{t("priorityHighest")}</option>
-            </select>
-          </label>
-
-          <label className="field" htmlFor="full-estimate">
-            <span className="label">{t("estimate")}</span>
-            <input
-              className="input"
-              disabled={!canEdit || saving}
-              id="full-estimate"
-              inputMode="decimal"
-              onBlur={() => {
-                const next = estimate.trim();
-                if (next !== (live.estimate ?? "")) {
-                  void save({ estimate: next || null });
-                }
-              }}
-              onChange={(event) => setEstimate(event.target.value)}
-              value={estimate}
-            />
-          </label>
-
-          <label className="field" htmlFor="full-start">
-            <span className="label">{t("startDate")}</span>
-            <input
-              className="input"
-              disabled={!canEdit || saving}
-              id="full-start"
-              onChange={(event) => {
-                setStartDate(event.target.value);
-                void save({ startDate: event.target.value || null });
-              }}
-              type="date"
-              value={startDate}
-            />
-          </label>
-
-          <label className="field" htmlFor="full-due">
-            <span className="label">{t("dueDate")}</span>
-            <input
-              className="input"
-              disabled={!canEdit || saving}
-              id="full-due"
-              onChange={(event) => {
-                setDueDate(event.target.value);
-                void save({ dueDate: event.target.value || null });
-              }}
-              type="date"
-              value={dueDate}
-            />
-          </label>
-
-          <label className="field" htmlFor="full-sprint">
-            <span className="label">{t("sprint")}</span>
-            <select
-              className="input"
-              disabled={!canEdit || saving}
-              id="full-sprint"
-              onChange={(event) => void save({ sprintId: event.target.value || null })}
-              value={live.sprintId ?? ""}
-            >
-              <option value="">{t("none")}</option>
-              {sprints.map((sprint) => (
-                <option key={sprint.id} value={sprint.id}>
-                  {sprint.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <IssueProperties
+            canEdit={canEdit}
+            detail={live}
+            dueDate={dueDate}
+            estimate={estimate}
+            idPrefix="full"
+            members={members}
+            save={save}
+            saving={saving}
+            setDueDate={setDueDate}
+            setEstimate={setEstimate}
+            setStartDate={setStartDate}
+            sprints={sprints}
+            startDate={startDate}
+          />
         </aside>
       </div>
     </div>

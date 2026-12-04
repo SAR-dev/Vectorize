@@ -1,11 +1,13 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { createDatabase } from "./client";
+import { seedProjectIssueTypes } from "./issue-types";
 import { loadRootEnv } from "./load-env";
 import {
   issues,
   memberships,
   pages,
+  projectIssueTypes,
   projects,
   spaces,
   statuses,
@@ -65,6 +67,8 @@ async function seed(): Promise<void> {
           description: "Seed data for local development",
           defaultRole: "editor",
         });
+
+        await seedProjectIssueTypes(tx, projectId);
 
         await tx.insert(statuses).values([
           {
@@ -235,6 +239,18 @@ async function seed(): Promise<void> {
         .limit(1);
 
       if (demoIssues.length === 0) {
+        const [demoTaskType] = await db
+          .select({ id: projectIssueTypes.id })
+          .from(projectIssueTypes)
+          .where(
+            and(eq(projectIssueTypes.projectId, demoProject.id), eq(projectIssueTypes.key, "task")),
+          )
+          .limit(1);
+
+        if (!demoTaskType) {
+          throw new Error("Demo project has no task issue type");
+        }
+
         const demoStatuses = await db
           .select()
           .from(statuses)
@@ -288,6 +304,7 @@ async function seed(): Promise<void> {
             projectId: demoProject.id,
             number: index + 1,
             type: "task" as const,
+            issueTypeId: demoTaskType.id,
             title: issue.title,
             bodyText: issue.bodyText,
             statusId: byName(issue.status)?.id ?? fallbackStatus,

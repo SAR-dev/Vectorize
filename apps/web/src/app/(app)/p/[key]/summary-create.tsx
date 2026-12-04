@@ -4,8 +4,8 @@ import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { NewIssueDialog } from "@/components/new-issue-dialog";
 import type { ProjectMember, ProjectStatus } from "@/lib/issue-types";
-import { NewIssueDialog } from "./list/new-issue-dialog";
 
 export function SummaryCreate({
   projectId,

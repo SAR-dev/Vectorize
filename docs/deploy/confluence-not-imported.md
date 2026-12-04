@@ -35,5 +35,5 @@ carry over, so migrations can be planned without surprises. For the import steps
 
 - [Confluence migration guide](/deploy/confluence-migration)
 - [Confluence 移行ガイド（日本語）](/ja/confluence-migration)
-- [Importer contract](/plan/07-importers)
+- [Importer behavior](/features)
 - [Known limitations](/limitations)

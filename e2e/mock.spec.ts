@@ -8,6 +8,12 @@ test("mock mode renders the workspace, authenticates, and streams SSE without Po
     page.getByRole("heading", { name: /Good (morning|afternoon|evening), Admin/ }),
   ).toBeVisible();
   await expect(page.getByText("DEMO", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Design system" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Account / }).click();
+  await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  await page.keyboard.press("Escape");
 
   await page.goto("/login");
   await page.getByLabel("Email").fill("admin@example.com");
@@ -25,12 +31,13 @@ test("mock mode renders the workspace, authenticates, and streams SSE without Po
   await expect(page.getByRole("heading", { name: "Demo project" })).toBeVisible();
 
   await page.getByRole("link", { name: "List", exact: true }).click();
-  await expect(page.getByText("請求書エクスポートの改善")).toBeVisible();
+  await expect(page.locator(".issue-table-row").first()).toBeVisible();
 
   const mockIssueTitle = `Mock issue ${Date.now()}`;
   const quickAdd = page.getByLabel("Quick add an issue…");
   await quickAdd.fill(mockIssueTitle);
   await quickAdd.press("Enter");
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.getByText(mockIssueTitle, { exact: true })).toBeVisible();
 
   await page.goto("/p/DEMO/board");
@@ -72,4 +79,177 @@ test("mock mode renders the workspace, authenticates, and streams SSE without Po
 
   expect(stream).toContain("retry: 3000");
   expect(stream).toContain("event: project");
+});
+
+test("global create keeps project context and returns to the originating list", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Create issue" }).click();
+  const picker = page.getByRole("dialog");
+  await expect(picker.getByText("Choose a project")).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+  await page.keyboard.press("c");
+  await expect(page.getByRole("dialog").getByText("Choose a project")).toBeVisible();
+
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Demo project/ })
+    .click();
+
+  const createDialog = page.getByRole("dialog");
+  const title = `Global issue ${Date.now()}`;
+  await createDialog.getByLabel("Summary").fill(title);
+  await createDialog.getByRole("button", { name: "Create", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/p\/DEMO\/list\?issue=/);
+  await expect(page.getByRole("dialog").getByLabel("Summary")).toHaveValue(title);
+
+  await page.getByRole("link", { name: "Open full page" }).click();
+  await expect(page).toHaveURL(/\/browse\/DEMO-\d+\?from=list&returnTo=/);
+  await expect(page.getByRole("link", { name: "Summary" })).toBeVisible();
+  await expect(page.getByLabel("Summary")).toHaveValue(title);
+  await expect(page.locator(".issue-props").getByText("Reporter")).toBeVisible();
+  await expect(page.locator(".issue-props").getByText("Parent")).toBeVisible();
+  await expect(page.locator(".issue-props").getByText("Created")).toBeVisible();
+
+  await page.locator(".issue-crumb").click();
+  await expect(page).toHaveURL(/\/p\/DEMO\/list\?issue=/);
+  await expect(page.getByRole("dialog").getByLabel("Summary")).toHaveValue(title);
+
+  await page.goto("/p/DEMO");
+  await expect(page.getByText("Open issues", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("All issues", { exact: true })).toBeVisible();
+  await expect(page.getByText("Recent notifications", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Switch project" }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/p/DEMO/list");
+  const firstRow = page.locator(".issue-table-row").first();
+  await expect(firstRow.locator("select")).toHaveCount(0);
+  await firstRow.getByLabel(/^Status /).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await firstRow.getByLabel(/^Assignee /).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await firstRow.getByLabel(/^Priority /).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/p/DEMO/board");
+  await expect(page.locator(".board-card").first().getByText("Unassigned")).toHaveCount(0);
+  await page.goto("/p/DEMO/backlog");
+  await expect(page.locator(".backlog-row select")).toHaveCount(0);
+});
+
+test("project settings manage issue types and custom fields", async ({ page }) => {
+  await page.goto("/p/DEMO/settings/issue-types");
+  await expect(page.getByRole("heading", { level: 1, name: "Issue types" })).toBeVisible();
+
+  await page.locator("#issue-type-key").fill("spike");
+  await page.locator("#issue-type-name").fill("Spike");
+  await page.getByRole("button", { name: "Add type" }).click();
+  await expect(page.getByRole("textbox", { name: "Name" }).last()).toHaveValue("Spike");
+
+  await page.goto("/p/DEMO/settings/custom-fields");
+  await expect(page.getByRole("heading", { level: 1, name: "Custom fields" })).toBeVisible();
+
+  await page.locator("#field-key").fill("severity");
+  await page.locator("#field-name").fill("Severity");
+  await page.locator("#field-type").selectOption("select");
+  await page.locator("#field-options").fill("High\nLow");
+  await page.getByRole("button", { name: "Add field" }).click();
+  await expect(page.getByRole("textbox", { name: "Name" }).last()).toHaveValue("Severity");
+});
+
+test("worklogs, swimlanes, reports, and CSV work", async ({ page }) => {
+  await page.goto("/browse/DEMO-1");
+  await page.waitForSelector(".issue-props");
+  await page.locator("#worklog-hours").fill("1");
+  await page.locator("#worklog-minutes").fill("0");
+  await page.locator("#worklog-comment").fill("Pairing");
+  await page.getByRole("button", { name: "Log time" }).click();
+  await expect(page.getByText("Pairing")).toBeVisible();
+  await expect(page.getByText(/Total logged: 1h/)).toBeVisible();
+
+  await page.goto("/p/DEMO/board");
+  await page.getByLabel("Swimlanes").selectOption("priority");
+  await expect(page.locator(".board-swimlane-head").first()).toBeVisible();
+
+  await page.goto("/p/DEMO/reports");
+  await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible();
+  await expect(page.getByText("No sprints yet.")).toBeVisible();
+
+  await page.goto("/p/DEMO/list");
+  const csv = await page.evaluate(async () => {
+    const response = await fetch("/api/projects/DEMO/issues/export");
+    return response.text();
+  });
+  expect(csv).toContain("Summary");
+
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "issues.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Summary,Type\nCSV imported issue,task\n"),
+  });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.getByText("CSV imported issue", { exact: true })).toBeVisible();
+
+  await page.getByPlaceholder("Filter name").fill("My issues");
+  await page.getByRole("button", { name: "Save filter" }).click();
+  const subscription = page.getByLabel("Saved filters").last();
+  await subscription.selectOption("daily");
+  await expect(subscription).toHaveValue("daily");
+});
+
+test("required custom fields appear in create and detail", async ({ page }) => {
+  const suffix = Date.now().toString(36);
+  const fieldName = `Severity ${suffix}`;
+  const fieldKey = `severity_${suffix}`;
+
+  await page.goto("/p/DEMO/settings/custom-fields");
+  await page.locator("#field-key").fill(fieldKey);
+  await page.locator("#field-name").fill(fieldName);
+  await page.locator("#field-type").selectOption("select");
+  await page.locator("#field-options").fill("High\nLow");
+  await page.locator("#field-required").check();
+  await page.getByRole("button", { name: "Add field" }).click();
+  await expect(page.getByRole("textbox", { name: "Name" }).last()).toHaveValue(fieldName);
+
+  await page.goto("/p/DEMO/list?create=1");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel(fieldName)).toBeVisible();
+  const issueTitle = `Required field issue ${suffix}`;
+  await dialog.getByLabel("Summary").fill(issueTitle);
+
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(dialog.getByText(/is required\./)).toBeVisible();
+
+  const severitySelects = dialog.getByLabel(/^Severity /);
+  for (let index = 0; index < (await severitySelects.count()); index += 1) {
+    await severitySelects.nth(index).selectOption({ label: "High" });
+  }
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page.getByText(issueTitle, { exact: true })).toBeVisible();
+
+  await page.getByText(issueTitle, { exact: true }).click();
+  await expect(page.getByRole("dialog").getByLabel(fieldName).locator("option:checked")).toHaveText(
+    "High",
+  );
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Fields" }).click();
+  await page.getByRole("menuitemcheckbox", { name: fieldName }).click();
+  await expect(page.locator(".issue-table-head").getByText(fieldName)).toBeVisible();
+  await expect(
+    page.locator(".issue-table-row").filter({ hasText: issueTitle }).getByText("High"),
+  ).toBeVisible();
+
+  await page.goto("/p/DEMO/settings/custom-fields");
+  await page.getByRole("button", { name: "Archive" }).last().click();
 });

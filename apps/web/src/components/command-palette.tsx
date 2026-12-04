@@ -22,7 +22,6 @@ import {
   Search,
   Settings,
   Shield,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -317,10 +316,6 @@ export function CommandPalette({
               <CommandItem onSelect={() => go("/admin/imports")} value="admin imports">
                 <Shield aria-hidden="true" />
                 <span>{t("admin")}</span>
-              </CommandItem>
-              <CommandItem onSelect={() => go("/dev/ui")} value="design system tokens">
-                <Sparkles aria-hidden="true" />
-                <span>{t("designSystem")}</span>
               </CommandItem>
             </CommandGroup>
           </>

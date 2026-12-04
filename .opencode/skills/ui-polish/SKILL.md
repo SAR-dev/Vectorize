@@ -6,15 +6,15 @@ description: Use when improving, beautifying, or redesigning a Vectorize screen 
 # UI polish
 
 Beautify by improving hierarchy, rhythm, and clarity — not by adding decoration. The design
-contract is the source of truth: `docs/plan/08-design-system.md`,
-`docs/plan/08a-ui-layouts.md`, `docs/ui-guide.md`, and `packages/ui/src/tokens.css`.
+contract is the source of truth: `docs/ui-guide.md` and the canonical tokens in
+`packages/ui/src/tokens.css`.
 
 Pair this skill with `design-system-review` before reporting completion.
 
 ## Before touching a screen
 
-1. Read the relevant layout section in `docs/plan/08a-ui-layouts.md` and the component row in
-   `08-design-system.md` §8.5.
+1. Read the relevant layout and component-state rules in `docs/ui-guide.md` and
+   `packages/ui/src/tokens.css`.
 2. Look at the current rendered screen, not only the source. Use `pnpm screenshots` or open
    `/dev/ui`; if the app is not running, start it on a spare port.
 3. Name the one problem the polish fixes: weak hierarchy, cramped rhythm, noisy metadata, an
@@ -49,7 +49,7 @@ Pair this skill with `design-system-review` before reporting completion.
 - Japanese must wrap and must not clip; test long project and page names.
 - Do not add gradients, illustrations, emoji, or a second accent color.
 - Do not change a token value without updating `packages/ui/src/tokens.css`,
-  `docs/plan/08-design-system.md`, and `/dev/ui` in the same change.
+  `docs/ui-guide.md`, and `/dev/ui` in the same change.
 - Do not hide an action behind hover-only styling. `opacity` that becomes 1 on hover/focus and is
   always 1 under `@media (hover: none)` is acceptable.
 

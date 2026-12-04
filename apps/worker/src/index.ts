@@ -23,6 +23,7 @@ import {
 import { LocalStorage } from "@app/storage";
 import { and, eq, sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
+import { sendFilterDigests } from "./digests";
 import { purgeOrphanFiles } from "./files";
 import { sendCoalescedNotifications } from "./notifications";
 
@@ -31,6 +32,7 @@ const COMMANDS = [
   "admin:create --email <email>",
   "ranks:rebalance [--project KEY]",
   "sprints:snapshot",
+  "digests:send",
   "search:reindex [--batch 1000]",
   "files:orphans [--hours 24]",
   "trash:purge [--days 30]",
@@ -141,6 +143,17 @@ async function snapshotActiveSprints(): Promise<void> {
       await db.transaction((tx) => recordSprintSnapshot(tx, sprint.id));
       console.log(`Recorded snapshot for ${sprint.name}`);
     }
+  } finally {
+    await sql.end();
+  }
+}
+
+async function sendDigestsNow(): Promise<void> {
+  const env = parseEnv();
+  const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
+  try {
+    const sent = await sendFilterDigests(db, env);
+    console.log(`Sent ${sent} saved-filter digest email(s)`);
   } finally {
     await sql.end();
   }
@@ -387,8 +400,12 @@ async function startScheduler(): Promise<void> {
       if (sent > 0) {
         console.log(`Sent ${sent} coalesced notification email(s)`);
       }
+      const digests = await sendFilterDigests(db, env);
+      if (digests > 0) {
+        console.log(`Sent ${digests} saved-filter digest email(s)`);
+      }
     } catch (error) {
-      console.error("[scheduler] notification email tick failed", error);
+      console.error("[scheduler] email tick failed", error);
     }
     await touchHeartbeat();
   };
@@ -477,6 +494,9 @@ async function main(): Promise<void> {
     }
     case "sprints:snapshot":
       await snapshotActiveSprints();
+      break;
+    case "digests:send":
+      await sendDigestsNow();
       break;
     case "search:reindex": {
       const batchIndex = args.indexOf("--batch");

@@ -1,10 +1,10 @@
 # UI guide — how the interface behaves
 
 A working reference for building and modifying the Vectorize UI. The formal design
-**contract** lives in [`plan/08-design-system.md`](plan/08-design-system.md) (tokens, components,
-acceptance criteria) and [`plan/08a-ui-layouts.md`](plan/08a-ui-layouts.md) (per-page wireframes).
-This guide is the day-to-day *behavior* layer: the rules you apply when you touch a screen, and the
-shared visual language that keeps every page reading as one product.
+**contract** lives in [`packages/ui/src/tokens.css`](../packages/ui/src/tokens.css) and the `/dev/ui`
+gallery (tokens, components, acceptance criteria); this guide is the day-to-day *behavior* layer:
+the rules you apply when you touch a screen, and the shared visual language that keeps every page
+reading as one product.
 
 Read it top-to-bottom once; after that, use the [Checklist](#checklist) before reporting a UI change
 done and the [Do / Don't](#do--dont) section when in doubt.
@@ -28,7 +28,7 @@ signaled with a small colored dot and a text label — never a flood of color.
   `14px`.
 - Z-index is a closed set: sticky 10, dropdown 100, overlay 200, modal 300, toast 400.
 - To change a token, edit `tokens.css` **and** the [`/dev/ui`](https://github.com/SAR-dev/Vectorize/tree/develop/apps/web/src/app/%28app%29/dev/ui)
-  gallery in the same PR, and update `08-design-system.md` if the value in its table changes.
+  gallery in the same PR, and document the change in this guide.
 
 ### App-level classes
 
@@ -73,7 +73,7 @@ just the default:
 ## 4. Keyboard model
 
 - **Global:** `⌘K` / `Ctrl K` search, `Esc` closes the topmost overlay, `g`-then-key navigation
-  (`g h` home, …). Full map in `08a-ui-layouts.md` §8a.20.
+  (`g h` home, …). Keep the full map in this section.
 - **Every action is reachable by keyboard**, including drag-and-drop: lift with **Space**, move with
   **arrows**, drop with **Space**, cancel with **Esc** — announced to screen readers via a live
   region.
@@ -133,7 +133,7 @@ consistent everywhere:
 - Don't invent colors, spacing, radius, shadows, or z-index values.
 - Don't signal meaning by color alone.
 - Don't let a component own raw `<button>`/`<input>` styling — use the `@app/ui` variants.
-- Don't add a setting without a written justification (see `10-ways-of-working.md`).
+- Don't add a setting without a written justification.
 - Don't put server secrets in the client bundle or logs.
 - Don't adopt a paid Tiptap Pro extension or an unlicensed dependency.
 - Don't commit `.env`, credentials, tokens, or real customer data.
@@ -143,7 +143,7 @@ consistent everywhere:
 
 Before reporting a UI change complete (mirrors the `design-system-review` skill):
 
-1. Read `plan/08-design-system.md` and the relevant `08a-ui-layouts.md` screen.
+1. Read this guide and the canonical tokens in `packages/ui/src/tokens.css`.
 2. Every color/spacing/radius/shadow/z-index is a token — no raw values.
 3. Light **and** dark mode: text/icons meet WCAG AA contrast; status stays distinguishable without
    color alone.

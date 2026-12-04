@@ -2,14 +2,17 @@
 
 import { type IssueQuery, parseQuery, QueryParseError, serializeQuery } from "@app/core/query";
 import {
+  Button,
   cn,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   EmptyState,
   PageHeader,
+  Toast,
 } from "@app/ui";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -28,8 +31,12 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { customFieldValueLabel } from "@/components/custom-field-input";
+import { AssigneeMenu, PriorityMenu, StatusMenu } from "@/components/issue-inline-fields";
+import { NewIssueDialog } from "@/components/new-issue-dialog";
 import type {
   IssueRow,
+  ProjectFieldRow,
   ProjectHeader,
   ProjectLabel,
   ProjectMember,
@@ -39,7 +46,6 @@ import type {
 import { trpc } from "@/lib/trpc";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "./issue-detail-panel";
-import { NewIssueDialog } from "./new-issue-dialog";
 
 type Cursor =
   | { kind: "updated"; updatedAt: string; id: string }
@@ -54,9 +60,11 @@ export function IssueListPage({
   members,
   labels,
   sprints,
+  customFields,
   initialIssues,
   initialCursor,
   initialIssueId,
+  initialQuery = "",
   initialCreateOpen = false,
   currentUserId,
   canComment,
@@ -67,24 +75,39 @@ export function IssueListPage({
   members: ProjectMember[];
   labels: ProjectLabel[];
   sprints: ProjectSprint[];
+  customFields: ProjectFieldRow[];
   initialIssues: IssueRow[];
   initialCursor: Cursor;
   initialIssueId?: string | null;
+  initialQuery?: string;
   initialCreateOpen?: boolean;
   currentUserId: string;
   canComment: boolean;
   canEdit: boolean;
 }) {
   const t = useTranslations("issues");
+  const customFieldsText = useTranslations("customFields");
   const [items, setItems] = useState(initialIssues);
   const [cursor, setCursor] = useState(initialCursor);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
-  const [queryText, setQueryText] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
-  const [ast, setAst] = useState<IssueQuery>({ terms: [] });
+  const [queryText, setQueryText] = useState(initialQuery);
+  const [appliedQuery, setAppliedQuery] = useState(initialQuery);
+  const [ast, setAst] = useState<IssueQuery>(() => {
+    if (!initialQuery) {
+      return { terms: [] };
+    }
+
+    try {
+      return parseQuery(initialQuery);
+    } catch {
+      return { terms: [] };
+    }
+  });
   const [parseError, setParseError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const [createOpen, setCreateOpen] = useState(initialCreateOpen);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(initialIssueId ?? null);
   const [quickStatus, setQuickStatus] = useState("");
@@ -100,6 +123,7 @@ export function IssueListPage({
   const [savedFilters, setSavedFilters] = useState<
     Array<{ id: string; name: string; query: string; ownerId: string; shared: boolean }>
   >([]);
+  const [subscriptions, setSubscriptions] = useState<Record<string, string>>({});
   const [filterName, setFilterName] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState("");
@@ -110,7 +134,38 @@ export function IssueListPage({
   const [groupBy, setGroupBy] = useState<GroupKey>("none");
   const [quickTitle, setQuickTitle] = useState("");
   const [quickPending, setQuickPending] = useState(false);
+  const [hasRequiredFields, setHasRequiredFields] = useState(false);
+  const [visibleCustomFields, setVisibleCustomFields] = useState<Set<string>>(new Set());
   const tableRef = useRef<HTMLDivElement>(null);
+  const importRef = useRef<HTMLInputElement>(null);
+  const activeCustomFields = customFields.filter((field) => !field.archivedAt);
+  const visibleCustomFieldDefs = activeCustomFields.filter((field) =>
+    visibleCustomFields.has(field.id),
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void trpc.projects.fields
+      .query({ projectId: project.id })
+      .then((rows) => {
+        if (!cancelled) {
+          setHasRequiredFields(rows.some((field) => !field.archivedAt && field.required));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id]);
+
+  useEffect(() => {
+    if (!toast) {
+      return;
+    }
+
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const load = useCallback(
     async (
@@ -224,11 +279,16 @@ export function IssueListPage({
   useEffect(() => {
     let cancelled = false;
 
-    void trpc.filters.list
-      .query({ projectId: project.id })
-      .then((rows) => {
+    void Promise.all([
+      trpc.filters.list.query({ projectId: project.id }),
+      trpc.filters.subscriptions.query({ projectId: project.id }),
+    ])
+      .then(([rows, subscriptionRows]) => {
         if (!cancelled) {
           setSavedFilters(rows);
+          setSubscriptions(
+            Object.fromEntries(subscriptionRows.map((row) => [row.filterId, row.cadence])),
+          );
         }
       })
       .catch(() => undefined);
@@ -331,6 +391,35 @@ export function IssueListPage({
     }
   }
 
+  async function importCsv(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    setImporting(true);
+    setToast(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch(`/api/projects/${project.key}/issues/import`, {
+        method: "POST",
+        body: form,
+      });
+      const result = (await response.json()) as { imported?: number; error?: string };
+      if (!response.ok) {
+        throw new Error(result.error ?? "Could not import the CSV");
+      }
+      setToast(t("imported", { count: result.imported ?? 0 }));
+      await load(appliedQuery, null, false);
+    } catch (importError) {
+      setToast(importError instanceof Error ? importError.message : t("importError"));
+    } finally {
+      setImporting(false);
+      event.target.value = "";
+    }
+  }
+
   async function quickCreate() {
     if (!quickTitle.trim() || quickPending) {
       return;
@@ -373,7 +462,7 @@ export function IssueListPage({
       });
       await load(appliedQuery, null, false);
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : "Could not update the issue");
+      setToast(updateError instanceof Error ? updateError.message : "Could not update the issue");
     }
   }
 
@@ -388,7 +477,7 @@ export function IssueListPage({
       await trpc.issues.transition.mutate({ issueId: issue.id, toStatusId: statusId });
       await load(appliedQuery, null, false);
     } catch (transitionError) {
-      setError(
+      setToast(
         transitionError instanceof Error ? transitionError.message : "Could not move the issue",
       );
     }
@@ -561,61 +650,41 @@ export function IssueListPage({
             ) : null}
           </span>
           <span>
-            <select
-              aria-label={`${t("status")} ${issue.key}`}
-              className="inline-select"
-              disabled={!canEdit}
-              onChange={(event) => void inlineStatus(issue, event.target.value)}
-              value={issue.status.id}
-            >
-              {statuses.map((status) => (
-                <option key={status.id} value={status.id}>
-                  {status.name}
-                </option>
-              ))}
-            </select>
+            <StatusMenu
+              canEdit={canEdit}
+              issue={issue}
+              onChange={(statusId) => void inlineStatus(issue, statusId)}
+            />
           </span>
           <span>
-            <select
-              aria-label={`${t("assignee")} ${issue.key}`}
-              className="inline-select"
-              disabled={!canEdit}
-              onChange={(event) =>
-                void inlineUpdate(issue, { assigneeId: event.target.value || null })
-              }
-              value={issue.assignee?.id ?? ""}
-            >
-              <option value="">{t("unassigned")}</option>
-              {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </select>
+            <AssigneeMenu
+              canEdit={canEdit}
+              issue={issue}
+              members={members}
+              onChange={(assigneeId) => void inlineUpdate(issue, { assigneeId })}
+            />
           </span>
           <span>
-            <select
-              aria-label={`${t("priority")} ${issue.key}`}
-              className="inline-select"
-              disabled={!canEdit}
-              onChange={(event) =>
-                void inlineUpdate(issue, {
-                  priority: event.target.value as IssueRow["priority"],
-                })
-              }
-              value={issue.priority}
-            >
-              <option value="lowest">{t("priorityLowest")}</option>
-              <option value="low">{t("priorityLow")}</option>
-              <option value="medium">{t("priorityMedium")}</option>
-              <option value="high">{t("priorityHigh")}</option>
-              <option value="highest">{t("priorityHighest")}</option>
-            </select>
+            <PriorityMenu
+              canEdit={canEdit}
+              issue={issue}
+              onChange={(priority) => void inlineUpdate(issue, { priority })}
+            />
           </span>
           <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
             {issue.dueDate ? formatDay(issue.dueDate) : "—"}
           </span>
           <span className="subtle">{formatDate(issue.updatedAt)}</span>
+          {visibleCustomFieldDefs.map((field) => {
+            const value =
+              issue.fieldValues.find((entry) => entry.field.id === field.id)?.value ?? null;
+            const label = customFieldValueLabel(field, value, members);
+            return (
+              <span className="issue-custom-cell" key={field.id} title={label}>
+                {label}
+              </span>
+            );
+          })}
         </div>
       </div>
     );
@@ -625,12 +694,35 @@ export function IssueListPage({
     <>
       <PageHeader
         actions={
-          canEdit ? (
-            <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
-              <Plus className="nav-icon" aria-hidden="true" />
-              {t("createIssue")}
-            </button>
-          ) : undefined
+          <div className="row">
+            <Button asChild size="sm" variant="secondary">
+              <a href={`/api/projects/${project.key}/issues/export`}>{t("exportCsv")}</a>
+            </Button>
+            {canEdit ? (
+              <>
+                <Button
+                  disabled={importing}
+                  onClick={() => importRef.current?.click()}
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                >
+                  {importing ? t("importing") : t("importCsv")}
+                </Button>
+                <input
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={(event) => void importCsv(event)}
+                  ref={importRef}
+                  type="file"
+                />
+                <Button onClick={() => setCreateOpen(true)} size="sm" variant="primary">
+                  <Plus aria-hidden="true" />
+                  {t("createIssue")}
+                </Button>
+              </>
+            ) : null}
+          </div>
         }
         eyebrow={`${project.key} · ${project.name}`}
         title={t("list")}
@@ -731,6 +823,31 @@ export function IssueListPage({
             >
               {t("updated")}
             </DropdownMenuCheckboxItem>
+            {activeCustomFields.length > 0 ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>{customFieldsText("title")}</DropdownMenuLabel>
+                {activeCustomFields.map((field) => (
+                  <DropdownMenuCheckboxItem
+                    checked={visibleCustomFields.has(field.id)}
+                    key={field.id}
+                    onCheckedChange={(checked) =>
+                      setVisibleCustomFields((current) => {
+                        const next = new Set(current);
+                        if (checked) {
+                          next.add(field.id);
+                        } else {
+                          next.delete(field.id);
+                        }
+                        return next;
+                      })
+                    }
+                  >
+                    {field.name}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
         <span className="toolbar-summary">{t("issueCount", { count: items.length })}</span>
@@ -815,6 +932,31 @@ export function IssueListPage({
               {filter.name}
             </button>
             {filter.ownerId === currentUserId ? (
+              <select
+                aria-label={t("savedFilters")}
+                className="input"
+                onChange={async (event) => {
+                  const cadence = event.target.value as "off" | "daily" | "weekly";
+                  await trpc.filters.subscribe.mutate({ filterId: filter.id, cadence });
+                  setSubscriptions((current) => {
+                    const next = { ...current };
+                    if (cadence === "off") {
+                      delete next[filter.id];
+                    } else {
+                      next[filter.id] = cadence;
+                    }
+                    return next;
+                  });
+                }}
+                style={{ width: "auto" }}
+                value={subscriptions[filter.id] ?? "off"}
+              >
+                <option value="off">{t("subscribeOff")}</option>
+                <option value="daily">{t("subscribeDaily")}</option>
+                <option value="weekly">{t("subscribeWeekly")}</option>
+              </select>
+            ) : null}
+            {filter.ownerId === currentUserId ? (
               <button
                 className="chip-action"
                 onClick={async () => {
@@ -861,6 +1003,12 @@ export function IssueListPage({
         <p className="notice notice--danger" role="alert">
           {error}
         </p>
+      ) : null}
+
+      {toast ? (
+        <Toast role="alert" tone="danger">
+          {toast}
+        </Toast>
       ) : null}
 
       {canEdit && selectedIds.size > 0 ? (
@@ -967,6 +1115,24 @@ export function IssueListPage({
 
       {items.length === 0 ? (
         <EmptyState
+          action={
+            appliedQuery ? (
+              <Button
+                onClick={() => {
+                  updateQuery("");
+                  void load("", null, false);
+                }}
+                variant="secondary"
+              >
+                {t("clear")}
+              </Button>
+            ) : canEdit ? (
+              <Button onClick={() => setCreateOpen(true)} variant="primary">
+                <Plus aria-hidden="true" />
+                {t("createIssue")}
+              </Button>
+            ) : undefined
+          }
           description={appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
           icon={<ListTree aria-hidden="true" className="nav-icon" />}
           title={appliedQuery ? t("noMatches") : t("noIssues")}
@@ -1019,12 +1185,17 @@ export function IssueListPage({
               </span>
               <span>{sortHeader("key", t("key"))}</span>
               <span>{t("type")}</span>
-              <span>{sortHeader("title", t("title"))}</span>
+              <span>{sortHeader("title", t("summary"))}</span>
               <span>{sortHeader("status", t("status"))}</span>
               <span>{t("assignee")}</span>
               <span>{sortHeader("priority", t("priority"))}</span>
               <span>{sortHeader("due", t("due"))}</span>
               <span>{sortHeader("updated", t("updated"))}</span>
+              {visibleCustomFieldDefs.map((field) => (
+                <span className="issue-custom-cell" key={field.id}>
+                  {field.name}
+                </span>
+              ))}
             </div>
 
             {groupBy === "none" ? (
@@ -1072,27 +1243,36 @@ export function IssueListPage({
       )}
 
       {groupBy === "none" ? (
-        <div className="quick-create">
-          <Plus className="nav-icon" aria-hidden="true" />
-          <input
-            aria-label={t("quickCreatePlaceholder")}
-            className="input"
-            disabled={quickPending}
-            onChange={(event) => setQuickTitle(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing) {
-                return;
-              }
+        hasRequiredFields ? (
+          <div className="quick-create">
+            <Button onClick={() => setCreateOpen(true)} variant="secondary">
+              <Plus aria-hidden="true" />
+              {t("createIssue")}
+            </Button>
+          </div>
+        ) : (
+          <div className="quick-create">
+            <Plus className="nav-icon" aria-hidden="true" />
+            <input
+              aria-label={t("quickCreatePlaceholder")}
+              className="input"
+              disabled={quickPending}
+              onChange={(event) => setQuickTitle(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) {
+                  return;
+                }
 
-              if (event.key === "Enter") {
-                event.preventDefault();
-                void quickCreate();
-              }
-            }}
-            placeholder={t("quickCreatePlaceholder")}
-            value={quickTitle}
-          />
-        </div>
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  void quickCreate();
+                }
+              }}
+              placeholder={t("quickCreatePlaceholder")}
+              value={quickTitle}
+            />
+          </div>
+        )
       ) : null}
 
       {cursor ? (
@@ -1122,11 +1302,15 @@ export function IssueListPage({
         <IssueDetailPanel
           canComment={canComment}
           canEdit={canEdit}
+          from="list"
           labels={labels}
           members={members}
           onChanged={() => void load(appliedQuery, null, false)}
           onClose={() => setSelectedIssueId(null)}
           issueId={selectedIssueId}
+          returnTo={`/p/${project.key}/list?issue=${selectedIssueId}${
+            appliedQuery ? `&query=${encodeURIComponent(appliedQuery)}` : ""
+          }`}
           sprints={sprints}
           statuses={statuses}
         />

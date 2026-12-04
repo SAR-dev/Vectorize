@@ -7,10 +7,12 @@ import {
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
+  listProjects,
   parseIssueKey,
   resolveProjectContext,
 } from "@app/core";
 import { notFound, redirect } from "next/navigation";
+import { ProjectShell } from "@/components/project-shell";
 import { getDb } from "@/server/db";
 import { getSessionAuth } from "@/server/session";
 import { IssueFullPage } from "./issue-full-page";
@@ -19,10 +21,30 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ issueKey: string }>;
+  searchParams: Promise<{ from?: string | string[]; returnTo?: string | string[] }>;
 };
 
-export default async function BrowseIssuePage({ params }: PageProps) {
+function firstValue(value: string | string[] | undefined): string | null {
+  if (Array.isArray(value)) {
+    return value[0] ?? null;
+  }
+
+  return value ?? null;
+}
+
+function safeReturnTo(value: string | string[] | undefined): string | null {
+  const path = firstValue(value);
+
+  if (!path?.startsWith("/") || path.startsWith("//")) {
+    return null;
+  }
+
+  return path;
+}
+
+export default async function BrowseIssuePage({ params, searchParams }: PageProps) {
   const { issueKey } = await params;
+  const { returnTo } = await searchParams;
   const auth = await getSessionAuth();
 
   if (!auth) {
@@ -30,6 +52,17 @@ export default async function BrowseIssuePage({ params }: PageProps) {
   }
 
   const db = getDb();
+  const projects = await listProjects(db, {
+    userId: auth.user.id,
+    isInstanceAdmin: auth.user.isAdmin,
+  });
+  const shellProjects = projects.map((project) => ({
+    id: project.id,
+    key: project.key,
+    name: project.name,
+    description: project.description,
+  }));
+  const resolvedReturnTo = safeReturnTo(returnTo);
 
   try {
     const detail = await getIssueDetail(db, {
@@ -53,25 +86,45 @@ export default async function BrowseIssuePage({ params }: PageProps) {
       listProjectLabels(db, detail.project.id),
       listProjectSprints(db, detail.project.id),
     ]);
+    const shellProject = shellProjects.find((project) => project.id === detail.project.id) ?? {
+      ...detail.project,
+      description: null,
+    };
 
     return (
-      <IssueFullPage
-        canEdit={can(context.access, "edit_content")}
-        project={{ key: detail.project.key, name: detail.project.name }}
-        detail={{
-          ...detail,
-          resolvedAt: detail.resolvedAt?.toISOString() ?? null,
-          createdAt: detail.createdAt.toISOString(),
-          updatedAt: detail.updatedAt.toISOString(),
-        }}
-        labels={labels}
-        members={members}
-        sprints={sprints.map((sprint) => ({
-          ...sprint,
-          startedAt: sprint.startedAt?.toISOString() ?? null,
-          closedAt: sprint.closedAt?.toISOString() ?? null,
-        }))}
-      />
+      <ProjectShell
+        canRestore={can(context.access, "restore")}
+        project={shellProject}
+        projects={shellProjects}
+      >
+        <IssueFullPage
+          canEdit={can(context.access, "edit_content")}
+          detail={{
+            ...detail,
+            resolvedAt: detail.resolvedAt?.toISOString() ?? null,
+            createdAt: detail.createdAt.toISOString(),
+            updatedAt: detail.updatedAt.toISOString(),
+            fieldValues: detail.fieldValues.map((entry) => ({
+              ...entry,
+              field: {
+                ...entry.field,
+                archivedAt: entry.field.archivedAt?.toISOString() ?? null,
+                createdAt: entry.field.createdAt.toISOString(),
+              },
+            })),
+          }}
+          issueKey={issueKey}
+          labels={labels}
+          members={members}
+          project={{ key: detail.project.key, name: detail.project.name }}
+          returnTo={resolvedReturnTo}
+          sprints={sprints.map((sprint) => ({
+            ...sprint,
+            startedAt: sprint.startedAt?.toISOString() ?? null,
+            closedAt: sprint.closedAt?.toISOString() ?? null,
+          }))}
+        />
+      </ProjectShell>
     );
   } catch (error) {
     // A deleted issue in a project the actor can restore renders a restore banner;
@@ -98,23 +151,34 @@ export default async function BrowseIssuePage({ params }: PageProps) {
             const deleted = rows.find((row) => row.number === parsed.number);
 
             if (deleted) {
+              const shellProject = shellProjects.find((item) => item.id === project.id) ?? {
+                id: project.id,
+                key: project.key,
+                name: project.name,
+                description: project.description,
+              };
+
               return (
-                <IssueFullPage
-                  canEdit={false}
-                  project={{ key: project.key, name: project.name }}
-                  deleted={{
-                    id: deleted.id,
-                    number: deleted.number,
-                    title: deleted.title,
-                    type: deleted.type,
-                    statusName: deleted.statusName,
-                    statusCategory: deleted.statusCategory,
-                    deletedAt: deleted.deletedAt?.toISOString() ?? null,
-                  }}
-                  labels={[]}
-                  members={[]}
-                  sprints={[]}
-                />
+                <ProjectShell canRestore project={shellProject} projects={shellProjects}>
+                  <IssueFullPage
+                    canEdit={false}
+                    deleted={{
+                      id: deleted.id,
+                      number: deleted.number,
+                      title: deleted.title,
+                      type: deleted.type,
+                      statusName: deleted.statusName,
+                      statusCategory: deleted.statusCategory,
+                      deletedAt: deleted.deletedAt?.toISOString() ?? null,
+                    }}
+                    issueKey={issueKey}
+                    labels={[]}
+                    members={[]}
+                    project={{ key: project.key, name: project.name }}
+                    returnTo={resolvedReturnTo}
+                    sprints={[]}
+                  />
+                </ProjectShell>
               );
             }
           }

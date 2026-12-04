@@ -2,6 +2,7 @@ import {
   can,
   getProjectByKey,
   listIssues,
+  listProjectFields,
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
@@ -17,12 +18,12 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ issue?: string; create?: string }>;
+  searchParams: Promise<{ issue?: string; create?: string; query?: string }>;
 };
 
 export default async function ProjectListPage({ params, searchParams }: PageProps) {
   const { key } = await params;
-  const { issue: initialIssueId, create } = await searchParams;
+  const { issue: initialIssueId, create, query } = await searchParams;
   const auth = await getSessionAuth();
 
   if (!auth) {
@@ -46,15 +47,17 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
     notFound();
   }
 
-  const [statuses, members, labels, sprints, issuePage] = await Promise.all([
+  const [statuses, members, labels, sprints, customFields, issuePage] = await Promise.all([
     listProjectStatuses(db, project.id),
     listProjectMembers(db, project.id),
     listProjectLabels(db, project.id),
     listProjectSprints(db, project.id),
+    listProjectFields(db, project.id),
     listIssues(db, {
       projectId: project.id,
       actorId: auth.user.id,
       instanceAdmin: auth.user.isAdmin,
+      query: query || undefined,
       limit: 50,
     }),
   ]);
@@ -72,6 +75,7 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
       }
       initialCreateOpen={create === "1"}
       initialIssueId={initialIssueId ?? null}
+      initialQuery={query ?? ""}
       initialIssues={issuePage.items.map((issue) => ({
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),
@@ -79,6 +83,11 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
       currentUserId={auth.user.id}
       canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
+      customFields={customFields.map((field) => ({
+        ...field,
+        archivedAt: field.archivedAt?.toISOString() ?? null,
+        createdAt: field.createdAt.toISOString(),
+      }))}
       labels={labels}
       members={members}
       project={{
@@ -86,6 +95,7 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
         key: project.key,
         name: project.name,
         description: project.description,
+        boardSwimlane: project.boardSwimlane as "none" | "assignee" | "priority",
       }}
       sprints={sprints.map((sprint) => ({
         ...sprint,

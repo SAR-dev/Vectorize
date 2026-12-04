@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { IssueStatusBadge, SprintMenu } from "@/components/issue-inline-fields";
+import { NewIssueDialog } from "@/components/new-issue-dialog";
 import type {
   IssueRow,
   ProjectHeader,
@@ -24,7 +26,6 @@ import type {
 import { trpc } from "@/lib/trpc";
 import { useCardFields } from "@/lib/use-card-fields";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
-import { NewIssueDialog } from "../list/new-issue-dialog";
 
 type Destination = "backlog" | "next" | "new";
 
@@ -41,6 +42,7 @@ export function BacklogPage({
   sprints: initialSprints,
   initialIssues,
   initialCursor,
+  initialIssueId,
   canComment,
   canEdit,
 }: {
@@ -51,6 +53,7 @@ export function BacklogPage({
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
   initialCursor: BacklogCursor;
+  initialIssueId?: string | null;
   canComment: boolean;
   canEdit: boolean;
 }) {
@@ -68,7 +71,7 @@ export function BacklogPage({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(initialIssueId ?? null);
   const [createSprintId, setCreateSprintId] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
@@ -385,43 +388,32 @@ export function BacklogPage({
                         </span>
                       ) : null}
                     </button>
-                    <span className={`badge badge--${issue.status.category}`}>
-                      <span className="dot" aria-hidden="true" />
-                      {issue.status.name}
-                    </span>
+                    <IssueStatusBadge status={issue.status} />
                     {fields.assignee ? (
-                      issue.assignee ? (
-                        <span className="backlog-assignee">
+                      <span className="backlog-assignee">
+                        {issue.assignee ? (
                           <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
-                          <span className="subtle">{issue.assignee.name}</span>
-                        </span>
-                      ) : (
-                        <span className="subtle">{t("unassigned")}</span>
-                      )
-                    ) : (
-                      <span />
-                    )}
-                    {fields.estimate ? (
-                      <span className="subtle backlog-estimate">
-                        {issue.estimate ? `${issue.estimate} pts` : "—"}
+                        ) : (
+                          <span className="subtle">—</span>
+                        )}
                       </span>
                     ) : (
                       <span />
                     )}
-                    <select
-                      aria-label={t("moveTo")}
-                      className="input backlog-move"
-                      disabled={saving || !canEdit}
-                      onChange={(event) => void moveIssue(issue, event.target.value || null)}
-                      value={issue.sprintId ?? ""}
-                    >
-                      <option value="">{t("backlogSection")}</option>
-                      {openSprints.map((sprint) => (
-                        <option key={sprint.id} value={sprint.id}>
-                          {sprint.name}
-                        </option>
-                      ))}
-                    </select>
+                    {fields.estimate ? (
+                      <span className="subtle backlog-estimate" title={t("estimate")}>
+                        {issue.estimate ?? "—"}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <SprintMenu
+                      canEdit={canEdit}
+                      disabled={saving}
+                      onChange={(sprintId) => void moveIssue(issue, sprintId)}
+                      sprintId={issue.sprintId ?? null}
+                      sprints={openSprints}
+                    />
                   </div>
                 ))}
 
@@ -522,12 +514,14 @@ export function BacklogPage({
         <IssueDetailPanel
           canComment={canComment}
           canEdit={canEdit}
+          from="backlog"
           issueId={selectedIssueId}
           key={selectedIssueId}
           labels={labels}
           members={members}
           onChanged={() => void reload()}
           onClose={() => setSelectedIssueId(null)}
+          returnTo={`/p/${project.key}/backlog?issue=${selectedIssueId}`}
           sprints={sprints}
           statuses={statuses}
         />

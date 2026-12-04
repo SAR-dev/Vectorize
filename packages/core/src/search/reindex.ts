@@ -1,6 +1,6 @@
 import type { Database } from "@app/db";
-import { issues, pages } from "@app/db";
-import { asc, gt, sql } from "drizzle-orm";
+import { issueFieldValues, issues, pages, projectFields } from "@app/db";
+import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { tokenizeForSearch } from "./tokenize";
 
 export type ReindexResult = {
@@ -28,10 +28,34 @@ async function reindexIssues(db: Database, batchSize: number, result: ReindexRes
       break;
     }
 
-    const values = rows.map(
-      (row) =>
-        sql`(${row.id}::uuid, ${tokenizeForSearch(row.title)}, ${tokenizeForSearch(row.bodyText)})`,
-    );
+    const ids = rows.map((row) => row.id);
+    const customRows = await db
+      .select({ issueId: issueFieldValues.issueId, value: issueFieldValues.value })
+      .from(issueFieldValues)
+      .innerJoin(projectFields, eq(projectFields.id, issueFieldValues.fieldId))
+      .where(
+        and(
+          inArray(issueFieldValues.issueId, ids),
+          inArray(projectFields.type, ["text", "textarea", "url"]),
+        ),
+      );
+
+    const customByIssue = new Map<string, string[]>();
+    for (const row of customRows) {
+      if (typeof row.value !== "string") {
+        continue;
+      }
+      const list = customByIssue.get(row.issueId) ?? [];
+      list.push(row.value);
+      customByIssue.set(row.issueId, list);
+    }
+
+    const values = rows.map((row) => {
+      const searchBody = [row.bodyText, ...(customByIssue.get(row.id) ?? [])]
+        .filter(Boolean)
+        .join(" ");
+      return sql`(${row.id}::uuid, ${tokenizeForSearch(row.title)}, ${tokenizeForSearch(searchBody)})`;
+    });
 
     await db.execute(sql`
       update issues as target

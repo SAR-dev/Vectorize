@@ -8,6 +8,7 @@ import {
   labels,
   loginTokens,
   memberships,
+  projectIssueTypes,
   projects,
   type Sql,
   sprintDailyStats,
@@ -173,12 +174,26 @@ async function insertTestIssue(input: {
   reporterId: string;
   number?: number;
 }) {
+  const [issueType] = await db
+    .select({ id: projectIssueTypes.id })
+    .from(projectIssueTypes)
+    .where(
+      and(eq(projectIssueTypes.projectId, input.projectId), eq(projectIssueTypes.baseType, "task")),
+    )
+    .limit(1);
+
+  if (!issueType) {
+    throw new Error("Test project has no task issue type");
+  }
+
   const [issue] = await db
     .insert(issues)
     .values({
       id: newId(),
       projectId: input.projectId,
       number: input.number ?? 1,
+      type: "task",
+      issueTypeId: issueType.id,
       title: "Integration issue",
       statusId: input.statusId,
       reporterId: input.reporterId,

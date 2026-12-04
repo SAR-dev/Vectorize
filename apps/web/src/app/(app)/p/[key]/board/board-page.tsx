@@ -42,7 +42,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { PriorityMark } from "@/components/issue-inline-fields";
+import { NewIssueDialog } from "@/components/new-issue-dialog";
 import type {
   IssueRow,
   ProjectHeader,
@@ -55,7 +57,6 @@ import { trpc } from "@/lib/trpc";
 import { type CardFields, useCardFields } from "@/lib/use-card-fields";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
-import { NewIssueDialog } from "../list/new-issue-dialog";
 
 type BoardCursor =
   | { kind: "rank"; rank: string; id: string }
@@ -70,8 +71,10 @@ export function BoardPage({
   sprints,
   initialIssues,
   initialCursor,
+  initialIssueId,
   canComment,
   canEdit,
+  canManageBoard,
   currentUserId,
 }: {
   project: ProjectHeader;
@@ -81,8 +84,10 @@ export function BoardPage({
   sprints: ProjectSprint[];
   initialIssues: IssueRow[];
   initialCursor: BoardCursor;
+  initialIssueId?: string | null;
   canComment: boolean;
   canEdit: boolean;
+  canManageBoard: boolean;
   currentUserId: string;
 }) {
   const t = useTranslations("issues");
@@ -92,6 +97,7 @@ export function BoardPage({
   const [loadingMore, setLoadingMore] = useState(false);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [scope, setScope] = useState<"active" | "all">("active");
+  const [swimlane, setSwimlane] = useState<"none" | "assignee" | "priority">(project.boardSwimlane);
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -99,7 +105,7 @@ export function BoardPage({
   const [onlyMine, setOnlyMine] = useState(false);
   const [priorityFilter, setPriorityFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
-  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(initialIssueId ?? null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -114,6 +120,17 @@ export function BoardPage({
     scope === "active" && activeSprint
       ? issues.filter((issue) => issue.sprintId === activeSprint.id)
       : issues;
+
+  async function changeSwimlane(next: "none" | "assignee" | "priority") {
+    const previous = swimlane;
+    setSwimlane(next);
+    try {
+      await trpc.projects.updateBoard.mutate({ projectId: project.id, swimlane: next });
+    } catch (updateError) {
+      setSwimlane(previous);
+      setError(updateError instanceof Error ? updateError.message : "Could not update the board.");
+    }
+  }
   const visibleIssues = scopedIssues.filter((issue) => {
     if (onlyMine && issue.assignee?.id !== currentUserId) {
       return false;
@@ -356,6 +373,22 @@ export function BoardPage({
           <option value="epic">{t("typeEpic")}</option>
           <option value="subtask">{t("typeSubtask")}</option>
         </select>
+        <label className="row" style={{ gap: "var(--space-2)" }}>
+          <span className="subtle">{t("swimlane")}</span>
+          <select
+            aria-label={t("swimlane")}
+            className="input"
+            disabled={!canManageBoard}
+            onChange={(event) =>
+              void changeSwimlane(event.target.value as "none" | "assignee" | "priority")
+            }
+            value={swimlane}
+          >
+            <option value="none">{t("swimlaneNone")}</option>
+            <option value="assignee">{t("swimlaneAssignee")}</option>
+            <option value="priority">{t("swimlanePriority")}</option>
+          </select>
+        </label>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="btn btn--sm" type="button">
@@ -402,6 +435,7 @@ export function BoardPage({
                 key={status.id}
                 currentUserId={currentUserId}
                 fields={fields}
+                members={members}
                 onAssign={(issue) => void assignToMe(issue)}
                 onCreate={() => {
                   setCreateStatusId(status.id);
@@ -411,6 +445,7 @@ export function BoardPage({
                 onOpen={setSelectedIssueId}
                 status={status}
                 statuses={statuses}
+                swimlane={swimlane}
                 t={t}
                 blockedIds={blockedIds}
               />
@@ -424,7 +459,10 @@ export function BoardPage({
                 <span className="row" style={{ gap: "var(--space-2)" }}>
                   <TypeIcon type={activeIssue.type} />
                   <span className="mono subtle">{activeIssue.key}</span>
-                  <span className="badge">{t(priorityKey(activeIssue.priority))}</span>
+                  <PriorityMark
+                    label={t(priorityKey(activeIssue.priority))}
+                    priority={activeIssue.priority}
+                  />
                 </span>
                 <strong className="board-card-title">{activeIssue.title}</strong>
               </div>
@@ -470,12 +508,14 @@ export function BoardPage({
         <IssueDetailPanel
           canComment={canComment}
           canEdit={canEdit}
+          from="board"
           issueId={selectedIssueId}
           key={selectedIssueId}
           labels={labels}
           members={members}
           onChanged={() => void reload()}
           onClose={() => setSelectedIssueId(null)}
+          returnTo={`/p/${project.key}/board?issue=${selectedIssueId}`}
           sprints={sprints}
           statuses={statuses}
         />
@@ -488,6 +528,8 @@ function BoardColumn({
   status,
   cards,
   statuses,
+  members,
+  swimlane,
   onOpen,
   onMove,
   onCreate,
@@ -500,6 +542,8 @@ function BoardColumn({
   status: ProjectStatus;
   cards: IssueRow[];
   statuses: ProjectStatus[];
+  members: ProjectMember[];
+  swimlane: "none" | "assignee" | "priority";
   currentUserId: string;
   fields: CardFields;
   onOpen: (id: string) => void;
@@ -518,6 +562,55 @@ function BoardColumn({
   const estimate = cards.reduce(
     (total, issue) => total + (issue.estimate ? Number(issue.estimate) : 0),
     0,
+  );
+
+  const groups = (() => {
+    if (swimlane === "none" || cards.length === 0) {
+      return [] as Array<{ key: string; label: string; cards: IssueRow[] }>;
+    }
+
+    if (swimlane === "assignee") {
+      const byKey = new Map<string, IssueRow[]>();
+      for (const issue of cards) {
+        const key = issue.assignee?.id ?? "__unassigned";
+        byKey.set(key, [...(byKey.get(key) ?? []), issue]);
+      }
+      const ordered: Array<{ key: string; label: string; cards: IssueRow[] }> = [];
+      for (const member of members) {
+        const memberCards = byKey.get(member.id);
+        if (memberCards) {
+          ordered.push({ key: member.id, label: member.name, cards: memberCards });
+        }
+      }
+      const unassigned = byKey.get("__unassigned");
+      if (unassigned) {
+        ordered.push({ key: "__unassigned", label: t("unassigned"), cards: unassigned });
+      }
+      return ordered;
+    }
+
+    return (["highest", "high", "medium", "low", "lowest"] as const)
+      .map((priority) => ({
+        key: priority,
+        label: t(priorityKey(priority)),
+        cards: cards.filter((issue) => issue.priority === priority),
+      }))
+      .filter((group) => group.cards.length > 0);
+  })();
+
+  const renderCard = (issue: IssueRow) => (
+    <BoardCard
+      issue={issue}
+      key={issue.id}
+      currentUserId={currentUserId}
+      fields={fields}
+      onAssign={onAssign}
+      onMove={onMove}
+      onOpen={onOpen}
+      statuses={statuses}
+      t={t}
+      blocked={blockedIds.has(issue.id)}
+    />
   );
 
   return (
@@ -552,22 +645,26 @@ function BoardColumn({
 
       <SortableContext items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
         <ul className="board-column-body">
-          {cards.map((issue) => (
-            <BoardCard
-              issue={issue}
-              key={issue.id}
-              currentUserId={currentUserId}
-              fields={fields}
-              onAssign={onAssign}
-              onMove={onMove}
-              onOpen={onOpen}
-              statuses={statuses}
-              t={t}
-              blocked={blockedIds.has(issue.id)}
-            />
-          ))}
+          {swimlane === "none"
+            ? cards.map(renderCard)
+            : groups.map((group) => (
+                <Fragment key={group.key}>
+                  <li className="board-swimlane-head">
+                    <span>{group.label}</span>
+                    <span className="count-pill">{group.cards.length}</span>
+                  </li>
+                  {group.cards.map(renderCard)}
+                </Fragment>
+              ))}
 
-          {cards.length === 0 ? <li className="subtle board-empty">{t("noIssues")}</li> : null}
+          {cards.length === 0 ? (
+            <li className="board-empty">
+              <button className="btn btn--ghost btn--sm" onClick={onCreate} type="button">
+                <Plus aria-hidden="true" className="nav-icon" />
+                {t("createIssueHere")}
+              </button>
+            </li>
+          ) : null}
         </ul>
       </SortableContext>
     </section>
@@ -615,7 +712,9 @@ function BoardCard({
         <span className="board-card-top">
           <TypeIcon type={issue.type} />
           <span className="mono subtle">{issue.key}</span>
-          {fields.priority ? <span className="badge">{t(priorityKey(issue.priority))}</span> : null}
+          {fields.priority ? (
+            <PriorityMark label={t(priorityKey(issue.priority))} priority={issue.priority} />
+          ) : null}
           {fields.estimate && issue.estimate ? (
             <span className="badge" title={t("estimate")}>
               {issue.estimate}
@@ -633,9 +732,6 @@ function BoardCard({
           <span className="board-card-meta">
             {fields.assignee && issue.assignee ? (
               <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
-            ) : null}
-            {fields.assignee ? (
-              <span className="avatar-name">{issue.assignee?.name ?? t("unassigned")}</span>
             ) : null}
             {fields.due && issue.dueDate ? (
               <span className={isOverdue(issue.dueDate) ? "overdue due" : "due"}>

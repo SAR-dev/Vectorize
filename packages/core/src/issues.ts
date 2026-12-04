@@ -9,6 +9,8 @@ import {
   issues,
   labels,
   memberships,
+  type ProjectField,
+  projectIssueTypes,
   projects,
   projectVersions,
   type StatusCategory,
@@ -24,6 +26,17 @@ import { syncEntityLinks } from "./entity-links";
 import { AppError, isAppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
+import {
+  applyIssueFieldValues,
+  customFieldSearchText,
+  type IssueFieldValueInput,
+  type IssueListField,
+  issueCustomSearchText,
+  listIssueFieldValues,
+  listIssueFieldValuesForIssues,
+  resolveIssueType,
+  validateIssueFieldValues,
+} from "./issue-types";
 import { ensureWatcher, notifyIssueWatchers, notifyUser } from "./notifications";
 import { type ProjectContext, resolveProjectContext } from "./projects";
 import { parseQuery, QueryParseError } from "./query/parser";
@@ -295,6 +308,8 @@ export type CreateIssueInput = {
   actorId: string;
   instanceAdmin: boolean;
   type: IssueType;
+  issueTypeId?: string | null;
+  fieldValues?: IssueFieldValueInput[];
   title: string;
   body?: Record<string, unknown> | null;
   bodyText?: string;
@@ -345,13 +360,23 @@ export async function createIssue(
   }
 
   const status = await ensureStatus(tx, input.projectId, input.statusId);
-  const parent = await ensureParent(tx, input.projectId, input.parentId, input.type);
+  const issueType = await resolveIssueType(tx, {
+    projectId: input.projectId,
+    issueTypeId: input.issueTypeId,
+    type: input.type,
+  });
+  const parent = await ensureParent(tx, input.projectId, input.parentId, issueType.baseType);
   const sprint = await ensureSprint(tx, input.projectId, input.sprintId);
   const component = await ensureComponent(tx, input.projectId, input.componentId);
   const fixVersion = await ensureVersion(tx, input.projectId, input.fixVersionId);
   const affectsVersion = await ensureVersion(tx, input.projectId, input.affectsVersionId);
   const assigneeId = await ensureAssignee(tx, input.projectId, input.assigneeId);
   const labelIds = await ensureLabels(tx, input.projectId, input.labelIds);
+  const fieldValues = await validateIssueFieldValues(tx, {
+    projectId: input.projectId,
+    values: input.fieldValues ?? [],
+    mode: "create",
+  });
 
   const [counter] = await tx
     .update(projects)
@@ -367,17 +392,19 @@ export async function createIssue(
   const number = counter.issueCounter;
   const rank = await nextRankForProject(tx, input.projectId);
   const bodyText = input.bodyText ?? (input.body ? toPlainText(input.body) : "");
+  const searchBody = [bodyText, customFieldSearchText(fieldValues)].filter(Boolean).join(" ");
 
   await tx.insert(issues).values({
     id,
     projectId: input.projectId,
     number,
-    type: input.type,
+    type: issueType.baseType,
+    issueTypeId: issueType.id,
     title,
     body: input.body ?? null,
     bodyText,
     searchTitle: tokenizeForSearch(title),
-    searchBody: tokenizeForSearch(bodyText),
+    searchBody: tokenizeForSearch(searchBody),
     statusId: status.id,
     assigneeId,
     reporterId: input.actorId,
@@ -398,6 +425,14 @@ export async function createIssue(
     await tx.insert(issueLabels).values(labelIds.map((labelId) => ({ issueId: id, labelId })));
   }
 
+  await applyIssueFieldValues(tx, {
+    issueId: id,
+    projectId: input.projectId,
+    actorId: input.actorId,
+    values: fieldValues,
+    writeEvents: false,
+  });
+
   await syncEntityLinks(tx, {
     sourceType: "issue",
     sourceId: id,
@@ -417,7 +452,7 @@ export async function createIssue(
       key: formatIssueKey(context.project.key, number),
       title,
       status: status.name,
-      type: input.type,
+      type: issueType.baseType,
     },
   });
   await publishProjectEvent(tx, {
@@ -443,6 +478,8 @@ export type UpdateIssueInput = {
   body?: Record<string, unknown> | null;
   bodyText?: string;
   type?: IssueType;
+  issueTypeId?: string | null;
+  fieldValues?: IssueFieldValueInput[];
   assigneeId?: string | null;
   priority?: IssuePriority;
   estimate?: string | number | null;
@@ -513,10 +550,18 @@ export async function updateIssue(
     "edit_content",
   );
 
-  const finalType = input.type ?? issue.type;
+  const resolvedType =
+    input.issueTypeId !== undefined || input.type !== undefined
+      ? await resolveIssueType(tx, {
+          projectId: issue.projectId,
+          issueTypeId: input.issueTypeId,
+          type: input.type ?? (input.issueTypeId === undefined ? issue.type : undefined),
+        })
+      : null;
+  const finalType = resolvedType?.baseType ?? issue.type;
   const finalParentId = input.parentId === undefined ? issue.parentId : input.parentId;
 
-  if (input.type !== undefined || input.parentId !== undefined) {
+  if (resolvedType !== null || input.parentId !== undefined) {
     const parent =
       finalParentId === null
         ? null
@@ -550,6 +595,14 @@ export async function updateIssue(
     input.labelIds === undefined
       ? undefined
       : await ensureLabels(tx, issue.projectId, input.labelIds);
+  const fieldValues =
+    input.fieldValues && input.fieldValues.length > 0
+      ? await validateIssueFieldValues(tx, {
+          projectId: issue.projectId,
+          values: input.fieldValues,
+          mode: "update",
+        })
+      : [];
 
   const now = new Date();
   const changed: string[] = [];
@@ -579,7 +632,10 @@ export async function updateIssue(
   if (input.title !== undefined) {
     updates.searchTitle = tokenizeForSearch(input.title.trim());
   }
-  assign("type", "type", input.type);
+  if (resolvedType !== null) {
+    assign("type", "type", resolvedType.baseType);
+    assign("issueTypeId", "issueTypeId", resolvedType.id);
+  }
   if (input.assigneeId !== undefined) {
     const assigneeId = await ensureAssignee(tx, issue.projectId, input.assigneeId);
     assign("assigneeId", "assigneeId", assigneeId);
@@ -644,6 +700,27 @@ export async function updateIssue(
     }
 
     changed.push("labelIds");
+  }
+
+  await applyIssueFieldValues(tx, {
+    issueId: issue.id,
+    projectId: issue.projectId,
+    actorId: input.actorId,
+    values: fieldValues,
+    writeEvents: true,
+  });
+  if (fieldValues.length > 0) {
+    changed.push("fieldValues");
+  }
+
+  if (fieldValues.length > 0 || input.body !== undefined) {
+    const bodyText =
+      typeof updates.bodyText === "string" ? updates.bodyText : (input.bodyText ?? issue.bodyText);
+    const customText = await issueCustomSearchText(tx, issue.id);
+    await tx
+      .update(issues)
+      .set({ searchBody: tokenizeForSearch([bodyText, customText].filter(Boolean).join(" ")) })
+      .where(eq(issues.id, issue.id));
   }
 
   if (changed.length > 0) {
@@ -886,6 +963,7 @@ export type IssueListItem = {
   sprintId: string | null;
   rank: string;
   labels: Array<{ id: string; name: string; color: string | null }>;
+  fieldValues: Array<{ field: IssueListField; value: unknown }>;
 };
 
 export type IssueListCursor =
@@ -939,6 +1017,10 @@ function orderByFor(
     default:
       return [sql`${issues.updatedAt} ${dir}`, sql`${issues.id} ${dir}`];
   }
+}
+
+export function isOpenIssue(issue: { status: { category: string } }): boolean {
+  return issue.status.category !== "done";
 }
 
 export async function listIssues(
@@ -1054,6 +1136,8 @@ export async function listIssues(
     labelsByIssue.set(row.issueId, list);
   }
 
+  const fieldValuesByIssue = await listIssueFieldValuesForIssues(db, ids);
+
   const items = page.map((row) => ({
     id: row.id,
     key: formatIssueKey(context.project.key, row.number),
@@ -1077,6 +1161,7 @@ export async function listIssues(
     sprintId: row.sprintId,
     rank: row.rank,
     labels: labelsByIssue.get(row.id) ?? [],
+    fieldValues: fieldValuesByIssue.get(row.id) ?? [],
   }));
 
   const last = page.at(-1);
@@ -1231,6 +1316,14 @@ export type IssueDetail = {
   number: number;
   project: { id: string; key: string; name: string };
   type: IssueType;
+  issueType: {
+    id: string;
+    key: string;
+    name: string;
+    baseType: IssueType;
+    icon: string;
+    color: string | null;
+  };
   title: string;
   body: Record<string, unknown> | null;
   bodyText: string;
@@ -1251,6 +1344,7 @@ export type IssueDetail = {
   createdAt: Date;
   updatedAt: Date;
   labels: Array<{ id: string; name: string; color: string | null }>;
+  fieldValues: Array<{ field: ProjectField; value: unknown }>;
   links: IssueLinkSummary[];
   children: IssueDetailChild[];
 };
@@ -1343,6 +1437,18 @@ export async function getIssueDetail(
     throw new AppError("INTERNAL", "Issue points at a missing status");
   }
 
+  const [issueType] = await db
+    .select()
+    .from(projectIssueTypes)
+    .where(eq(projectIssueTypes.id, issue.issueTypeId))
+    .limit(1);
+
+  if (!issueType) {
+    throw new AppError("INTERNAL", "Issue points at a missing issue type");
+  }
+
+  const fieldValues = await listIssueFieldValues(db, issue.id);
+
   const [assigneeRow] = issue.assigneeId
     ? await db
         .select({ id: users.id, name: users.name, email: users.email })
@@ -1426,6 +1532,14 @@ export async function getIssueDetail(
     number: issue.number,
     project: { id: context.project.id, key: context.project.key, name: context.project.name },
     type: issue.type,
+    issueType: {
+      id: issueType.id,
+      key: issueType.key,
+      name: issueType.name,
+      baseType: issueType.baseType,
+      icon: issueType.icon,
+      color: issueType.color,
+    },
     title: issue.title,
     body: issue.body,
     bodyText: issue.bodyText,
@@ -1451,6 +1565,7 @@ export async function getIssueDetail(
     createdAt: issue.createdAt,
     updatedAt: issue.updatedAt,
     labels: labelRows,
+    fieldValues,
     links: await listIssueLinks(db, {
       issueId: issue.id,
       actorId: input.actorId,

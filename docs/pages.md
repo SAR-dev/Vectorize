@@ -130,7 +130,7 @@ attachments, watchers, issue links, version-conflict handling, Japanese titles.
 - Row windowing above 200 rows; narrow screens show a list-view fallback.
 
 **Features to show:** deterministic `layoutGantt`, date editing, dependency conflicts, large-project
-windowing. See [plan/08a §8a.9](plan/08a-ui-layouts.md) and the 500-bar benchmark note in
+windowing. See [the UI guide](ui-guide.md) and the 500-bar benchmark note in
 [the Sprint 9 retro](retro/sprint-9.md).
 
 ### `/p/[key]/settings/members`

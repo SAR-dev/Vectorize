@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, EmptyState, PageHeader } from "@app/ui";
+import { Avatar, Button, EmptyState, PageHeader } from "@app/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -30,6 +30,7 @@ function relativeTime(iso: string, locale: string): string {
 
 export default function NotificationsPage() {
   const t = useTranslations("notifications");
+  const nav = useTranslations("nav");
   const locale = useLocale();
   const [rows, setRows] = useState<NotificationRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -121,7 +122,21 @@ export default function NotificationsPage() {
       {loading ? <LoadingOverlay label={t("loading")} /> : null}
 
       {!loading && visible.length === 0 ? (
-        <EmptyState description={t("subtitle")} title={t("noNotifications")} />
+        <EmptyState
+          action={
+            tab !== "all" ? (
+              <Button onClick={() => setTab("all")} variant="secondary">
+                {t("filterAll")}
+              </Button>
+            ) : (
+              <Button asChild variant="secondary">
+                <Link href="/">{nav("home")}</Link>
+              </Button>
+            )
+          }
+          description={t("subtitle")}
+          title={t("noNotifications")}
+        />
       ) : null}
 
       {!loading && visible.length > 0 ? (

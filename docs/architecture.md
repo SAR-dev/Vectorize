@@ -1,7 +1,7 @@
 # Architecture
 
-This document describes the implemented system. The reviewed plan in
-[`docs/plan/`](plan/README.md) remains the product and delivery source of truth.
+This document describes the implemented system. Shipped behavior is documented in [`features.md`](features.md); the remaining delivery work is in
+the repository-root [`IMPLEMENTATION_PLAN.md`](https://github.com/SAR-dev/Vectorize/blob/develop/IMPLEMENTATION_PLAN.md).
 
 ## Runtime shape
 
@@ -46,7 +46,7 @@ packages/ui              Tokens and shared primitives
 packages/editor          Tiptap/ProseMirror schema and pure text conversions
 packages/importers       Atlassian HTTP client, pagination, retries, bounded concurrency
 packages/storage         Local/S3 storage abstraction and safe storage keys
-docs                     Architecture, features, pages, deploy, retros, plan
+docs                     Architecture, features, pages, deploy, and retro docs
 ```
 
 Dependency rules are enforced by `pnpm boundaries`:

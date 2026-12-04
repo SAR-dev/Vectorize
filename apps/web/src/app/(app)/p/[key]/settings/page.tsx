@@ -1,6 +1,6 @@
 import { can, getProjectByKey, resolveProjectContext } from "@app/core";
 import { PageHeader } from "@app/ui";
-import { ArrowRight, ListTree, SlidersHorizontal, Users } from "lucide-react";
+import { ArrowRight, ListPlus, ListTree, Shapes, SlidersHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -50,6 +50,22 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
           icon: ListTree,
           title: t("workflowSettings"),
           copy: t("workflowSettingsCopy"),
+        }
+      : null,
+    can(context.access, "manage_issue_types")
+      ? {
+          href: `/p/${project.key}/settings/issue-types`,
+          icon: Shapes,
+          title: t("issueTypesSettings"),
+          copy: t("issueTypesSettingsCopy"),
+        }
+      : null,
+    can(context.access, "manage_fields")
+      ? {
+          href: `/p/${project.key}/settings/custom-fields`,
+          icon: ListPlus,
+          title: t("customFieldsSettings"),
+          copy: t("customFieldsSettingsCopy"),
         }
       : null,
     can(context.access, "manage_labels")

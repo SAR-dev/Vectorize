@@ -7,6 +7,10 @@ that a stub or a cut-line item is available.
 path exists but a planned extension is missing. **Planned** means the plan describes it but the
 shipped build does not provide it.
 
+Jira parity: current gaps, program order, and testable slices are in
+[`jira-parity/gap-analysis.md`](jira-parity/gap-analysis.md) and
+[`jira-parity/acceptance-criteria.md`](jira-parity/acceptance-criteria.md).
+
 ## Product
 
 Vectorize combines issue tracking and a wiki for teams of roughly 10–50 people. Projects contain
@@ -38,7 +42,11 @@ dark themes.
 |---|---|---|
 | Create project with key and workflow template | Available | Simple, Scrum, and Kanban templates |
 | Project key suggest/validation | Available | 2–10 uppercase letters/digits; reserved keys blocked |
-| Issue create/edit with rich text | Available | Title, description, type, status, assignee, priority, estimate, dates, sprint, labels |
+| Issue create/edit with rich text | Available | Summary, description, type, status, assignee, priority, estimate, dates, sprint, labels |
+| Issue detail fields | Available | Shared panel/full-page properties: reporter, parent, component, fix/affects version, created/updated in the user locale |
+| Global create issue | Available | Header button and `c` open the dialog with the current project; non-project pages show a project picker |
+| Custom fields and issue types | Available | Project settings, create/detail values, required fields, list columns, and text search. Custom-field query filters and Jira import mapping are follow-ups. Spec: [`jira-parity/increment-2-custom-fields-and-issue-types.md`](jira-parity/increment-2-custom-fields-and-issue-types.md) |
+| Full issue page | Available | Keeps the project shell; the breadcrumb returns to the originating view |
 | Issue hierarchy | Available | Epic → story/task/bug → subtask, max depth three |
 | Workflow editor | Available | Statuses, categories, initial status, transitions |
 | Sprints | Available | Create/start/complete, backlog assignment, daily snapshots |
@@ -47,6 +55,11 @@ dark themes.
 | Comments | Available | One-level replies, edit, soft delete, activity feed |
 | Watchers and notifications | Available | Auto-watch on create/assign/comment; manual watch/unwatch |
 | Saved filters | Available | Personal saved queries; opt-in project sharing |
+| Worklogs / time tracking | Available | Per-issue entries, totals, add/edit/delete, author/admin rights |
+| Board swimlanes | Available | Project setting for assignee or priority swimlanes |
+| Sprint reports | Available | Velocity table and burndown from daily snapshots at `/p/[key]/reports` |
+| Filter subscriptions | Available | Owner-only daily or weekly email digest of a saved filter |
+| Issue CSV import/export | Available | Project export and all-or-nothing import with core and custom fields |
 | Issue trash | Available | Soft delete, restore, admin permanent delete, 30-day purge |
 | Bulk actions | Available | Status, assignee, priority, delete |
 | SSE live updates | Available | Issue and issue-comment mutations over `/api/events` |
@@ -55,10 +68,10 @@ dark themes.
 
 | View | Status | What it shows |
 |---|---|---|
-| List | Available | Virtualized table, sorting, grouping, inline edits, bulk actions, filters, detail panel |
-| Board | Available | Status columns, drag and drop, live updates, rank pagination, WIP limits, hidden columns |
-| Backlog | Available | Sprint sections, rank ordering, start/complete sprint, rank pagination |
-| Timeline / Gantt | Available | Zoom (day/week/month/quarter), today line, weekend shading, synced pane, unscheduled list, drag/resize, dependency arrows, conflict warnings, and row windowing above 200 rows. The 500-bar large-seed benchmark is still open. |
+| List | Available | Virtualized table, sorting, grouping, menu-based status/assignee/priority editing, bulk actions, filters, detail panel |
+| Board | Available | Status columns, drag and drop, live updates, rank pagination, WIP limits, hidden columns, avatar-only cards |
+| Backlog | Available | Sprint sections, rank ordering, sprint menu, start/complete sprint, rank pagination |
+| Timeline / Gantt | Available | Zoom (day/week/month/quarter), today line, weekend shading, synced pane, unscheduled list, drag/resize, dependency arrows, conflict warnings, and row windowing above 200 rows. Dependency creation is in the issue detail panel; drag-to-link is a v1 non-goal. The 500-bar large-seed benchmark is still open. |
 
 ### Query language
 
@@ -154,7 +167,7 @@ created, updated, due, start, resolved, key, is
 | Page labels → tags | Available | Confluence labels are stored in `pages.tags` and reconciled on rerun |
 | Import attachments | Available | Current file downloaded to storage with external-ID idempotency; inline image/file references rewritten |
 | Import reports | Available | Admin-only `imports.report`; CSV/JSON download from `/admin/imports` |
-| Jira Cloud import | Post-v1 | v2 epic in `docs/plan/16-post-v1.md` |
+| Jira Cloud import | Post-v1 | v2 epic in `IMPLEMENTATION_PLAN.md` |
 | Health endpoint | Available | `/api/healthz` |
 | Design-system gallery | Available | `/dev/ui` |
 | Screenshot script | Available | `pnpm screenshots` |

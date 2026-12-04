@@ -9,6 +9,7 @@ export {
   CardHeader,
   CardTitle,
 } from "./components/card";
+export { Checkbox, type CheckboxProps } from "./components/checkbox";
 export { cn } from "./components/cn";
 export {
   Command,
@@ -65,6 +66,7 @@ export {
 export { Kbd } from "./components/kbd";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Skeleton } from "./components/skeleton";
+export { Toast, type ToastProps } from "./components/toast";
 export {
   Tooltip,
   TooltipContent,

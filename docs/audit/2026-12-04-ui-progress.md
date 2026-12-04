@@ -1,8 +1,9 @@
 # UI flow implementation progress — 2026-12-04
 
 Source plan: [`2026-12-04-jira-flow-comparison.md`](./2026-12-04-jira-flow-comparison.md).
-Design skill: `tasteskill` / `design-taste-frontend` (installed under `.agents/skills/`;
-only its local written guidance is used — no external assets or scripts).
+Design contract: [`docs/ui-guide.md`](../ui-guide.md) and `packages/ui/src/tokens.css`.
+Code-level reconciliation: [`docs/jira-parity/gap-analysis.md`](../jira-parity/gap-analysis.md) —
+some items marked complete here are partial in `develop`.
 
 ## Status legend
 
@@ -16,14 +17,20 @@ only its local written guidance is used — no external assets or scripts).
 - [x] **UX-01** Project shell, `/p/[key]` Summary, project sidebar, project switcher
 - [x] **UX-02** Home rebuilt as For you (assigned, due soon, mentions, starred, worked on, viewed)
 - [x] **UX-03** Issue-detail continuity (panel → full page → return to origin)
+  - Panel links carry `?from=` and `returnTo=`; `/browse` keeps the project shell; list query and issue selection are restored.
+  - Board, backlog, and timeline restore the selected issue but not every quick filter; that state is still local.
 - [x] **UX-04** Backlog rebuilt as a planning surface
 - [x] **UX-05** Board sprint header, quick filters, card menu, per-column create
+  - Cards use a priority mark and avatar only; “Unassigned” text is gone, and full columns scroll
+    instead of shrinking cards.
 - [x] **UX-06** Global Create + project switcher
+  - Header Create and `c` open the issue dialog with the current project; non-project pages show a project picker.
 - [x] **UX-07** Projects directory as launcher (starred/recent, open Summary)
 
 ## P1 — daily speed
 
 - [x] **UX-08** List: basic filter builder, advanced query, column/field visibility, J/K
+  - Status, assignee, and priority are lozenge/avatar/mark menus; native row selects are gone.
 - [x] **UX-09** Timeline interactions (move/resize/create/dependency warning)
 - [x] **UX-10** Create issue: create another, description, more fields, global entry
 - [x] **UX-11** Search: recent/starred, saved views, basic/advanced
@@ -64,6 +71,30 @@ only its local written guidance is used — no external assets or scripts).
   widening the page.
 - Rendered audit result: one `h1` and one shared header per main route; no page-level horizontal
   overflow. The only mobile off-canvas elements are the intentionally closed navigation drawer.
+
+## Jira parity Slice 4 — 2026-12-04
+
+- Removed the duplicate global Settings entry, `/dev/ui` from all product navigation, and the
+  duplicate project card/select; one project identity block now owns the switcher.
+- Empty states on List, Notifications, Timeline, and board columns each own one action.
+- Summary “Recent activity” is relabeled “Recent notifications” because that is the data source.
+- Date inputs inherit the browser locale; read dates use the app locale. Drag-to-link is a v1
+  non-goal. Timeline trailing units are clamped and the Today label no longer covers the current
+  month label.
+
+## Jira parity Increment 2 Slice D — 2026-12-04
+
+- Custom fields can be enabled as List columns from the Fields menu.
+- Text, textarea, and URL field values are included in search text on write and reindex.
+- Custom-field query filters and Jira import mapping remain follow-ups.
+
+## Jira parity Increment 3 — 2026-12-04
+
+- Worklogs/time tracking in issue detail and full page.
+- Assignee/priority board swimlanes persisted per project.
+- Reports page with sprint velocity and burndown.
+- Owner-only daily/weekly saved-filter email subscriptions.
+- CSV issue export/import with core and custom fields.
 
 ## Notes / decisions
 

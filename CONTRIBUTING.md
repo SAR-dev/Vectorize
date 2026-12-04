@@ -1,12 +1,12 @@
 # Contributing to Vectorize
 
 Thanks for helping. Vectorize is a calm, document-first issue tracker and knowledge base. Keep
-changes small, tested, and consistent with the plan.
+changes small, tested, and consistent with the existing docs.
 
 ## Before you start
 
-- Read [`docs/plan/00-foundations.md`](docs/plan/00-foundations.md) and the feature specification
-  relevant to your change.
+- Read [`docs/features.md`](docs/features.md) for shipped behavior and
+  [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) for remaining delivery work.
 - Read [`docs/architecture.md`](docs/architecture.md) for package boundaries.
 - Read [`docs/ui-guide.md`](docs/ui-guide.md) before changing UI behavior.
 - Use Node 22 and pnpm 10. The repository declares both in `package.json`.
@@ -88,7 +88,7 @@ Before reporting completion:
 - Add an authorization test for every new procedure.
 - Test Japanese content when touching the editor, search, email, or file names.
 - Run the design-system review for UI changes.
-- Update the plan, ADR, or design artifact when behavior or scope changes.
+- Update the affected doc or design artifact when behavior or scope changes.
 - Do not edit a merged migration. Add a forward-only migration instead.
 
 ## Migrations
@@ -110,7 +110,7 @@ Before reporting completion:
 
 ## Documentation
 
-- Update the plan when behavior or scope changes.
+- Update the relevant doc when behavior or scope changes.
 - Keep English and Japanese message catalogs in sync.
 - Add or update screenshots for visible UI changes.
 - Use `pnpm docs:dev` to preview the documentation site.

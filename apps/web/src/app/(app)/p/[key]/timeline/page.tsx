@@ -18,10 +18,12 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ key: string }>;
+  searchParams: Promise<{ issue?: string }>;
 };
 
-export default async function ProjectTimelinePage({ params }: PageProps) {
+export default async function ProjectTimelinePage({ params, searchParams }: PageProps) {
   const { key } = await params;
+  const { issue: initialIssueId } = await searchParams;
   const auth = await getSessionAuth();
 
   if (!auth) {
@@ -66,6 +68,7 @@ export default async function ProjectTimelinePage({ params }: PageProps) {
     <TimelinePage
       canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
+      initialIssueId={initialIssueId ?? null}
       issues={timeline.map((issue) => ({
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),
@@ -78,6 +81,7 @@ export default async function ProjectTimelinePage({ params }: PageProps) {
         key: project.key,
         name: project.name,
         description: project.description,
+        boardSwimlane: project.boardSwimlane as "none" | "assignee" | "priority",
       }}
       sprints={sprints.map((sprint) => ({
         ...sprint,

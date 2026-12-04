@@ -1,0 +1,2 @@
+ALTER TABLE "projects" ADD COLUMN "board_swimlane" text DEFAULT 'none' NOT NULL;--> statement-breakpoint
+ALTER TABLE "projects" ADD CONSTRAINT "projects_board_swimlane_check" CHECK ("projects"."board_swimlane" in ('none', 'assignee', 'priority'));

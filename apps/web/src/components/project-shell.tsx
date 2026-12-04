@@ -1,19 +1,29 @@
 "use client";
 
-import { cn } from "@app/ui";
+import {
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+  IconButton,
+} from "@app/ui";
 import {
   BookOpen,
+  ChevronsUpDown,
   GanttChartSquare,
   KanbanSquare,
   Layers,
   LayoutDashboard,
   List,
+  ListChecks,
   Settings,
   Star,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useStarredProjects } from "@/lib/use-starred";
 
@@ -37,8 +47,8 @@ export function ProjectShell({
 }) {
   const t = useTranslations("issues");
   const nav = useTranslations("nav");
+  const reports = useTranslations("reports");
   const pathname = usePathname();
-  const router = useRouter();
   const { isStarred, toggle } = useStarredProjects();
   const starred = isStarred(project.key);
 
@@ -48,6 +58,7 @@ export function ProjectShell({
     { href: `/p/${project.key}/board`, label: t("board"), icon: KanbanSquare },
     { href: `/p/${project.key}/backlog`, label: t("backlog"), icon: Layers },
     { href: `/p/${project.key}/timeline`, label: t("timeline"), icon: GanttChartSquare },
+    { href: `/p/${project.key}/reports`, label: reports("title"), icon: ListChecks },
     { href: `/p/${project.key}/settings`, label: nav("settings"), icon: Settings },
     ...(canRestore ? [{ href: `/p/${project.key}/trash`, label: t("trash"), icon: Trash2 }] : []),
   ];
@@ -78,22 +89,25 @@ export function ProjectShell({
                 fill={starred ? "currentColor" : "none"}
               />
             </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton label={t("switchProject")} size="icon-sm" variant="ghost">
+                  <ChevronsUpDown aria-hidden="true" />
+                </IconButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuLabel>{t("switchProject")}</DropdownMenuLabel>
+                {projects.map((item) => (
+                  <DropdownMenuItem asChild key={item.id}>
+                    <Link href={`/p/${item.key}`}>
+                      <span className="mono text-fg-subtle">{item.key}</span>
+                      <span className="truncate">{item.name}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-          <label className="project-switcher">
-            <span className="visually-hidden">{t("switchProject")}</span>
-            <select
-              aria-label={t("switchProject")}
-              className="input"
-              onChange={(event) => router.push(`/p/${event.target.value}`)}
-              value={project.key}
-            >
-              {projects.map((item) => (
-                <option key={item.id} value={item.key}>
-                  {item.key} · {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
           {project.description ? <p className="project-nav-copy">{project.description}</p> : null}
         </div>
 

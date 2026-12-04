@@ -12,7 +12,7 @@ export function Field({
   description?: ReactNode;
 }) {
   return (
-    <div className={cn("grid gap-[var(--space-2)]", className)} {...props}>
+    <div className={cn("flex flex-col gap-[var(--space-2)]", className)} {...props}>
       {children}
       {description ? (
         <p className="m-0 text-[length:var(--text-xs)] text-fg-subtle">{description}</p>

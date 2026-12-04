@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@app/ui";
-import { LogOut, Settings, Shield, Sparkles } from "lucide-react";
+import { LogOut, Settings, Shield } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -113,12 +113,6 @@ export function UserMenu({ user }: { user: ShellUser }) {
             </Link>
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem asChild>
-          <Link href="/dev/ui">
-            <Sparkles aria-hidden="true" />
-            {t("designSystem")}
-          </Link>
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t("density")}</DropdownMenuLabel>
         <DropdownMenuItem onSelect={() => changeDensity("comfortable")}>

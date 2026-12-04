@@ -1,18 +1,6 @@
 "use client";
 
-import {
-  Button,
-  cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-  IconButton,
-  Kbd,
-  Tooltip,
-  TooltipProvider,
-} from "@app/ui";
+import { Button, cn, IconButton, Kbd, Tooltip, TooltipProvider } from "@app/ui";
 import {
   Bell,
   BookOpen,
@@ -23,9 +11,7 @@ import {
   PanelLeftOpen,
   Plus,
   Search,
-  Settings,
   Shield,
-  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -36,6 +22,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { projectInitial, projectMarkClass } from "@/lib/project-mark";
 import { CommandPalette, type PaletteProject } from "./command-palette";
+import { GlobalCreateIssueDialog } from "./global-create-issue-dialog";
 import { NotificationBell } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
 import { type ShellUser, UserMenu } from "./user-menu";
@@ -66,6 +53,7 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const isWide = useMediaQuery("(min-width: 1280px)");
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const lastG = useRef(0);
@@ -149,6 +137,12 @@ export function AppShell({
       }
 
       const key = event.key.toLowerCase();
+
+      if (key === "c") {
+        event.preventDefault();
+        setCreateOpen(true);
+        return;
+      }
 
       if (key === "?") {
         event.preventDefault();
@@ -416,57 +410,35 @@ export function AppShell({
               </nav>
             ) : null}
 
-            <div>
-              <div className={cn("mb-[var(--space-2)] px-[var(--space-3)]", labelClass)}>
-                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.08em] text-fg-subtle">
-                  {t("system")}
-                </span>
-              </div>
-              <div className="flex flex-col gap-[var(--space-1)]">
-                <NavItem
-                  active={pathname.startsWith("/settings")}
-                  className={navItemClass}
-                  href="/settings/profile"
-                  icon={Settings}
-                  label={t("settings")}
-                  labelClass={labelClass}
-                  showLabels={showLabels}
-                />
-                {user?.isAdmin ? (
-                  <>
-                    <NavItem
-                      active={pathname.startsWith("/admin/imports")}
-                      className={navItemClass}
-                      href="/admin/imports"
-                      icon={Shield}
-                      label={t("admin")}
-                      labelClass={labelClass}
-                      showLabels={showLabels}
-                    />
-                    <NavItem
-                      active={pathname.startsWith("/admin/users")}
-                      className={navItemClass}
-                      href="/admin/users"
-                      icon={Users}
-                      label={t("adminUsers")}
-                      labelClass={labelClass}
-                      showLabels={showLabels}
-                    />
-                  </>
-                ) : null}
-                {process.env.NODE_ENV !== "production" ? (
+            {user?.isAdmin ? (
+              <div>
+                <div className={cn("mb-[var(--space-2)] px-[var(--space-3)]", labelClass)}>
+                  <span className="text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.08em] text-fg-subtle">
+                    {t("system")}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-[var(--space-1)]">
                   <NavItem
-                    active={pathname.startsWith("/dev/ui")}
+                    active={pathname.startsWith("/admin/imports")}
                     className={navItemClass}
-                    href="/dev/ui"
-                    icon={Sparkles}
-                    label={t("designSystem")}
+                    href="/admin/imports"
+                    icon={Shield}
+                    label={t("admin")}
                     labelClass={labelClass}
                     showLabels={showLabels}
                   />
-                ) : null}
+                  <NavItem
+                    active={pathname.startsWith("/admin/users")}
+                    className={navItemClass}
+                    href="/admin/users"
+                    icon={Users}
+                    label={t("adminUsers")}
+                    labelClass={labelClass}
+                    showLabels={showLabels}
+                  />
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
 
           <div className="border-t border-line-subtle px-[var(--space-3)] pt-[var(--space-4)] text-[length:var(--text-xs)] text-fg-subtle">
@@ -536,26 +508,10 @@ export function AppShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-[var(--space-1)]">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="sm" variant="primary">
-                    <Plus aria-hidden="true" />
-                    <span className="hidden sm:inline">{issues("createIssue")}</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>{t("commandProjects")}</DropdownMenuLabel>
-                  {projects.slice(0, 8).map((project) => (
-                    <DropdownMenuItem
-                      key={project.id}
-                      onSelect={() => router.push(`/p/${project.key}/list?create=1`)}
-                    >
-                      <span className="mono text-fg-subtle">{project.key}</span>
-                      <span className="truncate">{project.name}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button onClick={() => setCreateOpen(true)} size="sm" variant="primary">
+                <Plus aria-hidden="true" />
+                <span className="hidden sm:inline">{issues("createIssue")}</span>
+              </Button>
               <button
                 className={cn(
                   "topbar-search hidden h-[var(--control-md)] w-[min(340px,30vw)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-4)]",
@@ -598,6 +554,13 @@ export function AppShell({
         isAdmin={Boolean(user?.isAdmin)}
         onOpenChange={setPaletteOpen}
         open={paletteOpen}
+        projects={projects}
+      />
+
+      <GlobalCreateIssueDialog
+        activeProjectId={activeProject?.id ?? null}
+        onOpenChange={setCreateOpen}
+        open={createOpen}
         projects={projects}
       />
     </TooltipProvider>

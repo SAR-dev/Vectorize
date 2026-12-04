@@ -42,6 +42,17 @@ export const memberRole = pgEnum("member_role", ["viewer", "editor", "admin"]);
 export const resourceType = pgEnum("resource_type", ["project", "space"]);
 export const statusCategory = pgEnum("status_category", ["todo", "in_progress", "done"]);
 export const issueType = pgEnum("issue_type", ["epic", "story", "task", "bug", "subtask"]);
+export const fieldType = pgEnum("field_type", [
+  "text",
+  "textarea",
+  "number",
+  "select",
+  "multi_select",
+  "date",
+  "checkbox",
+  "user",
+  "url",
+]);
 export const issuePriority = pgEnum("issue_priority", [
   "lowest",
   "low",
@@ -57,6 +68,7 @@ export type MemberRole = (typeof memberRole.enumValues)[number];
 export type ResourceType = (typeof resourceType.enumValues)[number];
 export type StatusCategory = (typeof statusCategory.enumValues)[number];
 export type IssueType = (typeof issueType.enumValues)[number];
+export type FieldType = (typeof fieldType.enumValues)[number];
 export type IssuePriority = (typeof issuePriority.enumValues)[number];
 export type LinkType = (typeof linkType.enumValues)[number];
 export type SprintState = (typeof sprintState.enumValues)[number];
@@ -217,6 +229,7 @@ export const projects = pgTable(
     description: text("description"),
     defaultRole: memberRole("default_role"),
     estimateUnit: text("estimate_unit").notNull().default("points"),
+    boardSwimlane: text("board_swimlane").notNull().default("none"),
     issueCounter: integer("issue_counter").notNull().default(0),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     externalSource: text("external_source"),
@@ -226,10 +239,81 @@ export const projects = pgTable(
   (table) => [
     check("projects_key_check", sql`${table.key} ~ '^[A-Z][A-Z0-9]{1,9}$'`),
     check("projects_estimate_unit_check", sql`${table.estimateUnit} in ('points', 'hours')`),
+    check(
+      "projects_board_swimlane_check",
+      sql`${table.boardSwimlane} in ('none', 'assignee', 'priority')`,
+    ),
     uniqueIndex("projects_external_unique")
       .on(table.externalSource, table.externalId)
       .where(sql`${table.externalId} is not null`),
   ],
+);
+
+export const projectIssueTypes = pgTable(
+  "project_issue_types",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    key: varchar("key", { length: 20 }).notNull(),
+    name: text("name").notNull(),
+    baseType: issueType("base_type").notNull(),
+    icon: text("icon").notNull().default("task"),
+    color: text("color"),
+    position: integer("position").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("project_issue_types_project_key_unique").on(table.projectId, table.key),
+    uniqueIndex("project_issue_types_project_name_unique").on(
+      table.projectId,
+      sql`lower(${table.name})`,
+    ),
+    uniqueIndex("project_issue_types_one_default")
+      .on(table.projectId)
+      .where(sql`${table.isDefault} and ${table.archivedAt} is null`),
+    index("project_issue_types_project_position_idx").on(table.projectId, table.position),
+  ],
+);
+
+export const projectFields = pgTable(
+  "project_fields",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    key: varchar("key", { length: 40 }).notNull(),
+    name: text("name").notNull(),
+    type: fieldType("type").notNull(),
+    config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+    required: boolean("required").notNull().default(false),
+    position: integer("position").notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("project_fields_project_key_unique").on(table.projectId, table.key),
+    index("project_fields_project_position_idx").on(table.projectId, table.position),
+  ],
+);
+
+export const projectEvents = pgTable(
+  "project_events",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    type: text("type").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("project_events_project_created_idx").on(table.projectId, table.createdAt)],
 );
 
 export const statuses = pgTable(
@@ -326,6 +410,9 @@ export const issues = pgTable(
       .references(() => projects.id),
     number: integer("number").notNull(),
     type: issueType("type").notNull().default("task"),
+    issueTypeId: uuid("issue_type_id")
+      .notNull()
+      .references(() => projectIssueTypes.id, { onDelete: "restrict" }),
     title: text("title").notNull(),
     body: jsonb("body").$type<Record<string, unknown>>(),
     bodyText: text("body_text").notNull().default(""),
@@ -386,12 +473,54 @@ export const issues = pgTable(
       .on(table.projectId, table.createdAt, table.id)
       .where(sql`${table.deletedAt} is null`),
     index("issues_sprint_id_idx").on(table.sprintId),
+    index("issues_issue_type_idx").on(table.issueTypeId),
     index("issues_parent_idx").on(table.parentId),
     index("issues_search_idx").using("gin", table.searchVector),
     index("issues_title_trgm_idx").using("gin", sql`${table.title} gin_trgm_ops`),
     uniqueIndex("issues_external_unique")
       .on(table.externalSource, table.externalId)
       .where(sql`${table.externalId} is not null`),
+  ],
+);
+
+export const worklogs = pgTable(
+  "worklogs",
+  {
+    id: uuid("id").primaryKey(),
+    issueId: uuid("issue_id")
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    timeSpentSeconds: integer("time_spent_seconds").notNull(),
+    comment: text("comment"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("worklogs_time_spent_check", sql`${table.timeSpentSeconds} > 0`),
+    index("worklogs_issue_started_idx").on(table.issueId, table.startedAt),
+    index("worklogs_author_started_idx").on(table.authorId, table.startedAt),
+  ],
+);
+
+export const issueFieldValues = pgTable(
+  "issue_field_values",
+  {
+    issueId: uuid("issue_id")
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade" }),
+    fieldId: uuid("field_id")
+      .notNull()
+      .references(() => projectFields.id, { onDelete: "restrict" }),
+    value: jsonb("value").$type<unknown>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.issueId, table.fieldId] }),
+    index("issue_field_values_field_idx").on(table.fieldId),
   ],
 );
 
@@ -491,6 +620,27 @@ export const savedFilters = pgTable(
       table.projectId,
       table.name,
     ),
+  ],
+);
+
+export const filterSubscriptions = pgTable(
+  "filter_subscriptions",
+  {
+    id: uuid("id").primaryKey(),
+    filterId: uuid("filter_id")
+      .notNull()
+      .references(() => savedFilters.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    cadence: text("cadence").notNull().default("daily"),
+    lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("filter_subscriptions_filter_user_unique").on(table.filterId, table.userId),
+    index("filter_subscriptions_user_idx").on(table.userId),
+    check("filter_subscriptions_cadence_check", sql`${table.cadence} in ('daily', 'weekly')`),
   ],
 );
 
@@ -769,6 +919,12 @@ export const notifications = pgTable(
 );
 
 export type Project = typeof projects.$inferSelect;
+export type ProjectIssueType = typeof projectIssueTypes.$inferSelect;
+export type ProjectField = typeof projectFields.$inferSelect;
+export type ProjectEvent = typeof projectEvents.$inferSelect;
+export type IssueFieldValue = typeof issueFieldValues.$inferSelect;
+export type Worklog = typeof worklogs.$inferSelect;
+export type FilterSubscription = typeof filterSubscriptions.$inferSelect;
 export type Status = typeof statuses.$inferSelect;
 export type Transition = typeof transitions.$inferSelect;
 export type Space = typeof spaces.$inferSelect;

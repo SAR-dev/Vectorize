@@ -4,8 +4,10 @@ import {
   type MemberRole,
   memberships,
   type Project,
+  type ProjectIssueType,
   projects,
   type Status,
+  seedProjectIssueTypes,
   statuses,
   transitions,
   users,
@@ -277,9 +279,52 @@ export type CreateProjectInput = {
   creatorId: string;
 };
 
+export type BoardSwimlane = "none" | "assignee" | "priority";
+
+export async function updateProjectBoard(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    swimlane: BoardSwimlane;
+  },
+): Promise<Project> {
+  const context = await resolveProjectContext(tx, {
+    projectId: input.projectId,
+    userId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+
+  if (!context) {
+    throw new AppError("NOT_FOUND", "Project not found");
+  }
+
+  assertCan(context.access, "manage_board");
+
+  if (!["none", "assignee", "priority"].includes(input.swimlane)) {
+    throw new AppError("BAD_REQUEST", "Invalid board swimlane", {
+      reason: "BOARD_SWIMLANE_INVALID",
+    });
+  }
+
+  const [updated] = await tx
+    .update(projects)
+    .set({ boardSwimlane: input.swimlane })
+    .where(eq(projects.id, input.projectId))
+    .returning();
+
+  if (!updated) {
+    throw new AppError("NOT_FOUND", "Project not found");
+  }
+
+  return updated;
+}
+
 export type CreatedProject = {
   project: Project;
   statuses: Status[];
+  issueTypes: ProjectIssueType[];
 };
 
 /**
@@ -349,6 +394,8 @@ export async function createProject(
       throw new AppError("INTERNAL", "Could not create the project");
     }
 
+    const issueTypes = await seedProjectIssueTypes(tx, projectId);
+
     const statusRows = template.statuses.map((status, position) => ({
       id: newId(),
       projectId,
@@ -395,7 +442,7 @@ export async function createProject(
       role: "admin",
     });
 
-    return { project, statuses: createdStatuses };
+    return { project, statuses: createdStatuses, issueTypes };
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new AppError("CONFLICT", "That project key is already in use", {

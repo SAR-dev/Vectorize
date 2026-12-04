@@ -9,11 +9,12 @@ import {
   parseUtcDay,
   utcDateForDay,
 } from "@app/core/gantt";
-import { PageHeader } from "@app/ui";
+import { Button, EmptyState, PageHeader } from "@app/ui";
 import { TRPCClientError } from "@trpc/client";
 import {
   AlertTriangle,
   Bug,
+  CalendarDays,
   CheckSquare,
   ChevronDown,
   ChevronRight,
@@ -156,6 +157,7 @@ export function TimelinePage({
   members,
   labels,
   sprints,
+  initialIssueId,
 }: {
   project: ProjectHeader;
   issues: TimelineRow[];
@@ -166,6 +168,7 @@ export function TimelinePage({
   members: ProjectMember[];
   labels: ProjectLabel[];
   sprints: ProjectSprint[];
+  initialIssueId?: string | null;
 }) {
   const t = useTranslations("issues");
   const locale = useLocale();
@@ -173,7 +176,7 @@ export function TimelinePage({
   const [links, setLinks] = useState(initialLinks);
   const [zoom, setZoom] = useState<Zoom>("month");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(initialIssueId ?? null);
   const [narrow, setNarrow] = useState(false);
   const [drag, setDrag] = useState<DragState | null>(null);
   const [dragError, setDragError] = useState<string | null>(null);
@@ -481,10 +484,11 @@ export function TimelinePage({
       const format = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" });
       let cursor = addDays(windowStart, -windowStart.getUTCDay());
       for (; cursor <= windowEnd; cursor = addDays(cursor, 7)) {
+        const leftDays = diffDays(windowStart, cursor);
         list.push({
           label: format.format(cursor),
-          leftDays: diffDays(windowStart, cursor),
-          days: 7,
+          leftDays,
+          days: Math.min(7, totalDays - leftDays),
         });
       }
       return list;
@@ -493,10 +497,11 @@ export function TimelinePage({
       const format = new Intl.DateTimeFormat(locale, { month: "short" });
       let cursor = new Date(Date.UTC(windowStart.getUTCFullYear(), windowStart.getUTCMonth(), 1));
       for (; cursor <= windowEnd; cursor = nextMonth(cursor)) {
+        const leftDays = diffDays(windowStart, cursor);
         list.push({
           label: format.format(cursor),
-          leftDays: diffDays(windowStart, cursor),
-          days: diffDays(cursor, nextMonth(cursor)),
+          leftDays,
+          days: Math.min(diffDays(cursor, nextMonth(cursor)), totalDays - leftDays),
         });
       }
       return list;
@@ -506,10 +511,11 @@ export function TimelinePage({
     );
     for (; cursor <= windowEnd; cursor = nextQuarter(cursor)) {
       const next = nextQuarter(cursor);
+      const leftDays = diffDays(windowStart, cursor);
       list.push({
         label: `Q${Math.floor(cursor.getUTCMonth() / 3) + 1} ${cursor.getUTCFullYear()}`,
-        leftDays: diffDays(windowStart, cursor),
-        days: diffDays(cursor, next),
+        leftDays,
+        days: Math.min(diffDays(cursor, next), totalDays - leftDays),
       });
     }
     return list;
@@ -616,11 +622,15 @@ export function TimelinePage({
           </div>
         </div>
       ) : issues.length === 0 ? (
-        <div className="card gantt-empty">
-          <p className="card-copy" style={{ margin: 0 }}>
-            {t("timelineEmpty")}
-          </p>
-        </div>
+        <EmptyState
+          action={
+            <Button asChild variant="secondary">
+              <Link href={`/p/${project.key}/list`}>{t("list")}</Link>
+            </Button>
+          }
+          icon={<CalendarDays aria-hidden="true" className="nav-icon" />}
+          title={t("timelineEmpty")}
+        />
       ) : (
         <>
           <div className="timeline-toolbar">
@@ -824,12 +834,14 @@ export function TimelinePage({
         <IssueDetailPanel
           canComment={canComment}
           canEdit={canEdit}
+          from="timeline"
           issueId={selectedIssueId}
           key={selectedIssueId}
           labels={labels}
           members={members}
           onChanged={() => void reload()}
           onClose={() => setSelectedIssueId(null)}
+          returnTo={`/p/${project.key}/timeline?issue=${selectedIssueId}`}
           sprints={sprints}
           statuses={statuses}
         />

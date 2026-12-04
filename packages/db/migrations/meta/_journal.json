@@ -71,6 +71,41 @@
       "when": 1796365521833,
       "tag": "0009_puzzling_nicolaos",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796402773971,
+      "tag": "0010_medical_lifeguard",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796402878014,
+      "tag": "0011_needy_kitty_pryde",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796420260290,
+      "tag": "0012_fresh_miek",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796420518669,
+      "tag": "0013_stormy_dazzler",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796420825801,
+      "tag": "0014_curly_wendell_rand",
+      "breakpoints": true
     }
   ]
 }

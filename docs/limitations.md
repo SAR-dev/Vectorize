@@ -5,7 +5,20 @@ explicit so operators do not discover them during a pilot.
 
 ## Product / v1 scope
 
-- No Jira Cloud importer. It is the first post-v1 epic in `docs/plan/16-post-v1.md`.
+- No Jira Cloud importer. It is the first post-v1 epic in `IMPLEMENTATION_PLAN.md`.
+- Worklogs do not adjust a remaining estimate automatically; estimate units can be points or hours.
+  Time reports by user/project are not shipped yet.
+- Board swimlanes support assignee and priority only; epic swimlanes and per-user saved board views
+  are follow-ups.
+- Saved-filter subscriptions are owner-only and send a digest with up to 10 issues; shared-filter
+  subscriptions are not supported.
+- CSV import is all-or-nothing and does not yet return a row-level error report. Unknown select or
+  user labels are skipped.
+- Custom fields and custom issue types work in project settings, issue create, issue detail, list
+  columns, and text search. Custom-field query filters, Jira custom-field import mapping, and seed
+  fixtures are still pending. When a project has required fields, the List quick-add row is replaced
+  by the full create dialog. Spec:
+  [`jira-parity/increment-2-custom-fields-and-issue-types.md`](jira-parity/increment-2-custom-fields-and-issue-types.md).
 - No daily email digest, one-click unsubscribe, or per-event digest scheduling.
 - No per-space templates, inline/anchored comments, page diff, Markdown import, or shared saved
   filters. These are approved cut-line items.
@@ -16,9 +29,16 @@ explicit so operators do not discover them during a pilot.
   Office documents and archives download instead of rendering in the app.
 - No virus scanning for uploads.
 - The timeline/Gantt is primarily a desktop view.
+- Drag-to-link dependency creation from a timeline bar is a v1 non-goal; create links from the issue
+  detail panel instead.
+- Native date inputs follow the browser locale; read dates use the app locale.
 - Search caps the ranking candidate set to the 5,000 most recently updated matches for latency.
 - Search does not stem English; prefix matching is intentional.
 - One-character CJK queries use the title-contains path only.
+- Opening an issue full page from List restores the query and selected issue. Board, Backlog, and
+  Timeline restore the selected issue but not their quick-filter state, which is not URL-backed yet.
+- Parent/Epic is displayed as a link but cannot be changed from the issue panel yet; reporter is
+  read-only.
 
 ## Confluence importer
 
