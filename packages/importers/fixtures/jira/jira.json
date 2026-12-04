@@ -1,0 +1,279 @@
+{
+  "project": {
+    "id": "10000",
+    "key": "JIRA",
+    "name": "Jira Demo"
+  },
+  "statuses": [
+    {
+      "id": "1",
+      "name": "To Do",
+      "category": "todo"
+    },
+    {
+      "id": "2",
+      "name": "In Progress",
+      "category": "in_progress"
+    },
+    {
+      "id": "3",
+      "name": "Done",
+      "category": "done"
+    }
+  ],
+  "issueTypes": [
+    {
+      "id": "10",
+      "name": "Epic",
+      "hierarchyLevel": 1
+    },
+    {
+      "id": "11",
+      "name": "Story",
+      "hierarchyLevel": 0
+    },
+    {
+      "id": "12",
+      "name": "Sub-task",
+      "subtask": true,
+      "hierarchyLevel": -1
+    },
+    {
+      "id": "13",
+      "name": "Bug",
+      "hierarchyLevel": 0
+    }
+  ],
+  "sprints": [
+    {
+      "id": 1,
+      "name": "Sprint 1",
+      "state": "active",
+      "startDate": "2026-01-01T00:00:00.000Z",
+      "endDate": "2026-01-14T00:00:00.000Z",
+      "goal": "Ship the import"
+    }
+  ],
+  "issues": [
+    {
+      "id": "1001",
+      "key": "JIRA-1",
+      "fields": {
+        "summary": "エピックの概要",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Epic description"
+                }
+              ]
+            }
+          ]
+        },
+        "status": {
+          "id": "1",
+          "name": "To Do",
+          "statusCategory": {
+            "key": "new"
+          }
+        },
+        "issuetype": {
+          "id": "10",
+          "name": "Epic",
+          "hierarchyLevel": 1
+        },
+        "priority": {
+          "name": "High"
+        },
+        "assignee": {
+          "accountId": "acc-1",
+          "displayName": "Alice"
+        },
+        "reporter": {
+          "accountId": "acc-2",
+          "displayName": "Bob"
+        },
+        "created": "2026-01-01T09:00:00.000Z",
+        "updated": "2026-01-02T09:00:00.000Z",
+        "labels": [
+          "backend"
+        ],
+        "components": [
+          {
+            "name": "API"
+          }
+        ],
+        "fixVersions": [
+          {
+            "name": "1.0"
+          }
+        ],
+        "versions": [
+          {
+            "name": "0.9"
+          }
+        ],
+        "issuelinks": [
+          {
+            "id": "link-1",
+            "type": {
+              "name": "Blocks"
+            },
+            "outwardIssue": {
+              "id": "1002",
+              "key": "JIRA-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "1002",
+      "key": "JIRA-2",
+      "fields": {
+        "summary": "ストーリーの概要",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Story description"
+                }
+              ]
+            }
+          ]
+        },
+        "status": {
+          "id": "2",
+          "name": "In Progress",
+          "statusCategory": {
+            "key": "indeterminate"
+          }
+        },
+        "issuetype": {
+          "id": "11",
+          "name": "Story"
+        },
+        "priority": {
+          "name": "Medium"
+        },
+        "assignee": {
+          "accountId": "acc-1",
+          "displayName": "Alice"
+        },
+        "reporter": {
+          "accountId": "acc-2",
+          "displayName": "Bob"
+        },
+        "created": "2026-01-03T09:00:00.000Z",
+        "updated": "2026-01-04T09:00:00.000Z",
+        "parent": {
+          "id": "1001",
+          "key": "JIRA-1"
+        },
+        "customfield_10020": [
+          {
+            "id": 1,
+            "name": "Sprint 1"
+          }
+        ],
+        "attachment": [
+          {
+            "id": "att-1",
+            "filename": "design.txt",
+            "mimeType": "text/plain",
+            "size": 5,
+            "content": "https://example.atlassian.net/secure/attachment/att-1/design.txt"
+          }
+        ]
+      }
+    },
+    {
+      "id": "1003",
+      "key": "JIRA-3",
+      "fields": {
+        "summary": "サブタスク",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Subtask description"
+                }
+              ]
+            }
+          ]
+        },
+        "status": {
+          "id": "1",
+          "name": "To Do",
+          "statusCategory": {
+            "key": "new"
+          }
+        },
+        "issuetype": {
+          "id": "12",
+          "name": "Sub-task",
+          "subtask": true,
+          "hierarchyLevel": -1
+        },
+        "priority": {
+          "name": "Low"
+        },
+        "created": "2026-01-05T09:00:00.000Z",
+        "updated": "2026-01-06T09:00:00.000Z",
+        "parent": {
+          "id": "1002",
+          "key": "JIRA-2"
+        }
+      }
+    }
+  ],
+  "comments": {
+    "JIRA-2": [
+      {
+        "id": "comment-1",
+        "author": {
+          "accountId": "acc-2",
+          "displayName": "Bob"
+        },
+        "body": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "確認してください"
+                }
+              ]
+            }
+          ]
+        },
+        "created": "2026-01-04T10:00:00.000Z",
+        "updated": "2026-01-04T10:00:00.000Z"
+      }
+    ]
+  },
+  "attachments": {
+    "att-1": {
+      "base64": "aGVsbG8=",
+      "contentType": "text/plain"
+    }
+  }
+}

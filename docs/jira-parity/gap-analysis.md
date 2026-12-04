@@ -76,7 +76,7 @@ matrix wording.
 |---|---|---|---|---|
 | JP-C01 | Custom fields and field schemes | Project fields, values, settings, required validation, list columns, and text search are shipped; no global schemes or field-level security | Remaining: custom-field query filters and Jira import mapping | **P0** |
 | JP-C02 | Issue types and schemes | Project issue types with a stable base type, settings, create picker, and hierarchy rules | Remaining: global type schemes and per-type screens | **P0** |
-| JP-C03 | Jira Cloud importer | Not shipped; Confluence importer exists | The v2 epic already scoped in `IMPLEMENTATION_PLAN.md`; do not block flow work on it | **P0** |
+| JP-C03 | Jira Cloud importer | CLI-first Jira Cloud import: discovery, mapping, issues, hierarchy, sprints, labels/components/versions, comments, links, aliases, attachments, dry run, and idempotent rerun | Admin mapping UI, custom fields, worklogs, resume/cancel, 100k-issue proof, Jira Server/DC | **P0** |
 | JP-C04 | Components, versions, releases | Components and versions have routers, settings, and issue fields; version release toggle exists | Release hub, version assignment at scale, release progress views | **P1** |
 | JP-C05 | Worklogs and time tracking | Worklogs, totals, add/edit/delete, issue events, and authz are shipped; remaining estimate is not auto-adjusted | Manual remaining estimate and time reports | **P1** |
 | JP-C06 | Board configuration | Epic/assignee/priority swimlanes, WIP limits, quick filters, per-column create, and per-user saved views with column visibility | Shared/reorderable views, column-to-status mapping, per-view card fields | **P1** |
@@ -350,3 +350,12 @@ Tests: `e2e/{sprint1,sprint5,sprint9,mock,attachments}.spec.ts`; no dedicated Ji
 - **13 Query/filter depth:** `field:key=value` custom-field filters, shared-filter subscriptions,
   and UTC hour/weekday delivery scheduling.
 - Migrations `0020`–`0024`; core integration tests and mock E2E updated.
+
+### 2026-12-04 — Increment 14 complete (CLI-first)
+
+- Jira Cloud discover/dry run and commit importer with project/status/type/user mapping.
+- Issues, epic/story/subtask hierarchy, sprints, labels, components, versions, comments, links,
+  aliases, attachments, and external metadata.
+- Double-run idempotency and sanitized Japanese fixture integration test.
+- CLI: `app import:jira --config <file> [--dry-run] [--fixture <dir>]`.
+- See `docs/jira-parity/increment-14-jira-cloud-importer.md`.

@@ -5,7 +5,10 @@ explicit so operators do not discover them during a pilot.
 
 ## Product / v1 scope
 
-- No Jira Cloud importer. It is the first post-v1 epic in `IMPLEMENTATION_PLAN.md`.
+- The Jira Cloud importer is CLI-first. Jira custom fields, worklogs, watchers/voters, issue history,
+  comment edits, and remote links are not imported yet. Status mapping does not recreate Jira
+  transitions, and Jira Server/Data Center is unsupported. Admin mapping UI, resume/cancel, and the
+  100k-issue proof remain follow-ups.
 - Worklogs do not adjust a remaining estimate automatically; estimate units can be points or hours.
   Time reports by user/project are not shipped yet.
 - Board default swimlanes support assignee, priority, and epic. Per-user saved views store swimlane

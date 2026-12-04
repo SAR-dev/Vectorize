@@ -58,7 +58,7 @@ Priority key:
 
 | Area | Jira baseline | Vectorize today | Candidate | Priority |
 |---|---|---|---|---|
-| Import | Jira Cloud import, CSV import | Confluence import only | Jira Cloud importer, CSV import | P0 |
+| Import | Jira Cloud import, CSV import | CLI-first Jira Cloud and Confluence import | Admin Jira mapping UI, custom fields, worklogs, resume/cancel | P0 |
 | Issue model | Custom issue types, fields, screens, schemes | Fixed issue fields and types | Custom fields, type schemes, field schemes | P0 |
 | Workflow | Workflow schemes, conditions, validators, post-functions | Per-project statuses and transitions | Conditions/validators, project workflow schemes | P1 |
 | Agile | Board config, swimlanes, WIP limits, quick filters | Fixed status columns, drag-and-drop | Board configuration, swimlanes, WIP limits | P1 |
@@ -118,6 +118,13 @@ Priority key:
 #### 4.1 Jira Cloud importer
 
 **Why:** the single largest reason a Jira team will not switch.
+
+**Shipped in Increment 14 (CLI-first):** discovery/dry run, project/status/type/user mapping, issues,
+hierarchy, sprints, labels/components/versions, comments, links, aliases, attachments, external
+metadata, and idempotent reruns. See
+[`jira-parity/increment-14-jira-cloud-importer.md`](jira-parity/increment-14-jira-cloud-importer.md).
+Still outstanding: admin step-through mapping UI, custom fields, worklogs, issue history/watchers,
+resume/cancel, and the 100k-issue proof.
 
 **Scope**
 

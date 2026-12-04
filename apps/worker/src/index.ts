@@ -18,7 +18,11 @@ import {
   type ConfluenceSource,
   executeConfluenceDryRun,
   executeConfluenceImport,
+  executeJiraDryRun,
+  executeJiraImport,
   FixtureConfluenceSource,
+  FixtureJiraSource,
+  JiraClient,
 } from "@app/importers";
 import { LocalStorage } from "@app/storage";
 import { and, eq, sql } from "drizzle-orm";
@@ -41,6 +45,7 @@ const COMMANDS = [
   "worker",
   "scheduler",
   "import:confluence [--config <file>] [--fixture <dir>] [--dry-run] [--resume <run-id>]",
+  "import:jira [--config <file>] [--fixture <dir>] [--dry-run]",
   "help",
 ] as const;
 
@@ -362,6 +367,88 @@ async function importConfluence(
   }
 }
 
+type JiraCliConfig = {
+  baseUrl?: string;
+  projectKey?: string;
+  targetProjectId?: string;
+  targetProjectKey?: string;
+  includeAttachments?: boolean;
+};
+
+async function importJira(
+  configPath: string | null,
+  dryRun: boolean,
+  fixturePath: string | null,
+): Promise<void> {
+  if (!configPath) {
+    throw new Error("import:jira requires --config");
+  }
+  const { db, sql } = createDatabase(databaseUrl(), { max: 2 });
+  try {
+    const raw = JSON.parse(await readFile(configPath, "utf8")) as JiraCliConfig;
+    if (typeof raw.baseUrl !== "string" || !raw.baseUrl.startsWith("https://")) {
+      throw new Error("config.baseUrl must be an HTTPS URL");
+    }
+    if (typeof raw.projectKey !== "string" || !raw.projectKey.trim()) {
+      throw new Error("config.projectKey is required");
+    }
+
+    const appSecret = process.env.APP_SECRET;
+    let source: FixtureJiraSource | JiraClient;
+    let credentials: { email: string; token: string } | null = null;
+
+    if (fixturePath) {
+      source = await FixtureJiraSource.load(fixturePath);
+    } else {
+      const email = process.env.ATLASSIAN_EMAIL;
+      const token = process.env.ATLASSIAN_TOKEN;
+      if (!email || !token || !appSecret) {
+        throw new Error("ATLASSIAN_EMAIL, ATLASSIAN_TOKEN, and APP_SECRET are required");
+      }
+      source = new JiraClient({ baseUrl: raw.baseUrl, email, apiToken: token });
+      credentials = { email, token };
+    }
+
+    if (dryRun) {
+      const result = await executeJiraDryRun(db, {
+        source,
+        projectKey: raw.projectKey,
+        baseUrl: raw.baseUrl,
+        startedBy: null,
+        credentials,
+        appSecret,
+      });
+      console.log(JSON.stringify({ runId: result.runId, dryRun: true, ...result.report }, null, 2));
+      return;
+    }
+
+    const [owner] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.status, "active"), eq(users.isAdmin, true)))
+      .limit(1);
+    if (!owner) {
+      throw new Error("An active instance admin is required to own imported issues");
+    }
+
+    const result = await executeJiraImport(db, {
+      source,
+      projectKey: raw.projectKey,
+      baseUrl: raw.baseUrl,
+      ownerId: owner.id,
+      targetProjectId: raw.targetProjectId,
+      targetProjectKey: raw.targetProjectKey,
+      credentials,
+      appSecret,
+      includeAttachments: raw.includeAttachments !== false,
+      storage: new LocalStorage(process.env.STORAGE_LOCAL_PATH ?? "/data/files"),
+    });
+    console.log(JSON.stringify({ dryRun: false, ...result }, null, 2));
+  } finally {
+    await sql.end();
+  }
+}
+
 async function startWorker(): Promise<void> {
   const url = databaseUrl();
   const env = parseEnv();
@@ -559,6 +646,14 @@ async function main(): Promise<void> {
     case "scheduler":
       await startScheduler();
       break;
+    case "import:jira": {
+      const configIndex = args.indexOf("--config");
+      const configPath = configIndex >= 0 ? (args[configIndex + 1] ?? null) : null;
+      const fixtureIndex = args.indexOf("--fixture");
+      const fixturePath = fixtureIndex >= 0 ? (args[fixtureIndex + 1] ?? null) : null;
+      await importJira(configPath, args.includes("--dry-run"), fixturePath);
+      break;
+    }
     case "import:confluence": {
       const configIndex = args.indexOf("--config");
       const configPath = configIndex >= 0 ? (args[configIndex + 1] ?? null) : null;

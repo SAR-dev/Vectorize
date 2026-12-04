@@ -94,7 +94,10 @@ export class AtlassianClient {
 
   private resolve(pathOrUrl: string, query?: Record<string, string | number | undefined>): URL {
     const base = new URL(this.baseUrl);
-    const siteRelative = pathOrUrl.startsWith("/wiki/") || pathOrUrl.startsWith(this.apiBasePath);
+    const siteRelative =
+      pathOrUrl.startsWith("/wiki/") ||
+      pathOrUrl.startsWith("/rest/") ||
+      pathOrUrl.startsWith(this.apiBasePath);
     const path = pathOrUrl.startsWith("http")
       ? pathOrUrl
       : siteRelative

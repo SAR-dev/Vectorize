@@ -15,7 +15,8 @@
     "@app/core": "workspace:*",
     "@app/db": "workspace:*",
     "@app/editor": "workspace:*",
-    "@app/storage": "workspace:*"
+    "@app/storage": "workspace:*",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

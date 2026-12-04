@@ -171,7 +171,7 @@ and compiled to parameterized SQL.
 | Page labels → tags | Available | Confluence labels are stored in `pages.tags` and reconciled on rerun |
 | Import attachments | Available | Current file downloaded to storage with external-ID idempotency; inline image/file references rewritten |
 | Import reports | Available | Admin-only `imports.report`; CSV/JSON download from `/admin/imports` |
-| Jira Cloud import | Post-v1 | v2 epic in `IMPLEMENTATION_PLAN.md` |
+| Jira Cloud import | Available (CLI) | Project/status/type/user mapping, issues, hierarchy, sprints, labels/components/versions, comments, links, aliases, attachments, dry run, and idempotent rerun. Admin mapping UI, custom fields, and worklogs are follow-ups. |
 | Health endpoint | Available | `/api/healthz` |
 | Design-system gallery | Available | `/dev/ui` |
 | Screenshot script | Available | `pnpm screenshots` |
@@ -199,7 +199,6 @@ and compiled to parameterized SQL.
 
 ## Explicitly not in v1
 
-- Jira Cloud import (post-v1).
 - Per-space templates, inline comments, page diff, and Markdown import.
 - Custom named project roles, space permission schemes, and webhook automation actions.
 - Image thumbnails and virus scanning.

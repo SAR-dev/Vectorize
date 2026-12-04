@@ -146,13 +146,13 @@ import tables already exercised.
 
 Task detail:
 
-- [ ] **S8-01** Discovery + project/status/user mapping + dry run + collision choices.
-- [ ] **S8-02** Issue import: hierarchy, links, sprints, labels, ranks, priority/estimate fields.
-- [ ] **S8-04** Comments, attachments, `issue_key_aliases`, external links/URLs.
-- [ ] **S8-05** Import UI steps 1–4 with progress and report download (CSV/JSON).
-- [ ] **S8-06** Idempotency double-run test on fixtures; unmapped macros/fields report.
-- [ ] **S8-07** Rate-limit/resume/cancel paths and error UX; no secrets in config/payloads/logs.
-- [ ] **S8-08** Batch performance on the 100k-issue fixture; memory and progress checks.
+- [x] **S8-01** Discovery + project/status/user mapping + dry run. Target project/key and collision choices are config-driven.
+- [x] **S8-02** Issue import: hierarchy, links, sprints, labels, ranks, priority/estimate fields.
+- [x] **S8-04** Comments, attachments, `issue_key_aliases`, external links/URLs.
+- [ ] **S8-05** Import UI steps 1–4 with progress and report download (CLI and admin run history ship; step-through UI is outstanding).
+- [x] **S8-06** Idempotency double-run test on fixtures; unmapped custom-field report.
+- [ ] **S8-07** Rate-limit/retry and secret-safe errors ship; resume/cancel for Jira is outstanding.
+- [ ] **S8-08** Batch performance on the 100k-issue fixture; memory and progress checks are outstanding.
 - [ ] **S8-09** Demo, retro, security review (gitleaks on fixtures), graph refresh.
 
 The shared `adfToDoc` converter (`S8-03`) shipped in v1 Sprint 7 and is not repeated.
@@ -164,6 +164,9 @@ and Japanese ADF content are covered by golden fixtures; no credential appears i
 logs, fixtures, reports, or git; the 100k-issue fixture completes with bounded memory.
 
 **Estimated effort:** 10.5 dev-days for Jira-only tasks, outside the v1 total.
+
+CLI-first Jira import shipped in Increment 14. The remaining unchecked tasks are the admin
+step-through UI, resume/cancel, 100k-issue performance proof, and the final demo/security review.
 
 ### Later themes
 
@@ -234,8 +237,13 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
 - **Increment 13 — query and filter depth: complete.** `field:key=value` custom-field filters,
   shared-filter subscriptions, and UTC hour/weekday delivery scheduling. Spec:
   `docs/jira-parity/increment-13-query-and-filter-depth.md`.
-- **Increment 14+:** Jira Cloud importer, custom named roles, space permission schemes, and further
-  enterprise/operations depth.
+- **Increment 14 — Jira Cloud importer: complete for the CLI-first surface.** Discovery/dry run,
+  status/type/user mapping, issues, hierarchy, sprints, labels/components/versions, comments, links,
+  key aliases, attachments, and double-run idempotency. Follow-ups: admin mapping UI, custom fields,
+  worklogs, resume/cancel, and 100k-issue performance proof.
+  Spec: `docs/jira-parity/increment-14-jira-cloud-importer.md`.
+- **Increment 15+:** admin import mapping UI, custom-field/worklog import, custom named roles and
+  space schemes, enterprise SSO, and operations hardening.
 
 ## Contract documents
 
