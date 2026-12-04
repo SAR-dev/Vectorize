@@ -168,6 +168,73 @@ export const memberships = pgTable(
   ],
 );
 
+export const groups = pgTable(
+  "groups",
+  {
+    id: uuid("id").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("groups_name_unique").on(sql`lower(${table.name})`)],
+);
+
+export const groupMembers = pgTable(
+  "group_members",
+  {
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.groupId, table.userId] }),
+    index("group_members_user_idx").on(table.userId),
+  ],
+);
+
+export const groupResourceRoles = pgTable(
+  "group_resource_roles",
+  {
+    id: uuid("id").primaryKey(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    resourceType: resourceType("resource_type").notNull(),
+    resourceId: uuid("resource_id").notNull(),
+    role: memberRole("role").notNull(),
+  },
+  (table) => [
+    uniqueIndex("group_resource_roles_unique").on(
+      table.groupId,
+      table.resourceType,
+      table.resourceId,
+    ),
+    index("group_resource_roles_resource_idx").on(table.resourceType, table.resourceId),
+  ],
+);
+
+export const apiTokens = pgTable(
+  "api_tokens",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("api_tokens_hash_unique").on(table.tokenHash),
+    index("api_tokens_user_idx").on(table.userId),
+  ],
+);
+
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
@@ -924,6 +991,10 @@ export type ProjectField = typeof projectFields.$inferSelect;
 export type ProjectEvent = typeof projectEvents.$inferSelect;
 export type IssueFieldValue = typeof issueFieldValues.$inferSelect;
 export type Worklog = typeof worklogs.$inferSelect;
+export type Group = typeof groups.$inferSelect;
+export type GroupMember = typeof groupMembers.$inferSelect;
+export type GroupResourceRole = typeof groupResourceRoles.$inferSelect;
+export type ApiToken = typeof apiTokens.$inferSelect;
 export type FilterSubscription = typeof filterSubscriptions.$inferSelect;
 export type Status = typeof statuses.$inferSelect;
 export type Transition = typeof transitions.$inferSelect;

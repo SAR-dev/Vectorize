@@ -27,6 +27,7 @@ dark themes.
 | Two-factor authentication | Available | TOTP authenticator apps; enrollment at `/settings/profile`; replay-protected codes; pending sessions cannot access the app |
 | Invited/active/deactivated users | Available | Instance admin invites by email; first successful sign-in activates the account. No self-registration. |
 | Project and space roles | Available | Viewer, editor, admin; project admins manage members at `/p/[key]/settings/members` |
+| Group access grants | Available | Instance admins create groups at `/admin/groups` and grant a viewer/editor/admin role on projects or spaces |
 | Components and versions | Available | Project components, fix/affects versions, release progress at `/p/[key]/settings/fields` |
 | Default access per resource | Available | Private, everyone can view, everyone can edit |
 | Instance admins | Available | Admin everywhere, including private resources |
@@ -119,7 +120,7 @@ created, updated, due, start, resolved, key, is
 | Command palette | Available | `⌘/Ctrl+K`, live search, recent items, navigation, theme switching |
 | Issue-key jump | Available | Search result opens the issue detail panel |
 | Search reindex | Available | `search:reindex`, idempotent |
-| Daily digest email | Planned (cut-line) | Preferences exist; digest delivery does not |
+| Daily digest email | Available | Unemailed rows older than 12 hours are delivered by the worker; per-event `digest` preference is honored |
 | Saved-filter sharing | Available | Share/unshare a saved filter with project viewers |
 
 ## Notifications and email
@@ -130,8 +131,8 @@ created, updated, due, start, resolved, key, is
 | Notification preferences | Available | Per event: in-app on/off, email instant/digest/off |
 | Coalesced instant email | Available in code | Worker groups one issue's changes per minute |
 | Page-edit notifications | Available | In-app and email follow the user's notification preferences |
-| Digest email | Planned (cut-line) | Notification rows are retained for it |
-| Unsubscribe links | Planned (cut-line) | Preferences page exists |
+| Digest email | Available | Worker sends pending notifications after a 12-hour window |
+| Unsubscribe links | Available | Signed one-click link disables all email notifications; re-enable in Settings |
 
 ## Files and editor
 
@@ -172,6 +173,16 @@ created, updated, due, start, resolved, key, is
 | Design-system gallery | Available | `/dev/ui` |
 | Screenshot script | Available | `pnpm screenshots` |
 
+## Collaboration and platform
+
+| Feature | Status | Notes |
+|---|---|---|
+| Cross-project dashboard | Available | `/dashboards` lists visible projects, open-issue totals, and last activity |
+| Groups | Available | Instance-admin groups with membership and project/space role grants at `/admin/groups` |
+| Personal API tokens | Available | Create/revoke `vz_…` tokens at `/settings/profile`; only hashes are stored |
+| Read-only REST API | Available | Bearer-token `GET /api/v1/projects` and `/api/v1/issues`; no write API or webhooks |
+| Webhooks and automation | Not shipped | Requires an explicit outbound-network exception and a new increment |
+
 ## Quality and operations
 
 - Permissions are tested at the core-service layer for projects, spaces, pages, comments, files,
@@ -186,7 +197,7 @@ created, updated, due, start, resolved, key, is
 
 - Jira Cloud import (post-v1).
 - Per-space templates, inline comments, page diff, Markdown import, shared saved filters.
-- Daily digest email and unsubscribe links.
+- Write APIs, webhooks, issue-level security, and automation rules.
 - Image thumbnails and virus scanning.
 - A realtime broker beyond PostgreSQL `LISTEN/NOTIFY`.
 - Durable Vercel file storage and a deployed worker in production.

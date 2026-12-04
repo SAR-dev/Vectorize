@@ -1,5 +1,7 @@
 import {
   type Database,
+  groupMembers,
+  groupResourceRoles,
   issues,
   type MemberRole,
   memberships,
@@ -97,6 +99,23 @@ export async function resolveProjectContext(
     )
     .limit(1);
 
+  const groupRoles = await executor
+    .select({ role: groupResourceRoles.role })
+    .from(groupResourceRoles)
+    .innerJoin(
+      groupMembers,
+      and(
+        eq(groupMembers.groupId, groupResourceRoles.groupId),
+        eq(groupMembers.userId, input.userId),
+      ),
+    )
+    .where(
+      and(
+        eq(groupResourceRoles.resourceType, "project"),
+        eq(groupResourceRoles.resourceId, project.id),
+      ),
+    );
+
   return {
     project,
     access: {
@@ -105,6 +124,7 @@ export async function resolveProjectContext(
       archived: project.archivedAt !== null,
       defaultRole: project.defaultRole,
       membershipRole: membership?.role ?? null,
+      groupRoles: groupRoles.map((row) => row.role),
       instanceAdmin: input.instanceAdmin,
     },
   };
@@ -461,7 +481,17 @@ export async function listProjects(
 ): Promise<ProjectSummary[]> {
   const visibility = input.isInstanceAdmin
     ? undefined
-    : or(isNotNull(memberships.id), isNotNull(projects.defaultRole));
+    : or(
+        isNotNull(memberships.id),
+        isNotNull(projects.defaultRole),
+        sql`exists (
+          select 1 from ${groupResourceRoles} gr
+          join ${groupMembers} gm on gm.group_id = gr.group_id
+          where gm.user_id = ${input.userId}
+            and gr.resource_type = 'project'
+            and gr.resource_id = ${projects.id}
+        )`,
+      );
 
   if (input.includeStats === false) {
     const rows = await db

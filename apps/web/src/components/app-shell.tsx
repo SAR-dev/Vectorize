@@ -6,6 +6,7 @@ import {
   BookOpen,
   FolderKanban,
   Home,
+  LayoutDashboard,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -31,6 +32,7 @@ const SIDEBAR_STORAGE_KEY = "vectorize-sidebar-collapsed";
 
 const primaryNav = [
   { href: "/", labelKey: "home", icon: Home },
+  { href: "/dashboards", labelKey: "dashboards", icon: LayoutDashboard },
   { href: "/projects", labelKey: "projects", icon: FolderKanban },
   { href: "/spaces", labelKey: "spaces", icon: BookOpen },
   { href: "/notifications", labelKey: "notifications", icon: Bell },
@@ -202,6 +204,7 @@ export function AppShell({
     const root = pathnameValue.split("/")[1] ?? "";
     const sections: Record<string, string> = {
       projects: t("projects"),
+      dashboards: t("dashboards"),
       spaces: t("spaces"),
       s: t("spaces"),
       search: t("search"),
@@ -433,6 +436,15 @@ export function AppShell({
                     href="/admin/users"
                     icon={Users}
                     label={t("adminUsers")}
+                    labelClass={labelClass}
+                    showLabels={showLabels}
+                  />
+                  <NavItem
+                    active={pathname.startsWith("/admin/groups")}
+                    className={navItemClass}
+                    href="/admin/groups"
+                    icon={Users}
+                    label={t("groups")}
                     labelClass={labelClass}
                     showLabels={showLabels}
                   />

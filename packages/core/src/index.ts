@@ -1,4 +1,10 @@
 export {
+  createApiToken,
+  listApiTokens,
+  resolveApiToken,
+  revokeApiToken,
+} from "./api-tokens";
+export {
   createAttachment,
   getAttachment,
   getAttachmentByExternalId,
@@ -117,6 +123,15 @@ export {
   todayUtcDay,
   utcDateForDay,
 } from "./gantt";
+export {
+  addGroupMember,
+  assignGroupRole,
+  createGroup,
+  getGroup,
+  listGroups,
+  removeGroupMember,
+  removeGroupRole,
+} from "./groups";
 export { newId } from "./ids";
 export { decryptImportSecret, encryptImportSecret } from "./import-secrets";
 export {
@@ -371,6 +386,12 @@ export {
   setFilterSubscription,
 } from "./subscriptions";
 export { type Transaction, withTransaction } from "./transaction";
+export {
+  createUnsubscribeToken,
+  disableEmailNotifications,
+  unsubscribeUrl,
+  verifyUnsubscribeToken,
+} from "./unsubscribe";
 export {
   type AllowedTransition,
   assertValidWorkflowTemplate,

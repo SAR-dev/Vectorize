@@ -207,6 +207,33 @@ test("worklogs, swimlanes, reports, and CSV work", async ({ page }) => {
   await expect(subscription).toHaveValue("daily");
 });
 
+test("increment 4 surfaces: dashboard, groups, and API tokens", async ({ page }) => {
+  await page.goto("/dashboards");
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboards" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Demo project/ }).first()).toBeVisible();
+
+  await page.goto("/admin/groups");
+  await expect(page.getByRole("heading", { level: 1, name: "Groups" })).toBeVisible();
+  const groupName = `E2E group ${Date.now().toString(36)}`;
+  await page.locator("#group-name").fill(groupName);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expect(page.getByRole("button", { name: new RegExp(groupName) })).toBeVisible();
+
+  await page.goto("/settings/profile");
+  const tokenName = `E2E token ${Date.now().toString(36)}`;
+  await page.locator("#api-token-name").fill(tokenName);
+  await page.getByRole("button", { name: "Create token" }).click();
+  const token = await page.locator("code").filter({ hasText: "vz_" }).last().textContent();
+  expect(token).toBeTruthy();
+
+  const response = await page.request.get("/api/v1/projects", {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  expect(response.status()).toBe(200);
+  const payload = (await response.json()) as { projects?: Array<{ key: string }> };
+  expect(payload.projects?.some((project) => project.key === "DEMO")).toBe(true);
+});
+
 test("required custom fields appear in create and detail", async ({ page }) => {
   const suffix = Date.now().toString(36);
   const fieldName = `Severity ${suffix}`;

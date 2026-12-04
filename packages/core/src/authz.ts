@@ -31,6 +31,7 @@ export type ResourceContext = {
   archived: boolean;
   defaultRole: Role | null;
   membershipRole?: Role | null;
+  groupRoles?: Array<Role | null>;
   instanceAdmin?: boolean;
 };
 
@@ -95,7 +96,11 @@ export function effectiveRole(resource: ResourceContext): Role | null {
     return "admin";
   }
 
-  return highestRole([resource.membershipRole, resource.defaultRole]);
+  return highestRole([
+    resource.membershipRole,
+    resource.defaultRole,
+    ...(resource.groupRoles ?? []),
+  ]);
 }
 
 export function can(resource: ResourceContext, action: Action): boolean {

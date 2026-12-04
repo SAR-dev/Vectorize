@@ -19,7 +19,8 @@ explicit so operators do not discover them during a pilot.
   fixtures are still pending. When a project has required fields, the List quick-add row is replaced
   by the full create dialog. Spec:
   [`jira-parity/increment-2-custom-fields-and-issue-types.md`](jira-parity/increment-2-custom-fields-and-issue-types.md).
-- No daily email digest, one-click unsubscribe, or per-event digest scheduling.
+- Email digests use a fixed 12-hour window on the worker tick, not per-event daily/weekly schedules.
+  Unsubscribe links disable all email events at once.
 - No per-space templates, inline/anchored comments, page diff, Markdown import, or shared saved
   filters. These are approved cut-line items.
 - Page comments are page-level only; inline anchors are not imported or created.
@@ -119,8 +120,8 @@ explicit so operators do not discover them during a pilot.
   that window may not appear.
 - Notification history and unread counts are filtered against current project/space access on each
   read.
-- Email preferences marked `digest` are delivered by the next scheduler tick instead of a true
-  daily digest window.
+- Email preferences marked `digest` are delivered by the 12-hour digest pass rather than a true
+  per-event daily window.
 - Two-factor authentication is TOTP-only; there are no recovery codes or admin reset flow yet.
   Losing the authenticator device requires a database-level `totp_secret` reset.
 - User onboarding is invite-only with manual revoke; there is no bulk invite, resend action, or
@@ -132,10 +133,18 @@ explicit so operators do not discover them during a pilot.
   benchmark is still open.
 - Components and versions are single-value per issue; Jira-style multi-component and multi-version
   selection is not implemented.
-- Board configuration covers WIP limits and hidden columns only; column-to-status mapping,
-  swimlanes, quick filters, and card-field selection are not implemented.
-- Saved filters can be shared within a project; subscriptions, sidebar pinning UI, and `ORDER BY`
-  parsing are not implemented.
+- Board configuration covers WIP limits, hidden columns, and assignee/priority swimlanes only;
+  column-to-status mapping, epic swimlanes, quick-filter persistence, and card-field selection are
+  not implemented.
+- Saved filters can be shared within a project and subscribed by their owner; sidebar pinning UI,
+  non-owner subscriptions, and `ORDER BY` parsing are not implemented.
+- Group access is instance-admin managed, has no nested groups or bulk membership editing, and only
+  grants a single viewer/editor/admin role per resource. There are no Jira-style permission schemes
+  or issue-level security levels.
+- The public API is read-only (`/api/v1/projects` and `/api/v1/issues`) with personal bearer tokens.
+  There is no write API, OpenAPI document, webhook delivery, OAuth app, or rate-limit header.
+- The dashboard is a read-only project rollup; there are no gadgets, saved layouts, or per-user
+  filters.
 - The home page calls issue/page queries per project/space, which is expensive on large workspaces.
 - Uploads are parsed before the size limit is checked; a reverse proxy body limit is required.
 - Page version history transfers every full body eagerly and is not paginated.

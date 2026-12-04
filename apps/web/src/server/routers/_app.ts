@@ -1,9 +1,11 @@
 import { publicProcedure, router } from "../trpc";
 import { adminRouter } from "./admin";
+import { apiTokensRouter } from "./api-tokens";
 import { attachmentsRouter } from "./attachments";
 import { authRouter } from "./auth";
 import { commentsRouter } from "./comments";
 import { filtersRouter } from "./filters";
+import { groupsRouter } from "./groups";
 import { importsRouter } from "./imports";
 import { issuesRouter } from "./issues";
 import { notificationsRouter } from "./notifications";
@@ -20,7 +22,9 @@ export const appRouter = router({
   auth: authRouter,
   comments: commentsRouter,
   filters: filtersRouter,
+  groups: groupsRouter,
   admin: adminRouter,
+  apiTokens: apiTokensRouter,
   imports: importsRouter,
   issues: issuesRouter,
   notifications: notificationsRouter,

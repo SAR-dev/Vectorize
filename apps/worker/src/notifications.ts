@@ -1,5 +1,9 @@
 import type { Env } from "@app/config";
-import { emailModeForNotificationTypes, normalizeNotificationPreferences } from "@app/core";
+import {
+  emailModeForNotificationTypes,
+  normalizeNotificationPreferences,
+  unsubscribeUrl,
+} from "@app/core";
 import { type Database, issues, notifications, pages, projects, spaces, users } from "@app/db";
 import { and, eq, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { createTransport, type Transporter } from "nodemailer";
@@ -108,6 +112,13 @@ async function sendCoalescedNotificationsOnce(db: Database, env: Env, now: Date)
         continue;
       }
 
+      if (emailMode === "digest") {
+        // Leave the row pending for the daily digest instead of sending immediately.
+        continue;
+      }
+
+      const unsubscribe = unsubscribeUrl(env.APP_URL, first.userId, env.APP_SECRET);
+
       const isPage = first.issueId === null && first.pageId !== null;
       if (
         isPage
@@ -130,10 +141,10 @@ async function sendCoalescedNotificationsOnce(db: Database, env: Env, now: Date)
       const text = japanese
         ? `${first.name} さん\n\n${label} に ${group.length} 件の更新があります:\n${changes
             .map((change) => `- ${change}`)
-            .join("\n")}\n\n確認: ${url}`
+            .join("\n")}\n\n確認: ${url}\n\nメール通知を停止: ${unsubscribe}`
         : `${first.name},\n\n${label} has ${group.length} update(s):\n${changes
             .map((change) => `- ${change}`)
-            .join("\n")}\n\nView: ${url}`;
+            .join("\n")}\n\nView: ${url}\n\nTurn off email notifications: ${unsubscribe}`;
 
       if (env.MAIL_DEV_LOG) {
         console.info(`[mail:dev] to=${first.email}\nSubject: ${subject}\n\n${text}`);
@@ -161,6 +172,111 @@ async function sendCoalescedNotificationsOnce(db: Database, env: Env, now: Date)
       // One bad recipient must not starve the rest of the queue. Leave the rows pending so a
       // transient SMTP failure is retried on the next tick.
       console.error(`[mail] notification delivery failed for ${first.userId}`, error);
+    }
+  }
+
+  return sent;
+}
+
+export async function sendNotificationDigests(
+  db: Database,
+  env: Env,
+  now = new Date(),
+): Promise<number> {
+  const cutoff = new Date(now.getTime() - 12 * 60 * 60 * 1000);
+  const rows = await db
+    .select({
+      id: notifications.id,
+      userId: notifications.userId,
+      issueId: notifications.issueId,
+      pageId: notifications.pageId,
+      type: notifications.type,
+      createdAt: notifications.createdAt,
+      email: users.email,
+      name: users.name,
+      locale: users.locale,
+      issueNumber: issues.number,
+      issueTitle: issues.title,
+      projectKey: projects.key,
+      pageTitle: pages.title,
+      spaceKey: spaces.key,
+      prefs: users.prefs,
+    })
+    .from(notifications)
+    .innerJoin(users, eq(notifications.userId, users.id))
+    .leftJoin(issues, eq(notifications.issueId, issues.id))
+    .leftJoin(projects, eq(issues.projectId, projects.id))
+    .leftJoin(pages, eq(notifications.pageId, pages.id))
+    .leftJoin(spaces, eq(pages.spaceId, spaces.id))
+    .where(
+      and(
+        or(isNotNull(notifications.issueId), isNotNull(notifications.pageId)),
+        isNull(notifications.emailedAt),
+        lte(notifications.createdAt, cutoff),
+      ),
+    )
+    .limit(500);
+
+  const byUser = new Map<string, PendingNotification[]>();
+  for (const row of rows) {
+    byUser.set(row.userId, [...(byUser.get(row.userId) ?? []), row]);
+  }
+
+  let sent = 0;
+
+  for (const group of byUser.values()) {
+    const first = group[0];
+    if (!first) {
+      continue;
+    }
+
+    try {
+      const preferences = normalizeNotificationPreferences(first.prefs);
+      const mode = emailModeForNotificationTypes(preferences, [
+        ...new Set(group.map((row) => row.type)),
+      ]);
+
+      if (mode === "off") {
+        await markEmailed(db, group, now);
+        continue;
+      }
+
+      const japanese = first.locale === "ja";
+      const lines = group.slice(0, 20).map((row) => {
+        const label = row.issueId
+          ? `[${row.projectKey ?? "?"}-${row.issueNumber ?? "?"}] ${row.issueTitle ?? ""}`
+          : `[${row.spaceKey ?? "?"}] ${row.pageTitle ?? ""}`;
+        return `- ${label} · ${row.type.replaceAll("_", " ")}`;
+      });
+      const unsubscribe = unsubscribeUrl(env.APP_URL, first.userId, env.APP_SECRET);
+      const subject = japanese
+        ? `[Vectorize] 通知ダイジェスト — ${group.length} 件`
+        : `[Vectorize] Notification digest — ${group.length} update(s)`;
+      const text = japanese
+        ? `${first.name} さん\n\n保留中の通知 ${group.length} 件:\n${lines.join(
+            "\n",
+          )}\n\n確認: ${env.APP_URL}/notifications\n\nメール通知を停止: ${unsubscribe}`
+        : `${first.name},\n\nYou have ${group.length} pending update(s):\n${lines.join(
+            "\n",
+          )}\n\nView: ${env.APP_URL}/notifications\n\nTurn off email notifications: ${unsubscribe}`;
+
+      if (env.MAIL_DEV_LOG) {
+        console.info(`[mail:digest] to=${first.email}\nSubject: ${subject}\n\n${text}`);
+      } else {
+        if (!env.SMTP_URL) {
+          console.error("[mail:digest] SMTP_URL is required when MAIL_DEV_LOG is false");
+          continue;
+        }
+        if (!transporter) {
+          transporter = createTransport(env.SMTP_URL);
+        }
+        await transporter.sendMail({ from: env.MAIL_FROM, to: first.email, subject, text });
+      }
+
+      await markEmailed(db, group, now);
+      sent += 1;
+    } catch (error) {
+      console.error(`[mail:digest] notification digest failed for ${first.userId}`, error);
     }
   }
 

@@ -83,11 +83,11 @@ matrix wording.
 | JP-C07 | Agile reports | `/reports` shows sprint velocity and burndown from daily snapshots | Burndown charts beyond the basic bar view, created/resolved reports | **P1** |
 | JP-C08 | Shared filters and subscriptions | Personal/shared saved filters plus daily/weekly email subscriptions | Filter subscriptions beyond owner-only, scheduled delivery options | **P1** |
 | JP-C09 | Query language parity | Query DSL with parser, whitelist SQL, basic bar and advanced text | JQL-compatible subset and clearer discoverability | **P1** |
-| JP-C10 | Automation | None | Small safe rule builder (assign/transition/notify) | **P1** |
-| JP-C11 | Groups, roles, issue security | Per-project/space viewer/editor/admin roles | Groups, permission schemes, issue-level security | **P1** |
-| JP-C12 | Public API and webhooks | Internal tRPC plus a few REST routes | Public REST/OpenAPI, tokens, webhooks | **P1** |
-| JP-C13 | Dashboards | Project Summary and reports only | Cross-project dashboards and gadgets | **P1** |
-| JP-C14 | Notification completion | Preferences and coalesced instant email | Digest, unsubscribe, mention completion | **P1** |
+| JP-C10 | Automation | None | Small safe rule builder (assign/transition/notify); next platform slice | **P1** |
+| JP-C11 | Groups, roles, issue security | Direct viewer/editor/admin memberships plus instance-admin groups that grant project/space roles | Issue-level security, permission schemes, and per-project group management | **P1** |
+| JP-C12 | Public API and webhooks | Personal hashed bearer tokens with read-only `/api/v1/projects` and `/api/v1/issues` | Write endpoints, OpenAPI, webhooks, OAuth apps | **P1** |
+| JP-C13 | Dashboards | `/dashboards` shows visible projects, open-issue totals, and last activity | Gadgets, saved layouts, per-user filters | **P1** |
+| JP-C14 | Notification completion | Coalesced instant email, 12-hour digest, signed unsubscribe, and mention preferences | Per-event digest schedules | **P1** |
 | JP-C15 | CSV import/export | Project issue CSV export/import with core and custom fields | Row-level error reports and partial import | **P1** |
 | JP-C16 | Roadmap capacity and baselines | Timeline links, drag/resize, unscheduled section | Capacity, baselines, cross-project roadmap | **P2** |
 | JP-C17 | Documentation parity | Pages, versions, templates, comments, export | Page diff, inline comments, per-space templates | **P2** |
@@ -285,3 +285,16 @@ Tests: `e2e/{sprint1,sprint5,sprint9,mock,attachments}.spec.ts`; no dedicated Ji
 - **CSV:** project issue export and all-or-nothing import with core and custom fields.
 - Migrations `0012`–`0014` applied locally; core and mock E2E coverage added.
 - See `docs/jira-parity/increment-3-functional-depth.md` for limits and follow-ups.
+
+### 2026-12-04 — Increment 4 complete
+
+- **Notifications:** worker digest pass for 12-hour-old pending rows, signed one-click unsubscribe,
+  and digest/unsubscribe templates in English and Japanese.
+- **Dashboard:** `/dashboards` with visible-project rollup, open-issue totals, and last activity.
+- **Groups:** `groups`, `group_members`, and `group_resource_roles`; instance-admin UI at
+  `/admin/groups`; project/space visibility and authorization include group grants.
+- **API:** `api_tokens` with hashed personal bearer tokens, profile management, and read-only
+  `/api/v1/projects` plus `/api/v1/issues` endpoints.
+- Migrations `0015`–`0016`; core integration tests and a mock E2E surface cover groups, tokens, and
+  the dashboard.
+- See `docs/jira-parity/increment-4-collaboration-and-platform.md` for limits and follow-ups.

@@ -25,7 +25,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { sendFilterDigests } from "./digests";
 import { purgeOrphanFiles } from "./files";
-import { sendCoalescedNotifications } from "./notifications";
+import { sendCoalescedNotifications, sendNotificationDigests } from "./notifications";
 
 const COMMANDS = [
   "db:migrate",
@@ -400,9 +400,13 @@ async function startScheduler(): Promise<void> {
       if (sent > 0) {
         console.log(`Sent ${sent} coalesced notification email(s)`);
       }
-      const digests = await sendFilterDigests(db, env);
+      const digests = await sendNotificationDigests(db, env);
       if (digests > 0) {
-        console.log(`Sent ${digests} saved-filter digest email(s)`);
+        console.log(`Sent ${digests} notification digest email(s)`);
+      }
+      const filterDigests = await sendFilterDigests(db, env);
+      if (filterDigests > 0) {
+        console.log(`Sent ${filterDigests} saved-filter digest email(s)`);
       }
     } catch (error) {
       console.error("[scheduler] email tick failed", error);

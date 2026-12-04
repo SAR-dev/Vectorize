@@ -1,16 +1,11 @@
-import {
-  getNotificationPreferences,
-  listSessions,
-  resolveSession,
-  SESSION_COOKIE_NAME,
-} from "@app/core";
+import { getNotificationPreferences, listSessions } from "@app/core";
 import { EmptyState, PageHeader } from "@app/ui";
 import { Settings } from "lucide-react";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
-import { getAuthSettings, getEnv } from "@/server/env";
+import { getSessionAuth } from "@/server/session";
+import { ApiTokenSettings } from "./api-token-settings";
 import { LocaleSelector } from "./locale-selector";
 import { NotificationPreferences } from "./notification-preferences";
 import { SessionList } from "./session-list";
@@ -22,11 +17,8 @@ export default async function ProfileSettingsPage() {
   const t = await getTranslations("profile");
   const authT = await getTranslations("auth");
   const locale = await getLocale();
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const env = getEnv();
   const db = getDb();
-  const auth = token ? await resolveSession(db, token, getAuthSettings(env)) : null;
+  const auth = await getSessionAuth();
 
   if (!auth) {
     return (
@@ -72,6 +64,8 @@ export default async function ProfileSettingsPage() {
         <NotificationPreferences initial={notificationPreferences} />
 
         <TwoFactorSettings initialEnabled={auth.user.totpEnabledAt !== null} />
+
+        <ApiTokenSettings />
 
         <section className="card card--wide">
           <div className="row" style={{ justifyContent: "space-between" }}>

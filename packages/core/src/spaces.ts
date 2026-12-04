@@ -1,5 +1,14 @@
-import { type Database, type MemberRole, memberships, pages, spaces, users } from "@app/db";
-import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
+import {
+  type Database,
+  groupMembers,
+  groupResourceRoles,
+  type MemberRole,
+  memberships,
+  pages,
+  spaces,
+  users,
+} from "@app/db";
+import { and, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { assertCan, type ResourceContext } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
@@ -47,6 +56,23 @@ export async function resolveSpaceContext(
     )
     .limit(1);
 
+  const groupRoles = await executor
+    .select({ role: groupResourceRoles.role })
+    .from(groupResourceRoles)
+    .innerJoin(
+      groupMembers,
+      and(
+        eq(groupMembers.groupId, groupResourceRoles.groupId),
+        eq(groupMembers.userId, input.userId),
+      ),
+    )
+    .where(
+      and(
+        eq(groupResourceRoles.resourceType, "space"),
+        eq(groupResourceRoles.resourceId, space.id),
+      ),
+    );
+
   return {
     space,
     access: {
@@ -55,6 +81,7 @@ export async function resolveSpaceContext(
       archived: space.archivedAt !== null,
       defaultRole: space.defaultRole,
       membershipRole: membership?.role ?? null,
+      groupRoles: groupRoles.map((row) => row.role),
       instanceAdmin: input.instanceAdmin,
     },
   };
@@ -89,7 +116,17 @@ export async function listSpaces(
 ): Promise<SpaceSummary[]> {
   const visibility = input.instanceAdmin
     ? undefined
-    : or(isNotNull(memberships.id), isNotNull(spaces.defaultRole));
+    : or(
+        isNotNull(memberships.id),
+        isNotNull(spaces.defaultRole),
+        sql`exists (
+          select 1 from ${groupResourceRoles} gr
+          join ${groupMembers} gm on gm.group_id = gr.group_id
+          where gm.user_id = ${input.userId}
+            and gr.resource_type = 'space'
+            and gr.resource_id = ${spaces.id}
+        )`,
+      );
 
   const rows = await db
     .select({ space: spaces, membershipRole: memberships.role })

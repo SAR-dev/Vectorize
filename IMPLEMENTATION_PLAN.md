@@ -199,7 +199,13 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
   reports, saved-filter email subscriptions, and CSV export/import. Follow-ups: manual remaining
   estimate, epic swimlanes, CSV row-level error reports, custom-field query filters.
   Spec: `docs/jira-parity/increment-3-functional-depth.md`.
-- **Increment 4+:** automation, groups/security, public API, dashboards, notification digest.
+- **Increment 4 — collaboration and platform: complete.** Notification digests and one-click
+  unsubscribe, cross-project dashboard, group-based project/space access grants, and a read-only
+  public REST API with personal tokens. Follow-ups: write API/OpenAPI, webhooks, issue-level
+  security, richer dashboards, and automation rules.
+  Spec: `docs/jira-parity/increment-4-collaboration-and-platform.md`.
+- **Increment 5+:** write API and OpenAPI, webhooks, issue-level security and permission schemes,
+  automation rules, and richer dashboard gadgets.
 
 ## Contract documents
 

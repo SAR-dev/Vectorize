@@ -2,23 +2,37 @@ import { createDatabase, type Database, type Sql, users } from "@app/db";
 import { runMigrations } from "@app/db/migrate";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { can } from "./authz";
 import {
+  addGroupMember,
+  assignGroupRole,
+  createApiToken,
+  createGroup,
   createSavedFilter,
   createSprint,
+  createUnsubscribeToken,
+  disableEmailNotifications,
   exportIssuesCsv,
+  getNotificationPreferences,
   getProjectReports,
   importIssuesCsv,
   isAppError,
+  listApiTokens,
   listDueFilterSubscriptions,
+  listGroups,
+  listProjects,
   markFilterSubscriptionSent,
   newId,
   parseCsv,
   recordSprintSnapshot,
+  resolveApiToken,
+  revokeApiToken,
   setFilterSubscription,
   updateProjectBoard,
+  verifyUnsubscribeToken,
 } from "./index";
 import { createIssue } from "./issues";
-import { addProjectMember, createProject } from "./projects";
+import { addProjectMember, createProject, resolveProjectContext } from "./projects";
 
 let container: StartedPostgreSqlContainer;
 let db: Database;
@@ -46,7 +60,7 @@ beforeEach(async () => {
   await sql`truncate table rate_limits, login_tokens, sessions, memberships, filter_subscriptions, saved_filters, worklogs, issue_field_values, issue_events, issues, project_fields, project_issue_types, project_events, sprint_daily_stats, sprints, transitions, statuses, projects, users cascade`;
 });
 
-async function createUser(email: string) {
+async function createUser(email: string, isAdmin = false) {
   const [user] = await db
     .insert(users)
     .values({
@@ -54,7 +68,7 @@ async function createUser(email: string) {
       email,
       name: email.split("@")[0] ?? "Person",
       status: "active",
-      isAdmin: false,
+      isAdmin,
       isPlaceholder: false,
     })
     .returning();
@@ -205,8 +219,12 @@ describe("filter subscriptions", () => {
     const due = await listDueFilterSubscriptions(db, new Date());
     expect(due).toHaveLength(1);
     expect(due[0]?.filterName).toBe("My work");
+    const first = due[0];
+    if (!first) {
+      throw new Error("Expected a due subscription");
+    }
 
-    await markFilterSubscriptionSent(db, due[0]!.subscriptionId, new Date());
+    await markFilterSubscriptionSent(db, first.subscriptionId, new Date());
     const after = await listDueFilterSubscriptions(db, new Date());
     expect(after).toHaveLength(0);
 
@@ -255,5 +273,96 @@ describe("csv", () => {
       }),
     );
     expect(result.imported).toBe(1);
+  });
+});
+
+describe("groups and api tokens", () => {
+  it("grants project access through a group", async () => {
+    const data = await fixture();
+    const instanceAdmin = await createUser("root@example.com", true);
+
+    const group = await db.transaction((tx) =>
+      createGroup(tx, {
+        actorId: instanceAdmin.id,
+        instanceAdmin: true,
+        name: "Contractors",
+      }),
+    );
+    await db.transaction((tx) =>
+      addGroupMember(tx, {
+        actorId: instanceAdmin.id,
+        instanceAdmin: true,
+        groupId: group.id,
+        email: data.outsider.email,
+      }),
+    );
+    await db.transaction((tx) =>
+      assignGroupRole(tx, {
+        actorId: instanceAdmin.id,
+        instanceAdmin: true,
+        groupId: group.id,
+        resourceType: "project",
+        resourceId: data.project.id,
+        role: "viewer",
+      }),
+    );
+
+    const context = await resolveProjectContext(db, {
+      projectId: data.project.id,
+      userId: data.outsider.id,
+      instanceAdmin: false,
+    });
+    expect(context?.access.groupRoles).toContain("viewer");
+    expect(context ? can(context.access, "view") : false).toBe(true);
+
+    const visible = await listProjects(db, {
+      userId: data.outsider.id,
+      isInstanceAdmin: false,
+      includeStats: false,
+    });
+    expect(visible.some((project) => project.id === data.project.id)).toBe(true);
+
+    const denied = await captureError(() =>
+      db.transaction((tx) =>
+        createGroup(tx, {
+          actorId: data.admin.id,
+          instanceAdmin: false,
+          name: "Nope",
+        }),
+      ),
+    );
+    expect(denied.code).toBe("NOT_FOUND");
+  });
+
+  it("creates, resolves, lists, and revokes API tokens", async () => {
+    const data = await fixture();
+    const created = await db.transaction((tx) =>
+      createApiToken(tx, { userId: data.admin.id, name: "CI" }),
+    );
+    expect(created.token.startsWith("vz_")).toBe(true);
+
+    const resolved = await resolveApiToken(db, created.token);
+    expect(resolved?.id).toBe(data.admin.id);
+    expect(resolved?.email).toBe(data.admin.email);
+
+    const tokens = await listApiTokens(db, data.admin.id);
+    expect(tokens).toHaveLength(1);
+
+    await db.transaction((tx) =>
+      revokeApiToken(tx, { userId: data.admin.id, tokenId: created.id }),
+    );
+    expect(await resolveApiToken(db, created.token)).toBeNull();
+  });
+
+  it("signs and revokes unsubscribe links", async () => {
+    const data = await fixture();
+    const secret = "test-secret-0123456789abcdef0123456789";
+    const token = createUnsubscribeToken(data.admin.id, secret);
+    expect(verifyUnsubscribeToken(token, secret)).toBe(data.admin.id);
+    expect(verifyUnsubscribeToken(`${token}x`, secret)).toBeNull();
+
+    await db.transaction((tx) => disableEmailNotifications(tx, data.admin.id));
+    const preferences = await getNotificationPreferences(db, data.admin.id);
+    expect(Object.values(preferences).every((row) => row.email === "off")).toBe(true);
   });
 });
