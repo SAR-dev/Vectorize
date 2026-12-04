@@ -200,7 +200,7 @@ export function BoardPage({
       <div className="page-head">
         <div>
           <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent mono">{project.key}</span>
+            <span className="badge badge--accent project-key">{project.key}</span>
             <h1 className="h1">{t("board")}</h1>
           </div>
           <p className="sub">{project.name}</p>
@@ -492,9 +492,9 @@ function BoardCard({
         <GripVertical className="nav-icon" aria-hidden="true" />
       </button>
 
-      <label className="board-move">
-        <span className="visually-hidden">{t("status")}</span>
+      <div className="board-move">
         <select
+          aria-label={t("status")}
           className="input"
           onChange={(event) => {
             const toStatusId = event.target.value;
@@ -513,7 +513,7 @@ function BoardCard({
               </option>
             ))}
         </select>
-      </label>
+      </div>
     </li>
   );
 }

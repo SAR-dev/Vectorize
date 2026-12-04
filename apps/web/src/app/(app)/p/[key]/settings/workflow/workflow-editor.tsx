@@ -80,7 +80,7 @@ export function WorkflowEditor({
       <div className="page-head">
         <div>
           <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent mono">{project.key}</span>
+            <span className="badge badge--accent project-key">{project.key}</span>
             <h1 className="h1">{t("title")}</h1>
           </div>
           <p className="sub">{t("subtitle")}</p>

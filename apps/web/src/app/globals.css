@@ -548,6 +548,12 @@ textarea:disabled {
   font-weight: var(--weight-medium);
 }
 
+.project-key {
+  font-family: inherit;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+}
+
 .badge--accent {
   background: var(--accent-subtle);
   color: var(--accent);
@@ -1281,6 +1287,52 @@ textarea:disabled {
 
 .backlog-title:hover {
   color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .board {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .board-column {
+    width: 100%;
+    min-width: 0;
+    max-height: none;
+  }
+
+  .board-column-body {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .backlog-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .backlog-title {
+    grid-column: 2;
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .backlog-title > .mono {
+    white-space: nowrap;
+  }
+
+  .backlog-title > .badge {
+    flex: none;
+  }
+
+  .backlog-row > .row,
+  .backlog-row > .subtle {
+    grid-column: 2;
+  }
+
+  .backlog-row > .board-move {
+    display: none;
+  }
 }
 
 .workflow-list {

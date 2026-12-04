@@ -144,7 +144,7 @@ export function BacklogPage({
       <div className="page-head">
         <div>
           <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent mono">{project.key}</span>
+            <span className="badge badge--accent project-key">{project.key}</span>
             <h1 className="h1">{t("backlog")}</h1>
           </div>
           <p className="sub">{project.name}</p>
@@ -322,9 +322,9 @@ export function BacklogPage({
                     <span className="subtle">{t("unassigned")}</span>
                   )}
                   <span className="subtle">{issue.estimate ? `${issue.estimate} pts` : "—"}</span>
-                  <label className="board-move">
-                    <span className="visually-hidden">{t("moveTo")}</span>
+                  <div className="board-move">
                     <select
+                      aria-label={t("moveTo")}
                       className="input"
                       disabled={saving}
                       onChange={(event) => void moveIssue(issue, event.target.value || null)}
@@ -337,7 +337,7 @@ export function BacklogPage({
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </div>
                 </div>
               ))}
 

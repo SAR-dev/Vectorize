@@ -365,7 +365,7 @@ export function AppShell({
                         key={project.id}
                       >
                         <span
-                          className="mono w-[10ch] shrink-0 truncate text-[length:var(--text-xs)] text-fg-subtle"
+                          className="project-key w-[10ch] shrink-0 truncate text-[length:var(--text-xs)] text-fg-subtle"
                           title={project.key}
                         >
                           {project.key}
