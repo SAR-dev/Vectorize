@@ -3,9 +3,9 @@ import postgres from "postgres";
 
 const databaseUrl = process.env.DATABASE_URL ?? "postgres://app:app@localhost:5432/app";
 
-/** Creates (or reactivates) an invited test account; sign-in is invite-only. */
-export async function inviteTestUser(
+async function upsertTestUser(
   email: string,
+  status: "invited" | "active",
   options: { isAdmin?: boolean } = {},
 ): Promise<void> {
   const sql = postgres(databaseUrl, { max: 1, onnotice: () => undefined });
@@ -16,12 +16,27 @@ export async function inviteTestUser(
         ${randomUUID()},
         ${email},
         ${email.split("@")[0] ?? "Test"},
-        'invited',
+        ${status},
         ${options.isAdmin ?? false}
       )
-      on conflict (email) do update set status = 'invited'
+      on conflict (email) do update set status = ${status}
     `;
   } finally {
     await sql.end();
   }
+}
+
+/** Creates (or reactivates) an invited test account; sign-in is invite-only. */
+export async function inviteTestUser(
+  email: string,
+  options: { isAdmin?: boolean } = {},
+): Promise<void> {
+  await upsertTestUser(email, "invited", options);
+}
+
+export async function createTestUser(
+  email: string,
+  options: { isAdmin?: boolean; status?: "invited" | "active" } = {},
+): Promise<void> {
+  await upsertTestUser(email, options.status ?? "active", options);
 }
