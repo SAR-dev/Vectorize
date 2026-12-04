@@ -130,6 +130,19 @@ describe("Confluence commit importer", () => {
     if (!designPageId) {
       throw new Error("Design page missing");
     }
+    const [designPageRow] = (await sql`
+      select tags from pages where id = ${designPageId}
+    `) as unknown as Array<{ tags: string[] | null }>;
+    expect([...(designPageRow?.tags ?? [])].sort()).toEqual(["design", "v1"]);
+
+    const welcomePageId = pages.find((page) => page.title === "Welcome to the imported space")?.id;
+    if (!welcomePageId) {
+      throw new Error("Welcome page missing");
+    }
+    const [welcomePageRow] = (await sql`
+      select tags from pages where id = ${welcomePageId}
+    `) as unknown as Array<{ tags: string[] | null }>;
+    expect([...(welcomePageRow?.tags ?? [])].sort()).toEqual(["onboarding"]);
 
     const comments = (await sql`
       select id, parent_comment_id, author_id, body_text, external_id
@@ -176,6 +189,32 @@ describe("Confluence commit importer", () => {
       select body from pages where id = ${designPageId}
     `) as unknown as Array<{ body: unknown }>;
     expect(JSON.stringify(designBody?.body)).toContain(attachment?.id ?? "missing-attachment");
+
+    // A2: rerun should preserve page ranks for confluence_cloud pages
+    const ranksBefore = (await sql`
+      select external_id, rank from pages where external_source = 'confluence_cloud' and external_id is not null order by external_id
+    `) as unknown as Array<{ external_id: string; rank: string }>;
+    const run2 = await db.transaction((tx) =>
+      createImportRun(tx, {
+        source: "confluence_cloud",
+        dryRun: false,
+        config: { baseUrl: "https://example.atlassian.net", spaceKeys: ["DOCS"] },
+        startedBy: owner.id,
+      }),
+    );
+    await db.transaction((tx) => updateImportRun(tx, { runId: run2.id, status: "failed" }));
+    const resumed = await executeConfluenceImport(db, {
+      source: await FixtureConfluenceSource.load(fixtureDirectory),
+      baseUrl: "https://example.atlassian.net",
+      spaceKeys: ["DOCS"],
+      ownerId: owner.id,
+      resumeRunId: run2.id,
+    });
+    expect(resumed.cancelled).toBe(false);
+    const ranksAfter = (await sql`
+      select external_id, rank from pages where external_source = 'confluence_cloud' and external_id is not null order by external_id
+    `) as unknown as Array<{ external_id: string; rank: string }>;
+    expect(ranksAfter).toEqual(ranksBefore);
 
     await rm(storageRoot, { recursive: true, force: true });
   });

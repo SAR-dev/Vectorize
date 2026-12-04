@@ -15,6 +15,7 @@ export type ConfluenceFixture = {
   comments: ConfluenceComment[];
   versions: ConfluenceVersion[];
   attachments: Array<ConfluenceAttachment & { contentBase64?: string; pageId: string }>;
+  labels?: Array<{ pageId: string; name: string }>;
 };
 
 /** Sanitized fixture source for the double-run harness and offline development. */
@@ -74,6 +75,14 @@ export class FixtureConfluenceSource implements ConfluenceSource {
     }
   }
 
+  async *labels(input: { pageId: string }) {
+    for (const label of this.fixture.labels ?? []) {
+      if (label.pageId === input.pageId) {
+        yield { name: label.name };
+      }
+    }
+  }
+
   async downloadAttachment(input: {
     attachment: ConfluenceAttachment & { contentBase64?: string };
   }) {
@@ -127,7 +136,16 @@ export class FixtureConfluenceSource implements ConfluenceSource {
     } catch {
       attachments = [];
     }
+    let labels: Array<{ pageId: string; name: string }> = [];
+    try {
+      labels = JSON.parse(await readFile(path.join(directory, "labels.json"), "utf8")) as Array<{
+        pageId: string;
+        name: string;
+      }>;
+    } catch {
+      labels = [];
+    }
 
-    return new FixtureConfluenceSource({ spaces, pages, comments, versions, attachments });
+    return new FixtureConfluenceSource({ spaces, pages, comments, versions, attachments, labels });
   }
 }

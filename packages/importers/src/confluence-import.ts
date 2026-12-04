@@ -418,6 +418,18 @@ export async function executeConfluenceImport(
           const existing = await getPageByExternalId(db, "confluence_cloud", page.id);
 
           const shouldBeDeleted = page.status === "archived" || page.status === "trashed";
+          const pageLabels: string[] = [];
+          if (input.source.labels) {
+            try {
+              for await (const label of input.source.labels({ pageId: page.id })) {
+                if (label.name) pageLabels.push(label.name);
+              }
+            } catch (e) {
+              const msg = e instanceof Error ? e.message : "unknown";
+              counters.warnings.push(`Labels fetch failed for ${page.id}: ${msg}`);
+            }
+          }
+          const labels = [...new Set(pageLabels)].slice(0, 50);
 
           if (existing) {
             pageIds.set(page.id, existing.id);
@@ -479,6 +491,7 @@ export async function executeConfluenceImport(
                   bodyText: converted.bodyText,
                   externalUpdatedAt: sourceDate,
                   externalUrl: page._links?.webui ?? null,
+                  tags: labels,
                   actorId: input.ownerId,
                   instanceAdmin: false,
                 }),
@@ -517,6 +530,7 @@ export async function executeConfluenceImport(
                 externalId: page.id,
                 externalUrl: page._links?.webui ?? null,
                 externalUpdatedAt: sourceDate,
+                tags: labels,
               }),
             );
             pageIds.set(page.id, created.id);

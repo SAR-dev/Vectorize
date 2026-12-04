@@ -1,0 +1,5 @@
+[
+  { "pageId": "page-design", "name": "design" },
+  { "pageId": "page-design", "name": "v1" },
+  { "pageId": "page-welcome", "name": "onboarding" }
+]

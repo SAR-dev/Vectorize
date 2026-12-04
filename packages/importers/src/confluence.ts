@@ -29,6 +29,10 @@ const commentSchema = z.object({
     .optional(),
 });
 
+const labelSchema = z.object({
+  name: z.string(),
+});
+
 const attachmentSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -71,6 +75,7 @@ const pageSchema = z.object({
       atlas_doc_format: z.object({ value: z.string() }).optional(),
     })
     .optional(),
+  labels: z.array(z.string()).optional(),
   _links: z.object({ webui: z.string().optional() }).optional(),
 });
 
@@ -103,6 +108,7 @@ export type ConfluenceSource = {
     signal?: AbortSignal;
   }): Promise<ConfluenceVersion>;
   attachments(input: { pageId: string; signal?: AbortSignal }): AsyncIterable<ConfluenceAttachment>;
+  labels?(input: { pageId: string; signal?: AbortSignal }): AsyncIterable<{ name: string }>;
   downloadAttachment(input: {
     attachment: ConfluenceAttachment;
     signal?: AbortSignal;
@@ -167,6 +173,22 @@ export class ConfluenceClient implements ConfluenceSource {
       signal: input.signal,
     })) {
       yield* page;
+    }
+  }
+
+  async *labels(input: { pageId: string; signal?: AbortSignal }) {
+    const schema = pageSchemaFor(labelSchema);
+    try {
+      for await (const page of this.client.paginate(`/pages/${input.pageId}/labels`, schema, {
+        signal: input.signal,
+      })) {
+        yield* page;
+      }
+    } catch (error) {
+      if (isAtlassianError(error) && error.status && error.status !== 404) {
+        throw error;
+      }
+      // If labels endpoint is not available, just return nothing (graceful fallback)
     }
   }
 
