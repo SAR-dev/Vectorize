@@ -197,6 +197,8 @@
     "clear": "Clear",
     "saveFilter": "Save filter",
     "filterName": "Filter name",
+    "share": "Share",
+    "unshare": "Unshare",
     "savedFilters": "Saved filters",
     "noIssues": "No issues yet",
     "noIssuesCopy": "Create the first issue for this project.",
@@ -262,6 +264,8 @@
     "component": "Component",
     "fixVersion": "Fix version",
     "affectsVersion": "Affects version",
+    "wipLimit": "WIP {count}",
+    "wipExceeded": "This column is over its WIP limit",
     "linkAdded": "Link added.",
     "linkRemoved": "Link removed.",
     "parent": "Parent",
@@ -372,7 +376,9 @@
     "categoryRequired": "Keep at least one status in each category.",
     "backToIssues": "Back to issues",
     "members": "Members",
-    "fields": "Components & versions"
+    "fields": "Components & versions",
+    "wipLimit": "WIP limit",
+    "hideOnBoard": "Hide on board"
   },
   "members": {
     "title": "Project members",

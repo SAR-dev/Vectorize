@@ -559,6 +559,8 @@ export async function updateStatus(
     name?: string;
     category?: StatusCategory;
     color?: string | null;
+    wipLimit?: number | null;
+    boardHidden?: boolean;
   },
 ) {
   const [status] = await tx.select().from(statuses).where(eq(statuses.id, input.statusId)).limit(1);
@@ -626,6 +628,8 @@ export async function updateStatus(
       ...(input.name !== undefined ? { name: input.name.trim() } : {}),
       ...(input.category !== undefined ? { category: input.category } : {}),
       ...(input.color !== undefined ? { color: input.color } : {}),
+      ...(input.wipLimit !== undefined ? { wipLimit: input.wipLimit } : {}),
+      ...(input.boardHidden !== undefined ? { boardHidden: input.boardHidden } : {}),
     })
     .where(eq(statuses.id, status.id))
     .returning();

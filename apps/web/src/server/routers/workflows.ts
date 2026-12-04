@@ -50,6 +50,8 @@ export const workflowsRouter = router({
         name: z.string().trim().min(1).max(40).optional(),
         category: category.optional(),
         color: z.string().max(32).nullable().optional(),
+        wipLimit: z.number().int().min(1).max(999).nullable().optional(),
+        boardHidden: z.boolean().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {

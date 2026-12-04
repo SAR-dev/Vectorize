@@ -197,6 +197,8 @@
     "clear": "クリア",
     "saveFilter": "フィルターを保存",
     "filterName": "フィルター名",
+    "share": "共有",
+    "unshare": "共有解除",
     "savedFilters": "保存したフィルター",
     "noIssues": "課題はまだありません",
     "noIssuesCopy": "このプロジェクトの最初の課題を作成してください。",
@@ -262,6 +264,8 @@
     "component": "コンポーネント",
     "fixVersion": "修正バージョン",
     "affectsVersion": "影響バージョン",
+    "wipLimit": "WIP {count}",
+    "wipExceeded": "この列は WIP 上限を超えています",
     "linkAdded": "リンクを追加しました。",
     "linkRemoved": "リンクを削除しました。",
     "parent": "親課題",
@@ -372,7 +376,9 @@
     "categoryRequired": "各カテゴリに少なくとも1つのステータスを残してください。",
     "backToIssues": "課題に戻る",
     "members": "メンバー",
-    "fields": "コンポーネントとバージョン"
+    "fields": "コンポーネントとバージョン",
+    "wipLimit": "WIP 上限",
+    "hideOnBoard": "ボードで非表示"
   },
   "members": {
     "title": "プロジェクトメンバー",

@@ -15,6 +15,8 @@ type WorkflowStatus = {
   color: string | null;
   position: number;
   isInitial: boolean;
+  wipLimit: number | null;
+  boardHidden: boolean;
 };
 
 type WorkflowTransition = {
@@ -153,6 +155,43 @@ export function WorkflowEditor({
                   <option value="in_progress">{t("inProgress")}</option>
                   <option value="done">{t("done")}</option>
                 </select>
+              </label>
+
+              <label className="workflow-wip">
+                <span className="label">{t("wipLimit")}</span>
+                <input
+                  className="input"
+                  defaultValue={status.wipLimit ?? ""}
+                  disabled={saving}
+                  min={1}
+                  onBlur={(event) => {
+                    const value = event.target.value.trim();
+                    const wipLimit = value ? Number(value) : null;
+                    if (wipLimit !== status.wipLimit) {
+                      void run(() =>
+                        trpc.workflows.updateStatus.mutate({ statusId: status.id, wipLimit }),
+                      );
+                    }
+                  }}
+                  type="number"
+                />
+              </label>
+
+              <label className="workflow-initial">
+                <input
+                  checked={status.boardHidden}
+                  disabled={saving}
+                  onChange={(event) =>
+                    void run(() =>
+                      trpc.workflows.updateStatus.mutate({
+                        statusId: status.id,
+                        boardHidden: event.target.checked,
+                      }),
+                    )
+                  }
+                  type="checkbox"
+                />
+                {t("hideOnBoard")}
               </label>
 
               <label className="workflow-initial">

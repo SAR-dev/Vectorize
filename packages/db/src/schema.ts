@@ -244,6 +244,8 @@ export const statuses = pgTable(
     color: text("color"),
     position: integer("position").notNull(),
     isInitial: boolean("is_initial").notNull().default(false),
+    wipLimit: integer("wip_limit"),
+    boardHidden: boolean("board_hidden").notNull().default(false),
     externalId: text("external_id"),
   },
   (table) => [
@@ -480,6 +482,7 @@ export const savedFilters = pgTable(
     query: text("query").notNull(),
     view: text("view").notNull().default("list"),
     shared: boolean("shared").notNull().default(false),
+    pinned: boolean("pinned").notNull().default(false),
   },
   (table) => [
     index("saved_filters_owner_project_idx").on(table.ownerId, table.projectId),

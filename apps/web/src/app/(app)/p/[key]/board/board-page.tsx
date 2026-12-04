@@ -271,18 +271,20 @@ export function BoardPage({
         sensors={sensors}
       >
         <div className="board">
-          {statuses.map((status) => (
-            <BoardColumn
-              cards={visibleIssues.filter((issue) => issue.status.id === status.id)}
-              key={status.id}
-              onMove={move}
-              onOpen={setSelectedIssueId}
-              status={status}
-              statuses={statuses}
-              t={t}
-              blockedIds={blockedIds}
-            />
-          ))}
+          {statuses
+            .filter((status) => !status.boardHidden)
+            .map((status) => (
+              <BoardColumn
+                cards={visibleIssues.filter((issue) => issue.status.id === status.id)}
+                key={status.id}
+                onMove={move}
+                onOpen={setSelectedIssueId}
+                status={status}
+                statuses={statuses}
+                t={t}
+                blockedIds={blockedIds}
+              />
+            ))}
         </div>
 
         <DragOverlay>
@@ -384,6 +386,11 @@ function BoardColumn({
           <span className={`dot dot--${status.category}`} />
           <strong>{status.name}</strong>
           <span className="badge">{cards.length}</span>
+          {status.wipLimit && cards.length > status.wipLimit ? (
+            <span className="badge badge--warning" title={t("wipExceeded")}>
+              {t("wipLimit", { count: status.wipLimit })}
+            </span>
+          ) : null}
         </span>
         <span className="subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
       </header>
