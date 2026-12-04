@@ -8,7 +8,8 @@
     "back": "戻る",
     "language": "言語",
     "english": "English",
-    "japanese": "日本語"
+    "japanese": "日本語",
+    "otpDigit": "{length} 桁中 {index} 桁目"
   },
   "nav": {
     "workspace": "ワークスペース",

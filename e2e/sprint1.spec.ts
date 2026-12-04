@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { clearRateLimits, inviteTestUser } from "./db";
+import { fillOtp } from "./utils";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const mailpitURL = process.env.MAILPIT_URL ?? "http://localhost:8025";
@@ -83,8 +84,7 @@ async function beginLogin(page: Page, request: APIRequestContext, prefix = "e2e"
 }
 
 async function signInWithCode(page: Page, login: LoginMail) {
-  await page.getByLabel("Six-digit code").fill(login.code);
-  await page.locator("form button[type=submit]").click();
+  await fillOtp(page, login.code);
   await expect(page).toHaveURL((url) => url.pathname === "/");
 }
 
@@ -129,13 +129,11 @@ test("five wrong codes lock the token even when the sixth is correct", async ({
   const login = await beginLogin(page, request, "lockout");
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    await page.getByLabel("Six-digit code").fill("000000");
-    await page.locator("form button[type=submit]").click();
+    await fillOtp(page, "000000");
     await expect(page.locator(".notice--danger")).toContainText(/invalid|無効/);
   }
 
-  await page.getByLabel("Six-digit code").fill(login.code);
-  await page.locator("form button[type=submit]").click();
+  await fillOtp(page, login.code);
   await expect(page.locator(".notice--danger")).toContainText(/invalid|無効/);
   await expect(page).not.toHaveURL((url) => url.pathname === "/");
 });

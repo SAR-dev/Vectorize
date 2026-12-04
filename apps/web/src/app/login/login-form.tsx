@@ -4,6 +4,7 @@ import { TRPCClientError } from "@trpc/client";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { OtpInput } from "@/components/otp-input";
 import { trpc } from "@/lib/trpc";
 
 function isRateLimited(error: unknown): boolean {
@@ -40,13 +41,15 @@ export function LoginForm() {
     }
   }
 
-  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitCode(value: string) {
+    if (pending || value.length !== 6) {
+      return;
+    }
     setPending(true);
     setError(null);
 
     try {
-      const result = await trpc.auth.verifyCode.mutate({ email, code });
+      const result = await trpc.auth.verifyCode.mutate({ email, code: value });
       router.push(result.mfaRequired ? "/login/2fa" : "/");
       router.refresh();
     } catch (verifyError) {
@@ -56,28 +59,27 @@ export function LoginForm() {
     }
   }
 
+  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await submitCode(code);
+  }
+
   if (sent) {
     return (
       <>
         <form onSubmit={verifyCode}>
           <p className="auth-copy">{t("codeCopy", { email })}</p>
 
-          <label className="field" htmlFor="login-code">
+          <div className="field">
             <span className="label">{t("code")}</span>
-            <input
-              autoComplete="one-time-code"
-              className="input mono"
-              id="login-code"
-              inputMode="numeric"
-              maxLength={6}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              pattern="[0-9]{6}"
-              placeholder={t("codePlaceholder")}
-              required
-              type="text"
+            <OtpInput
+              disabled={pending}
+              label={t("code")}
+              onChange={setCode}
+              onComplete={(value) => void submitCode(value)}
               value={code}
             />
-          </label>
+          </div>
 
           <button
             className="btn btn--primary"

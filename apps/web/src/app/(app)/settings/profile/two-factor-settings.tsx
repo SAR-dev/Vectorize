@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { OtpInput } from "@/components/otp-input";
 import { trpc } from "@/lib/trpc";
 
 export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean }) {
@@ -31,12 +32,14 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
     }
   }
 
-  async function enable(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function enableCode(value: string) {
+    if (pending || value.length !== 6) {
+      return;
+    }
     setPending(true);
     reset();
     try {
-      await trpc.auth.totp.enable.mutate({ code });
+      await trpc.auth.totp.enable.mutate({ code: value });
       setEnabled(true);
       setSetup(null);
       setNotice(t("twoFactorSaved"));
@@ -47,15 +50,17 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
     }
   }
 
-  async function disable(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function disableCode(value: string) {
+    if (pending || value.length !== 6) {
+      return;
+    }
     if (!window.confirm(t("twoFactorDisableConfirm"))) {
       return;
     }
     setPending(true);
     reset();
     try {
-      await trpc.auth.totp.disable.mutate({ code });
+      await trpc.auth.totp.disable.mutate({ code: value });
       setEnabled(false);
       setNotice(t("twoFactorRemoved"));
     } catch (disableError) {
@@ -63,6 +68,16 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
     } finally {
       setPending(false);
     }
+  }
+
+  async function enable(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await enableCode(code);
+  }
+
+  async function disable(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await disableCode(code);
   }
 
   return (
@@ -87,21 +102,17 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
         <form onSubmit={disable}>
           <p className="card-copy">{t("twoFactorDisableCopy")}</p>
           <div className="row" style={{ alignItems: "flex-end" }}>
-            <label className="field" htmlFor="totp-disable-code">
+            <div className="field">
               <span className="label">{t("twoFactorCode")}</span>
-              <input
-                autoComplete="one-time-code"
-                className="input mono"
-                id="totp-disable-code"
-                inputMode="numeric"
-                maxLength={6}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-                pattern="[0-9]{6}"
-                required
-                type="text"
+              <OtpInput
+                disabled={pending}
+                idPrefix="totp-disable"
+                label={t("twoFactorCode")}
+                onChange={setCode}
+                onComplete={(value) => void disableCode(value)}
                 value={code}
               />
-            </label>
+            </div>
             <button
               className="btn btn--danger"
               disabled={pending || code.length !== 6}
@@ -133,25 +144,17 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
               </a>
             </div>
           </div>
-          <label
-            className="field"
-            htmlFor="totp-enable-code"
-            style={{ marginTop: "var(--space-4)" }}
-          >
+          <div className="field" style={{ marginTop: "var(--space-4)" }}>
             <span className="label">{t("twoFactorCode")}</span>
-            <input
-              autoComplete="one-time-code"
-              className="input mono"
-              id="totp-enable-code"
-              inputMode="numeric"
-              maxLength={6}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              pattern="[0-9]{6}"
-              required
-              type="text"
+            <OtpInput
+              disabled={pending}
+              idPrefix="totp-enable"
+              label={t("twoFactorCode")}
+              onChange={setCode}
+              onComplete={(value) => void enableCode(value)}
               value={code}
             />
-          </label>
+          </div>
           <div className="row">
             <button
               className="btn btn--primary"

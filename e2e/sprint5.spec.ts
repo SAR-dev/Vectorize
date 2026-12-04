@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { clearRateLimits, inviteTestUser } from "./db";
+import { fillOtp } from "./utils";
 
 const mailpitURL = process.env.MAILPIT_URL ?? "http://localhost:8025";
 
@@ -60,8 +61,7 @@ async function signIn(page: Page, request: APIRequestContext): Promise<string> {
     throw new Error(`Login email did not contain a code:\n${text}`);
   }
 
-  await page.getByLabel("Six-digit code").fill(code);
-  await page.locator("form button[type=submit]").click();
+  await fillOtp(page, code);
   await expect(page).toHaveURL((url) => url.pathname === "/");
 
   return email;

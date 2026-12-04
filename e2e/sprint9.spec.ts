@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { clearRateLimits, createTestUser } from "./db";
-import { beginLogin, hasMailFor, signIn, totpCode, uniqueEmail } from "./utils";
+import { beginLogin, fillOtp, hasMailFor, signIn, totpCode, uniqueEmail } from "./utils";
 
 const adminEmail = process.env.INITIAL_ADMIN_EMAIL ?? "admin@example.com";
 
@@ -98,19 +98,16 @@ test("two-factor authentication is required at sign-in", async ({ page, request 
     throw new Error("TOTP secret missing");
   }
 
-  await page.locator("#totp-enable-code").fill(totpCode(secret));
-  await page.getByRole("button", { name: "Enable two-factor" }).click();
+  await fillOtp(page, totpCode(secret));
   await expect(page.getByText("Two-factor authentication enabled.")).toBeVisible();
 
   await page.context().clearCookies();
   const login = await beginLogin(page, request, email);
-  await page.getByLabel("Six-digit code").fill(login.code);
-  await page.locator("form button[type=submit]").click();
+  await fillOtp(page, login.code);
   await expect(page).toHaveURL((url) => url.pathname === "/login/2fa");
 
   // Use the next time step so the enable code cannot be replayed.
-  await page.locator("#totp-code").fill(totpCode(secret, Date.now() + 30_000));
-  await page.getByRole("button", { name: "Verify code" }).click();
+  await fillOtp(page, totpCode(secret, Date.now() + 30_000));
   await expect(page).toHaveURL((url) => url.pathname === "/");
 });
 

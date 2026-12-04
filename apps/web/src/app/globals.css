@@ -67,6 +67,49 @@ textarea {
   outline-offset: 2px;
 }
 
+.otp {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.otp-input {
+  width: var(--space-9);
+  height: var(--space-9);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--fg-default);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.otp-input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.otp-input:disabled {
+  background: var(--bg-subtle);
+  color: var(--fg-subtle);
+}
+
+@media (max-width: 360px) {
+  .otp {
+    gap: var(--space-1);
+  }
+
+  .otp-input {
+    width: var(--space-8);
+    height: var(--space-8);
+    font-size: var(--text-md);
+  }
+}
+
 .app {
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);

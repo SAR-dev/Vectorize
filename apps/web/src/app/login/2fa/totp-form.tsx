@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { OtpInput } from "@/components/otp-input";
 import { trpc } from "@/lib/trpc";
 
 export function TotpLoginForm() {
@@ -12,13 +13,15 @@ export function TotpLoginForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitCode(value: string) {
+    if (pending || value.length !== 6) {
+      return;
+    }
     setPending(true);
     setError(null);
 
     try {
-      await trpc.auth.totp.verifyLogin.mutate({ code });
+      await trpc.auth.totp.verifyLogin.mutate({ code: value });
       router.push("/");
       router.refresh();
     } catch {
@@ -27,6 +30,11 @@ export function TotpLoginForm() {
     } finally {
       setPending(false);
     }
+  }
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await submitCode(code);
   }
 
   async function cancel() {
@@ -42,22 +50,17 @@ export function TotpLoginForm() {
 
   return (
     <form onSubmit={onSubmit}>
-      <label className="field" htmlFor="totp-code">
+      <div className="field">
         <span className="label">{t("code")}</span>
-        <input
-          autoComplete="one-time-code"
-          className="input mono"
-          id="totp-code"
-          inputMode="numeric"
-          maxLength={6}
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-          pattern="[0-9]{6}"
-          placeholder={t("codePlaceholder")}
-          required
-          type="text"
+        <OtpInput
+          disabled={pending}
+          idPrefix="totp"
+          label={t("code")}
+          onChange={setCode}
+          onComplete={(value) => void submitCode(value)}
           value={code}
         />
-      </label>
+      </div>
 
       <button
         className="btn btn--primary"

@@ -91,9 +91,16 @@ export async function beginLogin(
   return parseLoginMail(email, await waitForLoginMail(request, email, existing));
 }
 
+/** Types a code into the six OTP boxes; the form auto-submits on the last digit. */
+export async function fillOtp(page: Page, code: string, label = "Six-digit code"): Promise<void> {
+  const group = page.getByRole("group", { name: label }).first();
+  const inputs = group.locator("input");
+  await inputs.first().click();
+  await page.keyboard.type(code);
+}
+
 export async function signInWithCode(page: Page, login: LoginMail): Promise<void> {
-  await page.getByLabel("Six-digit code").fill(login.code);
-  await page.locator("form button[type=submit]").click();
+  await fillOtp(page, login.code);
   await expect(page).toHaveURL((url) => url.pathname === "/");
 }
 
