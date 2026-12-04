@@ -136,11 +136,8 @@ export async function resolveLoginCandidate(
     }
   }
 
-  return {
-    user: null,
-    bootstrap: false,
-    eligible: isEmailDomainAllowed(normalized, settings.allowedEmailDomains),
-  };
+  // New accounts are created only by an admin invitation (or the empty-instance bootstrap).
+  return { user: null, bootstrap: false, eligible: false };
 }
 
 async function enforceVerifyLimit(tx: Transaction, ip: string | null, now: Date): Promise<void> {

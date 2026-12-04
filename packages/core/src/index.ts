@@ -123,6 +123,7 @@ export {
   saveImportSecret,
   updateImportRun,
 } from "./imports";
+export { inviteUser, listInvitations, revokeInvitation } from "./invitations";
 export {
   addIssueLink,
   bulkUpdateIssues,

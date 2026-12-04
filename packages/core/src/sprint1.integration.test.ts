@@ -34,6 +34,7 @@ import {
   deleteStatus,
   getIssueDetail,
   getWatchState,
+  inviteUser,
   isAppError,
   listComments,
   listDeletedIssues,
@@ -53,6 +54,7 @@ import {
   resolveSession,
   restoreIssue,
   revokeAllSessions,
+  revokeInvitation,
   setInitialStatus,
   setTransition,
   softDeleteIssue,
@@ -304,8 +306,19 @@ describe("passwordless auth", () => {
     expect((await verifyCode("placeholder@example.com", placeholder.code)).ok).toBe(false);
   });
 
-  it("self-registers allowed domains and bootstraps the first admin", async () => {
+  it("requires an invitation for new accounts and bootstraps the first admin", async () => {
     const domainSettings = { allowedEmailDomains: ["example.com"] };
+    const blocked = await request("new.person@example.com", domainSettings);
+    expect(blocked.eligible).toBe(false);
+    expect(blocked.email).toBeNull();
+
+    await db.transaction((tx) =>
+      inviteUser(tx, {
+        email: "new.person@example.com",
+        allowedEmailDomains: domainSettings.allowedEmailDomains,
+      }),
+    );
+
     const issued = await request("new.person@example.com", domainSettings);
     expect(issued.eligible).toBe(true);
 
@@ -318,6 +331,25 @@ describe("passwordless auth", () => {
 
     expect(login.session.user.isAdmin).toBe(false);
     expect(login.session.user.status).toBe("active");
+
+    const invited = await db.transaction((tx) =>
+      inviteUser(tx, {
+        email: "revoked@example.com",
+        allowedEmailDomains: domainSettings.allowedEmailDomains,
+      }),
+    );
+    await db.transaction((tx) => revokeInvitation(tx, { userId: invited.id }));
+    const revoked = await request("revoked@example.com", domainSettings);
+    expect(revoked.eligible).toBe(false);
+
+    await expect(
+      db.transaction((tx) =>
+        inviteUser(tx, {
+          email: "wrong@other.example",
+          allowedEmailDomains: domainSettings.allowedEmailDomains,
+        }),
+      ),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST", reason: "INVITE_DOMAIN" });
 
     await sql`truncate table rate_limits, login_tokens, sessions, memberships, issue_events, issues, transitions, statuses, projects, users cascade`;
 
