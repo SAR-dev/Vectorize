@@ -6,6 +6,7 @@ import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lu
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { ProjectLabel, ProjectMember, ProjectSprint, ProjectStatus } from "@/lib/issue-types";
@@ -169,7 +170,7 @@ export function IssueDetailPanel({
           </div>
         </div>
 
-        {loading ? <p className="card-copy">{common("loading")}</p> : null}
+        {loading ? <LoadingOverlay label={common("loading")} /> : null}
 
         {detail ? (
           <>

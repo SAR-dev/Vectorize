@@ -110,6 +110,125 @@ textarea {
   }
 }
 
+.route-progress {
+  position: fixed;
+  z-index: var(--z-toast);
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease);
+}
+
+.route-progress[data-active="true"] {
+  opacity: 1;
+}
+
+.route-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  transition: width var(--motion-fast) var(--ease);
+}
+
+.loading-overlay {
+  display: grid;
+  min-height: 120px;
+  place-items: center;
+  padding: var(--space-5);
+}
+
+.loading-overlay-panel,
+.loading-card {
+  display: grid;
+  width: min(100%, 420px);
+  gap: var(--space-3);
+}
+
+.loading-page {
+  max-width: var(--reading-wide-w);
+  margin: 0 auto;
+  padding: var(--space-9) var(--space-6);
+}
+
+.loading-page-head {
+  display: grid;
+  width: min(100%, 420px);
+  gap: var(--space-3);
+  margin-bottom: var(--space-7);
+}
+
+.loading-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.loading-card {
+  width: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: var(--space-5);
+}
+
+.loading-skeleton {
+  display: block;
+  width: 100%;
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 0%,
+    var(--bg-muted) 50%,
+    var(--bg-subtle) 100%
+  );
+  background-size: 200% 100%;
+  animation: loading-sheen 1.4s ease-in-out infinite;
+}
+
+.loading-skeleton--eyebrow {
+  width: 24%;
+  height: var(--space-2);
+}
+
+.loading-skeleton--title {
+  width: 58%;
+  height: var(--space-3);
+}
+
+.loading-skeleton--heading {
+  width: 74%;
+  height: var(--space-6);
+}
+
+.loading-skeleton--short {
+  width: 42%;
+}
+
+@keyframes loading-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .loading-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-skeleton {
+    animation: none;
+  }
+}
+
 .app {
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);

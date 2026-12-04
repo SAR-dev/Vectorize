@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { IssueDetail, ProjectLabel, ProjectMember, ProjectSprint } from "@/lib/issue-types";
@@ -336,7 +337,7 @@ function IssueDocument({
     return (
       <div className="page">
         <Crumb project={project} />
-        <p className="card-copy">{common("loading")}</p>
+        <LoadingOverlay label={common("loading")} />
       </div>
     );
   }

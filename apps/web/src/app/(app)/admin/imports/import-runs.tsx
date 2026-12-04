@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
 
 type ImportRun = Awaited<ReturnType<typeof trpc.imports.list.query>>[number];
@@ -128,7 +129,7 @@ export function ImportRuns() {
   }, [load]);
 
   if (loading) {
-    return <p className="subtle">Loading import runs…</p>;
+    return <LoadingOverlay label="Loading import runs…" />;
   }
 
   if (error) {

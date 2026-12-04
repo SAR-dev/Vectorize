@@ -4,6 +4,7 @@ import { Avatar } from "@app/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
 
 type NotificationRow = Awaited<ReturnType<typeof trpc.notifications.list.query>>[number];
@@ -108,7 +109,7 @@ export default function NotificationsPage() {
           {error}
         </p>
       ) : null}
-      {loading ? <p className="subtle">{t("loading")}</p> : null}
+      {loading ? <LoadingOverlay label={t("loading")} /> : null}
 
       {!loading && visible.length === 0 ? (
         <div className="empty">

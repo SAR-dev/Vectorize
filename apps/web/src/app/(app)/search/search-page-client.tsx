@@ -4,6 +4,7 @@ import { Bug, CheckSquare, FileText, Layers, ListTree, Search } from "lucide-rea
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
 
 type SearchResult = Awaited<ReturnType<typeof trpc.search.run.query>>["items"][number];
@@ -315,7 +316,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
         ) : null}
       </section>
 
-      {loading ? <p className="subtle">{t("searching")}</p> : null}
+      {loading ? <LoadingOverlay label={t("searching")} /> : null}
 
       {!loading && query.trim() && items.length === 0 && !error ? (
         <div className="empty">

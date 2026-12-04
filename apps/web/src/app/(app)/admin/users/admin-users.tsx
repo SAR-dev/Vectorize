@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
 import { InviteForm } from "./invite-form";
 
@@ -120,7 +121,7 @@ export function AdminUsers() {
   }
 
   if (loading) {
-    return <p className="subtle">Loading users…</p>;
+    return <LoadingOverlay label="Loading users…" />;
   }
 
   if (error) {
