@@ -107,9 +107,11 @@ explicit so operators do not discover them during a pilot.
   admin deactivate/reactivate UI yet.
 - The PWA installs and opens standalone with an offline fallback, but issues/pages are not cached for
   offline use. Service workers require HTTPS outside localhost.
-- Board and backlog load at most 100 issues with no pagination; projects above that cap are
-  incomplete in those views. Timeline loads all issue rows and window-renders above 200 rows; the
-  500-bar large-seed benchmark is still open.
+- Board and backlog load 100 issues per page with a Load more control; large projects take several
+  clicks. Timeline loads all issue rows and window-renders above 200 rows; the 500-bar large-seed
+  benchmark is still open.
+- Components and versions are single-value per issue; Jira-style multi-component and multi-version
+  selection is not implemented.
 - The home page calls issue/page queries per project/space, which is expensive on large workspaces.
 - Uploads are parsed before the size limit is checked; a reverse proxy body limit is required.
 - Page version history transfers every full body eagerly and is not paginated.

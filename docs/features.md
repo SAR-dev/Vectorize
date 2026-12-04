@@ -23,6 +23,7 @@ dark themes.
 | Two-factor authentication | Available | TOTP authenticator apps; enrollment at `/settings/profile`; replay-protected codes; pending sessions cannot access the app |
 | Invited/active/deactivated users | Available | Instance admin invites by email; first successful sign-in activates the account. No self-registration. |
 | Project and space roles | Available | Viewer, editor, admin; project admins manage members at `/p/[key]/settings/members` |
+| Components and versions | Available | Project components, fix/affects versions, release progress at `/p/[key]/settings/fields` |
 | Default access per resource | Available | Private, everyone can view, everyone can edit |
 | Instance admins | Available | Admin everywhere, including private resources |
 | Last-admin protection | Available | Cannot remove or demote the last project/space admin |
@@ -55,8 +56,8 @@ dark themes.
 | View | Status | What it shows |
 |---|---|---|
 | List | Available | Virtualized table, sorting, grouping, inline edits, bulk actions, filters, detail panel |
-| Board | Available | Status columns, drag and drop, live updates |
-| Backlog | Available | Sprint sections, rank ordering, start/complete sprint |
+| Board | Available | Status columns, drag and drop, live updates, rank pagination |
+| Backlog | Available | Sprint sections, rank ordering, start/complete sprint, rank pagination |
 | Timeline / Gantt | Available | Zoom (day/week/month/quarter), today line, weekend shading, synced pane, unscheduled list, drag/resize, dependency arrows, conflict warnings, and row windowing above 200 rows. The 500-bar large-seed benchmark is still open. |
 
 ### Query language
