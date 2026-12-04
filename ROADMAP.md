@@ -35,7 +35,7 @@ Planned **12.0 d** / buffer **4.0 d**. See [`docs/plan/09-roadmap.md`](docs/plan
 - [ ] **S9-03** (Dev B, 1.5d, Part III §7.3.2): Page version-history import (cap 50) with latest-only cut-line fallback.
 - [x] **S9-04** (Dev A, 1.5d, Part III §7.3.2): Page comments, attachments, internal links, `entity_links`; Confluence labels imported to `pages.tags` (fixture + integration test). Tags UI/filtering not fully audited here.
 - [ ] **S9-05** (Dev B, 1.0d, Part III §7.5): Placeholder users + Merge placeholder UI, FK rewrite, rollback test.
-- [ ] **S9-06** (Dev A, 1.0d, Part III §7.1/§7.9): Import UI integration + local-target link resolution + report; Jira targets become warnings.
+- [x] **S9-06** (Dev A, 1.0d, Part III §7.1/§7.9): Admin import UI lists runs and downloads per-run CSV/JSON reports (`imports.report` tRPC, admin-only) including run metadata and `import_items`. **Gap:** local-target link resolution and Jira-target warnings are not audited here; Confluence links that cannot resolve locally still fall back to stored text/URL.
 - [x] **S9-07** (Dev B, 1.0d, Part III §7.6/§7.10): Idempotency double-run covered in importer integration test (including assertion that Confluence page ranks are unchanged across rerun); large-space performance still open.
 - [ ] **S9-08** (Dev A, 1.0d, Part III §7.0): Confluence migration guide in `en`/`ja` (docs site) + what-is-not-imported page.
 - [ ] **S9-09** (both, 1.0d, Part XI §15.7): Demo, retro, security review, graph `--update`.
