@@ -47,8 +47,23 @@ only its local written guidance is used — no external assets or scripts).
 - [x] `pnpm build`
 - [x] `pnpm boundaries`
 - [x] `pnpm design:audit`
-- [x] Light/dark desktop/mobile screenshot review
+- [x] Light/dark desktop/mobile screenshot capture
+- [x] Rendered-page consistency audit (headers, empty states, cards, overflow)
 - [x] Japanese text review (seed data + editor fixtures)
+
+## Visual consistency pass — 2026-12-04
+
+- Captured 13 main routes at 1440 px and 390 px in light and dark.
+- Standardized project views: page eyebrow carries `KEY · project name`; the title names the view
+  (`List`, `Board`, `Backlog`, `Timeline`, or the project on Summary).
+- Migrated remaining main-surface legacy `.page-head` blocks to `PageHeader` and legacy `.empty`
+  blocks to `EmptyState`.
+- Removed the radial gradient from legacy empty surfaces so empty states match the no-gradient
+  design contract.
+- Fixed the long CLI sample in the Imports empty state so it scrolls inside its card instead of
+  widening the page.
+- Rendered audit result: one `h1` and one shared header per main route; no page-level horizontal
+  overflow. The only mobile off-canvas elements are the intentionally closed navigation drawer.
 
 ## Notes / decisions
 

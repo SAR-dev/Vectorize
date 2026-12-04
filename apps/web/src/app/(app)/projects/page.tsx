@@ -1,5 +1,5 @@
 import { listProjects, resolveSession, SESSION_COOKIE_NAME } from "@app/core";
-import { PageHeader } from "@app/ui";
+import { EmptyState, PageHeader } from "@app/ui";
 import { FolderKanban } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -50,30 +50,25 @@ export default async function ProjectsPage() {
       {auth && rows.length > 0 ? <ProjectsTable rows={tableRows} /> : null}
 
       {!auth ? (
-        <div className="empty">
-          <div className="empty-mark">
-            <FolderKanban className="nav-icon" aria-hidden="true" />
-          </div>
-          <strong>{t("signInToCreate")}</strong>
-          <p className="card-copy" style={{ marginTop: "var(--space-5)" }}>
+        <EmptyState
+          action={
             <Link className="btn btn--primary" href="/login">
               {authT("signIn")}
             </Link>
-          </p>
-        </div>
+          }
+          description={t("subtitle")}
+          icon={<FolderKanban aria-hidden="true" className="nav-icon" />}
+          title={t("signInToCreate")}
+        />
       ) : null}
 
       {auth && rows.length === 0 ? (
-        <div className="empty">
-          <div className="empty-mark">
-            <FolderKanban className="nav-icon" aria-hidden="true" />
-          </div>
-          <strong>{t("emptyTitle")}</strong>
-          <p className="card-copy" style={{ maxWidth: 480, marginInline: "auto" }}>
-            {t("emptyCopy")}
-          </p>
-          <NewProjectDialog />
-        </div>
+        <EmptyState
+          action={<NewProjectDialog />}
+          description={t("emptyCopy")}
+          icon={<FolderKanban aria-hidden="true" className="nav-icon" />}
+          title={t("emptyTitle")}
+        />
       ) : null}
     </>
   );

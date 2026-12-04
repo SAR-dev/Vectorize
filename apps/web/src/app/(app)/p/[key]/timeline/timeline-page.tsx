@@ -602,15 +602,7 @@ export function TimelinePage({
 
   return (
     <>
-      <PageHeader
-        description={project.name}
-        title={
-          <span className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            {t("timeline")}
-          </span>
-        }
-      />
+      <PageHeader eyebrow={`${project.key} · ${project.name}`} title={t("timeline")} />
 
       {narrow ? (
         <div className="card" role="note">

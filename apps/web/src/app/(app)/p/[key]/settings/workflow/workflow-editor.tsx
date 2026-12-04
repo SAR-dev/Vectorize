@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@app/ui";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -77,27 +78,25 @@ export function WorkflowEditor({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            <h1 className="h1">{t("title")}</h1>
+      <PageHeader
+        actions={
+          <div className="row">
+            <Link className="btn btn--sm" href={`/p/${project.key}/settings/members`}>
+              {t("members")}
+            </Link>
+            <Link className="btn btn--sm" href={`/p/${project.key}/settings/fields`}>
+              {t("fields")}
+            </Link>
+            <Link className="btn" href={`/p/${project.key}/list`}>
+              <ArrowLeft aria-hidden="true" className="nav-icon" />
+              {t("backToIssues")}
+            </Link>
           </div>
-          <p className="sub">{t("subtitle")}</p>
-        </div>
-        <div className="row">
-          <Link className="btn btn--sm" href={`/p/${project.key}/settings/members`}>
-            {t("members")}
-          </Link>
-          <Link className="btn btn--sm" href={`/p/${project.key}/settings/fields`}>
-            {t("fields")}
-          </Link>
-          <Link className="btn" href={`/p/${project.key}/list`}>
-            <ArrowLeft className="nav-icon" aria-hidden="true" />
-            {t("backToIssues")}
-          </Link>
-        </div>
-      </div>
+        }
+        description={t("subtitle")}
+        eyebrow={project.key}
+        title={t("title")}
+      />
 
       {error ? (
         <p className="notice notice--danger" role="alert">

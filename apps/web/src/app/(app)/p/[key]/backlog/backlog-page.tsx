@@ -209,8 +209,7 @@ export function BacklogPage({
             </button>
           ) : undefined
         }
-        description={project.name}
-        eyebrow={t("backlogPlanning")}
+        eyebrow={`${project.key} · ${project.name}`}
         title={t("backlog")}
       />
 

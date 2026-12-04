@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, PageHeader } from "@app/ui";
+import { Avatar, EmptyState, PageHeader } from "@app/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -121,9 +121,7 @@ export default function NotificationsPage() {
       {loading ? <LoadingOverlay label={t("loading")} /> : null}
 
       {!loading && visible.length === 0 ? (
-        <div className="empty">
-          <strong>{t("noNotifications")}</strong>
-        </div>
+        <EmptyState description={t("subtitle")} title={t("noNotifications")} />
       ) : null}
 
       {!loading && visible.length > 0 ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHeader } from "@app/ui";
+import { EmptyState, PageHeader } from "@app/ui";
 import { Bug, CheckSquare, FileText, Layers, ListTree, Search } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -428,10 +428,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
       {loading ? <LoadingOverlay label={t("searching")} /> : null}
 
       {!loading && query.trim() && items.length === 0 && !error ? (
-        <div className="empty">
-          <strong>{t("empty")}</strong>
-          <p className="card-copy">{t("emptyCopy")}</p>
-        </div>
+        <EmptyState description={t("emptyCopy")} title={t("empty")} />
       ) : null}
 
       {items.length > 0 ? (

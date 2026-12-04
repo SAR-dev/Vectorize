@@ -1,5 +1,5 @@
 import { listSpaces } from "@app/core";
-import { PageHeader } from "@app/ui";
+import { EmptyState, PageHeader } from "@app/ui";
 import { ArrowRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -28,24 +28,24 @@ export default async function SpacesPage() {
       />
 
       {!auth ? (
-        <div className="empty">
-          <strong>{t("signIn")}</strong>
-          <Link className="btn btn--primary" href="/login" style={{ marginTop: "var(--space-5)" }}>
-            Sign in
-          </Link>
-        </div>
+        <EmptyState
+          action={
+            <Link className="btn btn--primary" href="/login">
+              {t("signIn")}
+            </Link>
+          }
+          description={t("subtitle")}
+          icon={<BookOpen aria-hidden="true" className="nav-icon" />}
+          title={t("signIn")}
+        />
       ) : null}
 
       {auth && rows.length === 0 ? (
-        <div className="empty">
-          <div className="empty-mark">
-            <BookOpen className="nav-icon" aria-hidden="true" />
-          </div>
-          <strong>{t("empty")}</strong>
-          <p className="card-copy" style={{ maxWidth: 480, marginInline: "auto" }}>
-            {t("emptyCopy")}
-          </p>
-        </div>
+        <EmptyState
+          description={t("emptyCopy")}
+          icon={<BookOpen aria-hidden="true" className="nav-icon" />}
+          title={t("empty")}
+        />
       ) : null}
 
       {rows.length > 0 ? (

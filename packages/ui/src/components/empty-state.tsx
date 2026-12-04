@@ -41,7 +41,7 @@ export function EmptyState({
       {description ? (
         <p className="m-0 max-w-[42ch] text-[length:var(--text-sm)] text-fg-muted">{description}</p>
       ) : null}
-      {action ? <div className="mt-[var(--space-3)]">{action}</div> : null}
+      {action ? <div className="mt-[var(--space-3)] max-w-full">{action}</div> : null}
     </div>
   );
 }

@@ -1162,8 +1162,7 @@ textarea:disabled {
   gap: var(--space-2);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(circle at 50% 0%, var(--accent-subtle), transparent 58%), var(--bg-surface);
+  background: var(--bg-surface);
   padding: var(--space-8) var(--space-7);
   text-align: center;
 }
@@ -1192,8 +1191,7 @@ textarea:disabled {
 
 .card .empty {
   margin-top: var(--space-5);
-  background:
-    radial-gradient(circle at 50% 0%, var(--accent-subtle), transparent 64%), var(--bg-subtle);
+  background: var(--bg-subtle);
   padding: var(--space-7) var(--space-6);
 }
 

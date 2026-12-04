@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@app/ui";
+import { Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
@@ -184,10 +186,12 @@ export function AdminUsers() {
         </p>
 
         {placeholders.length === 0 ? (
-          <div className="empty">
-            <strong>No placeholders</strong>
-            <p className="card-copy">Imported authors will appear here after a migration run.</p>
-          </div>
+          <EmptyState
+            compact
+            description="Imported authors will appear here after a migration run."
+            icon={<Users aria-hidden="true" className="nav-icon" />}
+            title="No placeholders"
+          />
         ) : (
           <div className="stack">
             {placeholders.map((placeholder) => (

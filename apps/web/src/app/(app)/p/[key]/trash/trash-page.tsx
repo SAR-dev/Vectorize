@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { EmptyState, PageHeader } from "@app/ui";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -62,19 +63,17 @@ export function TrashPage({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            <h1 className="h1">{t("trash")}</h1>
-          </div>
-          <p className="sub">{project.name}</p>
-        </div>
-        <Link className="btn" href={`/p/${project.key}/list`}>
-          <ArrowLeft className="nav-icon" aria-hidden="true" />
-          {t("list")}
-        </Link>
-      </div>
+      <PageHeader
+        actions={
+          <Link className="btn" href={`/p/${project.key}/list`}>
+            <ArrowLeft aria-hidden="true" className="nav-icon" />
+            {t("list")}
+          </Link>
+        }
+        description={project.name}
+        eyebrow={project.key}
+        title={t("trash")}
+      />
 
       {error ? (
         <p className="notice notice--danger" role="alert">
@@ -83,9 +82,10 @@ export function TrashPage({
       ) : null}
 
       {issues.length === 0 ? (
-        <div className="empty">
-          <strong>{t("emptyTrash")}</strong>
-        </div>
+        <EmptyState
+          icon={<Trash2 aria-hidden="true" className="nav-icon" />}
+          title={t("emptyTrash")}
+        />
       ) : (
         <div className="list">
           {issues.map((issue) => (

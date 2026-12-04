@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@app/ui";
+import { FileDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
@@ -142,17 +144,18 @@ export function ImportRuns() {
 
   if (runs.length === 0) {
     return (
-      <div className="empty">
-        <strong>No import runs yet</strong>
-        <p className="card-copy" style={{ maxWidth: 620, marginInline: "auto" }}>
-          Start a Confluence dry run from the worker CLI. The run and its progress will appear here.
-        </p>
-        <pre className="card" style={{ marginTop: "var(--space-5)", textAlign: "left" }}>
-          {`ATLASSIAN_EMAIL=... ATLASSIAN_TOKEN=... APP_SECRET=... \\
+      <EmptyState
+        action={
+          <pre className="card max-w-full overflow-x-auto" style={{ textAlign: "left" }}>
+            {`ATLASSIAN_EMAIL=... ATLASSIAN_TOKEN=... APP_SECRET=... \\
 pnpm --filter @app/worker cli import:confluence \\
   --config import-confluence.json --dry-run`}
-        </pre>
-      </div>
+          </pre>
+        }
+        description="Start a Confluence dry run from the worker CLI. The run and its progress will appear here."
+        icon={<FileDown aria-hidden="true" className="nav-icon" />}
+        title="No import runs yet"
+      />
     );
   }
 

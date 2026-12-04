@@ -8,6 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  EmptyState,
   PageHeader,
 } from "@app/ui";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
@@ -631,13 +632,8 @@ export function IssueListPage({
             </button>
           ) : undefined
         }
-        description={project.description ?? ""}
-        title={
-          <span className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            {project.name}
-          </span>
-        }
+        eyebrow={`${project.key} · ${project.name}`}
+        title={t("list")}
       />
 
       <div className="list-quick-filters">
@@ -970,15 +966,11 @@ export function IssueListPage({
       ) : null}
 
       {items.length === 0 ? (
-        <div className="empty">
-          <div className="empty-mark">
-            <ListTree className="nav-icon" aria-hidden="true" />
-          </div>
-          <strong>{appliedQuery ? t("noMatches") : t("noIssues")}</strong>
-          <p className="card-copy" style={{ maxWidth: 420, marginInline: "auto" }}>
-            {appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
-          </p>
-        </div>
+        <EmptyState
+          description={appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
+          icon={<ListTree aria-hidden="true" className="nav-icon" />}
+          title={appliedQuery ? t("noMatches") : t("noIssues")}
+        />
       ) : (
         <>
           <div className="table-toolbar">

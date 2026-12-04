@@ -267,13 +267,8 @@ export function BoardPage({
             </button>
           ) : undefined
         }
-        description={project.name}
-        title={
-          <span className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            {t("board")}
-          </span>
-        }
+        eyebrow={`${project.key} · ${project.name}`}
+        title={t("board")}
       />
 
       <section className="board-health" aria-label={t("boardHealth")}>
