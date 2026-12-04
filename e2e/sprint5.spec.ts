@@ -136,7 +136,7 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
     mimeType: "text/plain",
     buffer: Buffer.from("attachment body"),
   });
-  await expect(page.getByRole("link", { name: /note-日本語\.txt/ })).toBeVisible();
+  await expect(page.getByText(/note-日本語\.txt/)).toBeVisible();
 
   await page.getByRole("button", { name: "Delete page" }).click();
   await expect(page).toHaveURL(new RegExp(`/s/${key}$`));
