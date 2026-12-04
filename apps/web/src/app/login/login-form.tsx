@@ -46,8 +46,8 @@ export function LoginForm() {
     setError(null);
 
     try {
-      await trpc.auth.verifyCode.mutate({ email, code });
-      router.push("/");
+      const result = await trpc.auth.verifyCode.mutate({ email, code });
+      router.push(result.mfaRequired ? "/login/2fa" : "/");
       router.refresh();
     } catch (verifyError) {
       setError(isRateLimited(verifyError) ? t("rateLimited") : t("invalid"));

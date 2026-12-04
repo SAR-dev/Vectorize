@@ -1,4 +1,8 @@
 import {
+  AppError,
+  beginTotpSetup,
+  disableTotp,
+  enableTotp,
   getNotificationPreferences,
   invalidLoginError,
   listSessions,
@@ -10,6 +14,7 @@ import {
   updateNotificationPreferences,
   verifyLoginCode,
   verifyLoginToken,
+  verifyTotpLogin,
 } from "@app/core";
 import type { User } from "@app/db";
 import { after } from "next/server";
@@ -76,6 +81,7 @@ function finishLogin(ctx: Context, result: SessionResult) {
   return {
     user: toPublicUser(result.user),
     expiresAt: result.expiresAt.toISOString(),
+    mfaRequired: result.mfaRequired,
   };
 }
 
@@ -213,4 +219,93 @@ export const authRouter = router({
 
       return { locale: input.locale };
     }),
+
+  totp: router({
+    status: protectedProcedure.query(({ ctx }) => ({
+      enabled: ctx.auth.user.totpEnabledAt !== null,
+    })),
+
+    setup: protectedProcedure.mutation(async ({ ctx }) => {
+      return beginTotpSetup(ctx.db, {
+        userId: ctx.auth.user.id,
+        email: ctx.auth.user.email,
+        appSecret: ctx.settings.appSecret,
+      });
+    }),
+
+    enable: protectedProcedure
+      .input(
+        z.object({
+          code: z
+            .string()
+            .trim()
+            .regex(/^\d{6}$/),
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        await ctx.db.transaction((tx) =>
+          enableTotp(tx, {
+            userId: ctx.auth.user.id,
+            code: input.code,
+            appSecret: ctx.settings.appSecret,
+          }),
+        );
+        return { ok: true as const };
+      }),
+
+    disable: protectedProcedure
+      .input(
+        z.object({
+          code: z
+            .string()
+            .trim()
+            .regex(/^\d{6}$/),
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        await ctx.db.transaction((tx) =>
+          disableTotp(tx, {
+            userId: ctx.auth.user.id,
+            code: input.code,
+            appSecret: ctx.settings.appSecret,
+          }),
+        );
+        return { ok: true as const };
+      }),
+
+    verifyLogin: publicProcedure
+      .input(
+        z.object({
+          code: z
+            .string()
+            .trim()
+            .regex(/^\d{6}$/),
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        const pending = ctx.pendingAuth;
+        if (!pending) {
+          throw new AppError("UNAUTHORIZED", "Sign-in challenge not found");
+        }
+
+        const user = await ctx.db.transaction((tx) =>
+          verifyTotpLogin(tx, {
+            sessionId: pending.session.id,
+            code: input.code,
+            appSecret: ctx.settings.appSecret,
+          }),
+        );
+
+        return { ok: true as const, user: toPublicUser(user) };
+      }),
+
+    cancelLogin: publicProcedure.mutation(async ({ ctx }) => {
+      const pending = ctx.pendingAuth;
+      if (pending) {
+        await ctx.db.transaction((tx) => revokeSession(tx, pending.user.id, pending.session.id));
+      }
+      ctx.clearSessionCookie();
+      return { ok: true as const };
+    }),
+  }),
 });

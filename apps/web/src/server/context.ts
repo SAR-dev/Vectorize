@@ -17,6 +17,7 @@ export type Context = {
   env: Env;
   settings: AuthSettings;
   auth: AuthContext | null;
+  pendingAuth: AuthContext | null;
   ip: string | null;
   userAgent: string | null;
   setSessionCookie: (token: string, expiresAt: Date) => void;
@@ -41,12 +42,17 @@ export async function createContext(): Promise<Context> {
   const requestHeaders = await headers();
   const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = sessionToken ? await resolveSession(db, sessionToken, settings) : null;
+  const pendingSession =
+    !session && sessionToken
+      ? await resolveSession(db, sessionToken, settings, new Date(), { allowPending: true })
+      : null;
 
   return {
     db,
     env,
     settings,
     auth: session,
+    pendingAuth: session ? null : pendingSession,
     ip: clientIp(requestHeaders.get("x-forwarded-for"), requestHeaders.get("x-real-ip")),
     userAgent: requestHeaders.get("user-agent")?.slice(0, 512) ?? null,
     setSessionCookie(token, expiresAt) {

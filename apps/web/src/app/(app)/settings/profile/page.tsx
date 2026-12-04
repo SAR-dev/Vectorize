@@ -13,6 +13,7 @@ import { getAuthSettings, getEnv } from "@/server/env";
 import { LocaleSelector } from "./locale-selector";
 import { NotificationPreferences } from "./notification-preferences";
 import { SessionList } from "./session-list";
+import { TwoFactorSettings } from "./two-factor-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,8 @@ export default async function ProfileSettingsPage() {
         </section>
 
         <NotificationPreferences initial={notificationPreferences} />
+
+        <TwoFactorSettings initialEnabled={auth.user.totpEnabledAt !== null} />
 
         <section className="card card--wide">
           <div className="row" style={{ justifyContent: "space-between" }}>

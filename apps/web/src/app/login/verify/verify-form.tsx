@@ -17,8 +17,8 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
     setError(null);
 
     try {
-      await trpc.auth.verifyToken.mutate({ token });
-      router.push("/");
+      const result = await trpc.auth.verifyToken.mutate({ token });
+      router.push(result.mfaRequired ? "/login/2fa" : "/");
       router.refresh();
     } catch {
       setError(t("invalid"));
