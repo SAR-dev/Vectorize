@@ -433,13 +433,18 @@ export async function executeConfluenceImport(
 
           if (existing) {
             pageIds.set(page.id, existing.id);
+            const existingTags = existing.tags ?? [];
+            const tagsChanged =
+              labels.length !== existingTags.length ||
+              labels.some((label) => !existingTags.includes(label));
             const unchanged =
-              (sourceDate &&
+              !tagsChanged &&
+              ((sourceDate &&
                 existing.externalUpdatedAt &&
                 sourceDate.getTime() <= existing.externalUpdatedAt.getTime()) ||
-              (!sourceDate &&
-                existing.title === page.title &&
-                existing.bodyText === converted.bodyText);
+                (!sourceDate &&
+                  existing.title === page.title &&
+                  existing.bodyText === converted.bodyText));
 
             if (existing.deletedAt && !shouldBeDeleted) {
               await db.transaction((tx) =>
