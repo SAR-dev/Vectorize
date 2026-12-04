@@ -58,6 +58,8 @@ Run the dedicated mock smoke suite with no database or mail containers:
 pnpm test:e2e:mock
 ```
 
+CI runs the same suite in the separate `mock-e2e` job, with no PostgreSQL or Mailpit services.
+
 Playwright starts the app on port `3100` with `MOCK_MODE=true`. Stop `pnpm dev:mock` first, because
 Next.js allows one dev server per app directory. To reuse a running mock server instead:
 
