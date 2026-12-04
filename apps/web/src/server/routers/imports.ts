@@ -1,4 +1,10 @@
-import { AppError, cancelImportRun, listImportItems, listImportRuns } from "@app/core";
+import {
+  AppError,
+  cancelImportRun,
+  getImportRun,
+  listImportItems,
+  listImportRuns,
+} from "@app/core";
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
 
@@ -28,5 +34,25 @@ export const importsRouter = router({
     .query(async ({ ctx, input }) => {
       requireAdmin(ctx.auth.user);
       return listImportItems(ctx.db, { runId: input.runId, limit: input.limit });
+    }),
+
+  report: protectedProcedure
+    .input(
+      z.object({
+        runId: z.string().uuid(),
+        limit: z.number().int().min(1).max(10_000).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      requireAdmin(ctx.auth.user);
+      const run = await getImportRun(ctx.db, input.runId);
+      if (!run) {
+        throw new AppError("NOT_FOUND", "Not found");
+      }
+      const items = await listImportItems(ctx.db, {
+        runId: input.runId,
+        limit: input.limit ?? 10_000,
+      });
+      return { run, items, generatedAt: new Date().toISOString() };
     }),
 });

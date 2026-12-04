@@ -19,11 +19,17 @@ function badgeClass(status: string): string {
   return "badge";
 }
 
+function csvCell(value: unknown): string {
+  const text = value === null || value === undefined ? "" : String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
 export function ImportRuns() {
   const [runs, setRuns] = useState<ImportRun[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -45,6 +51,67 @@ export function ImportRuns() {
       setError(cancelError instanceof Error ? cancelError.message : "Could not cancel the run");
     } finally {
       setCancelling(null);
+    }
+  }
+
+  async function downloadReport(runId: string, format: "csv" | "json") {
+    setDownloading(`${runId}:${format}`);
+    try {
+      const report = await trpc.imports.report.query({ runId });
+      const base = `import-${report.run.source}-${report.run.id}`;
+      let body: string;
+      let type: string;
+
+      if (format === "json") {
+        body = JSON.stringify(report, null, 2);
+        type = "application/json";
+      } else {
+        const header = [
+          "run_id",
+          "source",
+          "status",
+          "dry_run",
+          "generated_at",
+          "kind",
+          "external_id",
+          "internal_id",
+          "outcome",
+          "message",
+        ];
+        const rows = report.items.map((item) =>
+          [
+            report.run.id,
+            report.run.source,
+            report.run.status,
+            report.run.dryRun,
+            report.generatedAt,
+            item.kind,
+            item.externalId,
+            item.internalId,
+            item.outcome,
+            item.message,
+          ]
+            .map(csvCell)
+            .join(","),
+        );
+        body = [header.join(","), ...rows].join("\n");
+        type = "text/csv;charset=utf-8";
+      }
+
+      const url = URL.createObjectURL(new Blob([body], { type }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${base}.${format}`;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (downloadError) {
+      setError(
+        downloadError instanceof Error ? downloadError.message : "Could not build the report",
+      );
+    } finally {
+      setDownloading(null);
     }
   }
 
@@ -101,6 +168,22 @@ pnpm --filter @app/worker cli import:confluence \\
                 <span className="badge">{run.dryRun ? "dry run" : "commit"}</span>
               </div>
               <div className="row">
+                <button
+                  className="btn btn--ghost btn--sm"
+                  disabled={downloading === `${run.id}:csv`}
+                  onClick={() => void downloadReport(run.id, "csv")}
+                  type="button"
+                >
+                  {downloading === `${run.id}:csv` ? "Preparing…" : "Report CSV"}
+                </button>
+                <button
+                  className="btn btn--ghost btn--sm"
+                  disabled={downloading === `${run.id}:json`}
+                  onClick={() => void downloadReport(run.id, "json")}
+                  type="button"
+                >
+                  {downloading === `${run.id}:json` ? "Preparing…" : "Report JSON"}
+                </button>
                 {run.status === "running" || run.status === "queued" ? (
                   <button
                     className="btn btn--ghost btn--sm"
