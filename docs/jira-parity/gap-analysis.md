@@ -83,7 +83,7 @@ matrix wording.
 | JP-C07 | Agile reports | `/reports` shows sprint velocity and burndown from daily snapshots | Burndown charts beyond the basic bar view, created/resolved reports | **P1** |
 | JP-C08 | Shared filters and subscriptions | Personal/shared saved filters plus daily/weekly email subscriptions | Filter subscriptions beyond owner-only, scheduled delivery options | **P1** |
 | JP-C09 | Query language parity | Query DSL with parser, whitelist SQL, basic bar and advanced text | JQL-compatible subset and clearer discoverability | **P1** |
-| JP-C10 | Automation | None | Small safe rule builder (assign/transition/notify); next platform slice | **P1** |
+| JP-C10 | Automation | Project-admin creation rules with issue-type/priority conditions and assign/priority/status/notify actions | Status-change/comment triggers, compound conditions, audit history, webhook actions | **P1** |
 | JP-C11 | Groups, roles, issue security | Direct viewer/editor/admin memberships plus instance-admin groups that grant project/space roles | Issue-level security, permission schemes, and per-project group management | **P1** |
 | JP-C12 | Public API and webhooks | Personal hashed bearer tokens with read-only `/api/v1/projects` and `/api/v1/issues` | Write endpoints, OpenAPI, webhooks, OAuth apps | **P1** |
 | JP-C13 | Dashboards | `/dashboards` shows visible projects, open-issue totals, and last activity | Gadgets, saved layouts, per-user filters | **P1** |
@@ -298,3 +298,14 @@ Tests: `e2e/{sprint1,sprint5,sprint9,mock,attachments}.spec.ts`; no dedicated Ji
 - Migrations `0015`–`0016`; core integration tests and a mock E2E surface cover groups, tokens, and
   the dashboard.
 - See `docs/jira-parity/increment-4-collaboration-and-platform.md` for limits and follow-ups.
+
+### 2026-12-04 — Increment 5 complete
+
+- **Automation:** new `automation_rules` table and project settings page. Admins can define
+  creation-time rules with issue-type and priority conditions and assign/priority/status/notify
+  actions.
+- Rules run in the issue creation transaction; applied rule IDs and the final status are recorded in
+  the `issue_created` event. Unreachable status actions are skipped safely.
+- Core integration tests cover admin-only CRUD and execution. Mock E2E covers creating a rule and
+  seeing it change a newly created issue.
+- Migration `0017`; see `docs/jira-parity/increment-5-automation.md` for scope and follow-ups.

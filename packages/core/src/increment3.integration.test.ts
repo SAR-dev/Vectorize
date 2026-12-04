@@ -1,16 +1,29 @@
-import { createDatabase, type Database, type Sql, users } from "@app/db";
+import {
+  createDatabase,
+  type Database,
+  issueEvents,
+  issues,
+  notifications,
+  projectIssueTypes,
+  type Sql,
+  statuses,
+  users,
+} from "@app/db";
 import { runMigrations } from "@app/db/migrate";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { can } from "./authz";
 import {
   addGroupMember,
   assignGroupRole,
   createApiToken,
+  createAutomationRule,
   createGroup,
   createSavedFilter,
   createSprint,
   createUnsubscribeToken,
+  deleteAutomationRule,
   disableEmailNotifications,
   exportIssuesCsv,
   getNotificationPreferences,
@@ -18,6 +31,7 @@ import {
   importIssuesCsv,
   isAppError,
   listApiTokens,
+  listAutomationRules,
   listDueFilterSubscriptions,
   listGroups,
   listProjects,
@@ -28,6 +42,7 @@ import {
   resolveApiToken,
   revokeApiToken,
   setFilterSubscription,
+  updateAutomationRule,
   updateProjectBoard,
   verifyUnsubscribeToken,
 } from "./index";
@@ -364,5 +379,142 @@ describe("groups and api tokens", () => {
     await db.transaction((tx) => disableEmailNotifications(tx, data.admin.id));
     const preferences = await getNotificationPreferences(db, data.admin.id);
     expect(Object.values(preferences).every((row) => row.email === "off")).toBe(true);
+  });
+});
+
+describe("automation rules", () => {
+  it("applies creation rules and requires project admin", async () => {
+    const data = await fixture();
+    const projectStatuses = await db
+      .select()
+      .from(statuses)
+      .where(eq(statuses.projectId, data.project.id));
+    const inProgress = projectStatuses.find((status) => status.name === "In Progress");
+    const initial = projectStatuses.find((status) => status.isInitial);
+    if (!inProgress || !initial) {
+      throw new Error("Fixture is missing workflow statuses");
+    }
+
+    const types = await db
+      .select()
+      .from(projectIssueTypes)
+      .where(eq(projectIssueTypes.projectId, data.project.id));
+    const bug = types.find((type) => type.baseType === "bug");
+    const task = types.find((type) => type.baseType === "task");
+    if (!bug || !task) {
+      throw new Error("Fixture is missing issue types");
+    }
+
+    const denied = await captureError(() =>
+      db.transaction((tx) =>
+        createAutomationRule(tx, {
+          projectId: data.project.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          name: "Not allowed",
+          assignToReporter: true,
+        }),
+      ),
+    );
+    expect(denied.code).toBe("FORBIDDEN");
+
+    const rule = await db.transaction((tx) =>
+      createAutomationRule(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        name: "Triage bugs",
+        conditionIssueTypeId: bug.id,
+        conditionPriority: "high",
+        assignToReporter: true,
+        setPriority: "low",
+        setStatusId: inProgress.id,
+        notifyUserId: data.editor.id,
+      }),
+    );
+
+    const created = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        title: "Automated bug",
+        issueTypeId: bug.id,
+        type: "bug",
+        priority: "high",
+      }),
+    );
+
+    const deniedUpdate = await captureError(() =>
+      db.transaction((tx) =>
+        updateAutomationRule(tx, {
+          projectId: data.project.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          ruleId: rule.id,
+          enabled: false,
+        }),
+      ),
+    );
+    expect(deniedUpdate.code).toBe("FORBIDDEN");
+
+    const deniedDelete = await captureError(() =>
+      db.transaction((tx) =>
+        deleteAutomationRule(tx, {
+          projectId: data.project.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          ruleId: rule.id,
+        }),
+      ),
+    );
+    expect(deniedDelete.code).toBe("FORBIDDEN");
+
+    const [row] = await db.select().from(issues).where(eq(issues.id, created.id));
+    expect(row?.assigneeId).toBe(data.admin.id);
+    expect(row?.priority).toBe("low");
+    expect(row?.statusId).toBe(inProgress.id);
+
+    const alerts = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.issueId, created.id));
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]?.userId).toBe(data.editor.id);
+    expect(alerts[0]?.type).toBe("automation_notified");
+
+    const events = await db.select().from(issueEvents).where(eq(issueEvents.issueId, created.id));
+    const createdEvent = events.find((event) => event.type === "issue_created");
+    expect(createdEvent?.payload.status).toBe("In Progress");
+    expect(createdEvent?.payload.automationRuleIds).toEqual([rule.id]);
+
+    const unmatched = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        title: "Plain task",
+        issueTypeId: task.id,
+        type: "task",
+        priority: "high",
+      }),
+    );
+    const [plain] = await db.select().from(issues).where(eq(issues.id, unmatched.id));
+    expect(plain?.assigneeId).toBeNull();
+    expect(plain?.priority).toBe("high");
+    expect(plain?.statusId).toBe(initial.id);
+
+    const actor = {
+      projectId: data.project.id,
+      actorId: data.admin.id,
+      instanceAdmin: false,
+    };
+    expect(await listAutomationRules(db, actor)).toHaveLength(1);
+    const disabled = await db.transaction((tx) =>
+      updateAutomationRule(tx, { ...actor, ruleId: rule.id, enabled: false }),
+    );
+    expect(disabled.enabled).toBe(false);
+    await db.transaction((tx) => deleteAutomationRule(tx, { ...actor, ruleId: rule.id }));
+    expect(await listAutomationRules(db, actor)).toHaveLength(0);
   });
 });

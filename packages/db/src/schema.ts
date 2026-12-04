@@ -235,6 +235,31 @@ export const apiTokens = pgTable(
   ],
 );
 
+export const automationRules = pgTable(
+  "automation_rules",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    trigger: text("trigger").notNull().default("issue_created"),
+    conditionIssueTypeId: uuid("condition_issue_type_id").references(() => projectIssueTypes.id, {
+      onDelete: "set null",
+    }),
+    conditionPriority: issuePriority("condition_priority"),
+    assignUserId: uuid("assign_user_id").references(() => users.id, { onDelete: "set null" }),
+    assignToReporter: boolean("assign_to_reporter").notNull().default(false),
+    setPriority: issuePriority("set_priority"),
+    setStatusId: uuid("set_status_id").references(() => statuses.id, { onDelete: "set null" }),
+    notifyUserId: uuid("notify_user_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("automation_rules_project_enabled_idx").on(table.projectId, table.enabled)],
+);
+
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
@@ -995,6 +1020,7 @@ export type Group = typeof groups.$inferSelect;
 export type GroupMember = typeof groupMembers.$inferSelect;
 export type GroupResourceRole = typeof groupResourceRoles.$inferSelect;
 export type ApiToken = typeof apiTokens.$inferSelect;
+export type AutomationRule = typeof automationRules.$inferSelect;
 export type FilterSubscription = typeof filterSubscriptions.$inferSelect;
 export type Status = typeof statuses.$inferSelect;
 export type Transition = typeof transitions.$inferSelect;

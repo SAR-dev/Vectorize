@@ -204,8 +204,12 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
   public REST API with personal tokens. Follow-ups: write API/OpenAPI, webhooks, issue-level
   security, richer dashboards, and automation rules.
   Spec: `docs/jira-parity/increment-4-collaboration-and-platform.md`.
-- **Increment 5+:** write API and OpenAPI, webhooks, issue-level security and permission schemes,
-  automation rules, and richer dashboard gadgets.
+- **Increment 5 — creation automation: complete.** Project-admin rules that run on issue creation
+  with issue-type/priority conditions and assign/priority/status/notify actions. Follow-ups:
+  status-change/comment triggers, compound conditions, audit history, and webhook actions.
+  Spec: `docs/jira-parity/increment-5-automation.md`.
+- **Increment 6+:** write API and OpenAPI, webhooks, issue-level security and permission schemes,
+  and richer dashboard gadgets.
 
 ## Contract documents
 

@@ -143,6 +143,9 @@ explicit so operators do not discover them during a pilot.
   or issue-level security levels.
 - The public API is read-only (`/api/v1/projects` and `/api/v1/issues`) with personal bearer tokens.
   There is no write API, OpenAPI document, webhook delivery, OAuth app, or rate-limit header.
+- Automation rules run only when an issue is created. They support one issue-type and one priority
+  condition plus assign/priority/status/notify actions; there are no status-change, comment,
+  scheduled, compound-condition, or webhook rules, and no execution history.
 - The dashboard is a read-only project rollup; there are no gadgets, saved layouts, or per-user
   filters.
 - The home page calls issue/page queries per project/space, which is expensive on large workspaces.

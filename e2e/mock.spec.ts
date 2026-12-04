@@ -234,6 +234,31 @@ test("increment 4 surfaces: dashboard, groups, and API tokens", async ({ page })
   expect(payload.projects?.some((project) => project.key === "DEMO")).toBe(true);
 });
 
+test("project automation rules apply to new issues", async ({ page }) => {
+  const ruleName = `E2E triage ${Date.now().toString(36)}`;
+  await page.goto("/p/DEMO/settings/automation");
+  await expect(page.getByRole("heading", { level: 1, name: "Automation" })).toBeVisible();
+
+  await page.locator("#automation-name").fill(ruleName);
+  await page.locator("#automation-assign-reporter").check();
+  await page.locator("#automation-priority").selectOption("high");
+  await page.getByRole("button", { name: "Create rule" }).click();
+  await expect(page.getByText(ruleName, { exact: true })).toBeVisible();
+
+  await page.goto("/p/DEMO/list");
+  const issueTitle = `Automated issue ${Date.now()}`;
+  const quickAdd = page.getByLabel("Quick add an issue…");
+  await quickAdd.fill(issueTitle);
+  await quickAdd.press("Enter");
+  const row = page.locator(".issue-table-row").filter({ hasText: issueTitle }).first();
+  await expect(row).toBeVisible();
+  await expect(row.getByRole("button", { name: /^Priority DEMO-/ })).toContainText("High");
+
+  await page.goto("/p/DEMO/settings/automation");
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText(ruleName, { exact: true })).toHaveCount(0);
+});
+
 test("required custom fields appear in create and detail", async ({ page }) => {
   const suffix = Date.now().toString(36);
   const fieldName = `Severity ${suffix}`;

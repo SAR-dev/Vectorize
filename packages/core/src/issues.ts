@@ -22,6 +22,7 @@ import { type JSONContent, toPlainText, validateDoc } from "@app/editor";
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { assertCan, can } from "./authz";
+import { planCreationAutomation } from "./automation";
 import { syncEntityLinks } from "./entity-links";
 import { AppError, isAppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
@@ -378,6 +379,17 @@ export async function createIssue(
     mode: "create",
   });
 
+  const automation = await planCreationAutomation(tx, {
+    projectId: input.projectId,
+    actorId: input.actorId,
+    issueTypeId: issueType.id,
+    priority: input.priority ?? "medium",
+    statusId: status.id,
+    statusName: status.name,
+    statusCategory: status.category,
+    assigneeId,
+  });
+
   const [counter] = await tx
     .update(projects)
     .set({ issueCounter: sql`${projects.issueCounter} + 1` })
@@ -405,10 +417,10 @@ export async function createIssue(
     bodyText,
     searchTitle: tokenizeForSearch(title),
     searchBody: tokenizeForSearch(searchBody),
-    statusId: status.id,
-    assigneeId,
+    statusId: automation.statusId,
+    assigneeId: automation.assigneeId,
     reporterId: input.actorId,
-    priority: input.priority ?? "medium",
+    priority: automation.priority,
     estimate:
       input.estimate === null || input.estimate === undefined ? null : String(input.estimate),
     startDate: input.startDate ?? null,
@@ -418,6 +430,7 @@ export async function createIssue(
     componentId: component?.id ?? null,
     fixVersionId: fixVersion?.id ?? null,
     affectsVersionId: affectsVersion?.id ?? null,
+    resolvedAt: automation.resolvedAt,
     rank,
   });
 
@@ -440,8 +453,24 @@ export async function createIssue(
   });
 
   await ensureWatcher(tx, id, input.actorId);
-  if (assigneeId) {
-    await ensureWatcher(tx, id, assigneeId);
+  if (automation.assigneeId) {
+    await ensureWatcher(tx, id, automation.assigneeId);
+  }
+
+  const key = formatIssueKey(context.project.key, number);
+  for (const notification of automation.notifications) {
+    await notifyUser(tx, {
+      userId: notification.userId,
+      actorId: input.actorId,
+      issueId: id,
+      type: "automation_notified",
+      payload: {
+        key,
+        title,
+        ruleId: notification.ruleId,
+        ruleName: notification.ruleName,
+      },
+    });
   }
 
   await writeIssueEvent(tx, {
@@ -449,10 +478,11 @@ export async function createIssue(
     actorId: input.actorId,
     type: "issue_created",
     payload: {
-      key: formatIssueKey(context.project.key, number),
+      key,
       title,
-      status: status.name,
+      status: automation.statusName,
       type: issueType.baseType,
+      automationRuleIds: automation.appliedRuleIds,
     },
   });
   await publishProjectEvent(tx, {
@@ -465,7 +495,7 @@ export async function createIssue(
   return {
     id,
     number,
-    key: formatIssueKey(context.project.key, number),
+    key,
   };
 }
 

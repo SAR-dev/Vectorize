@@ -181,7 +181,8 @@ created, updated, due, start, resolved, key, is
 | Groups | Available | Instance-admin groups with membership and project/space role grants at `/admin/groups` |
 | Personal API tokens | Available | Create/revoke `vz_…` tokens at `/settings/profile`; only hashes are stored |
 | Read-only REST API | Available | Bearer-token `GET /api/v1/projects` and `/api/v1/issues`; no write API or webhooks |
-| Webhooks and automation | Not shipped | Requires an explicit outbound-network exception and a new increment |
+| Automation rules | Available | Project admins define creation-time rules with type/priority conditions and assign, priority, status, or notify actions |
+| Webhooks | Not shipped | Requires an explicit outbound-network exception and a later increment |
 
 ## Quality and operations
 
@@ -197,7 +198,7 @@ created, updated, due, start, resolved, key, is
 
 - Jira Cloud import (post-v1).
 - Per-space templates, inline comments, page diff, Markdown import, shared saved filters.
-- Write APIs, webhooks, issue-level security, and automation rules.
+- Write APIs, webhooks, issue-level security, and compound automation triggers.
 - Image thumbnails and virus scanning.
 - A realtime broker beyond PostgreSQL `LISTEN/NOTIFY`.
 - Durable Vercel file storage and a deployed worker in production.

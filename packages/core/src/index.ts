@@ -76,6 +76,17 @@ export {
   type Role,
 } from "./authz";
 export {
+  type AutomationActor,
+  type AutomationNotification,
+  type AutomationRuleWrite,
+  type CreationAutomationPlan,
+  createAutomationRule,
+  deleteAutomationRule,
+  listAutomationRules,
+  planCreationAutomation,
+  updateAutomationRule,
+} from "./automation";
+export {
   createComment,
   deleteComment,
   getWatchState,

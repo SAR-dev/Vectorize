@@ -15,6 +15,7 @@ export type Action =
   | "log_time"
   | "delete_any_worklog"
   | "manage_workflow"
+  | "manage_automation"
   | "manage_labels"
   | "manage_fields"
   | "manage_issue_types"
@@ -64,6 +65,7 @@ const adminActions = new Set<Action>([
   "log_time",
   "delete_any_worklog",
   "manage_workflow",
+  "manage_automation",
   "manage_labels",
   "manage_fields",
   "manage_issue_types",

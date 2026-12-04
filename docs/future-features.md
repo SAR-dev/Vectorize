@@ -68,7 +68,7 @@ Priority key:
 | Time | Worklogs, estimates, time tracking reports | Estimate field only | Worklogs, remaining estimate, time reports | P1 |
 | Reporting | Dashboards, gadgets, created/resolved, version, epic reports | Basic counts and sprint snapshots | Dashboards and standard agile reports | P1 |
 | Query | JQL, saved filters, subscriptions | Custom query DSL, personal saved filters | JQL-compatible subset, shared filters, subscriptions | P1 |
-| Automation | Rules, triggers, conditions, actions | None | Rule builder with a small safe action set | P1 |
+| Automation | Rules, triggers, conditions, actions | Creation-time type/priority rules with assign, priority, status, and notify actions | Status-change triggers, compound conditions, audit log, webhook actions | P1 |
 | Permissions | Groups, project roles, permission schemes, issue security | Per-resource viewer/editor/admin | Groups, role schemes, issue-level security | P1 |
 | API | REST API, webhooks, OAuth apps | Internal tRPC | Public REST API, webhooks, tokens | P1 |
 | Notifications | Watch, mention, digest, unsubscribe | In-app and coalesced instant email | Digest, unsubscribe, page email, mention completion | P1 |
@@ -233,10 +233,14 @@ Reports should use the existing sprint snapshots where possible.
 
 #### 4.11 Automation
 
-Start small and safe:
+Shipped in Increment 5: project-admin rules that run on issue creation with one issue-type and one
+priority condition, plus assign/priority/status/notify actions. See
+[`jira-parity/increment-5-automation.md`](jira-parity/increment-5-automation.md).
 
-- Trigger: issue created, status changed, field changed, comment added, scheduled.
-- Condition: project, status, field, label.
+Still planned:
+
+- Trigger: status changed, field changed, comment added, scheduled.
+- Condition: project, status, field, label, compound groups.
 - Action: assign, set field, add label, transition, comment, notify.
 - Dry-run/test mode.
 - Execution log and loop protection.

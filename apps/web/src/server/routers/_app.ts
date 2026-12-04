@@ -3,6 +3,7 @@ import { adminRouter } from "./admin";
 import { apiTokensRouter } from "./api-tokens";
 import { attachmentsRouter } from "./attachments";
 import { authRouter } from "./auth";
+import { automationRouter } from "./automation";
 import { commentsRouter } from "./comments";
 import { filtersRouter } from "./filters";
 import { groupsRouter } from "./groups";
@@ -20,6 +21,7 @@ import { worklogsRouter } from "./worklogs";
 export const appRouter = router({
   attachments: attachmentsRouter,
   auth: authRouter,
+  automation: automationRouter,
   comments: commentsRouter,
   filters: filtersRouter,
   groups: groupsRouter,
