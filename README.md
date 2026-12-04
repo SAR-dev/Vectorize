@@ -7,10 +7,10 @@ Calm, document-first issue tracking and knowledge base, built from the reviewed 
 
 Sprints 1 through 7 and Sprint 9 are complete. The app has four issue views (list, board, backlog,
 timeline/Gantt), spaces with page trees, passwordless sign-in, English/Japanese catalogs, the token
-gallery, search, notifications, and the Confluence Cloud importer (discovery/mapping, dry run,
-version history, comments, attachments, labels → page tags, placeholder merge, and CSV/JSON run
-reports). Sprint 8 is the post-v1 Jira importer; Sprints 10–11 (hardening, pilot, and v1 release)
-remain.
+gallery, search, notifications, TOTP two-factor authentication, and the Confluence Cloud importer
+(discovery/mapping, dry run, version history, comments, attachments, labels → page tags, placeholder
+merge, and CSV/JSON run reports). Sprint 8 is the post-v1 Jira importer; Sprints 10–11 (hardening,
+pilot, and v1 release) remain.
 
 ## Prerequisites
 

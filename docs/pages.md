@@ -233,9 +233,11 @@ list.
 
 - Locale selector.
 - Per-event notification preferences: in-app checkbox and email instant/digest/off.
+- Two-factor authentication with an authenticator app: manual setup key, `otpauth://` link,
+  enable/disable with a current code.
 - Active sessions with current-session marker, revoke, and sign out everywhere.
 
-**Features to show:** Japanese locale, notification control, session security.
+**Features to show:** Japanese locale, notification control, TOTP two-factor, session security.
 
 ### `/dev/ui`
 

@@ -99,6 +99,8 @@ explicit so operators do not discover them during a pilot.
   read.
 - Email preferences marked `digest` are delivered by the next scheduler tick instead of a true
   daily digest window.
+- Two-factor authentication is TOTP-only; there are no recovery codes or admin reset flow yet.
+  Losing the authenticator device requires a database-level `totp_secret` reset.
 - Board and backlog load at most 100 issues with no pagination; projects above that cap are
   incomplete in those views. Timeline loads all issue rows and window-renders above 200 rows; the
   500-bar large-seed benchmark is still open.
