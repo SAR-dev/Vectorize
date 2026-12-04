@@ -5,11 +5,11 @@ import { Avatar } from "@app/ui";
 import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { AttachmentItem } from "@/components/attachment-view";
 import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { ProjectLabel, ProjectMember, ProjectSprint, ProjectStatus } from "@/lib/issue-types";
 import {
-  formatBytes,
   formatDateTime,
   type IssuePriority,
   type LinkType,
@@ -474,18 +474,7 @@ export function IssueDetailPanel({
               <h3 className="card-title">{t("attachments")}</h3>
               <div className="stack" style={{ marginTop: "var(--space-3)" }}>
                 {attachments.map((attachment) => (
-                  <div className="list-row" key={attachment.id}>
-                    <a
-                      className="row"
-                      href={`/api/files/${attachment.id}`}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      <Link2 className="nav-icon" aria-hidden="true" />
-                      <span>{attachment.filename}</span>
-                      <span className="subtle">{formatBytes(attachment.size)}</span>
-                    </a>
-                  </div>
+                  <AttachmentItem attachment={attachment} key={attachment.id} />
                 ))}
                 {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
               </div>

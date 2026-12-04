@@ -19,12 +19,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { AttachmentItem } from "@/components/attachment-view";
 import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { IssueDetail, ProjectLabel, ProjectMember, ProjectSprint } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
 import {
-  formatBytes,
   formatDateTime,
   type IssuePriority,
   type LinkType,
@@ -716,18 +716,7 @@ function IssueDocument({
             <h3 className="card-title">{t("attachments")}</h3>
             <div className="stack" style={{ marginTop: "var(--space-3)" }}>
               {attachments.map((attachment) => (
-                <div className="list-row" key={attachment.id}>
-                  <a
-                    className="row"
-                    href={`/api/files/${attachment.id}`}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    <Link2 className="nav-icon" aria-hidden="true" />
-                    <span>{attachment.filename}</span>
-                    <span className="subtle">{formatBytes(attachment.size)}</span>
-                  </a>
-                </div>
+                <AttachmentItem attachment={attachment} key={attachment.id} />
               ))}
               {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
             </div>

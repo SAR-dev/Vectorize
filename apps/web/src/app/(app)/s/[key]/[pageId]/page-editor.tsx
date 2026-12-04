@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { AttachmentItem } from "@/components/attachment-view";
 import { RichEditor } from "@/components/rich-editor";
 import { trpc } from "@/lib/trpc";
 
@@ -1080,14 +1081,8 @@ export function PageEditor({
               {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
               <ul className="outline">
                 {attachments.map((attachment) => (
-                  <li className="outline-item" key={attachment.id}>
-                    <a href={`/api/files/${attachment.id}`}>
-                      {attachment.filename}
-                      <span className="subtle">
-                        {" "}
-                        · {Math.max(1, Math.ceil(attachment.size / 1024))} KB
-                      </span>
-                    </a>
+                  <li key={attachment.id}>
+                    <AttachmentItem attachment={attachment} className="attachment-item--rail" />
                   </li>
                 ))}
               </ul>
