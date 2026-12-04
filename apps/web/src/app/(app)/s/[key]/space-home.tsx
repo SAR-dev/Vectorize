@@ -1,6 +1,7 @@
 "use client";
 
 import { findPageTemplate, PAGE_TEMPLATES, type PageTemplateId } from "@app/core/page-templates";
+import { PageHeader } from "@app/ui";
 import {
   ChevronDown,
   ChevronUp,
@@ -304,53 +305,46 @@ export function SpaceHome({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent mono">{space.key}</span>
-            <h1 className="h1">{space.name}</h1>
+      <PageHeader
+        actions={
+          <div className="row">
+            <a className="btn btn--sm" href={`/api/spaces/${space.key}/export`}>
+              {t("exportSpace")}
+            </a>
+            {canCreate ? (
+              <>
+                <label className="sr-only" htmlFor="page-template">
+                  {t("template")}
+                </label>
+                <select
+                  className="input"
+                  id="page-template"
+                  onChange={(event) => setTemplateId(event.target.value as PageTemplateId)}
+                  value={templateId}
+                >
+                  {PAGE_TEMPLATES.map((template) => (
+                    <option key={template.id} value={template.id}>
+                      {t(template.titleKey)}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="btn btn--primary"
+                  disabled={pending}
+                  onClick={() => void createPage(null)}
+                  type="button"
+                >
+                  <Plus aria-hidden="true" className="nav-icon" />
+                  {t("newPage")}
+                </button>
+              </>
+            ) : null}
           </div>
-          <p className="sub">{space.description ?? t("subtitle")}</p>
-        </div>
-        <div className="row">
-          <a className="btn btn--sm" href={`/api/spaces/${space.key}/export`}>
-            {t("exportSpace")}
-          </a>
-          {canManage ? (
-            <Link className="btn btn--sm" href={`/s/${space.key}/settings`}>
-              {t("settings")}
-            </Link>
-          ) : null}
-          {canCreate ? (
-            <>
-              <label className="sr-only" htmlFor="page-template">
-                {t("template")}
-              </label>
-              <select
-                className="input"
-                id="page-template"
-                onChange={(event) => setTemplateId(event.target.value as PageTemplateId)}
-                value={templateId}
-              >
-                {PAGE_TEMPLATES.map((template) => (
-                  <option key={template.id} value={template.id}>
-                    {t(template.titleKey)}
-                  </option>
-                ))}
-              </select>
-              <button
-                className="btn btn--primary"
-                disabled={pending}
-                onClick={() => void createPage(null)}
-                type="button"
-              >
-                <Plus className="nav-icon" aria-hidden="true" />
-                {t("newPage")}
-              </button>
-            </>
-          ) : null}
-        </div>
-      </div>
+        }
+        description={space.description ?? t("subtitle")}
+        eyebrow={space.key}
+        title={space.name}
+      />
 
       {canManage && deletedPages.length > 0 ? (
         <div className="row" style={{ justifyContent: "flex-end", marginBottom: "var(--space-3)" }}>

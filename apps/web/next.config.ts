@@ -19,7 +19,15 @@ const nextConfig: NextConfig = {
   output: "standalone",
   env: { NEXT_PUBLIC_APP_VERSION: rootPackage.version },
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
-  transpilePackages: ["@app/config", "@app/core", "@app/db", "@app/storage", "@app/ui"],
+  serverExternalPackages: ["@electric-sql/pglite"],
+  transpilePackages: [
+    "@app/config",
+    "@app/core",
+    "@app/db",
+    "@app/mock-db",
+    "@app/storage",
+    "@app/ui",
+  ],
   async headers() {
     const authHeaders = [
       { key: "Referrer-Policy", value: "no-referrer" },

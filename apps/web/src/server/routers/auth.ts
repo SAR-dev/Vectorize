@@ -21,6 +21,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import type { Context } from "../context";
 import { deliverEmail } from "../mailer";
+import { getMockAuth, isMockMode } from "../mock-db";
 import { protectedProcedure, publicProcedure, router } from "../trpc";
 
 const emailInput = z.string().trim().email().max(320);
@@ -85,10 +86,25 @@ function finishLogin(ctx: Context, result: SessionResult) {
   };
 }
 
+async function finishMockLogin(ctx: Context) {
+  const { user, session } = await getMockAuth();
+
+  return finishLogin(ctx, {
+    token: "mock-session",
+    expiresAt: session.expiresAt,
+    user,
+    mfaRequired: false,
+  });
+}
+
 export const authRouter = router({
   request: publicProcedure
     .input(z.object({ email: emailInput }))
     .mutation(async ({ ctx, input }) => {
+      if (isMockMode()) {
+        return { message: "Mock mode: use 000000 to sign in." };
+      }
+
       const result = await ctx.db.transaction((tx) =>
         requestLogin(tx, {
           email: input.email,
@@ -109,6 +125,10 @@ export const authRouter = router({
   verifyToken: publicProcedure
     .input(z.object({ token: z.string().min(16).max(200) }))
     .mutation(async ({ ctx, input }) => {
+      if (isMockMode()) {
+        return finishMockLogin(ctx);
+      }
+
       const attempt = await ctx.db.transaction((tx) =>
         verifyLoginToken(tx, {
           token: input.token,
@@ -128,6 +148,14 @@ export const authRouter = router({
   verifyCode: publicProcedure
     .input(z.object({ email: emailInput, code: codeInput }))
     .mutation(async ({ ctx, input }) => {
+      if (isMockMode()) {
+        if (input.code !== "000000") {
+          throw invalidLoginError();
+        }
+
+        return finishMockLogin(ctx);
+      }
+
       const attempt = await ctx.db.transaction((tx) =>
         verifyLoginCode(tx, {
           email: input.email,

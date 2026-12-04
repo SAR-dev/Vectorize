@@ -1,3 +1,4 @@
+import { PageHeader } from "@app/ui";
 import { notFound } from "next/navigation";
 import { getSessionAuth } from "@/server/session";
 import { AdminUsers } from "./admin-users";
@@ -13,14 +14,10 @@ export default async function AdminUsersPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">Users</h1>
-          <p className="sub">
-            Invite members, manage pending invitations, and merge imported placeholders.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        description="Invite members, manage pending invitations, and merge imported placeholders."
+        title="Users"
+      />
       <AdminUsers />
     </>
   );

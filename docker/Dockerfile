@@ -18,6 +18,7 @@ COPY packages/core/package.json packages/core/package.json
 COPY packages/db/package.json packages/db/package.json
 COPY packages/editor/package.json packages/editor/package.json
 COPY packages/importers/package.json packages/importers/package.json
+COPY packages/mock-db/package.json packages/mock-db/package.json
 COPY packages/storage/package.json packages/storage/package.json
 COPY packages/ui/package.json packages/ui/package.json
 RUN pnpm install --frozen-lockfile

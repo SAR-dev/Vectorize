@@ -4,6 +4,7 @@ import {
   resolveSession,
   SESSION_COOKIE_NAME,
 } from "@app/core";
+import { EmptyState, PageHeader } from "@app/ui";
 import { Settings } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -30,23 +31,16 @@ export default async function ProfileSettingsPage() {
   if (!auth) {
     return (
       <>
-        <div className="page-head">
-          <div>
-            <h1 className="h1">{t("title")}</h1>
-            <p className="sub">{t("subtitle")}</p>
-          </div>
-        </div>
-        <div className="empty">
-          <div className="empty-mark">
-            <Settings className="nav-icon" aria-hidden="true" />
-          </div>
-          <strong>{t("signInPrompt")}</strong>
-          <p className="card-copy" style={{ marginTop: "var(--space-5)" }}>
+        <PageHeader description={t("subtitle")} title={t("title")} />
+        <EmptyState
+          action={
             <Link className="btn btn--primary" href="/login">
               {authT("signIn")}
             </Link>
-          </p>
-        </div>
+          }
+          icon={<Settings aria-hidden="true" className="nav-icon" />}
+          title={t("signInPrompt")}
+        />
       </>
     );
   }
@@ -60,13 +54,13 @@ export default async function ProfileSettingsPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">{t("title")}</h1>
-          <p className="sub">{t("subtitle")}</p>
-        </div>
-        <span className="badge badge--accent">{t("signedInAs", { email: auth.user.email })}</span>
-      </div>
+      <PageHeader
+        actions={
+          <span className="badge badge--accent">{t("signedInAs", { email: auth.user.email })}</span>
+        }
+        description={t("subtitle")}
+        title={t("title")}
+      />
 
       <div className="grid">
         <section className="card">

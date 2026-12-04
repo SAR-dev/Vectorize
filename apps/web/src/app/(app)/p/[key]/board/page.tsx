@@ -62,6 +62,7 @@ export default async function ProjectBoardPage({ params }: PageProps) {
     <BoardPage
       canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
+      currentUserId={auth.user.id}
       initialCursor={issues.nextCursor?.kind === "rank" ? issues.nextCursor : null}
       initialIssues={issues.items.map((issue) => ({
         ...issue,

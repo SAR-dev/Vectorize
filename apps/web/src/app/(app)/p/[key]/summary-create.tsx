@@ -1,0 +1,41 @@
+"use client";
+
+import { Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import type { ProjectMember, ProjectStatus } from "@/lib/issue-types";
+import { NewIssueDialog } from "./list/new-issue-dialog";
+
+export function SummaryCreate({
+  projectId,
+  statuses,
+  members,
+}: {
+  projectId: string;
+  statuses: ProjectStatus[];
+  members: ProjectMember[];
+}) {
+  const t = useTranslations("issues");
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button className="btn btn--primary" onClick={() => setOpen(true)} type="button">
+        <Plus aria-hidden="true" className="nav-icon" />
+        {t("createIssue")}
+      </button>
+      <NewIssueDialog
+        members={members}
+        onClose={() => setOpen(false)}
+        onCreated={() => {
+          router.refresh();
+        }}
+        open={open}
+        projectId={projectId}
+        statuses={statuses}
+      />
+    </>
+  );
+}

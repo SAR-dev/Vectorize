@@ -9,6 +9,7 @@ import {
   parseUtcDay,
   utcDateForDay,
 } from "@app/core/gantt";
+import { PageHeader } from "@app/ui";
 import { TRPCClientError } from "@trpc/client";
 import {
   AlertTriangle,
@@ -601,30 +602,7 @@ export function TimelinePage({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            <h1 className="h1">{t("timeline")}</h1>
-          </div>
-          <p className="sub">{project.name}</p>
-        </div>
-      </div>
-
-      <nav className="tabs" aria-label={project.name}>
-        <Link className="tab" href={`/p/${project.key}/list`}>
-          {t("list")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/board`}>
-          {t("board")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/backlog`}>
-          {t("backlog")}
-        </Link>
-        <Link className="tab" aria-current="page" href={`/p/${project.key}/timeline`}>
-          {t("timeline")}
-        </Link>
-      </nav>
+      <PageHeader eyebrow={`${project.key} · ${project.name}`} title={t("timeline")} />
 
       {narrow ? (
         <div className="card" role="note">

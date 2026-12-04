@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@app/ui";
+import { Avatar, EmptyState, PageHeader } from "@app/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -34,7 +34,7 @@ export default function NotificationsPage() {
   const [rows, setRows] = useState<NotificationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"all" | "unread">("all");
+  const [tab, setTab] = useState<"all" | "unread" | "mentions" | "assigned">("all");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,7 +54,18 @@ export default function NotificationsPage() {
   }, [load]);
 
   const unreadCount = useMemo(() => rows.filter((row) => !row.readAt).length, [rows]);
-  const visible = tab === "unread" ? rows.filter((row) => !row.readAt) : rows;
+  const visible = rows.filter((row) => {
+    if (tab === "unread") {
+      return !row.readAt;
+    }
+    if (tab === "mentions") {
+      return row.type.includes("mention");
+    }
+    if (tab === "assigned") {
+      return row.type === "issue_assigned";
+    }
+    return true;
+  });
 
   async function markRead(id: string) {
     await trpc.notifications.markRead.mutate({ notificationId: id });
@@ -72,37 +83,35 @@ export default function NotificationsPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">{t("title")}</h1>
-          <p className="sub">
-            {unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("subtitle")}
-          </p>
-        </div>
-        <button className="btn btn--sm" onClick={() => void markAllRead()} type="button">
-          {t("markAllRead")}
-        </button>
-      </div>
+      <PageHeader
+        actions={
+          <button className="btn btn--sm" onClick={() => void markAllRead()} type="button">
+            {t("markAllRead")}
+          </button>
+        }
+        description={unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("subtitle")}
+        title={t("title")}
+      />
 
-      <div className="row" style={{ marginBottom: "var(--space-4)" }}>
-        <button
-          aria-pressed={tab === "all"}
-          className={tab === "all" ? "btn btn--primary btn--sm" : "btn btn--sm"}
-          onClick={() => setTab("all")}
-          type="button"
-        >
+      <fieldset
+        aria-label={t("title")}
+        className="segmented"
+        style={{ marginBottom: "var(--space-4)" }}
+      >
+        <button aria-pressed={tab === "all"} onClick={() => setTab("all")} type="button">
           {t("filterAll")}
         </button>
-        <button
-          aria-pressed={tab === "unread"}
-          className={tab === "unread" ? "btn btn--primary btn--sm" : "btn btn--sm"}
-          onClick={() => setTab("unread")}
-          type="button"
-        >
+        <button aria-pressed={tab === "unread"} onClick={() => setTab("unread")} type="button">
           {t("unread")}
-          {unreadCount > 0 ? <span className="badge">{unreadCount}</span> : null}
+          {unreadCount > 0 ? <span className="count-pill">{unreadCount}</span> : null}
         </button>
-      </div>
+        <button aria-pressed={tab === "mentions"} onClick={() => setTab("mentions")} type="button">
+          {t("mentions")}
+        </button>
+        <button aria-pressed={tab === "assigned"} onClick={() => setTab("assigned")} type="button">
+          {t("assigned")}
+        </button>
+      </fieldset>
 
       {error ? (
         <p className="notice notice--danger" role="alert">
@@ -112,9 +121,7 @@ export default function NotificationsPage() {
       {loading ? <LoadingOverlay label={t("loading")} /> : null}
 
       {!loading && visible.length === 0 ? (
-        <div className="empty">
-          <strong>{t("noNotifications")}</strong>
-        </div>
+        <EmptyState description={t("subtitle")} title={t("noNotifications")} />
       ) : null}
 
       {!loading && visible.length > 0 ? (

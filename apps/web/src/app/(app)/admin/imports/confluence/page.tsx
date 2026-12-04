@@ -1,3 +1,4 @@
+import { PageHeader } from "@app/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionAuth } from "@/server/session";
@@ -14,15 +15,15 @@ export default async function ConfluenceMappingPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">Confluence mapping</h1>
-          <p className="sub">Build a safe CLI config for discovery, dry run, and commit.</p>
-        </div>
-        <Link className="btn" href="/admin/imports">
-          Back to imports
-        </Link>
-      </div>
+      <PageHeader
+        actions={
+          <Link className="btn" href="/admin/imports">
+            Back to imports
+          </Link>
+        }
+        description="Build a safe CLI config for discovery, dry run, and commit."
+        title="Confluence mapping"
+      />
       <MappingBuilder />
     </>
   );

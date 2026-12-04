@@ -34,6 +34,7 @@ features:
 |---|---|
 | Understand what ships today | [Features](/features) |
 | Run the app | [Docker deployment](/deploy/docker) or [Vercel](/deploy/vercel) |
+| Try the UI without PostgreSQL | [Mock server](/mock-server) |
 | Cut a release | [Release guide](/release) |
 | Migrate Confluence | [Confluence migration](/deploy/confluence-migration) |
 | Contribute code | [Contributing](/contributing) |

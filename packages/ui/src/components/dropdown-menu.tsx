@@ -104,7 +104,48 @@ export const DropdownMenuSubTrigger = forwardRef<
 });
 
 export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
-export const DropdownMenuSubContent = DropdownMenuPrimitive.SubContent;
+
+export const DropdownMenuSubContent = forwardRef<
+  ElementRef<typeof DropdownMenuPrimitive.SubContent>,
+  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
+>(function DropdownMenuSubContent({ className, ...props }, ref) {
+  return (
+    <DropdownMenuPrimitive.SubContent
+      className={cn(
+        "z-[var(--z-dropdown)] min-w-[10rem] overflow-hidden rounded-md border border-line-subtle bg-surface p-[var(--space-1)]",
+        "shadow-[var(--shadow-md)]",
+        className,
+      )}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+
+export const DropdownMenuRadioItem = forwardRef<
+  ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
+  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
+>(function DropdownMenuRadioItem({ className, children, ...props }, ref) {
+  return (
+    <DropdownMenuPrimitive.RadioItem
+      className={cn(
+        "relative flex cursor-default select-none items-center gap-[var(--space-3)] rounded-sm py-[var(--space-2)] pl-[var(--space-8)] pr-[var(--space-3)]",
+        "text-[length:var(--text-sm)] text-fg-muted outline-none",
+        "data-[highlighted]:bg-subtle data-[highlighted]:text-fg data-[disabled]:opacity-50",
+        className,
+      )}
+      ref={ref}
+      {...props}
+    >
+      <span className="absolute left-[var(--space-3)] flex size-4 items-center justify-center">
+        <DropdownMenuPrimitive.ItemIndicator>
+          <span className="size-[6px] rounded-full bg-accent" />
+        </DropdownMenuPrimitive.ItemIndicator>
+      </span>
+      {children}
+    </DropdownMenuPrimitive.RadioItem>
+  );
+});
 
 export const DropdownMenuLabel = forwardRef<
   ElementRef<typeof DropdownMenuPrimitive.Label>,

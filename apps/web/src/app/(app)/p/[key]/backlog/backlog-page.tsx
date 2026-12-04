@@ -1,8 +1,16 @@
 "use client";
 
-import { Avatar } from "@app/ui";
-import { AlertTriangle, Bug, CheckSquare, Layers, ListTree, Plus } from "lucide-react";
-import Link from "next/link";
+import { Avatar, PageHeader } from "@app/ui";
+import {
+  AlertTriangle,
+  Bug,
+  CheckSquare,
+  GripVertical,
+  Layers,
+  ListTree,
+  Plus,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type {
@@ -14,7 +22,9 @@ import type {
   ProjectStatus,
 } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
+import { useCardFields } from "@/lib/use-card-fields";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
+import { NewIssueDialog } from "../list/new-issue-dialog";
 
 type Destination = "backlog" | "next" | "new";
 
@@ -45,17 +55,22 @@ export function BacklogPage({
   canEdit: boolean;
 }) {
   const t = useTranslations("issues");
+  const common = useTranslations("common");
+  const { fields } = useCardFields();
   const [issues, setIssues] = useState(initialIssues);
   const [cursor, setCursor] = useState(initialCursor);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sprints, setSprints] = useState(initialSprints);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [sprintName, setSprintName] = useState("");
+  const [sprintFormOpen, setSprintFormOpen] = useState(false);
   const [destination, setDestination] = useState<Destination>("backlog");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [createSprintId, setCreateSprintId] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const openSprints = sprints.filter((sprint) => sprint.state !== "closed");
   const visibleIssues = issues.filter(
@@ -71,7 +86,7 @@ export function BacklogPage({
     setSprints(nextSprints);
     setIssues(nextIssues.items);
     setCursor(nextIssues.nextCursor);
-    setBlockedIds(new Set(links.map((l) => l.targetId)));
+    setBlockedIds(new Set(links.map((link) => link.targetId)));
   }
 
   async function loadMore() {
@@ -124,6 +139,44 @@ export function BacklogPage({
     );
   }
 
+  async function reorderIssue(issueId: string, targetId: string, sprintId: string | null) {
+    const target = issues.find((issue) => issue.id === targetId);
+    const dragged = issues.find((issue) => issue.id === issueId);
+    if (!target || !dragged) {
+      return;
+    }
+
+    const section = issues.filter(
+      (issue) => (issue.sprintId ?? null) === sprintId && issue.id !== issueId,
+    );
+    const targetIndex = section.findIndex((issue) => issue.id === targetId);
+    const previous = targetIndex > 0 ? section[targetIndex - 1] : null;
+
+    setSaving(true);
+    setError(null);
+    try {
+      if ((dragged.sprintId ?? null) !== sprintId) {
+        await trpc.issues.update.mutate({
+          issueId,
+          version: dragged.version,
+          sprintId,
+        });
+      }
+      await trpc.issues.move.mutate({
+        issueId,
+        toStatusId: target.status.id,
+        prevIssueId: previous?.id ?? null,
+        nextIssueId: target.id,
+      });
+      await reload();
+      setNotice(t("saved"));
+    } catch (moveError) {
+      setError(moveError instanceof Error ? moveError.message : t("updateFailed"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const grouped = [
     ...openSprints.map((sprint) => ({
       id: sprint.id,
@@ -141,30 +194,24 @@ export function BacklogPage({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            <h1 className="h1">{t("backlog")}</h1>
-          </div>
-          <p className="sub">{project.name}</p>
-        </div>
-      </div>
-
-      <nav className="tabs" aria-label={project.name}>
-        <Link className="tab" href={`/p/${project.key}/list`}>
-          {t("list")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/board`}>
-          {t("board")}
-        </Link>
-        <Link className="tab" aria-current="page" href={`/p/${project.key}/backlog`}>
-          {t("backlog")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/timeline`}>
-          {t("timeline")}
-        </Link>
-      </nav>
+      <PageHeader
+        actions={
+          canEdit ? (
+            <button
+              className="btn btn--primary"
+              onClick={() => {
+                setCreateSprintId(null);
+              }}
+              type="button"
+            >
+              <Plus aria-hidden="true" className="nav-icon" />
+              {t("createIssue")}
+            </button>
+          ) : undefined
+        }
+        eyebrow={`${project.key} · ${project.name}`}
+        title={t("backlog")}
+      />
 
       {error ? (
         <p className="notice notice--danger" role="alert">
@@ -177,156 +224,194 @@ export function BacklogPage({
         </p>
       ) : null}
 
-      {canEdit ? (
-        <div className="row" style={{ marginBottom: "var(--space-5)" }}>
-          <input
-            className="input"
-            onChange={(event) => setSprintName(event.target.value)}
-            placeholder={t("sprintName")}
-            value={sprintName}
-          />
-          <button
-            className="btn btn--primary"
-            disabled={saving || !sprintName.trim()}
-            onClick={() =>
-              void run(async () => {
-                await trpc.sprints.create.mutate({
-                  projectId: project.id,
-                  name: sprintName,
-                });
-                setSprintName("");
-              }, t("sprintCreated"))
-            }
-            type="button"
-          >
-            <Plus className="nav-icon" aria-hidden="true" />
-            {t("createSprint")}
-          </button>
-        </div>
-      ) : null}
-
-      <div className="stack" style={{ gap: "var(--space-6)" }}>
-        {grouped.map((group) => (
-          <section className="card card--wide" key={group.id}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <div>
-                <div className="row">
-                  <h2 className="card-title">{group.name}</h2>
+      <div className="backlog-board">
+        {grouped.map((group) => {
+          const points = group.issues.reduce(
+            (total, issue) => total + (issue.estimate ? Number(issue.estimate) : 0),
+            0,
+          );
+          return (
+            // biome-ignore lint/a11y/noStaticElementInteractions: the section is a drag target.
+            <section
+              className="backlog-section"
+              key={group.id}
+              onDragOver={(event) => {
+                if (canEdit) {
+                  event.preventDefault();
+                }
+              }}
+              onDrop={(event) => {
+                const issueId = event.dataTransfer.getData("text/issue-id");
+                const dragged = issues.find((issue) => issue.id === issueId);
+                if (dragged && canEdit) {
+                  event.preventDefault();
+                  void moveIssue(dragged, group.sprint?.id ?? null);
+                  setDraggingId(null);
+                }
+              }}
+            >
+              <header className="backlog-section-head">
+                <div className="backlog-section-title">
+                  <span
+                    className={`status-dot status-dot--${group.sprint?.state === "active" ? "in_progress" : "todo"}`}
+                  />
+                  <h2>{group.name}</h2>
                   {group.sprint ? <span className="badge">{group.sprint.state}</span> : null}
-                  <span className="badge">{group.issues.length}</span>
+                  <span className="count-pill">{group.issues.length}</span>
+                  {points > 0 ? <span className="subtle">{points} pts</span> : null}
                 </div>
-                {group.sprint?.goal ? <p className="card-copy">{group.sprint.goal}</p> : null}
-                {group.sprint?.startDate || group.sprint?.endDate ? (
-                  <p className="subtle">
-                    {group.sprint.startDate ?? "…"} → {group.sprint.endDate ?? "…"}
-                  </p>
-                ) : null}
-              </div>
-
-              {group.sprint?.state === "planned" ? (
-                <button
-                  className="btn btn--sm"
-                  disabled={saving}
-                  onClick={() =>
-                    void run(
-                      () => trpc.sprints.start.mutate({ sprintId: group.sprint?.id ?? "" }),
-                      t("sprintStarted"),
-                    )
-                  }
-                  type="button"
-                >
-                  {t("startSprint")}
-                </button>
-              ) : null}
-
-              {group.sprint?.state === "active" ? (
                 <div className="row">
-                  <select
-                    aria-label={t("destination")}
-                    className="input"
-                    onChange={(event) => setDestination(event.target.value as Destination)}
-                    value={destination}
-                  >
-                    <option value="backlog">{t("destinationBacklog")}</option>
-                    <option value="next">{t("destinationNext")}</option>
-                    <option value="new">{t("destinationNew")}</option>
-                  </select>
-                  <button
-                    className="btn btn--primary btn--sm"
-                    disabled={saving}
-                    onClick={() =>
-                      void run(
-                        () =>
-                          trpc.sprints.complete.mutate({
-                            sprintId: group.sprint?.id ?? "",
-                            destination,
-                          }),
-                        t("sprintCompleted"),
-                      )
-                    }
-                    type="button"
-                  >
-                    {t("completeSprint")}
-                  </button>
+                  {group.sprint?.state === "planned" ? (
+                    <button
+                      className="btn btn--sm"
+                      disabled={saving}
+                      onClick={() =>
+                        void run(
+                          () => trpc.sprints.start.mutate({ sprintId: group.sprint?.id ?? "" }),
+                          t("sprintStarted"),
+                        )
+                      }
+                      type="button"
+                    >
+                      {t("startSprint")}
+                    </button>
+                  ) : null}
+                  {group.sprint?.state === "active" ? (
+                    <>
+                      <select
+                        aria-label={t("destination")}
+                        className="input"
+                        onChange={(event) => setDestination(event.target.value as Destination)}
+                        value={destination}
+                      >
+                        <option value="backlog">{t("destinationBacklog")}</option>
+                        <option value="next">{t("destinationNext")}</option>
+                        <option value="new">{t("destinationNew")}</option>
+                      </select>
+                      <button
+                        className="btn btn--primary btn--sm"
+                        disabled={saving}
+                        onClick={() =>
+                          void run(
+                            () =>
+                              trpc.sprints.complete.mutate({
+                                sprintId: group.sprint?.id ?? "",
+                                destination,
+                              }),
+                            t("sprintCompleted"),
+                          )
+                        }
+                        type="button"
+                      >
+                        {t("completeSprint")}
+                      </button>
+                    </>
+                  ) : null}
+                  {group.sprint && group.sprint.state !== "active" ? (
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      disabled={saving}
+                      onClick={() => {
+                        if (!window.confirm(t("confirmDeleteSprint"))) {
+                          return;
+                        }
+                        void run(
+                          () => trpc.sprints.delete.mutate({ sprintId: group.sprint?.id ?? "" }),
+                          t("saved"),
+                        );
+                      }}
+                      type="button"
+                    >
+                      <X aria-hidden="true" className="nav-icon" />
+                    </button>
+                  ) : null}
+                </div>
+              </header>
+
+              {group.sprint?.goal || group.sprint?.startDate || group.sprint?.endDate ? (
+                <div className="backlog-section-meta">
+                  {group.sprint.goal ? <span>{group.sprint.goal}</span> : null}
+                  {group.sprint.startDate || group.sprint.endDate ? (
+                    <span className="subtle">
+                      {group.sprint.startDate ?? "…"} → {group.sprint.endDate ?? "…"}
+                    </span>
+                  ) : null}
                 </div>
               ) : null}
 
-              {group.sprint && group.sprint.state !== "active" ? (
-                <button
-                  className="btn btn--ghost btn--sm"
-                  disabled={saving}
-                  onClick={() => {
-                    if (!window.confirm(t("confirmDeleteSprint"))) {
-                      return;
+              <div className="backlog-list">
+                {group.issues.map((issue) => (
+                  // biome-ignore lint/a11y/noStaticElementInteractions: the row is draggable and a drop target.
+                  <div
+                    className={
+                      draggingId === issue.id ? "backlog-row backlog-row--dragging" : "backlog-row"
                     }
-                    void run(
-                      () => trpc.sprints.delete.mutate({ sprintId: group.sprint?.id ?? "" }),
-                      t("saved"),
-                    );
-                  }}
-                  type="button"
-                >
-                  {t("deleteSprint")}
-                </button>
-              ) : null}
-            </div>
-
-            <div className="stack" style={{ marginTop: "var(--space-4)" }}>
-              {group.issues.map((issue) => (
-                <div className="backlog-row" key={issue.id}>
-                  <TypeIcon type={issue.type} />
-                  <button
-                    className="backlog-title"
-                    onClick={() => setSelectedIssueId(issue.id)}
-                    type="button"
+                    draggable={canEdit && !saving}
+                    key={issue.id}
+                    onDragEnd={() => setDraggingId(null)}
+                    onDragOver={(event) => canEdit && event.preventDefault()}
+                    onDragStart={(event) => {
+                      if (!canEdit) {
+                        return;
+                      }
+                      setDraggingId(issue.id);
+                      event.dataTransfer.setData("text/issue-id", issue.id);
+                    }}
+                    onDrop={(event) => {
+                      const issueId = event.dataTransfer.getData("text/issue-id");
+                      if (issueId && issueId !== issue.id && canEdit) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        void reorderIssue(issueId, issue.id, group.sprint?.id ?? null);
+                        setDraggingId(null);
+                      }
+                    }}
                   >
-                    <span className="mono subtle">{issue.key}</span>
-                    <span>{issue.title}</span>
-                    {blockedIds.has(issue.id) ? (
-                      <span className="badge badge--warning" title={t("blocked")}>
-                        <AlertTriangle className="nav-icon" aria-hidden="true" />
-                        {t("blocked")}
-                      </span>
-                    ) : null}
+                    <span aria-hidden="true" className="backlog-grip">
+                      <GripVertical className="nav-icon" />
+                    </span>
+                    <TypeIcon type={issue.type} />
+                    <button
+                      className="backlog-title"
+                      onClick={() => setSelectedIssueId(issue.id)}
+                      type="button"
+                    >
+                      <span className="mono subtle">{issue.key}</span>
+                      <span>{issue.title}</span>
+                      {blockedIds.has(issue.id) ? (
+                        <span className="badge badge--warning" title={t("blocked")}>
+                          <AlertTriangle aria-hidden="true" className="nav-icon" />
+                          {t("blocked")}
+                        </span>
+                      ) : null}
+                    </button>
                     <span className={`badge badge--${issue.status.category}`}>
                       <span className="dot" aria-hidden="true" />
                       {issue.status.name}
                     </span>
-                  </button>
-                  {issue.assignee ? (
-                    <span className="row" style={{ gap: "var(--space-2)" }}>
-                      <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
-                      <span className="subtle">{issue.assignee.name}</span>
-                    </span>
-                  ) : (
-                    <span className="subtle">{t("unassigned")}</span>
-                  )}
-                  <span className="subtle">{issue.estimate ? `${issue.estimate} pts` : "—"}</span>
-                  <div className="board-move">
+                    {fields.assignee ? (
+                      issue.assignee ? (
+                        <span className="backlog-assignee">
+                          <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
+                          <span className="subtle">{issue.assignee.name}</span>
+                        </span>
+                      ) : (
+                        <span className="subtle">{t("unassigned")}</span>
+                      )
+                    ) : (
+                      <span />
+                    )}
+                    {fields.estimate ? (
+                      <span className="subtle backlog-estimate">
+                        {issue.estimate ? `${issue.estimate} pts` : "—"}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
                     <select
                       aria-label={t("moveTo")}
-                      className="input"
-                      disabled={saving}
+                      className="input backlog-move"
+                      disabled={saving || !canEdit}
                       onChange={(event) => void moveIssue(issue, event.target.value || null)}
                       value={issue.sprintId ?? ""}
                     >
@@ -338,13 +423,73 @@ export function BacklogPage({
                       ))}
                     </select>
                   </div>
-                </div>
-              ))}
+                ))}
 
-              {group.issues.length === 0 ? <p className="subtle">{t("noIssues")}</p> : null}
-            </div>
-          </section>
-        ))}
+                {group.issues.length === 0 ? (
+                  <div className="backlog-empty">{t("emptySprint")}</div>
+                ) : null}
+              </div>
+
+              {canEdit ? (
+                <div className="backlog-section-foot">
+                  <button
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => setCreateSprintId(group.sprint?.id ?? "backlog")}
+                    type="button"
+                  >
+                    <Plus aria-hidden="true" className="nav-icon" />
+                    {t("createIssueHere")}
+                  </button>
+                  {!group.sprint ? (
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => setSprintFormOpen(true)}
+                      type="button"
+                    >
+                      <Plus aria-hidden="true" className="nav-icon" />
+                      {t("createSprint")}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {!group.sprint && sprintFormOpen ? (
+                <div className="backlog-sprint-form">
+                  <input
+                    className="input"
+                    onChange={(event) => setSprintName(event.target.value)}
+                    placeholder={t("sprintName")}
+                    value={sprintName}
+                  />
+                  <button
+                    className="btn btn--primary btn--sm"
+                    disabled={saving || !sprintName.trim()}
+                    onClick={() =>
+                      void run(async () => {
+                        await trpc.sprints.create.mutate({
+                          projectId: project.id,
+                          name: sprintName,
+                        });
+                        setSprintName("");
+                        setSprintFormOpen(false);
+                      }, t("sprintCreated"))
+                    }
+                    type="button"
+                  >
+                    {t("createSprint")}
+                  </button>
+                  <button
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => setSprintFormOpen(false)}
+                    type="button"
+                  >
+                    {common("cancel")}
+                  </button>
+                </div>
+              ) : null}
+            </section>
+          );
+        })}
       </div>
 
       {cursor ? (
@@ -359,6 +504,19 @@ export function BacklogPage({
           </button>
         </div>
       ) : null}
+
+      <NewIssueDialog
+        initialSprintId={createSprintId === "backlog" ? null : createSprintId}
+        members={members}
+        onClose={() => setCreateSprintId(null)}
+        onCreated={() => {
+          void reload();
+          setCreateSprintId(null);
+        }}
+        open={createSprintId !== null}
+        projectId={project.id}
+        statuses={statuses}
+      />
 
       {selectedIssueId ? (
         <IssueDetailPanel

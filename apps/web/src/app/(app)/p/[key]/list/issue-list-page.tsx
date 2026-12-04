@@ -1,6 +1,16 @@
 "use client";
 
 import { type IssueQuery, parseQuery, QueryParseError, serializeQuery } from "@app/core/query";
+import {
+  cn,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+  EmptyState,
+  PageHeader,
+} from "@app/ui";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import {
   AlertTriangle,
@@ -13,9 +23,9 @@ import {
   ListTree,
   Plus,
   Search,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -47,10 +57,10 @@ export function IssueListPage({
   initialIssues,
   initialCursor,
   initialIssueId,
+  initialCreateOpen = false,
   currentUserId,
   canComment,
   canEdit,
-  canRestore,
 }: {
   project: ProjectHeader;
   statuses: ProjectStatus[];
@@ -60,10 +70,10 @@ export function IssueListPage({
   initialIssues: IssueRow[];
   initialCursor: Cursor;
   initialIssueId?: string | null;
+  initialCreateOpen?: boolean;
   currentUserId: string;
   canComment: boolean;
   canEdit: boolean;
-  canRestore: boolean;
 }) {
   const t = useTranslations("issues");
   const [items, setItems] = useState(initialIssues);
@@ -75,8 +85,18 @@ export function IssueListPage({
   const [parseError, setParseError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(initialCreateOpen);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(initialIssueId ?? null);
+  const [quickStatus, setQuickStatus] = useState("");
+  const [quickPriority, setQuickPriority] = useState("");
+  const [quickType, setQuickType] = useState("");
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [fields, setFields] = useState({
+    assignee: true,
+    priority: true,
+    due: true,
+    updated: true,
+  });
   const [savedFilters, setSavedFilters] = useState<
     Array<{ id: string; name: string; query: string; ownerId: string; shared: boolean }>
   >([]);
@@ -157,6 +177,41 @@ export function IssueListPage({
     void load(queryText, null, false);
   }
 
+  function applyQuick(next: {
+    status?: string;
+    priority?: string;
+    type?: string;
+    onlyMine?: boolean;
+  }) {
+    const merged = {
+      status: next.status ?? quickStatus,
+      priority: next.priority ?? quickPriority,
+      type: next.type ?? quickType,
+      onlyMine: next.onlyMine ?? onlyMine,
+    };
+    setQuickStatus(merged.status);
+    setQuickPriority(merged.priority);
+    setQuickType(merged.type);
+    setOnlyMine(merged.onlyMine);
+
+    const parts: string[] = [];
+    if (merged.onlyMine) {
+      parts.push("assignee:me");
+    }
+    if (merged.status) {
+      parts.push(`status:"${merged.status}"`);
+    }
+    if (merged.priority) {
+      parts.push(`priority:${merged.priority}`);
+    }
+    if (merged.type) {
+      parts.push(`type:${merged.type}`);
+    }
+    const text = parts.join(" ");
+    updateQuery(text);
+    void load(text, null, false);
+  }
+
   function removeTerm(index: number) {
     const next = { terms: ast.terms.filter((_, termIndex) => termIndex !== index) };
     const text = serializeQuery(next);
@@ -219,15 +274,32 @@ export function IssueListPage({
         target?.tagName === "SELECT" ||
         target?.isContentEditable;
 
-      if (event.key === "c" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (typing || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      if (event.key === "c") {
         event.preventDefault();
         setCreateOpen(true);
+        return;
+      }
+
+      if (event.key === "j" || event.key === "k") {
+        event.preventDefault();
+        setSelectedIssueId((current) => {
+          const index = current ? items.findIndex((issue) => issue.id === current) : -1;
+          const nextIndex =
+            event.key === "j"
+              ? Math.min(items.length - 1, index + 1)
+              : Math.max(0, index <= 0 ? 0 : index - 1);
+          return items[nextIndex]?.id ?? current;
+        });
       }
     }
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [items]);
 
   async function runBulk(patch: {
     statusId?: string;
@@ -551,85 +623,160 @@ export function IssueListPage({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            <h1 className="h1">{project.name}</h1>
-          </div>
-          <p className="sub">{project.description ?? ""}</p>
-        </div>
-        <div className="row">
-          <Link className="btn btn--sm" href={`/p/${project.key}/settings/workflow`}>
-            {t("workflowSettings")}
-          </Link>
-          {canRestore ? (
-            <Link className="btn btn--sm" href={`/p/${project.key}/trash`}>
-              {t("trash")}
-            </Link>
-          ) : null}
-          {canEdit ? (
+      <PageHeader
+        actions={
+          canEdit ? (
             <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
               <Plus className="nav-icon" aria-hidden="true" />
               {t("createIssue")}
             </button>
-          ) : null}
-        </div>
-      </div>
+          ) : undefined
+        }
+        eyebrow={`${project.key} · ${project.name}`}
+        title={t("list")}
+      />
 
-      <nav className="tabs" aria-label={project.name}>
-        <Link className="tab" href={`/p/${project.key}/list`} aria-current="page">
-          {t("list")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/board`}>
-          {t("board")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/backlog`}>
-          {t("backlog")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/timeline`}>
-          {t("timeline")}
-        </Link>
-      </nav>
-
-      <div className="filter-bar">
-        <label className="filter-input" htmlFor="issue-filter">
-          <Search className="nav-icon" aria-hidden="true" />
-          <input
-            aria-invalid={Boolean(parseError)}
-            className="input"
-            id="issue-filter"
-            list="issue-filter-suggestions"
-            onChange={(event) => updateQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                applyQuery();
+      <div className="list-quick-filters">
+        <fieldset aria-label={t("quickFilters")} className="segmented">
+          <button
+            aria-pressed={!onlyMine}
+            onClick={() => applyQuick({ onlyMine: false })}
+            type="button"
+          >
+            {t("allIssues")}
+          </button>
+          <button
+            aria-pressed={onlyMine}
+            onClick={() => applyQuick({ onlyMine: true })}
+            type="button"
+          >
+            {t("onlyMine")}
+          </button>
+        </fieldset>
+        <select
+          aria-label={t("filterStatus")}
+          className="input"
+          onChange={(event) => applyQuick({ status: event.target.value })}
+          value={quickStatus}
+        >
+          <option value="">{t("anyStatus")}</option>
+          {statuses.map((status) => (
+            <option key={status.id} value={status.name}>
+              {status.name}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label={t("filterPriority")}
+          className="input"
+          onChange={(event) => applyQuick({ priority: event.target.value })}
+          value={quickPriority}
+        >
+          <option value="">{t("anyPriority")}</option>
+          <option value="highest">{t("priorityHighest")}</option>
+          <option value="high">{t("priorityHigh")}</option>
+          <option value="medium">{t("priorityMedium")}</option>
+          <option value="low">{t("priorityLow")}</option>
+          <option value="lowest">{t("priorityLowest")}</option>
+        </select>
+        <select
+          aria-label={t("filterType")}
+          className="input"
+          onChange={(event) => applyQuick({ type: event.target.value })}
+          value={quickType}
+        >
+          <option value="">{t("anyType")}</option>
+          <option value="story">{t("typeStory")}</option>
+          <option value="task">{t("typeTask")}</option>
+          <option value="bug">{t("typeBug")}</option>
+          <option value="epic">{t("typeEpic")}</option>
+          <option value="subtask">{t("typeSubtask")}</option>
+        </select>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="btn btn--sm" type="button">
+              <SlidersHorizontal aria-hidden="true" className="nav-icon" />
+              {t("fields")}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>{t("columns")}</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem
+              checked={fields.assignee}
+              onCheckedChange={(checked) =>
+                setFields((current) => ({ ...current, assignee: checked }))
               }
-            }}
-            placeholder={t("filterPlaceholder")}
-            value={queryText}
-          />
-        </label>
-        <button
-          className="btn btn--sm"
-          disabled={loading || Boolean(parseError)}
-          onClick={applyQuery}
-          type="button"
-        >
-          {t("apply")}
-        </button>
-        <button
-          className="btn btn--ghost btn--sm"
-          onClick={() => {
-            updateQuery("");
-            void load("", null, false);
-          }}
-          type="button"
-        >
-          {t("clear")}
-        </button>
+            >
+              {t("assignee")}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={fields.priority}
+              onCheckedChange={(checked) =>
+                setFields((current) => ({ ...current, priority: checked }))
+              }
+            >
+              {t("priority")}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={fields.due}
+              onCheckedChange={(checked) => setFields((current) => ({ ...current, due: checked }))}
+            >
+              {t("due")}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={fields.updated}
+              onCheckedChange={(checked) =>
+                setFields((current) => ({ ...current, updated: checked }))
+              }
+            >
+              {t("updated")}
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <span className="toolbar-summary">{t("issueCount", { count: items.length })}</span>
       </div>
+
+      <details className="advanced-filter">
+        <summary>{t("advancedQuery")}</summary>
+        <div className="filter-bar">
+          <label className="filter-input" htmlFor="issue-filter">
+            <Search className="nav-icon" aria-hidden="true" />
+            <input
+              aria-invalid={Boolean(parseError)}
+              className="input"
+              id="issue-filter"
+              list="issue-filter-suggestions"
+              onChange={(event) => updateQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  applyQuery();
+                }
+              }}
+              placeholder={t("filterPlaceholder")}
+              value={queryText}
+            />
+          </label>
+          <button
+            className="btn btn--sm"
+            disabled={loading || Boolean(parseError)}
+            onClick={applyQuery}
+            type="button"
+          >
+            {t("apply")}
+          </button>
+          <button
+            className="btn btn--ghost btn--sm"
+            onClick={() => {
+              updateQuery("");
+              void load("", null, false);
+            }}
+            type="button"
+          >
+            {t("clear")}
+          </button>
+        </div>
+      </details>
 
       {parseError ? (
         <p className="notice notice--danger" role="alert">
@@ -819,15 +966,11 @@ export function IssueListPage({
       ) : null}
 
       {items.length === 0 ? (
-        <div className="empty">
-          <div className="empty-mark">
-            <ListTree className="nav-icon" aria-hidden="true" />
-          </div>
-          <strong>{appliedQuery ? t("noMatches") : t("noIssues")}</strong>
-          <p className="card-copy" style={{ maxWidth: 420, marginInline: "auto" }}>
-            {appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
-          </p>
-        </div>
+        <EmptyState
+          description={appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
+          icon={<ListTree aria-hidden="true" className="nav-icon" />}
+          title={appliedQuery ? t("noMatches") : t("noIssues")}
+        />
       ) : (
         <>
           <div className="table-toolbar">
@@ -849,7 +992,16 @@ export function IssueListPage({
             <span className="subtle">{t("issueCount", { count: items.length })}</span>
           </div>
 
-          <div className="issue-table" ref={tableRef}>
+          <div
+            className={cn(
+              "issue-table",
+              !fields.assignee && "hide-assignee",
+              !fields.priority && "hide-priority",
+              !fields.due && "hide-due",
+              !fields.updated && "hide-updated",
+            )}
+            ref={tableRef}
+          >
             <div className="issue-table-head">
               <span className="row-check">
                 {canEdit ? (
@@ -962,6 +1114,7 @@ export function IssueListPage({
         onCreated={onIssueCreated}
         open={createOpen}
         projectId={project.id}
+        sprints={sprints}
         statuses={statuses}
       />
 

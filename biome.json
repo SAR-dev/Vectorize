@@ -18,7 +18,8 @@
       "!GRAPH_REPORT.md",
       "!docs",
       "!**/.opencode",
-      "!mockups"
+      "!mockups",
+      "!**/.agents"
     ]
   },
   "formatter": {

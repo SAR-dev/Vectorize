@@ -14,6 +14,12 @@ pnpm db:seed
 pnpm dev
 ```
 
+To run the UI without PostgreSQL or Mailpit, use the [mock server](/mock-server):
+
+```bash
+pnpm dev:mock
+```
+
 ## Before reporting completion
 
 ```bash

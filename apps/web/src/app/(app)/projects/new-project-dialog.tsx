@@ -14,7 +14,7 @@ import { trpc } from "@/lib/trpc";
 
 type WorkflowId = "simple" | "dev" | "bug_triage";
 
-export function NewProjectDialog() {
+export function NewProjectDialog({ label }: { label?: string }) {
   const t = useTranslations("projects");
   const common = useTranslations("common");
   const router = useRouter();
@@ -40,7 +40,7 @@ export function NewProjectDialog() {
     <>
       <button className="btn btn--primary" onClick={() => setOpen(true)} type="button">
         <Plus className="nav-icon" aria-hidden="true" />
-        {t("newProject")}
+        {label ?? t("newProject")}
       </button>
 
       {open ? (

@@ -44,10 +44,18 @@
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
   --color-on-danger: var(--fg-on-danger);
+  --color-on-success: var(--fg-on-success);
+  --color-on-warning: var(--fg-on-warning);
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
   --color-warning: var(--warning);
   --color-warning-subtle: var(--warning-subtle);
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
+
+  --color-focus-ring: var(--focus-ring);
+  --color-overlay: var(--overlay);
+  --color-status-todo: var(--status-todo);
+  --color-status-in-progress: var(--status-in-progress);
+  --color-status-done: var(--status-done);
 }

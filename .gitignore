@@ -13,6 +13,7 @@ coverage/
 .DS_Store
 *.log
 data/
+.mock-files/
 
 test-results/
 playwright-report/
@@ -28,3 +29,7 @@ screenshots/
 /.idea/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# Installed agent skills are machine-local (large third-party assets).
+.agents/
+skills-lock.json

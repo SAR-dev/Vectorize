@@ -36,6 +36,7 @@ export default defineConfig({
           { text: "Features", link: "/features" },
           { text: "Feature roadmap (gaps)", link: "/roadmap" },
           { text: "Architecture", link: "/architecture" },
+          { text: "Mock server", link: "/mock-server" },
           { text: "Pages", link: "/pages" },
           { text: "Limitations", link: "/limitations" },
           { text: "Future features", link: "/future-features" },

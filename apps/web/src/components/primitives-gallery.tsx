@@ -1,7 +1,12 @@
 "use client";
 
 import {
+  Badge,
   Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
   Dialog,
   DialogClose,
   DialogContent,
@@ -14,9 +19,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Field,
+  FieldLabel,
   IconButton,
+  Input,
   Kbd,
+  Select,
   Skeleton,
+  Textarea,
   Tooltip,
 } from "@app/ui";
 import { LogOut, MoreHorizontal, Plus, Settings, Trash2 } from "lucide-react";
@@ -27,6 +37,49 @@ export function PrimitivesGallery() {
 
   return (
     <div className="grid">
+      <section className="card">
+        <h3 className="card-title">Form primitives</h3>
+        <div className="grid" style={{ marginTop: "var(--space-5)" }}>
+          <Field style={{ gridColumn: "span 6" }}>
+            <FieldLabel htmlFor="gallery-input">Project name</FieldLabel>
+            <Input defaultValue="Product website" id="gallery-input" />
+          </Field>
+          <Field style={{ gridColumn: "span 6" }}>
+            <FieldLabel htmlFor="gallery-select">Status</FieldLabel>
+            <Select defaultValue="in-progress" id="gallery-select">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+            </Select>
+          </Field>
+          <Field style={{ gridColumn: "span 12" }}>
+            <FieldLabel htmlFor="gallery-textarea">Description</FieldLabel>
+            <Textarea defaultValue="落ち着いた、文書中心のワークスペース。" id="gallery-textarea" />
+          </Field>
+        </div>
+      </section>
+
+      <section className="card">
+        <h3 className="card-title">Badges</h3>
+        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+          <Badge>Neutral</Badge>
+          <Badge variant="accent">Accent</Badge>
+          <Badge variant="success">Done</Badge>
+          <Badge variant="warning">Due soon</Badge>
+          <Badge variant="danger">Blocked</Badge>
+        </div>
+        <Card style={{ marginTop: "var(--space-5)" }}>
+          <CardHeader>
+            <CardTitle>Card primitive</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="card-copy" style={{ margin: 0 }}>
+              Surfaces, borders, and spacing come from tokens.
+            </p>
+          </CardContent>
+        </Card>
+      </section>
+
       <section className="card">
         <h3 className="card-title">Buttons</h3>
         <div className="row" style={{ marginTop: "var(--space-5)" }}>

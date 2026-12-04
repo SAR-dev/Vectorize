@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@app/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -61,15 +62,7 @@ export function SpaceSettings({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent mono">{space.key}</span>
-            <h1 className="h1">{t("settings")}</h1>
-          </div>
-          <p className="sub">{t("settingsCopy")}</p>
-        </div>
-      </div>
+      <PageHeader description={t("settingsCopy")} eyebrow={space.key} title={t("settings")} />
 
       {error ? (
         <p className="notice notice--danger" role="alert">
