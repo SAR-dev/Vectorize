@@ -28,3 +28,7 @@ screenshots/
 /.idea/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# Installed agent skills are machine-local (large third-party assets).
+.agents/
+skills-lock.json

@@ -44,7 +44,7 @@ export type AvatarProps = HTMLAttributes<HTMLSpanElement> & {
   name: string;
   /** Stable id (usually the user id) that picks the chip hue. */
   userId: string;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md" | "lg";
 };
 
 /**
@@ -64,9 +64,10 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
         "inline-flex shrink-0 select-none items-center justify-center rounded-full",
         "font-[number:var(--weight-semibold)] text-[color:var(--avatar-fg)]",
         AVATAR_HUES[hashHue(userId)],
-        size === "sm"
-          ? "size-6 text-[length:var(--text-xs)]"
-          : "size-8 text-[length:var(--text-sm)]",
+        size === "xs" && "size-5 text-[10px]",
+        size === "sm" && "size-6 text-[length:var(--text-xs)]",
+        size === "md" && "size-7 text-[length:var(--text-xs)]",
+        size === "lg" && "size-8 text-[length:var(--text-sm)]",
         className,
       )}
       ref={ref}
