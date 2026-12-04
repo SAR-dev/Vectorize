@@ -1,60 +1,42 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import NProgress from "nprogress";
+import { Suspense, useCallback, useEffect, useRef } from "react";
 
-export function RouteProgress() {
+function RouteProgressInner() {
   const pathname = usePathname();
-  const [active, setActive] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const pathRef = useRef(pathname);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const hideRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchParams = useSearchParams();
+  const locationRef = useRef(`${pathname}?${searchParams.toString()}`);
   const fallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const finishRef = useRef<() => void>(() => undefined);
 
-  const clearTimers = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (hideRef.current) {
-      clearTimeout(hideRef.current);
-      hideRef.current = null;
-    }
+  const done = useCallback(() => {
     if (fallbackRef.current) {
       clearTimeout(fallbackRef.current);
       fallbackRef.current = null;
     }
+    NProgress.done();
   }, []);
 
   const start = useCallback(() => {
-    clearTimers();
-    setActive(true);
-    setProgress(12);
-    timerRef.current = setInterval(() => {
-      setProgress((current) => Math.min(90, current + Math.max(1, (90 - current) / 8)));
-    }, 250);
-    fallbackRef.current = setTimeout(() => finishRef.current(), 10_000);
-  }, [clearTimers]);
-
-  const finish = useCallback(() => {
-    clearTimers();
-    setProgress(100);
-    hideRef.current = setTimeout(() => {
-      setActive(false);
-      setProgress(0);
-    }, 250);
-  }, [clearTimers]);
-
-  finishRef.current = finish;
+    if (fallbackRef.current) {
+      clearTimeout(fallbackRef.current);
+    }
+    NProgress.start();
+    fallbackRef.current = setTimeout(done, 10_000);
+  }, [done]);
 
   useEffect(() => {
-    if (pathRef.current !== pathname) {
-      pathRef.current = pathname;
-      finish();
+    NProgress.configure({ showSpinner: false, minimum: 0.1, trickleSpeed: 200 });
+  }, []);
+
+  useEffect(() => {
+    const current = `${pathname}?${searchParams.toString()}`;
+    if (locationRef.current !== current) {
+      locationRef.current = current;
+      done();
     }
-  }, [pathname, finish]);
+  }, [pathname, searchParams, done]);
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
@@ -98,13 +80,16 @@ export function RouteProgress() {
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("submit", onSubmit, true);
       window.removeEventListener("popstate", onPopState);
-      clearTimers();
     };
-  }, [clearTimers, start]);
+  }, [start]);
 
+  return null;
+}
+
+export function RouteProgress() {
   return (
-    <div aria-hidden="true" className="route-progress" data-active={active ? "true" : "false"}>
-      <div className="route-progress-bar" style={{ width: `${progress}%` }} />
-    </div>
+    <Suspense fallback={null}>
+      <RouteProgressInner />
+    </Suspense>
   );
 }

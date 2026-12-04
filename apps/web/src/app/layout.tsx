@@ -3,6 +3,7 @@ import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import "@app/ui/tokens.css";
+import "nprogress/nprogress.css";
 import "./globals.css";
 import { RouteProgress } from "@/components/route-progress";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
