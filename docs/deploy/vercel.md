@@ -2,10 +2,9 @@
 
 **Production URL:** <https://vectorize-blond.vercel.app>
 
-**Latest verified deployment:** `vectorize-1zru6h6cg-sayed-rafis-projects.vercel.app`, from commit
-`8302a3c` (2026-12-02). Health `200`, login `200`; `/search` correctly redirects to login without a
-session. Sprint 5 migrations were applied to Neon before the Sprint 5 deploy; Sprint 6 adds no
-migration and `search:reindex` was run against production (0 rows).
+**Latest verified deployment:** re-check the current production deployment after each release
+(health `200`, login `200`, and `/search` redirecting to login without a session). Apply pending
+migrations to Neon and run `search:reindex` against production after any schema change.
 
 ## What is deployed
 
@@ -38,8 +37,8 @@ migration and `search:reindex` was run against production (0 rows).
    - provide S3/R2 credentials and finish the S3 driver.
    Until then, treat uploads as demo-only.
 3. **Worker and scheduled jobs.** `apps/worker` is not deployed to Vercel. Notification email
-   coalescing, rank rebalance, sprint snapshots, trash purge, and future pg-boss jobs need a worker
-   host (Fly/Render/Railway) or Vercel Cron endpoints.
+   coalescing, rank rebalance, sprint snapshots, trash purge, and scheduler maintenance need a
+   worker host (Fly/Render/Railway) or Vercel Cron endpoints.
 4. **SSE durability.** `/api/events` uses a long-lived Postgres listener. Vercel functions have
    duration limits and connection limits; the browser reconnects, but this is not a guaranteed
    realtime channel at scale.

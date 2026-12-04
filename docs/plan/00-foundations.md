@@ -1,6 +1,6 @@
 # Project Plan — Part I: Foundations
 
-*Status: v3.2 — reviewed, design-frozen, and complete. The plan is published as a set of linked documents (map below). Product name is TBD; this document uses the scope `@app/*`. Finalized inputs: content in English + Japanese; calm, document-first UI; green/teal accent with light and dark themes. Section numbers are stable across all parts.*
+*Status: v3.2 — reviewed, design-frozen, and complete. The plan is published as a set of linked documents (map below). Product name is Vectorize; workspace packages use the scope `@app/*`. Finalized inputs: content in English + Japanese; calm, document-first UI; sky blue accent with light and dark themes. Section numbers are stable across all parts.*
 
 ## Document map (read in this order)
 
@@ -70,7 +70,7 @@ Estimates assume each developer has ~8 productive days per 2-week sprint (10 day
 | Team | **2 developers** (Dev A, Dev B) |
 | License | **Open source from the start** (default recommendation: AGPL-3.0, see ADR-001) |
 | Duration | **~20 weeks** (10 v1 two-week sprints), including pilot and release |
-| Design | Calm, document-first (Notion-like); green/teal accent; light + dark themes; Inter plus system Japanese fonts; full spec in sections 8 and 8-a |
+| Design | Calm, document-first (Notion-like); sky blue accent; light + dark themes; Inter plus system Japanese fonts; full spec in sections 8 and 8-a |
 | Search | PostgreSQL full-text with CJK bigram tokenization (English + Japanese), see 6.10 |
 
 ### Assumptions (change early if wrong)
@@ -142,7 +142,7 @@ Never cut: permissions tests, importer idempotency, backup/restore, security rev
                                     │ SQL, LISTEN/NOTIFY
                      ┌──────────────▼────────────────┐
                      │ PostgreSQL 16+                 │
-                     │  data · full-text search · job queue (pg-boss)
+                     │  data · full-text search · LISTEN/NOTIFY
                      └──────────────▲────────────────┘
                                     │
                      ┌──────────────┴────────────────┐
@@ -167,7 +167,7 @@ Two deployable processes (`web`, `worker`) from one image; PostgreSQL is the onl
 | Database | PostgreSQL 16+ | |
 | ORM / migrations | Drizzle ORM + drizzle-kit | SQL-close, typed, forward-only migrations |
 | IDs | UUIDv7 generated in app (`uuidv7` package) | Time-ordered, index-friendly |
-| Jobs | pg-boss | Postgres-backed queue, no Redis |
+| Jobs | Interval/scheduler loop | No Redis; no durable queue in v1 (documented limitation) |
 | Realtime | Server-Sent Events + Postgres `LISTEN/NOTIFY` | Simpler than WebSockets; enough for notifications/live updates |
 | Auth | Custom magic-link module (about 300 lines) | No heavy auth dependency; see 6.1 |
 | UI | Tailwind CSS v4 + shadcn/ui (Radix) + lucide icons | Tokens are CSS variables defined in section 8 |
@@ -202,7 +202,7 @@ Two deployable processes (`web`, `worker`) from one image; PostgreSQL is the onl
 │  │  ├─ src/components/      UI components
 │  │  ├─ src/features/        feature folders: issues/, board/, backlog/, timeline/, pages/, search/, admin/
 │  │  └─ src/server/          tRPC routers, context, SSE
-│  └─ worker/                 pg-boss worker entry + CLI (`app <command>`)
+│  └─ worker/                 scheduler worker entry + CLI (`app <command>`)
 ├─ packages/
 │  ├─ db/                     Drizzle schema, migrations, client, test harness
 │  ├─ core/                   Domain logic (no framework imports): permissions, workflow engine,
@@ -720,7 +720,7 @@ create table rate_limits (
 );
 
 -- Import credentials live here, encrypted with APP_SECRET (AES-256-GCM), never in import_runs.config
--- or in the pg-boss job payload. Deleted when the run ends or is cancelled; purged after 7 days regardless.
+-- or in the worker job payload. Deleted when the run ends or is cancelled; purged after 7 days regardless.
 create table import_secrets (
   run_id uuid primary key references import_runs on delete cascade,
   ciphertext bytea not null,

@@ -34,7 +34,7 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 ## Layout and dependency rules
 
 - `apps/web`: Next.js App Router UI, tRPC, REST routes, SSE.
-- `apps/worker`: pg-boss worker and the `app <command>` CLI.
+- `apps/worker`: interval/scheduler worker (no durable queue) and the `app <command>` CLI.
 - `packages/core`: domain rules. No Next.js, React, or tRPC imports.
 - `packages/db`: Drizzle schema, migrations, client, seed.
 - `packages/config`: Zod environment validation.

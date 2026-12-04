@@ -24,7 +24,7 @@ explicit so operators do not discover them during a pilot.
   placeholder merge; it does not yet run Connect/Discover/Commit from the browser.
 - Internal page/issue links are retained as placeholders; they are not fully resolved into local
   `entity_links` targets yet.
-- Confluence labels are not yet imported into page tags.
+- Page labels are imported into `pages.tags`; labels on comments and attachments are not.
 - Page restrictions are not imported and are not yet fully counted in the report.
 - Macro support is limited to info/note/warning/tip, expand, and code. Other macros become named
   placeholders.
@@ -33,7 +33,6 @@ explicit so operators do not discover them during a pilot.
 - Reruns do not apply changed Confluence parent/space moves for existing pages.
 - Version titles use the current page title, not historical titles; imported version numbers share the
   internal version sequence.
-- Custom page labels are not imported into page tags.
 - A failed/cancelled run can be resumed from external-ID checkpoints; it does not restart from the
   exact page cursor.
 - Attachment uploaders are recorded as the importer owner until source-author metadata is wired.
@@ -101,7 +100,8 @@ explicit so operators do not discover them during a pilot.
 - Email preferences marked `digest` are delivered by the next scheduler tick instead of a true
   daily digest window.
 - Board and backlog load at most 100 issues with no pagination; projects above that cap are
-  incomplete in those views. Timeline loads all issues.
+  incomplete in those views. Timeline loads all issue rows and window-renders above 200 rows; the
+  500-bar large-seed benchmark is still open.
 - The home page calls issue/page queries per project/space, which is expensive on large workspaces.
 - Uploads are parsed before the size limit is checked; a reverse proxy body limit is required.
 - Project membership add/update/remove is not implemented; private projects cannot gain a second

@@ -1,16 +1,16 @@
 # Vectorize
 
-Calm, document-first issue tracking and knowledge base. The product is being built from the
-reviewed plan in [`docs/plan/`](docs/plan/README.md), starting with the Week 0 tooling baseline and
-Sprint 1 foundation.
+Calm, document-first issue tracking and knowledge base, built from the reviewed plan in
+[`docs/plan/`](docs/plan/README.md).
 
 ## Status
 
-Sprint 1 is complete. The repository contains the plan, design contracts, monorepo scaffold,
-validated configuration, database schema and seed, passwordless sign-in with scanner-safe magic
-links and six-digit codes, sliding sessions, a profile/session screen, English/Japanese catalogs,
-transactional project creation with three workflow templates, the transition engine, the app shell,
-the token gallery, and the health endpoint.
+Sprints 1 through 7 and Sprint 9 are complete. The app has four issue views (list, board, backlog,
+timeline/Gantt), spaces with page trees, passwordless sign-in, English/Japanese catalogs, the token
+gallery, search, notifications, and the Confluence Cloud importer (discovery/mapping, dry run,
+version history, comments, attachments, labels → page tags, placeholder merge, and CSV/JSON run
+reports). Sprint 8 is the post-v1 Jira importer; Sprints 10–11 (hardening, pilot, and v1 release)
+remain.
 
 ## Prerequisites
 
@@ -105,7 +105,7 @@ packages/config Zod-validated environment configuration
 packages/core   Domain logic: errors, permissions, auth tokens, transactions
 packages/db     Drizzle schema, client, migrations, seed
 packages/editor Tiptap schema and pure content conversions
-packages/importers Atlassian HTTP client and importer foundation
+packages/importers Atlassian client and Confluence Cloud importer
 packages/storage Local file storage and storage-key helpers
 packages/ui     Shared tokens and UI primitives
 docs/plan       The reviewed product, architecture, design, and delivery plan

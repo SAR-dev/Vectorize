@@ -13,6 +13,7 @@ runs entirely in the worker/CLI.
 - Page attachments, stored through the configured storage driver.
 - Archived/trashed pages as soft-deleted app pages.
 - Imported authors as placeholder users.
+- Page labels as `pages.tags`.
 - Attachment references in page bodies are rewritten to local attachment IDs.
 
 Macros:
@@ -101,7 +102,8 @@ pnpm --filter @app/worker cli import:confluence \
   --config import-confluence.json
 ```
 
-The CLI prints a JSON report with created/updated/skipped/failed counts and warnings.
+The CLI prints a JSON report with created/updated/skipped/failed counts and warnings. Admins can
+also download the same run as CSV or JSON from `/admin/imports` (Report CSV / Report JSON).
 
 ## Reruns
 

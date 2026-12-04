@@ -2,7 +2,9 @@
 
 This file is a **working checklist** of remaining planned work for v1, grouped by sprint. Source of truth for details (owners, estimates, refs, ACs, exit criteria): [`docs/plan/09-roadmap.md`](docs/plan/09-roadmap.md) (v3.2). See also [`docs/plan/README.md`](docs/plan/README.md), [`docs/plan/09a-phase-roadmap.md`](docs/plan/09a-phase-roadmap.md), and [`docs/plan/16-post-v1.md`](docs/plan/16-post-v1.md) for post-v1 (Jira epic).
 
-> **Status note (from repo docs):** `README.md` states Sprint 1 is complete. Many items from Sprints 2–6 appear implemented in `docs/features.md`, but this checklist tracks the **planned remaining sprint tasks** listed in 09-roadmap for **Sprint 7, 9, 10, and 11** (S8 Jira moved to post-v1). Use `docs/features.md` / `docs/limitations.md` for current implementation/partial gaps alongside this checklist.
+> **Status note:** Sprints 1–7 and 9 are closed; this checklist tracks the remaining work for
+> **Sprints 10–11** (S8 Jira moved to post-v1). Use `docs/features.md` / `docs/limitations.md` for
+> current implementation and partial gaps alongside this checklist.
 
 ---
 
@@ -14,13 +16,13 @@ Planned **15.0 d** / buffer **1.0 d**. See [`docs/plan/09-roadmap.md`](docs/plan
 - [x] **S7-02** (Dev A, 2.0d, §6.6): `layoutGantt(issues, links, zoom, range)` in `packages/core/src/gantt.ts` with deterministic ordering, epic span derivation, dependency arrows, and window padding.
 - [x] **S7-03** (Dev A, 1.0d, §6.6 AC): `packages/core/src/gantt.test.ts` covers reference snapshot, determinism, fast-check property invariants, and UTC date parsing/round-trips (time-zone edges).
 - [x] **S7-04** (Dev B, 2.0d, §6.6): Timeline view has zoom, today line, weekend shading, synced left pane, and unscheduled group (`timeline-page.tsx`); large lists now use row windowing with overscan and uniform spacers. **Gap:** benchmark the 500-bar target on the large seed.
-- [ ] **S7-05** (Dev A, 1.5d, §6.6 AC): Gantt drag/resize, drag-from-unscheduled, dependency arrows + conflict warnings; **drag-to-link is cut-line (not planned for v1)**.
+- [x] **S7-05** (Dev A, 1.5d, §6.6 AC): Gantt drag/resize, drag-from-unscheduled/create, dependency arrows, and conflict warnings shipped; **drag-to-link remains cut-line (not planned for v1)**.
 - [x] **S8-03 (moved to v1 Sprint 7)** (Dev A, 1.5d, Part III §7.4): Shared `adfToDoc`/storage conversion path in place; added `wikiToMarkdown` prepass (`packages/editor`) + tests; used by Confluence import/content pipeline.
-- [ ] **S7-06** (Dev B, 1.5d, Part III §7.2): Atlassian HTTP client: auth, pagination, backoff, cancellation, bounded concurrency.
-- [ ] **S7-07** (Dev A, 1.0d, Part XI §15.4, Part III §7.0): `importer-fixture` skill + sanitized Confluence fixtures (incl. Japanese + awkward edges); Jira fixtures post-v1.
-- [ ] **S7-08** (Dev B, 1.0d, Part I §5.4/§5.6, Part III §7.8): `import_runs` / `import_items` / `import_secrets`, CLI commands, SSE progress.
-- [ ] **S7-09** (Dev A, 1.0d, Part XI §15.4): `importer-idempotency` skill + double-run harness (never cut).
-- [ ] **S7-10** (both, 1.0d, Part XI §15.7): Demo, retro, security review of credential handling, graph `--update`.
+- [x] **S7-06** (Dev B, 1.5d, Part III §7.2): `AtlassianClient` with Basic auth, pagination, retry/backoff with `Retry-After`, timeout, cancellation, same-origin guard, and `mapWithConcurrency` preserving order.
+- [x] **S7-07** (Dev A, 1.0d, Part XI §15.4, Part III §7.0): `importer-fixture` and `importer-idempotency` skills in both skill trees; sanitized Confluence fixtures with Japanese text, macros, attachments, comments, and versions.
+- [x] **S7-08** (Dev B, 1.0d, Part I §5.4/§5.6, Part III §7.8): `import_runs` / `import_items` / `import_secrets`, worker `import:confluence` CLI, and admin-only SSE progress via `/api/events`.
+- [x] **S7-09** (Dev A, 1.0d, Part XI §15.4): Double-run harness asserts deterministic dry runs, zero domain writes, no duplicate items/secrets; commit rerun test asserts idempotency and stable ranks.
+- [x] **S7-10** (both, 1.0d, Part XI §15.7): Sprint 7 retro with evidence and credential-handling security notes; graph refreshed at Sprint 9 close.
 
 **Sprint 7 exit (from roadmap):** `layoutGantt` deterministic with identical snapshots; Gantt drag updates dates and refuses `due < start` (enforced in core `issues.ts`); Confluence dry-run harness test asserts two fixture runs are deterministic with zero domain writes and no duplicate import artifacts. _(Scope note: Jira Sprint 8 is post-v1; v1 proceeds to Sprint 9.)_
 

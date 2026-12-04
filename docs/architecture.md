@@ -114,7 +114,7 @@ The last project/space admin cannot be demoted or removed by another project adm
 | Issues | `issues`, `issue_events`, `issue_links`, `issue_key_aliases`, `saved_filters` |
 | Spaces | `spaces`, `pages`, `page_versions` |
 | Shared content | `comments`, `attachments`, `entity_links`, `watchers`, `notifications` |
-| Operations | `import_runs`, `import_items`, `import_secrets` (planned importer tables) |
+| Operations | `import_runs`, `import_items`, `import_secrets` |
 
 Key rules:
 
@@ -145,10 +145,14 @@ into useful terms.
 
 ## Imports
 
-The importer foundation is in place ahead of the Confluence migration:
+The Confluence Cloud importer ships in v1:
 
 - `packages/importers` provides the HTTPS-only Atlassian client, Basic auth, bounded concurrency,
   retries with `Retry-After`, cancellation, timeouts, Zod-validated responses, and cursor pagination.
+- Spaces, page trees, versions (latest 50), comments, attachments, page labels (`pages.tags`),
+  archived pages, and placeholder users are imported idempotently.
+- Admins see run history and progress at `/admin/imports`, can cancel runs, and can download each
+  run as CSV or JSON. Commit remains CLI-first.
 - `packages/editor` exports `adfToDoc`, `adfPlainText`, and `storageToDoc` for Confluence content.
   ADF nodes and storage XHTML use an allow-list; unknown nodes become named macro placeholders,
   never raw HTML.
@@ -202,9 +206,8 @@ pnpm --filter @app/worker worker
 ```
 
 The worker sends coalesced notification email on a 60-second polling loop. The `scheduler` command
-runs the same email loop plus daily maintenance at 03:00 UTC. Page notifications
-are intentionally excluded from instant email and are in-app only until the digest cut-line item is
-implemented.
+runs the same email loop plus daily maintenance at 03:00 UTC. Page and issue notifications follow
+the user's notification preferences; failed sends stay pending and retry on the next tick.
 
 ## UI architecture
 

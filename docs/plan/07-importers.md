@@ -31,7 +31,7 @@ does not drift before implementation.
 /admin/imports  ──(1) Connect──▶  credentials (kept in browser memory only)
                 ──(2) Discover──▶  source projects / spaces, counts, fields, warnings
                 ──(3) Map──▶      target project/space, status mapping, user mapping, dry-run report
-                ──(4) Run──▶      pg-boss job → worker → Atlassian client → core services
+                ──(4) Run──▶      worker (CLI/scheduler) → Atlassian client → core services
                                   progress via SSE (/api/events) → (5) Report + download
 ```
 
@@ -140,7 +140,7 @@ All converters are **pure functions in `packages/editor`**, shared by the worker
 
 ## 7.7 Security and privacy
 
-- Credentials entered in step (1) are sent once over HTTPS to a tRPC procedure that encrypts them with `APP_SECRET` (AES-256-GCM) into `import_secrets`, keyed by `run_id`. They are **never** written to `import_runs.config`, the pg-boss job payload, logs, browser storage, or fixtures.
+- Credentials entered in step (1) are sent once over HTTPS to a tRPC procedure that encrypts them with `APP_SECRET` (AES-256-GCM) into `import_secrets`, keyed by `run_id`. They are **never** written to `import_runs.config`, the worker job payload, logs, browser storage, or fixtures.
 - `import_secrets` is deleted when the run finishes or is cancelled, and purged after 7 days regardless by a nightly job. The decrypt key never leaves the worker.
 - Fixtures produced by `importer-fixture` replace every email, name, tenant URL, token, and ADF text with synthetic values while preserving shape and awkward edge cases. gitleaks scans them in CI (Part I §15.3).
 - Outbound network calls are limited to SMTP, optional S3, and Atlassian during imports (Part I §6.15 privacy). No analytics, no telemetry to Atlassian beyond read APIs.
@@ -149,7 +149,7 @@ All converters are **pure functions in `packages/editor`**, shared by the worker
 ## 7.8 Performance and progress
 
 - v1 target: 10k Confluence pages imported into the large seed environment without exceeding the 6.15 query budgets afterwards. The post-v1 Jira target is 100k issues. Imports are bounded by the source API, so the target is **progress visible within 2 s** and **no memory growth over a long run**, not a fixed wall-clock time.
-- Write in batches of 100–500 items per transaction, inside `core` service calls (permissions and events still apply). `pg-boss` handles retries; one failing batch does not poison the queue.
+- Write in batches of 100–500 items per transaction, inside `core` service calls (permissions and events still apply). The worker runs batches sequentially; a failed batch is recorded and the run can be resumed.
 - Progress events are published with Postgres `LISTEN/NOTIFY` and pushed to the admin via SSE (`/api/events`): `run_id`, `status`, `kind`, `processed`, `total`, `errors`, and a human-readable current phase.
 - The report is generated from `import_items`: totals by kind and outcome, a downloadable CSV/JSON, the list of unmapped statuses/link types/macros/custom fields, and the list of placeholder users to merge.
 
@@ -187,7 +187,7 @@ The config file contains mappings and selections **only**; credentials come from
 
 - [ ] Importing the same fixture twice yields identical row counts; the second run reports `updated` or `skipped` for every item and creates no duplicates (**never cut**).
 - [ ] Cancelling mid-run leaves a consistent database, deletes `import_secrets`, and the run can be resumed.
-- [ ] No secret appears in logs, `import_runs.config`, pg-boss payloads, git, or the report (gitleaks + explicit assertions).
+- [ ] No secret appears in logs, `import_runs.config`, worker payloads, git, or the report (gitleaks + explicit assertions).
 - [ ] A placeholder user is merged into a real user in one transaction; all references resolve afterwards and a rollback test passes.
 - [ ] Progress appears in the UI within 2 s of job start and updates at least once per batch.
 - [ ] CLI and UI imports of the same fixture produce equivalent databases (compared by an export of external IDs and outcomes).

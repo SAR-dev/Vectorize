@@ -15,6 +15,7 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 | `/p/[key]/list` | Issue list | Project viewer+ | Table, filters, bulk actions, detail panel |
 | `/p/[key]/board` | Board | Project viewer+ | Status columns and drag-and-drop |
 | `/p/[key]/backlog` | Backlog | Project viewer+ | Ranked backlog and sprints |
+| `/p/[key]/timeline` | Timeline | Project viewer+ | Gantt bars, dependencies, drag/resize |
 | `/p/[key]/settings/workflow` | Workflow settings | Project admin | Statuses and transitions |
 | `/p/[key]/trash` | Project trash | Project admin | Restore or permanently delete issues |
 | `/spaces` | Spaces | Signed in | Space list and creation |
@@ -115,6 +116,21 @@ attachments, watchers, issue links, version-conflict handling, Japanese titles.
 - Burndown data source from sprint snapshots.
 
 **Features to show:** shared issue rank, sprint lifecycle, backlog ordering.
+
+### `/p/[key]/timeline` — Timeline/Gantt
+
+**Display**
+
+- Zoom controls for day, week, month, and quarter.
+- Today line, weekend shading, and a synced issue label pane.
+- Scheduled bars, milestones, epic spans, and an unscheduled group.
+- Drag to move, resize either edge, or drag an unscheduled issue onto the chart.
+- Dependency arrows with conflict warnings.
+- Row windowing above 200 rows; narrow screens show a list-view fallback.
+
+**Features to show:** deterministic `layoutGantt`, date editing, dependency conflicts, large-project
+windowing. See [plan/08a §8a.9](plan/08a-ui-layouts.md) and the 500-bar benchmark note in
+[the Sprint 9 retro](retro/sprint-9.md).
 
 ### `/p/[key]/settings/workflow`
 
@@ -263,10 +279,12 @@ list.
 - Import-run history for instance admins.
 - Status, source, dry-run flag, timestamps, discovered spaces, page counts, warnings, and errors.
 - Live refresh when an `import` progress event arrives over SSE.
+- Cancel button for queued/running runs.
+- Report CSV and Report JSON downloads (run metadata plus `import_items`).
 - Empty state with the CLI dry-run command.
 
-**Features to show:** Confluence discovery, run tracking, warnings, and live import progress.
-Mapping/commit UI is Sprint 9.
+**Features to show:** Confluence discovery, run tracking, warnings, live progress, admin-only
+reports. The mapping builder is available; the commit run remains CLI-first.
 
 ## APIs that support pages
 

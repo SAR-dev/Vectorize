@@ -4,7 +4,7 @@
 
 ## Product in one sentence
 
-A self-hosted, open source tool for teams of 10–50 that combines issue tracking and a wiki, with minimal configuration, and can import existing Confluence Cloud data in v1, with the Jira Cloud importer planned post-v1. Two developers, 10 v1 two-week sprints (~20 weeks), TypeScript / Next.js / PostgreSQL. Content and UI in English and Japanese; calm, document-first UI; green/teal accent; light and dark themes.
+Vectorize is a self-hosted, open source tool for teams of 10–50 that combines issue tracking and a wiki, with minimal configuration, and can import existing Confluence Cloud data in v1, with the Jira Cloud importer planned post-v1. Two developers, 10 v1 two-week sprints (~20 weeks), TypeScript / Next.js / PostgreSQL. Content and UI in English and Japanese; calm, document-first UI; sky blue accent; light and dark themes.
 
 ## Reading order
 
@@ -38,4 +38,4 @@ A self-hosted, open source tool for teams of 10–50 that combines issue trackin
 - **Cut in this order** if the schedule slips: Confluence version-history import → Gantt drag-to-link → burndown → email digest → per-space templates → shared filters → page diff → Markdown import (Part I §2.3).
 - **Estimates** assume ~8 productive days per developer per 2-week sprint; each task has an ID, an owner (Dev A / Dev B), and an estimate in dev-days (`d`).
 - **Source of truth:** this document set. Changes to sections 3–5 (architecture, conventions, data model) require an ADR from [Part X](14-appendices.md); update the affected part in the same PR.
-- **Product name:** TBD. Until it is chosen, the scope is `@app/*`. Pick the name in Week 0 (task W0-01) and replace the scope with a find-and-replace across all parts.
+- **Product name:** Vectorize. Workspace package scope remains `@app/*`.

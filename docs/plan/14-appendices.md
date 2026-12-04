@@ -66,7 +66,7 @@ Use the `adr-new` skill (Part XI §15.4). An ADR is required for changes to Part
 
 | Term | Meaning |
 |---|---|
-| App / `@app/*` | Placeholder product name and npm scope until W0-01 chooses the real one |
+| App / `@app/*` | Vectorize and its workspace package scope |
 | AC | Acceptance criterion; section 6/7 testable condition referenced by a task |
 | ADR | Architecture Decision Record; required for changes to sections 3–5 |
 | Agent / skill / subagent | Dev-time assistant, committed skill in `.claude/skills/`, read-only reviewer; none is a runtime dependency |

@@ -55,7 +55,7 @@ dark themes.
 | List | Available | Virtualized table, sorting, grouping, inline edits, bulk actions, filters, detail panel |
 | Board | Available | Status columns, drag and drop, live updates |
 | Backlog | Available | Sprint sections, rank ordering, start/complete sprint |
-| Timeline / Gantt | Planned | Sprint 7 |
+| Timeline / Gantt | Available | Zoom (day/week/month/quarter), today line, weekend shading, synced pane, unscheduled list, drag/resize, dependency arrows, conflict warnings, and row windowing above 200 rows. The 500-bar large-seed benchmark is still open. |
 
 ### Query language
 
@@ -113,7 +113,7 @@ created, updated, due, start, resolved, key, is
 | In-app notification inbox | Available | Bell count, list, mark read, mark all read |
 | Notification preferences | Available | Per event: in-app on/off, email instant/digest/off |
 | Coalesced instant email | Available in code | Worker groups one issue's changes per minute |
-| Page-edit notifications | Available | In-app only, never instant email |
+| Page-edit notifications | Available | In-app and email follow the user's notification preferences |
 | Digest email | Planned (cut-line) | Notification rows are retained for it |
 | Unsubscribe links | Planned (cut-line) | Preferences page exists |
 
@@ -135,7 +135,7 @@ created, updated, due, start, resolved, key, is
 
 | Feature | Status | Notes |
 |---|---|---|
-| Admin imports page | Available | Run history, dry-run reports, warnings, and live progress |
+| Admin imports page | Available | Run history, dry-run reports, warnings, live progress, cancel, and per-run CSV/JSON downloads |
 | Atlassian HTTP client | Available | HTTPS, Basic auth, pagination, retries, timeout, cancellation, bounded concurrency |
 | ADF conversion | Available | `adfToDoc` with Japanese fixtures and named macro placeholders |
 | Confluence storage XHTML conversion | Available | `storageToDoc` allow-list for headings, lists, tables, tasks, links, macros, and images |
@@ -144,10 +144,12 @@ created, updated, due, start, resolved, key, is
 | Import CLI commit | Partial | Spaces/page trees/bodies, comments, versions, attachments, image rewrites, space mapping, user overrides, and resume/cancel |
 | Admin mapping builder | Available | Builds a non-secret config for dry run and commit |
 | Import resume/cancel | Available | Cancelled/failed runs resume from external-ID checkpoints; admin cancel button |
-| Confluence Cloud import | Partial | Pages, comments, versions, attachments, placeholders, and archived pages work from fixture; full migration UI and inline image rewrites pending |
-| Placeholder users | Partial | Created for imported authors; merge service exists, admin merge UI pending |
+| Confluence Cloud import | Available | Pages, comments, versions, attachments, labels, placeholders, and archived pages; commit is CLI-first |
+| Placeholder users | Available | Created for imported authors; `/admin/users` merges them with a confirmation and full FK rewrite |
 | Import version history | Available | Capped at the 50 most recent versions per page |
-| Import attachments | Partial | Downloads to storage with external-ID idempotency; inline image/file reference rewrite pending |
+| Page labels → tags | Available | Confluence labels are stored in `pages.tags` and reconciled on rerun |
+| Import attachments | Available | Current file downloaded to storage with external-ID idempotency; inline image/file references rewritten |
+| Import reports | Available | Admin-only `imports.report`; CSV/JSON download from `/admin/imports` |
 | Jira Cloud import | Post-v1 | v2 epic in `docs/plan/16-post-v1.md` |
 | Health endpoint | Available | `/api/healthz` |
 | Design-system gallery | Available | `/dev/ui` |

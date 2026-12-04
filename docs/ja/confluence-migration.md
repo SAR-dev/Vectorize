@@ -14,6 +14,7 @@ v1 の Confluence Cloud インポーターは読み取り専用で、worker/CLI 
 - ページ添付ファイル（設定済みストレージドライバー経由）。
 - アーカイブ/ゴミ箱のページはソフト削除状態のページとして取り込み。
 - インポートした投稿者はプレースホルダーユーザーとして作成。
+- ページラベルを `pages.tags` として取り込み。
 - 本文中の添付ファイル参照はローカルの添付 ID に書き換え。
 
 マクロの変換:
@@ -83,7 +84,8 @@ pnpm --filter @app/worker cli import:confluence \
   --config import-confluence.json
 ```
 
-CLI は created/updated/skipped/failed の件数と警告を含む JSON レポートを出力します。
+CLI は created/updated/skipped/failed の件数と警告を含む JSON レポートを出力します。管理者は
+`/admin/imports` から同じ実行結果を CSV / JSON でダウンロードできます（Report CSV / Report JSON）。
 
 ## 再実行
 

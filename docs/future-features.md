@@ -39,7 +39,7 @@ Vectorize already ships:
 - CJK-aware search and a keyboard-first command palette.
 - Passwordless auth, project/space roles, private defaults, and instance admin.
 - A Confluence Cloud importer with dry run, idempotent reruns, comments, versions, attachments,
-  placeholder users, and resume/cancel.
+  page labels → tags, placeholder users, resume/cancel, and admin CSV/JSON run reports.
 - Light/dark themes, English/Japanese catalogs, and a token-driven design system.
 
 The largest Jira-parity gaps are custom fields, components/versions, worklogs, shared filters,
