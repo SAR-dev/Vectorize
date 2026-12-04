@@ -286,6 +286,56 @@ describe("Confluence commit importer", () => {
     expect(byTitle.get("Orphaned page")?.parent_id).toBeNull();
   });
 
+  it("keeps only the 50 most recent versions when the source has more", async () => {
+    const owner = await createOwner();
+    const versions = Array.from({ length: 60 }, (_, index) => ({
+      pageId: "p-history",
+      number: index + 1,
+      createdAt: `2026-01-${String((index % 28) + 1).padStart(2, "0")}T00:00:00.000Z`,
+      body: { storage: { value: `<p>Version ${index + 1}</p>` } },
+    }));
+    const source = new FixtureConfluenceSource({
+      spaces: [{ id: "space-history", key: "HIST", name: "History", status: "current" }],
+      pages: [
+        {
+          id: "p-history",
+          title: "History page",
+          spaceId: "space-history",
+          parentId: null,
+          status: "current",
+          body: { storage: { value: "<p>Latest</p>" } },
+          version: { number: 60, createdAt: versions[59]?.createdAt },
+        },
+      ],
+      comments: [],
+      versions,
+      attachments: [],
+    });
+
+    const result = await executeConfluenceImport(db, {
+      source,
+      baseUrl: "https://example.atlassian.net",
+      spaceKeys: ["HIST"],
+      ownerId: owner.id,
+    });
+
+    expect(result.pages).toBe(1);
+    expect(result.versions).toBe(50);
+
+    const [page] = (await sql`
+      select id from pages where external_source = 'confluence_cloud' and external_id = 'p-history'
+    `) as unknown as Array<{ id: string }>;
+    if (!page) {
+      throw new Error("History page missing");
+    }
+    const rows = (await sql`
+      select version from page_versions where page_id = ${page.id} order by version
+    `) as unknown as Array<{ version: number }>;
+    expect(rows).toHaveLength(50);
+    expect(rows[0]?.version).toBe(11);
+    expect(rows.at(-1)?.version).toBe(60);
+  });
+
   it("stops before discovery when a resumed run is cancelled", async () => {
     const owner = await createOwner();
     const source = await FixtureConfluenceSource.load(fixtureDirectory);
