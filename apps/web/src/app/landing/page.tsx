@@ -2,14 +2,18 @@ import {
   ArrowRight,
   BellOff,
   BookOpen,
+  Check,
   CheckSquare,
   FileText,
   FolderTree,
+  GitBranch,
   Keyboard,
   Languages,
   Search,
+  Server,
   Shield,
   Sparkles,
+  Terminal,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,6 +31,35 @@ export const metadata = {
 
 const repositoryUrl = "https://github.com/SAR-dev/Vectorize";
 const migrationUrl = `${repositoryUrl}/blob/main/docs/deploy/confluence-migration.md`;
+const dockerUrl = `${repositoryUrl}/blob/main/docs/deploy/docker.md`;
+const quickStart = `git clone ${repositoryUrl}.git
+cd Vectorize
+cp .env.example .env
+pnpm app:url http://localhost:3000
+pnpm install && pnpm db:migrate && pnpm dev`;
+
+const compareRows = [
+  ["whyOneStack", "whyOneUs", "whyOneResult"],
+  ["whyTwoStack", "whyTwoUs", "whyTwoResult"],
+  ["whyThreeStack", "whyThreeUs", "whyThreeResult"],
+  ["whyFourStack", "whyFourUs", "whyFourResult"],
+  ["whyFiveStack", "whyFiveUs", "whyFiveResult"],
+] as const;
+
+const howSteps = [
+  ["howOneTitle", "howOneCopy"],
+  ["howTwoTitle", "howTwoCopy"],
+  ["howThreeTitle", "howThreeCopy"],
+] as const;
+
+const faqs = [
+  ["faqOneQ", "faqOneA"],
+  ["faqTwoQ", "faqTwoA"],
+  ["faqThreeQ", "faqThreeA"],
+  ["faqFourQ", "faqFourA"],
+  ["faqFiveQ", "faqFiveA"],
+  ["faqSixQ", "faqSixA"],
+] as const;
 
 export default async function LandingPage() {
   const auth = await getSessionAuth();
@@ -60,6 +93,12 @@ export default async function LandingPage() {
           <a className="landing-nav-link" href="#product">
             {t("productNav")}
           </a>
+          <a className="landing-nav-link" href="#why">
+            {t("whyNav")}
+          </a>
+          <a className="landing-nav-link" href="#how">
+            {t("howNav")}
+          </a>
           <a className="landing-nav-link" href="#japanese">
             {t("japaneseNav")}
           </a>
@@ -85,10 +124,25 @@ export default async function LandingPage() {
               {t("cta")}
               <ArrowRight className="nav-icon" aria-hidden="true" />
             </Link>
-            <a className="btn" href="#product">
-              {t("explore")}
+            <a className="btn" href={repositoryUrl} rel="noreferrer" target="_blank">
+              <GitBranch className="nav-icon" aria-hidden="true" />
+              {t("githubCta")}
             </a>
           </div>
+          <ul className="landing-proof" aria-label={t("meta")}>
+            <li>
+              <Check className="nav-icon" aria-hidden="true" />
+              {t("proofOne")}
+            </li>
+            <li>
+              <Server className="nav-icon" aria-hidden="true" />
+              {t("proofTwo")}
+            </li>
+            <li>
+              <Shield className="nav-icon" aria-hidden="true" />
+              {t("proofThree")}
+            </li>
+          </ul>
           <p className="landing-meta">{t("meta")}</p>
         </div>
 
@@ -191,6 +245,34 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      <section className="landing-section landing-section--why" id="why">
+        <div className="landing-section-head">
+          <span className="landing-kicker">{t("whyEyebrow")}</span>
+          <h2 className="landing-h2">{t("whyTitle")}</h2>
+          <p className="landing-copy">{t("whyCopy")}</p>
+        </div>
+        <div className="landing-compare-wrap">
+          <table className="landing-compare">
+            <thead>
+              <tr>
+                <th scope="col">{t("whyStack")}</th>
+                <th scope="col">{t("whyUs")}</th>
+                <th scope="col">{t("whyResult")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compareRows.map(([stack, us, result]) => (
+                <tr key={stack}>
+                  <td>{t(stack)}</td>
+                  <td className="landing-compare-us">{t(us)}</td>
+                  <td>{t(result)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className="landing-section" id="product">
         <div className="landing-section-head">
           <span className="landing-kicker">{t("productEyebrow")}</span>
@@ -198,6 +280,23 @@ export default async function LandingPage() {
           <p className="landing-copy">{t("productCopy")}</p>
         </div>
         <LandingProductDemo />
+      </section>
+
+      <section className="landing-section" id="how">
+        <div className="landing-section-head">
+          <span className="landing-kicker">{t("howEyebrow")}</span>
+          <h2 className="landing-h2">{t("howTitle")}</h2>
+          <p className="landing-copy">{t("howCopy")}</p>
+        </div>
+        <ol className="landing-how">
+          {howSteps.map(([title, copy], index) => (
+            <li className="landing-how-step" key={title}>
+              <span className="landing-how-number">{index + 1}</span>
+              <h3>{t(title)}</h3>
+              <p>{t(copy)}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="landing-section" id="japanese">
@@ -355,6 +454,62 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      <section className="landing-section">
+        <div className="landing-oss">
+          <div className="landing-copy-block">
+            <span className="landing-kicker">{t("ossEyebrow")}</span>
+            <h2 className="landing-h2">{t("ossTitle")}</h2>
+            <p className="landing-copy">{t("ossCopy")}</p>
+            <ul className="landing-check-list">
+              <li>
+                <Check className="nav-icon" aria-hidden="true" />
+                {t("ossPointOne")}
+              </li>
+              <li>
+                <Server className="nav-icon" aria-hidden="true" />
+                {t("ossPointTwo")}
+              </li>
+              <li>
+                <Shield className="nav-icon" aria-hidden="true" />
+                {t("ossPointThree")}
+              </li>
+              <li>
+                <BellOff className="nav-icon" aria-hidden="true" />
+                {t("ossPointFour")}
+              </li>
+            </ul>
+            <a className="btn btn--sm" href={dockerUrl} rel="noreferrer" target="_blank">
+              {t("ossCta")}
+              <ArrowRight className="nav-icon" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="landing-terminal">
+            <div className="landing-terminal-head">
+              <Terminal className="nav-icon" aria-hidden="true" />
+              <span>{t("ossCodeLabel")}</span>
+            </div>
+            <pre>
+              <code>{quickStart}</code>
+            </pre>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-section" id="faq">
+        <div className="landing-section-head">
+          <span className="landing-kicker">{t("faqEyebrow")}</span>
+          <h2 className="landing-h2">{t("faqTitle")}</h2>
+        </div>
+        <div className="landing-faq">
+          {faqs.map(([question, answer]) => (
+            <details className="landing-faq-item" key={question}>
+              <summary>{t(question)}</summary>
+              <p>{t(answer)}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <section className="landing-final">
         <div className="landing-final-card">
           <CheckSquare className="nav-icon landing-final-icon" aria-hidden="true" />
@@ -365,8 +520,12 @@ export default async function LandingPage() {
               {t("cta")}
               <ArrowRight className="nav-icon" aria-hidden="true" />
             </Link>
-            <a className="btn" href="#product">
-              {t("explore")}
+            <a className="btn" href={repositoryUrl} rel="noreferrer" target="_blank">
+              <GitBranch className="nav-icon" aria-hidden="true" />
+              {t("finalGithub")}
+            </a>
+            <a className="btn btn--ghost" href={dockerUrl} rel="noreferrer" target="_blank">
+              {t("finalDocs")}
             </a>
           </div>
           <span className="landing-final-note">{t("finalNote")}</span>
