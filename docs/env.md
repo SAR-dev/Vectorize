@@ -11,6 +11,7 @@ starting point:
 ```bash
 cp .env.example .env
 pnpm app:url http://localhost:3000   # set APP_URL without editing by hand
+pnpm db:reset --yes --seed           # wipe local schema, migrate, and seed (destructive)
 ```
 
 The admin UI, invitation emails, PWA metadata, and magic links all use `APP_URL`, so keep it in

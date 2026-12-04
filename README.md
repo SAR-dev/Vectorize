@@ -52,6 +52,7 @@ through Mailpit instead; the E2E suite uses the Mailpit path.
 | `pnpm db:generate`      | Generate a forward-only migration from the Drizzle schema  |
 | `pnpm db:migrate`       | Apply migrations                                           |
 | `pnpm db:seed`          | Seed the first admin, demo project/space, and search index |
+| `pnpm db:reset`         | Drop/recreate the schema, migrate, optionally `--seed`     |
 | `pnpm screenshots`      | Capture the main pages using the seeded demo data          |
 | `pnpm screenshots:seed` | Seed/reindex, then capture the main pages                  |
 | `pnpm app:url <url>`    | Set `APP_URL` in `.env` for links, emails, and metadata    |

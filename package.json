@@ -20,6 +20,7 @@
     "db:generate": "pnpm --filter @app/db db:generate",
     "db:migrate": "pnpm --filter @app/worker cli db:migrate",
     "db:seed": "pnpm --filter @app/db db:seed && pnpm --filter @app/worker cli search:reindex",
+    "db:reset": "node scripts/reset-db.mjs",
     "db:seed:large": "pnpm --filter @app/db db:seed:large && pnpm --filter @app/worker cli search:reindex",
     "licenses": "node scripts/check-licenses.mjs",
     "screenshots": "pnpm --filter @app/worker exec tsx ../../scripts/screenshots.ts",
