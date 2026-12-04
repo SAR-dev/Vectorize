@@ -1,30 +1,39 @@
 import { listProjects } from "@app/core";
-import { NextResponse } from "next/server";
-import { getApiTokenUser } from "@/server/api-auth";
+import { authenticateApi } from "@/server/api-auth";
+import { apiException, apiJson } from "@/server/api-response";
 import { getDb } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const user = await getApiTokenUser(request);
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const auth = await authenticateApi(request);
+  if ("response" in auth) {
+    return auth.response;
   }
 
-  const projects = await listProjects(getDb(), {
-    userId: user.id,
-    isInstanceAdmin: user.isAdmin,
-    includeStats: false,
-  });
+  try {
+    const origin = new URL(request.url).origin;
+    const projects = await listProjects(getDb(), {
+      userId: auth.user.id,
+      isInstanceAdmin: auth.user.isAdmin,
+      includeStats: false,
+    });
 
-  return NextResponse.json({
-    projects: projects.map((project) => ({
-      id: project.id,
-      key: project.key,
-      name: project.name,
-      description: project.description,
-      role: project.membershipRole,
-      defaultRole: project.defaultRole,
-    })),
-  });
+    return apiJson(
+      {
+        projects: projects.map((project) => ({
+          id: project.id,
+          key: project.key,
+          name: project.name,
+          description: project.description,
+          role: project.membershipRole,
+          defaultRole: project.defaultRole,
+          url: `${origin}/p/${project.key}`,
+        })),
+      },
+      { headers: auth.headers },
+    );
+  } catch (error) {
+    return apiException(error, auth.headers);
+  }
 }

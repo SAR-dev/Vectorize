@@ -262,10 +262,15 @@ Still planned:
 
 #### 4.13 Public REST API and webhooks
 
-- Token-authenticated REST endpoints for issues, projects, comments, and search.
-- OpenAPI schema.
-- Webhooks for issue created/updated/deleted and comment created.
-- Rate limits, pagination, and stable error codes.
+Shipped through Increment 8: token-authenticated project/issue reads, issue create/update, comments,
+transitions, project metadata, OpenAPI 3.0, stable errors, and per-process rate limits. See
+[`jira-parity/increment-8-write-api-and-openapi.md`](jira-parity/increment-8-write-api-and-openapi.md).
+
+Still planned:
+
+- Webhooks for issue/comment events with signing and retry.
+- Attachments, bulk operations, and idempotency keys.
+- Search endpoint, shared rate limiting, and generated client SDKs.
 - No write-back to Atlassian.
 
 #### 4.14 Dashboards

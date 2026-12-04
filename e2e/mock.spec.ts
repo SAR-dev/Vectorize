@@ -280,6 +280,80 @@ test("permission and issue security settings persist", async ({ page }) => {
   await expect(page.getByText("Direct members", { exact: true })).toBeVisible();
 });
 
+test("write API creates, updates, comments, and transitions issues", async ({ page }) => {
+  await page.goto("/settings/profile");
+  const tokenName = `E2E write ${Date.now().toString(36)}`;
+  await page.locator("#api-token-name").fill(tokenName);
+  await page.getByRole("button", { name: "Create token" }).click();
+  const token = await page.locator("code").filter({ hasText: "vz_" }).last().textContent();
+  expect(token).toBeTruthy();
+  const headers = { authorization: `Bearer ${token}` };
+
+  const openapi = await page.request.get("/api/v1/openapi");
+  expect(openapi.status()).toBe(200);
+  expect(((await openapi.json()) as { openapi?: string }).openapi).toBe("3.0.3");
+
+  const summary = `API issue ${Date.now()}`;
+  const created = await page.request.post("/api/v1/issues", {
+    headers,
+    data: {
+      project: "DEMO",
+      summary,
+      description: "Created through the write API.",
+      priority: "medium",
+    },
+  });
+  expect(created.status()).toBe(201);
+  const createdPayload = (await created.json()) as { issue: { key: string } };
+  const key = createdPayload.issue.key;
+  expect(key).toMatch(/^DEMO-\d+$/);
+
+  const patched = await page.request.patch(`/api/v1/issues/${key}`, {
+    headers,
+    data: { summary: `${summary} updated`, priority: "high" },
+  });
+  expect(patched.status()).toBe(200);
+  const patchedPayload = (await patched.json()) as {
+    issue: { summary: string; priority: string };
+  };
+  expect(patchedPayload.issue.summary).toBe(`${summary} updated`);
+  expect(patchedPayload.issue.priority).toBe("high");
+
+  const comment = await page.request.post(`/api/v1/issues/${key}/comments`, {
+    headers,
+    data: { body: "API comment" },
+  });
+  expect(comment.status()).toBe(201);
+  const comments = await page.request.get(`/api/v1/issues/${key}/comments`, { headers });
+  expect(comments.status()).toBe(200);
+  const commentsPayload = (await comments.json()) as {
+    comments: Array<{ body: string }>;
+  };
+  expect(commentsPayload.comments.some((entry) => entry.body === "API comment")).toBe(true);
+
+  const transition = await page.request.post(`/api/v1/issues/${key}/transitions`, {
+    headers,
+    data: { status: "In Progress" },
+  });
+  expect(transition.status()).toBe(200);
+
+  const metadata = await page.request.get("/api/v1/projects/DEMO", { headers });
+  expect(metadata.status()).toBe(200);
+  const metadataPayload = (await metadata.json()) as {
+    project: { key: string };
+    statuses: Array<{ name: string }>;
+  };
+  expect(metadataPayload.project.key).toBe("DEMO");
+  expect(metadataPayload.statuses.some((status) => status.name === "In Progress")).toBe(true);
+
+  const unauthorized = await page.request.get("/api/v1/projects");
+  expect(unauthorized.status()).toBe(401);
+  const missing = await page.request.get("/api/v1/projects/NOPE", { headers });
+  expect(missing.status()).toBe(404);
+  const missingPayload = (await missing.json()) as { error: { code: string } };
+  expect(missingPayload.error.code).toBe("NOT_FOUND");
+});
+
 test("required custom fields appear in create and detail", async ({ page }) => {
   const suffix = Date.now().toString(36);
   const fieldName = `Severity ${suffix}`;

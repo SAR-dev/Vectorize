@@ -216,8 +216,11 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
   issue security levels with visibility enforcement, access-review page, and per-project group
   grants. Follow-ups: custom roles, space schemes, default security schemes, field-level security.
   Spec: `docs/jira-parity/increment-7-issue-security-and-permissions.md`.
-- **Increment 8+:** write API and OpenAPI, webhooks, dashboard gadgets, and deeper agile/reporting
-  and query work.
+- **Increment 8 — write API and OpenAPI: complete.** Bearer-token issue create/update, comments,
+  transitions, project metadata, stable error envelopes, rate-limit headers, and an OpenAPI 3.1
+  document. Follow-ups: webhooks, idempotency keys, shared rate limiting, and attachments.
+  Spec: `docs/jira-parity/increment-8-write-api-and-openapi.md`.
+- **Increment 9+:** webhooks, dashboard gadgets, and deeper agile/reporting and query work.
 
 ## Contract documents
 

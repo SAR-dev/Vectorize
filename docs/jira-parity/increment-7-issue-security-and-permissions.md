@@ -28,7 +28,7 @@ grants.
 - `set_issue_security` is admin-only by default and is enforced by `updateIssue`. The issue
   properties panel shows a security-level selector when levels exist.
 - Filtering is applied to issue lists, issue detail, search, comments, worklogs, transitions,
-  updates, parents/children in the detail payload, notifications, and the read-only API.
+  updates, parents/children in the detail payload, notifications, and the REST API.
 
 ## Access review and group grants
 

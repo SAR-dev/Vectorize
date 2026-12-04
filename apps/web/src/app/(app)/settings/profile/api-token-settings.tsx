@@ -61,6 +61,14 @@ export function ApiTokenSettings() {
           <p className="mt-[var(--space-2)] text-[length:var(--text-sm)] text-fg-muted">
             {t("subtitle")}
           </p>
+          <a
+            className="text-[length:var(--text-sm)] text-accent underline-offset-2 hover:underline"
+            href="/api/v1/openapi"
+            rel="noreferrer"
+            target="_blank"
+          >
+            {t("openapi")}
+          </a>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-[var(--space-4)]">

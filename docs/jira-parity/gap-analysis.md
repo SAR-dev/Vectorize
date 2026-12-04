@@ -85,7 +85,7 @@ matrix wording.
 | JP-C09 | Query language parity | Query DSL with parser, whitelist SQL, basic bar and advanced text | JQL-compatible subset and clearer discoverability | **P1** |
 | JP-C10 | Automation | Creation, status-change, and comment triggers; all/any conditions for type, priority, label, component, sprint, status, and custom fields; preview and run history | Scheduled/field triggers, nested groups, comment/webhook actions, retention | **P1** |
 | JP-C11 | Groups, roles, issue security | Viewer/editor permission matrix, per-project issue security levels, access review, and project-admin group grants | Custom roles, space schemes, default security schemes, field-level security | **P1** |
-| JP-C12 | Public API and webhooks | Personal hashed bearer tokens with read-only `/api/v1/projects` and `/api/v1/issues` | Write endpoints, OpenAPI, webhooks, OAuth apps | **P1** |
+| JP-C12 | Public API and webhooks | Bearer-token reads, issue create/update, comments, transitions, project metadata, stable errors, rate limits, and OpenAPI 3.0 | Webhooks, attachments, bulk operations, idempotency keys, OAuth apps | **P1** |
 | JP-C13 | Dashboards | `/dashboards` shows visible projects, open-issue totals, and last activity | Gadgets, saved layouts, per-user filters | **P1** |
 | JP-C14 | Notification completion | Coalesced instant email, 12-hour digest, signed unsubscribe, and mention preferences | Per-event digest schedules | **P1** |
 | JP-C15 | CSV import/export | Project issue CSV export/import with core and custom fields | Row-level error reports and partial import | **P1** |
@@ -329,3 +329,11 @@ Tests: `e2e/{sprint1,sprint5,sprint9,mock,attachments}.spec.ts`; no dedicated Ji
 - Project admins can grant existing groups project roles.
 - Migration `0019`; core authorization/security integration tests and mock E2E added.
 - See `docs/jira-parity/increment-7-issue-security-and-permissions.md`.
+
+### 2026-12-04 — Increment 8 complete
+
+- Write API: create/update issues, comments, transitions, project metadata, and custom fields.
+- Stable `{ error: { code, message, reason } }` envelopes and rate-limit headers.
+- OpenAPI 3.0 document at `/api/v1/openapi`.
+- Mock E2E covers token creation, create/update/comment/transition, metadata, 401, and 404.
+- See `docs/jira-parity/increment-8-write-api-and-openapi.md`.

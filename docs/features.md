@@ -182,9 +182,9 @@ created, updated, due, start, resolved, key, is
 | Cross-project dashboard | Available | `/dashboards` lists visible projects, open-issue totals, and last activity |
 | Groups | Available | Instance-admin groups with membership and project/space role grants at `/admin/groups` |
 | Personal API tokens | Available | Create/revoke `vz_…` tokens at `/settings/profile`; only hashes are stored |
-| Read-only REST API | Available | Bearer-token `GET /api/v1/projects` and `/api/v1/issues`; no write API or webhooks |
+| REST API | Available | Bearer-token project/issue reads, issue create/update, comments, transitions, project metadata, stable errors, rate-limit headers, and `/api/v1/openapi` |
+| Webhooks | Not shipped | Signed event delivery is the next platform increment |
 | Automation rules | Available | Project admins define creation, status-change, or comment rules with all/any conditions, assign/priority/status/notify actions, preview, and run history |
-| Webhooks | Not shipped | Requires an explicit outbound-network exception and a later increment |
 
 ## Quality and operations
 
@@ -200,7 +200,7 @@ created, updated, due, start, resolved, key, is
 
 - Jira Cloud import (post-v1).
 - Per-space templates, inline comments, page diff, Markdown import, shared saved filters.
-- Write APIs, webhooks, custom named project roles, space permission schemes, and webhook automation actions.
+- Webhooks, custom named project roles, space permission schemes, and webhook automation actions.
 - Image thumbnails and virus scanning.
 - A realtime broker beyond PostgreSQL `LISTEN/NOTIFY`.
 - Durable Vercel file storage and a deployed worker in production.

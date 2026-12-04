@@ -141,8 +141,10 @@ explicit so operators do not discover them during a pilot.
 - Group access is instance-admin created, has no nested groups or bulk membership editing, and grants
   a single viewer/editor/admin role per resource. Project admins can grant existing groups but cannot
   create groups.
-- The public API is read-only (`/api/v1/projects` and `/api/v1/issues`) with personal bearer tokens.
-  There is no write API, OpenAPI document, webhook delivery, OAuth app, or rate-limit header.
+- The public API supports project/issue reads, issue create/update, comments, transitions, and
+  project metadata. There are no attachments, bulk operations, webhook delivery, idempotency keys,
+  OAuth apps, or generated client SDKs.
+- API write rate limits are in-memory per process (60/minute), not shared across instances.
 - Automation supports issue-created, status-changed, and comment-added triggers. Status and comment
   triggers do not run status actions, to avoid loops; there are no scheduled or field-change triggers,
   nested condition groups, webhook actions, or retention controls on run history.
