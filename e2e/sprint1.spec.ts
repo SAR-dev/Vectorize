@@ -122,6 +122,24 @@ test("magic link survives a scanner GET and is consumed only by the POST", async
   await expect(page.getByText(/incomplete|不完全/)).toBeVisible();
 });
 
+test("repeated sign-in requests show the too-many-attempts message", async ({ page }) => {
+  const email = `ratelimit-${Date.now().toString(36)}@example.com`;
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Send sign-in link" }).click();
+    await expect(
+      page.getByText("If this address can sign in, we sent you an email."),
+    ).toBeVisible();
+  }
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await expect(page.getByText("Too many attempts. Try again later.")).toBeVisible();
+});
+
 test("five wrong codes lock the token even when the sixth is correct", async ({
   page,
   request,
