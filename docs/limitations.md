@@ -112,6 +112,10 @@ explicit so operators do not discover them during a pilot.
   benchmark is still open.
 - Components and versions are single-value per issue; Jira-style multi-component and multi-version
   selection is not implemented.
+- Board configuration covers WIP limits and hidden columns only; column-to-status mapping,
+  swimlanes, quick filters, and card-field selection are not implemented.
+- Saved filters can be shared within a project; subscriptions, sidebar pinning UI, and `ORDER BY`
+  parsing are not implemented.
 - The home page calls issue/page queries per project/space, which is expensive on large workspaces.
 - Uploads are parsed before the size limit is checked; a reverse proxy body limit is required.
 - Page version history transfers every full body eagerly and is not paginated.

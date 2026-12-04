@@ -46,7 +46,7 @@ dark themes.
 | Issue links | Available | Blocks, relates, duplicates; blocked indicator support |
 | Comments | Available | One-level replies, edit, soft delete, activity feed |
 | Watchers and notifications | Available | Auto-watch on create/assign/comment; manual watch/unwatch |
-| Saved filters | Available | Personal saved queries |
+| Saved filters | Available | Personal saved queries; opt-in project sharing |
 | Issue trash | Available | Soft delete, restore, admin permanent delete, 30-day purge |
 | Bulk actions | Available | Status, assignee, priority, delete |
 | SSE live updates | Available | Issue and issue-comment mutations over `/api/events` |
@@ -56,7 +56,7 @@ dark themes.
 | View | Status | What it shows |
 |---|---|---|
 | List | Available | Virtualized table, sorting, grouping, inline edits, bulk actions, filters, detail panel |
-| Board | Available | Status columns, drag and drop, live updates, rank pagination |
+| Board | Available | Status columns, drag and drop, live updates, rank pagination, WIP limits, hidden columns |
 | Backlog | Available | Sprint sections, rank ordering, start/complete sprint, rank pagination |
 | Timeline / Gantt | Available | Zoom (day/week/month/quarter), today line, weekend shading, synced pane, unscheduled list, drag/resize, dependency arrows, conflict warnings, and row windowing above 200 rows. The 500-bar large-seed benchmark is still open. |
 
@@ -107,7 +107,7 @@ created, updated, due, start, resolved, key, is
 | Issue-key jump | Available | Search result opens the issue detail panel |
 | Search reindex | Available | `search:reindex`, idempotent |
 | Daily digest email | Planned (cut-line) | Preferences exist; digest delivery does not |
-| Saved-filter sharing | Planned (cut-line) | Saved filters stay personal in v1 |
+| Saved-filter sharing | Available | Share/unshare a saved filter with project viewers |
 
 ## Notifications and email
 
