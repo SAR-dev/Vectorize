@@ -219,6 +219,73 @@ describe("Confluence commit importer", () => {
     await rm(storageRoot, { recursive: true, force: true });
   });
 
+  it("orders the page tree and roots pages whose parent was not imported", async () => {
+    const owner = await createOwner();
+    const page = (
+      id: string,
+      title: string,
+      parentId: string | null,
+    ): {
+      id: string;
+      title: string;
+      spaceId: string;
+      parentId: string | null;
+      status: string;
+      body: { storage: { value: string } };
+      version: { number: number; createdAt: string };
+    } => ({
+      id,
+      title,
+      spaceId: "space-tree",
+      parentId,
+      status: "current",
+      body: { storage: { value: `<p>${title}</p>` } },
+      version: { number: 1, createdAt: "2026-01-01T00:00:00.000Z" },
+    });
+    // Deliberately shuffled: traversal must derive root -> child -> grandchild order.
+    const source = new FixtureConfluenceSource({
+      spaces: [{ id: "space-tree", key: "TREE", name: "Tree", status: "current" }],
+      pages: [
+        page("p-grandchild", "Grandchild", "p-child"),
+        page("p-orphan", "Orphaned page", "p-missing"),
+        page("p-child", "Child", "p-root"),
+        page("p-root", "Root", null),
+      ],
+      comments: [],
+      versions: [],
+      attachments: [],
+    });
+
+    const result = await executeConfluenceImport(db, {
+      source,
+      baseUrl: "https://example.atlassian.net",
+      spaceKeys: ["TREE"],
+      ownerId: owner.id,
+    });
+
+    expect(result.spaces).toBe(1);
+    expect(result.pages).toBe(4);
+    // One space plus four pages were created.
+    expect(result.created).toBe(5);
+    expect(
+      result.warnings.some((warning) =>
+        warning.includes(
+          "Orphaned page was placed at the root because its parent was not imported",
+        ),
+      ),
+    ).toBe(true);
+
+    const rows = (await sql`
+      select id, title, parent_id from pages order by title
+    `) as unknown as Array<{ id: string; title: string; parent_id: string | null }>;
+    const byTitle = new Map(rows.map((row) => [row.title, row]));
+    expect(rows).toHaveLength(4);
+    expect(byTitle.get("Root")?.parent_id).toBeNull();
+    expect(byTitle.get("Child")?.parent_id).toBe(byTitle.get("Root")?.id);
+    expect(byTitle.get("Grandchild")?.parent_id).toBe(byTitle.get("Child")?.id);
+    expect(byTitle.get("Orphaned page")?.parent_id).toBeNull();
+  });
+
   it("stops before discovery when a resumed run is cancelled", async () => {
     const owner = await createOwner();
     const source = await FixtureConfluenceSource.load(fixtureDirectory);
