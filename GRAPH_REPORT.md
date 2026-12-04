@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3174 nodes · 7509 edges · 204 communities (161 shown, 43 thin omitted)
+- 3184 nodes · 7524 edges · 192 communities (152 shown, 40 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 170 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7512faf7`
+- Built from commit: `bba4e5cc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,13 +23,13 @@
 - ref_react
 - editor/src/index.ts
 - _app.ts
-- db/src/schema.ts
-- src/comments.ts
+- sprint1.integration.test.ts
+- storage.ts
 - editor/package.json
 - ui/package.json
 - with
 - fields/page.tsx
-- board-page.tsx
+- issue-list-page.tsx
 - P1 — credible Jira replacement
 - db/package.json
 - getDb
@@ -40,21 +40,21 @@
 - page-editor.tsx
 - importers/src/index.ts
 - importers/package.json
-- issue-list-page.tsx
+- tokenize.ts
 - can
 - core/src/index.ts
-- app-shell.tsx
+- Agent guide
 - biome.json
 - Page details
-- command-palette.tsx
+- ui/src/index.ts
 - worker/src/index.ts
-- src/workflows.ts
+- core/src/index.ts
 - Project Plan — Part IV-a: UI Layouts for the Main Pages
 - BarControls
 - postgres
 - Project Plan — Part IV: Design System (section 8)
 - scripts
-- ui/src/index.ts
+- ui/page.tsx
 - web/package.json
 - FixtureConfluenceSource
 - reset-db.mjs
@@ -63,10 +63,10 @@
 - parser.ts
 - adf.ts
 - config/package.json
-- useIssueDetail
+- search/search.ts
 - storage/package.json
 - dependencies
-- totp.ts
+- dependencies
 - issue-full-page.tsx
 - errors.ts
 - 6. Feature specifications
@@ -86,7 +86,7 @@
 - (app)/page.tsx
 - storageToDoc
 - ci.yml
-- export/route.ts
+- parseUtcDay
 - SpaceHome
 - README.md
 - Architecture
@@ -98,9 +98,9 @@
 - UI guide — how the interface behaves
 - sprint1.spec.ts
 - env
-- notification-preferences.ts
+- core/src/notifications.ts
 - export/route.ts
-- seed.ts
+- M2 hardening slice
 - layoutGantt
 - landing/page.tsx
 - compilerOptions
@@ -109,24 +109,24 @@
 - Vercel deployment
 - Project Plan — Part X: Appendices (section 14)
 - screenshots.ts
-- tokenizeForSearch
-- sprint9.spec.ts
+- Sprint 6 — search, palette, preferences, and screenshot tooling (closed)
+- exports
 - Graph Report - Vectorize  (2026-12-04)
 - caddy
-- ConfluenceClient
+- scripts
 - Project Plan — Part V-a: Phase-by-Phase Roadmap
-- space-home.tsx
+- @app/ui@workspace:*
 - sprint5.spec.ts
 - Sprint 5 — spaces, pages, and the wiki half (closed)
 - Feature roadmap — Jira and Confluence gaps
-- verify/page.tsx
+- isomorphic-dompurify
 - scheduler
 - volumes
 - web
 - Project Plan — Part VII: Open Source Setup (section 11)
 - jobs
 - Confluence 移行ガイド（日本語）
-- LoadingOverlay
+- import-runs.tsx
 - Sprint 1 — demo, retro, and security review
 - migrate
 - postgres
@@ -138,9 +138,9 @@
 - docker
 - postgres
 - OtpInput
-- pages.integration.test.ts
-- newId
-- storage/src/index.ts
+- nprogress
+- executeConfluenceImport
+- ref_vitest
 - Project Plan — Part XII: Post-v1 and v2 plan
 - e2e
 - tsconfig.base.json
@@ -158,12 +158,8 @@
 - scripts
 - healthcheck
 - Contributing
-- admin.ts
-- worker/src/notifications.ts
+- @trpc/server
 - Project Plan — complete document set
-- visit
-- @dnd-kit/core
-- TotpLoginForm
 - environment
 - Project Plan — Part VIII: Risks (section 12)
 - backup.sh
@@ -181,7 +177,6 @@
 - @app/config@workspace:*
 - lucide-react@1.86.0
 - @tiptap/html@3.35.1
-- @tiptap/react
 - react@19.3.1
 - CLAUDE.md
 - .claude/skills/design-system-review/SKILL.md
@@ -194,28 +189,21 @@
 - react-dom@19.3.1
 - Sprint 9 — Confluence Cloud importer (closed)
 - @tiptap/core@3.35.1
-- zod@4.6.7
 - ProjectMembers
-- ConfluenceSource
 - Confluence: what is not imported
-- ui/src/index.ts
+- Avatar
 - TwoFactorSettings
-- set-app-url.mjs
-- BacklogPage
 - @playwright/test
 - Sprint 7 — timeline and importer foundation (closed)
-- LocalStorage
-- next.config.ts
 - healthz/route.ts
 - ProjectsTable
-- AtlassianClientOptions
 
 ## God Nodes (most connected - your core abstractions)
-1. `Communities (194 total, 38 thin omitted)` - 157 edges
+1. `Communities (204 total, 43 thin omitted)` - 162 edges
 2. `AppError` - 154 edges
 3. `newId()` - 71 edges
 4. `next` - 67 edges
-5. `can()` - 62 edges
+5. `can()` - 63 edges
 6. `getDb()` - 56 edges
 7. `getSessionAuth()` - 54 edges
 8. `next-intl` - 50 edges
@@ -237,55 +225,55 @@
 ## Import Cycles
 - None detected.
 
-## Communities (204 total, 43 thin omitted)
+## Communities (192 total, 40 thin omitted)
 
 ### Community 0 - "worker/src/notifications.ts"
 Cohesion: 0.17
-Nodes (13): listStoredKeys(), walk(), purgeOrphanFiles(), booleanFromEnv, commaList, Env, envSchema, isProduction() (+5 more)
+Nodes (11): listStoredKeys(), walk(), booleanFromEnv, commaList, Env, envSchema, isProduction(), optionalEmail (+3 more)
 
 ### Community 1 - "Communities (194 total, 37 thin omitted)"
 Cohesion: 0.01
-Nodes (157): Communities (194 total, 38 thin omitted), Community 0 - "worker/src/notifications.ts", Community 101 - "Project Plan — Part V-a: Phase-by-Phase Roadmap", Community 102 - "space-home.tsx", Community 103 - "sprint5.spec.ts", Community 104 - "Sprint 5 — spaces, pages, and the wiki half (closed)", Community 105 - "Feature roadmap — Jira and Confluence gaps", Community 106 - "verify/page.tsx" (+149 more)
+Nodes (162): Communities (204 total, 43 thin omitted), Community 0 - "worker/src/notifications.ts", Community 101 - "Project Plan — Part V-a: Phase-by-Phase Roadmap", Community 102 - "space-home.tsx", Community 103 - "sprint5.spec.ts", Community 104 - "Sprint 5 — spaces, pages, and the wiki half (closed)", Community 105 - "Feature roadmap — Jira and Confluence gaps", Community 106 - "verify/page.tsx" (+154 more)
 
 ### Community 2 - "service.ts"
-Cohesion: 0.10
-Nodes (50): Context, authRouter, codeInput, emailInput, finishLogin(), notificationPreference, notificationPreferencesInput, scheduleLoginEmail() (+42 more)
+Cohesion: 0.05
+Nodes (73): dynamic, metadata, VerifyPage(), VerifyPageProps, VerifyForm(), Context, authRouter, codeInput (+65 more)
 
 ### Community 3 - "convert.ts"
-Cohesion: 0.16
-Nodes (15): 7.4 Content conversion, 10.4 Testing strategy, 15.10 In-product AI (not in v1), 15.1 Principles, 15.2 Knowledge graph of the codebase: graphify, 15.3 Recommended developer tools, 15.5 `AGENTS.md` outline (repo root), 15.6 New Week 0 / Day 1 tasks (+7 more)
+Cohesion: 0.20
+Nodes (10): 15.10 In-product AI (not in v1), 15.1 Principles, 15.2 Knowledge graph of the codebase: graphify, 15.5 `AGENTS.md` outline (repo root), 15.6 New Week 0 / Day 1 tasks, 15.7 Added definition of done (applies to every PR), 15.8 Open source and AI policy (for CONTRIBUTING.md), 15.9 New risks (add to section 12) (+2 more)
 
 ### Community 4 - "db/src/index.ts"
-Cohesion: 0.09
-Nodes (30): CreateAttachmentInput, softDeleteAttachment(), targetTypes, IssueEventInput, ProjectEvent, ImportOutcome, ImportProgressEvent, ImportSource (+22 more)
+Cohesion: 0.11
+Nodes (24): CreateAttachmentInput, getAttachmentByExternalId(), softDeleteAttachment(), targetTypes, AppErrorCode, AppErrorOptions, statusByCode, IssueEventInput (+16 more)
 
 ### Community 5 - "newId"
-Cohesion: 0.14
-Nodes (36): body, pagesRouter, listPageAttachments(), assertCan(), ensurePageWatcher(), isWatchingPage(), notifyPageWatchers(), removePageWatcher() (+28 more)
+Cohesion: 0.09
+Nodes (64): dynamic, PageProps, SpacePageView(), body, pagesRouter, createAttachment(), listPageAttachments(), assertCan() (+56 more)
 
 ### Community 6 - "ref_react"
-Cohesion: 0.11
-Nodes (22): NotificationRow, Component, Version, Member, Role, StatusCategory, WorkflowStatus, WorkflowTransition (+14 more)
+Cohesion: 0.08
+Nodes (29): AdminUser, AdminUsers(), PlaceholderRow(), InviteForm(), AdminUsersPage(), dynamic, NotificationRow, IssuePriority (+21 more)
 
 ### Community 7 - "editor/src/index.ts"
-Cohesion: 0.11
-Nodes (28): Editor extension review, 6.7 Rich text editor (issues, comments, pages), Sprint 4 — Editor, comments, notifications, files (weeks 7–8), 15.4 AI skills, subagents, hooks and MCP servers, Shipped, Editor extension review, adf, blockMarkdown() (+20 more)
+Cohesion: 0.09
+Nodes (43): commentsRouter, Editor extension review, 6.7 Rich text editor (issues, comments, pages), 7.4 Content conversion, Sprint 4 — Editor, comments, notifications, files (weeks 7–8), 10.4 Testing strategy, 15.3 Recommended developer tools, 15.4 AI skills, subagents, hooks and MCP servers (+35 more)
 
 ### Community 8 - "_app.ts"
-Cohesion: 0.10
-Nodes (35): requireProjectAccess(), requireProjectView(), attachmentsRouter, filtersRouter, searchRouter, isoDate, sprintsRouter, appErrorMiddleware (+27 more)
+Cohesion: 0.08
+Nodes (40): deliverEmail(), getTransporter(), adminRouter, escapeHtml(), inviteEmail(), requireAdmin(), AppRouter, attachmentsRouter (+32 more)
 
-### Community 9 - "db/src/schema.ts"
-Cohesion: 0.06
-Nodes (35): bytea, citext, components, ImportItem, importItems, ImportRun, importRuns, ImportSecret (+27 more)
+### Community 9 - "sprint1.integration.test.ts"
+Cohesion: 0.05
+Nodes (62): PendingNotification, revokeAllSessions(), purgeDeletedIssues(), ensurePlaceholderUser(), createRealUser(), listPlaceholderUsers(), mergePlaceholderIntoEmail(), mergePlaceholderUser() (+54 more)
 
-### Community 10 - "src/comments.ts"
-Cohesion: 0.15
-Nodes (26): commentsRouter, AuthSettings, createComment(), deleteComment(), getWatchState(), listComments(), ReadExecutor, requireCommentAccess() (+18 more)
+### Community 10 - "storage.ts"
+Cohesion: 0.35
+Nodes (18): addMark(), blockNode(), blockNodes(), elementChildren(), findDescendant(), imageBlock(), inlineNodes(), isElement() (+10 more)
 
 ### Community 11 - "editor/package.json"
 Cohesion: 0.06
-Nodes (61): dependencies, node-html-parser@7.0.1, @tiptap/core@3.35.1, @tiptap/extension-highlight@3.35.1, @tiptap/extension-image@3.35.1, @tiptap/extension-placeholder@3.35.1, @tiptap/extension-table@3.35.1, @tiptap/extension-task-item@3.35.1 (+53 more)
+Nodes (43): dependencies, node-html-parser@7.0.1, @tiptap/core@3.35.1, @tiptap/extension-highlight@3.35.1, @tiptap/extension-image@3.35.1, @tiptap/extension-placeholder@3.35.1, @tiptap/extension-table@3.35.1, @tiptap/extension-task-item@3.35.1 (+35 more)
 
 ### Community 12 - "ui/package.json"
 Cohesion: 0.06
@@ -296,12 +284,12 @@ Cohesion: 0.05
 Nodes (40): concurrency, cancel-in-progress, group, env, NEXT_TELEMETRY_DISABLED, jobs, publish, target (+32 more)
 
 ### Community 14 - "fields/page.tsx"
-Cohesion: 0.38
-Nodes (6): FieldSettings(), addComponent(), addVersion(), run(), dynamic, PageProps
+Cohesion: 0.83
+Nodes (4): FieldSettings(), addComponent(), addVersion(), run()
 
-### Community 15 - "board-page.tsx"
-Cohesion: 0.23
-Nodes (10): BoardCard(), BoardColumn(), BoardPage(), move(), onDragEnd(), reload(), formatDay(), isOverdue() (+2 more)
+### Community 15 - "issue-list-page.tsx"
+Cohesion: 0.09
+Nodes (32): BacklogCursor, BacklogPage(), moveIssue(), reload(), run(), Destination, TypeIcon(), BoardCard() (+24 more)
 
 ### Community 16 - "P1 — credible Jira replacement"
 Cohesion: 0.05
@@ -313,11 +301,11 @@ Nodes (37): dependencies, @app/config@workspace:*, drizzle-orm@0.45.4, postgres@
 
 ### Community 18 - "getDb"
 Cohesion: 0.08
-Nodes (37): dynamic, GET(), WorkspaceEvent, dynamic, POST(), handler(), dynamic, WorkspaceLayout() (+29 more)
+Nodes (41): dynamic, GET(), WorkspaceEvent, dynamic, POST(), handler(), dynamic, WorkspaceLayout() (+33 more)
 
 ### Community 19 - "core/package.json"
-Cohesion: 0.07
-Nodes (35): dependencies, @app/db@workspace:*, @app/editor@workspace:*, drizzle-orm@0.45.4, uuidv7@1.2.1, devDependencies, fast-check@^4.11.0, testcontainers@12.2.2 (+27 more)
+Cohesion: 0.17
+Nodes (15): devDependencies, testcontainers@12.2.2, @testcontainers/postgresql@12.2.2, @types/node@26.6.11, typescript@5.9.3, vitest@5.1.2, testcontainers, @testcontainers/postgresql (+7 more)
 
 ### Community 20 - "worker/package.json"
 Cohesion: 0.08
@@ -328,36 +316,36 @@ Cohesion: 0.20
 Nodes (14): beginLogin(), decodeBase32(), escapeRegExp(), hasMailFor(), LoginMail, MailpitAddress, MailpitDetail, MailpitList (+6 more)
 
 ### Community 22 - "ConfluenceClient"
-Cohesion: 0.15
-Nodes (10): AtlassianClient, AtlassianError, ConfluencePage, FetchLike, mapWithConcurrency(), parseRetryAfter(), retryable(), makeClient() (+2 more)
+Cohesion: 0.11
+Nodes (14): AtlassianClient, AtlassianClientOptions, AtlassianError, ConfluencePage, FetchLike, mapWithConcurrency(), parseRetryAfter(), retryable() (+6 more)
 
 ### Community 23 - "page-editor.tsx"
 Cohesion: 0.07
-Nodes (23): AncestorRow, AttachmentRow, authorName(), BacklinkRow, collectHeadings(), visit(), CommentRow, Heading (+15 more)
+Nodes (25): AncestorRow, AttachmentRow, authorName(), BacklinkRow, collectHeadings(), visit(), CommentRow, Heading (+17 more)
 
 ### Community 24 - "importers/src/index.ts"
-Cohesion: 0.17
-Nodes (17): attachmentSchema, commentSchema, ConfluenceAttachment, ConfluenceComment, ConfluenceDiscovery, ConfluencePageItem, ConfluenceSpace, ConfluenceVersion (+9 more)
+Cohesion: 0.12
+Nodes (26): attachmentSchema, commentSchema, ConfluenceAttachment, ConfluenceComment, ConfluenceDiscovery, ConfluencePageItem, ConfluenceSpace, ConfluenceVersion (+18 more)
 
 ### Community 25 - "importers/package.json"
 Cohesion: 0.09
 Nodes (30): dependencies, @app/core@workspace:*, @app/db@workspace:*, @app/editor@workspace:*, @app/storage@workspace:*, zod@4.6.7, devDependencies, testcontainers@12.2.2 (+22 more)
 
-### Community 26 - "issue-list-page.tsx"
-Cohesion: 0.09
-Nodes (18): Cursor, formatDate(), formatDay(), GroupKey, isOverdue(), IssueListPage(), inlineStatus(), inlineUpdate() (+10 more)
+### Community 26 - "tokenize.ts"
+Cohesion: 0.25
+Nodes (11): fast-check@^4.11.0, cjkRuns(), isCjkCharacter(), normalizeForSearch(), TextRun, buildSearchQuery(), quoteLexeme(), SearchQuery (+3 more)
 
 ### Community 27 - "can"
 Cohesion: 0.14
 Nodes (37): BrowseIssuePage(), dynamic, PageProps, dynamic, PageProps, ProjectBacklogPage(), dynamic, PageProps (+29 more)
 
 ### Community 28 - "core/src/index.ts"
-Cohesion: 0.06
-Nodes (67): createInput, estimateValue, isoDate, issuePriority, issuesRouter, issueType, nullableId, serializeDetail() (+59 more)
+Cohesion: 0.08
+Nodes (66): createInput, estimateValue, isoDate, issuePriority, issuesRouter, issueType, nullableId, serializeDetail() (+58 more)
 
-### Community 29 - "app-shell.tsx"
-Cohesion: 0.18
-Nodes (15): AppShell(), NavItem(), primaryNav, useMediaQuery(), PaletteProject, NotificationBell(), useTheme(), ThemeToggle() (+7 more)
+### Community 29 - "Agent guide"
+Cohesion: 0.20
+Nodes (10): Agent guide, Always, Codebase graph (graphify), Commands, Conventions, graphify, Layout and dependency rules, Never (+2 more)
 
 ### Community 30 - "biome.json"
 Cohesion: 0.08
@@ -367,25 +355,21 @@ Nodes (25): css, parser, files, includes, formatter, enabled, indentStyle, inden
 Cohesion: 0.07
 Nodes (27): `/admin/imports`, `/admin/imports/confluence`, `/admin/users`, APIs that support pages, Demo sequence, `/dev/ui`, `/` Home, `/landing` (+19 more)
 
-### Community 32 - "command-palette.tsx"
-Cohesion: 0.21
-Nodes (19): CommandPalette(), go(), openResult(), PaletteSearchResult, readRecent(), RecentItem, resultHref(), writeRecent() (+11 more)
+### Community 32 - "ui/src/index.ts"
+Cohesion: 0.08
+Nodes (63): AppShell(), NavItem(), primaryNav, useMediaQuery(), CommandPalette(), go(), openResult(), PaletteProject (+55 more)
 
 ### Community 33 - "worker/src/index.ts"
-Cohesion: 0.24
-Nodes (23): COMMANDS, ConfluenceCliConfig, createAdmin(), databaseUrl(), importConfluence(), main(), migrate(), msUntilNextUtcHour() (+15 more)
+Cohesion: 0.15
+Nodes (32): purgeOrphanFiles(), COMMANDS, ConfluenceCliConfig, createAdmin(), databaseUrl(), main(), migrate(), msUntilNextUtcHour() (+24 more)
 
-### Community 34 - "src/workflows.ts"
-Cohesion: 0.12
-Nodes (25): category, rules, workflowsRouter, AllowedTransition, assertValidWorkflowTemplate(), chooseTransition(), createStatus(), deleteStatus() (+17 more)
+### Community 34 - "core/src/index.ts"
+Cohesion: 0.08
+Nodes (52): requireProjectAccess(), requireProjectView(), filtersRouter, category, rules, workflowsRouter, Action, createSavedFilter() (+44 more)
 
 ### Community 35 - "Project Plan — Part IV-a: UI Layouts for the Main Pages"
 Cohesion: 0.09
 Nodes (22): 8a.10 Issue detail, 8a.11 Spaces and page view, 8a.12 Search and command palette, 8a.13 Notifications, 8a.14 Project settings, 8a.15 Admin, 8a.16 Profile and preferences, 8a.17 Shared overlays (+14 more)
-
-### Community 36 - "BarControls"
-Cohesion: 0.29
-Nodes (3): BarControls, renderBar(), tentativeSpan()
 
 ### Community 37 - "postgres"
 Cohesion: 0.10
@@ -399,41 +383,41 @@ Nodes (21): 8.10 Implementation and theming, 8.11 Acceptance criteria, 8.1 Inten
 Cohesion: 0.08
 Nodes (24): scripts, app:url, boundaries, build, db:generate, db:migrate, db:reset, db:seed (+16 more)
 
-### Community 40 - "ui/src/index.ts"
-Cohesion: 0.17
-Nodes (22): accentTokens, DesignSystemPage(), neutralTokens, semanticTokens, typeRows, PrimitivesGallery(), initials(), UserMenu() (+14 more)
+### Community 40 - "ui/page.tsx"
+Cohesion: 0.33
+Nodes (5): accentTokens, DesignSystemPage(), neutralTokens, semanticTokens, typeRows
 
 ### Community 41 - "web/package.json"
-Cohesion: 0.14
-Nodes (19): devDependencies, tailwindcss@4.3.5, @tailwindcss/postcss@4.3.5, @types/node@26.6.11, @types/nodemailer@8.0.2, @types/react@19.3.3, @types/react-dom@19.3.0, typescript@5.9.3 (+11 more)
+Cohesion: 0.13
+Nodes (21): devDependencies, tailwindcss@4.3.5, @tailwindcss/postcss@4.3.5, @types/node@26.6.11, @types/nodemailer@8.0.2, @types/nprogress@^0.2.3, @types/react@19.3.3, @types/react-dom@19.3.0 (+13 more)
 
 ### Community 43 - "reset-db.mjs"
-Cohesion: 0.17
-Nodes (7): blocked, data, raw, args, force, seed, sql
+Cohesion: 0.20
+Nodes (4): args, force, seed, sql
 
 ### Community 44 - "package.json"
 Cohesion: 0.10
 Nodes (24): description, devDependencies, @axe-core/playwright@4.14.1, @biomejs/biome@2.6.9, dependency-cruiser@18.9.0, @playwright/test@1.65.2, postgres@4.2.0, turbo@2.11.13 (+16 more)
 
 ### Community 45 - "TimelinePage"
-Cohesion: 0.13
-Nodes (15): addDays(), arrowGeometry(), diffDays(), nextMonth(), nextQuarter(), TimelinePage(), onBarKeyDown(), onBarPointerDown() (+7 more)
+Cohesion: 0.11
+Nodes (19): addDays(), arrowGeometry(), diffDays(), DragMode, DragState, GanttRowLabel(), nextMonth(), nextQuarter() (+11 more)
 
 ### Community 46 - "parser.ts"
 Cohesion: 0.06
-Nodes (59): updateQuery(), Decisions, Evidence, Follow-ups, Shipped, Sprint 6 — search, palette, preferences, and screenshot tooling (closed), dateFields, equalityFields (+51 more)
+Nodes (49): formatDate(), formatDay(), isOverdue(), IssueListPage(), inlineStatus(), inlineUpdate(), removeTerm(), renderRow() (+41 more)
 
 ### Community 47 - "adf.ts"
-Cohesion: 0.24
-Nodes (16): AdfMark, AdfNode, adfPlainText(), convertBlock(), convertBlocks(), convertInline(), convertMarks(), linkText() (+8 more)
+Cohesion: 0.23
+Nodes (18): Imports, AdfMark, AdfNode, adfPlainText(), adfToDoc(), convertBlock(), convertBlocks(), convertInline() (+10 more)
 
 ### Community 48 - "config/package.json"
 Cohesion: 0.13
 Nodes (18): dependencies, zod@4.6.7, devDependencies, @types/node@26.6.11, typescript@5.9.3, vitest@5.1.2, exports, @types/node (+10 more)
 
-### Community 49 - "useIssueDetail"
-Cohesion: 0.14
-Nodes (4): isConflict(), useIssueDetail(), addLabel(), save()
+### Community 49 - "search/search.ts"
+Cohesion: 0.27
+Nodes (9): clamp(), joinConditions(), search(), SearchInput, SearchResponse, SearchResult, SearchRow, SearchType (+1 more)
 
 ### Community 50 - "storage/package.json"
 Cohesion: 0.13
@@ -441,39 +425,39 @@ Nodes (18): dependencies, uuidv7@1.2.1, devDependencies, @types/node@26.6.11, ty
 
 ### Community 51 - "dependencies"
 Cohesion: 0.11
-Nodes (18): dependencies, @app/core@workspace:*, @app/db@workspace:*, @app/storage@workspace:*, @app/ui@workspace:*, isomorphic-dompurify@4.9.0, next@16.4.6, next-intl@4.16.2 (+10 more)
+Nodes (18): dependencies, @app/core@workspace:*, @app/db@workspace:*, @dnd-kit/core@6.3.1, next@16.4.6, next-intl@4.16.2, nodemailer@10.6.3, @tanstack/react-virtual@3.14.31 (+10 more)
 
-### Community 52 - "totp.ts"
-Cohesion: 0.11
-Nodes (23): beginTotpSetup(), decodeBase32(), disableTotp(), enableTotp(), encodeBase32(), generateTotpSecret(), appSecret, isTotpEnabled() (+15 more)
+### Community 52 - "dependencies"
+Cohesion: 0.22
+Nodes (9): dependencies, @app/db@workspace:*, @app/editor@workspace:*, drizzle-orm@0.45.4, uuidv7@1.2.1, @app/db, @app/editor, drizzle-orm (+1 more)
 
 ### Community 53 - "issue-full-page.tsx"
-Cohesion: 0.08
-Nodes (43): Crumb(), DeletedIssue, DeletedIssueView(), IssueDocument(), IssueFullPage(), BacklogCursor, Destination, BoardCursor (+35 more)
+Cohesion: 0.07
+Nodes (25): Crumb(), DeletedIssue, DeletedIssueView(), IssueDocument(), IssueFullPage(), AppLoading(), IssueDetailPanel(), LoadingOverlay() (+17 more)
 
 ### Community 54 - "errors.ts"
-Cohesion: 0.12
-Nodes (14): adminActions, editorActions, effectiveRole(), highestRole(), ResourceContext, ResourceKind, Role, roleRank (+6 more)
+Cohesion: 0.19
+Nodes (9): adminActions, editorActions, effectiveRole(), highestRole(), ResourceContext, ResourceKind, Role, roleRank (+1 more)
 
 ### Community 55 - "6. Feature specifications"
 Cohesion: 0.12
 Nodes (16): transition(), 6.10 Search, 6.11 Notifications, 6.12 Files and attachments, 6.13 Administration, 6.14 Profile and preferences, 6.15 Non-functional requirements, 6.1 Authentication (passwordless) (+8 more)
 
 ### Community 56 - "gantt.ts"
-Cohesion: 0.13
-Nodes (17): EPOCH, GANTT_PX_PER_DAY, GanttArrow, GanttIssue, GanttIssueRow, GanttLabelRow, GanttLayout, GanttLayoutOptions (+9 more)
+Cohesion: 0.12
+Nodes (18): EPOCH, GANTT_PX_PER_DAY, GanttArrow, GanttIssue, GanttIssueRow, GanttLabelRow, GanttLayout, GanttLayoutOptions (+10 more)
 
 ### Community 58 - "new-project-dialog.tsx"
-Cohesion: 0.20
-Nodes (14): CreateProjectForm(), onNameChange(), WorkflowId, Access, NewSpaceDialog(), normalizeProjectKey(), PROJECT_KEY_PATTERN, ProjectAccess (+6 more)
+Cohesion: 0.17
+Nodes (16): CreateProjectForm(), onNameChange(), NewProjectDialog(), WorkflowId, Access, NewSpaceDialog(), defaultRoleForAccess(), normalizeProjectKey() (+8 more)
 
 ### Community 59 - "src/spaces.ts"
-Cohesion: 0.17
-Nodes (23): dynamic, PageProps, SpaceSettingsPage(), SpaceSettings(), spacesRouter, Error and transaction conventions, Request flow, addSpaceMember() (+15 more)
+Cohesion: 0.16
+Nodes (21): dynamic, PageProps, SpacePage(), dynamic, PageProps, SpaceSettingsPage(), SpaceSettings(), spacesRouter (+13 more)
 
 ### Community 60 - "AppError"
-Cohesion: 0.12
-Nodes (40): createProjectInput, projectsRouter, createComponent(), createVersion(), deleteComponent(), deleteVersion(), Executor, isUniqueViolation() (+32 more)
+Cohesion: 0.11
+Nodes (38): createProjectInput, projectsRouter, createComponent(), createVersion(), deleteComponent(), deleteVersion(), Executor, isUniqueViolation() (+30 more)
 
 ### Community 61 - "Project Plan — Part I: Foundations"
 Cohesion: 0.07
@@ -501,7 +485,7 @@ Nodes (11): dynamic, PageProps, SearchPage(), escapeRegExp(), Highlighted(), Mem
 
 ### Community 67 - "theme-provider.tsx"
 Cohesion: 0.12
-Nodes (12): metadata, RootLayout(), viewport, RouteProgress(), ServiceWorkerRegister(), applyTheme(), ResolvedTheme, systemTheme() (+4 more)
+Nodes (13): metadata, RootLayout(), viewport, RouteProgress(), RouteProgressInner(), ServiceWorkerRegister(), applyTheme(), ResolvedTheme (+5 more)
 
 ### Community 68 - "docs/package.json"
 Cohesion: 0.12
@@ -512,24 +496,24 @@ Cohesion: 0.13
 Nodes (14): dependsOn, outputs, cache, persistent, globalPassThroughEnv, $schema, tasks, build (+6 more)
 
 ### Community 70 - "(app)/page.tsx"
-Cohesion: 0.23
-Nodes (13): ActivityItem, AssignedIssue, assignedIssues(), cap(), greetingKey(), HomePage(), recentActivity(), RecentPage (+5 more)
+Cohesion: 0.18
+Nodes (16): ActivityItem, AssignedIssue, assignedIssues(), cap(), greetingKey(), HomePage(), recentActivity(), RecentPage (+8 more)
 
 ### Community 71 - "storageToDoc"
-Cohesion: 0.29
-Nodes (7): Post-v1 (not in v1 calendar), Quick links, Roadmap (checklist) — remaining work (v1), Sprint 10 — Japanese, design final, performance, hardening (weeks 17–18), Sprint 11 — Pilot, hardening, release (weeks 19–20), Sprint 7 — Gantt + importer foundation (incl. shared ADF converter) (weeks 13–14), Sprint 9 — Confluence Cloud importer (weeks 15–16)
+Cohesion: 0.22
+Nodes (9): Imports and administration, Sprint 9 — Confluence Cloud importer (weeks 15–16), storageToDoc(), Post-v1 (not in v1 calendar), Quick links, Roadmap (checklist) — remaining work (v1), Sprint 10 — Japanese, design final, performance, hardening (weeks 17–18), Sprint 11 — Pilot, hardening, release (weeks 19–20) (+1 more)
 
 ### Community 72 - "ci.yml"
 Cohesion: 0.14
 Nodes (13): concurrency, cancel-in-progress, group, env, NEXT_TELEMETRY_DISABLED, TURBO_TELEMETRY_DISABLED, name, on (+5 more)
 
-### Community 73 - "export/route.ts"
-Cohesion: 0.20
-Nodes (13): dynamic, GET(), parseRange(), RouteProps, dynamic, PageProps, SpacePageView(), getAttachment() (+5 more)
+### Community 73 - "parseUtcDay"
+Cohesion: 0.29
+Nodes (7): onBarPointerDown(), onHandlePointerDown(), onRowlinePointerDown(), startDrag(), parseUtcDay(), spanFor(), day()
 
 ### Community 74 - "SpaceHome"
-Cohesion: 0.37
-Nodes (11): SpaceHome(), childrenOf(), createPage(), dropOn(), indent(), move(), moveDown(), moveUp() (+3 more)
+Cohesion: 0.20
+Nodes (17): DeletedRow, PageRow, SpaceHome(), childrenOf(), createPage(), dropOn(), indent(), move() (+9 more)
 
 ### Community 75 - "README.md"
 Cohesion: 0.25
@@ -557,7 +541,7 @@ Nodes (11): Codebase audit — 2026-12-03, Correctness and data integrity, Criti
 
 ### Community 81 - "Project Plan — Part V: v1 Roadmap — 10 Sprints, Task by Task"
 Cohesion: 0.17
-Nodes (12): 9.0 How to read this plan, 9.12 Estimate summary, 9.13 Coverage check (task → spec), Project Plan — Part V: v1 Roadmap — 10 Sprints, Task by Task, Sprint 10 — Japanese, design final, performance, hardening (weeks 17–18), Sprint 11 — Pilot, hardening, release (weeks 19–20), Sprint 1 — Foundation, auth, first project (weeks 1–2), Sprint 2 — Issues, list, workflow editor, query language (weeks 3–4) (+4 more)
+Nodes (12): 9.0 How to read this plan, 9.12 Estimate summary, 9.13 Coverage check (task → spec), Post-v1 — Jira Cloud importer (formerly Sprint 8), Project Plan — Part V: v1 Roadmap — 10 Sprints, Task by Task, Sprint 10 — Japanese, design final, performance, hardening (weeks 17–18), Sprint 11 — Pilot, hardening, release (weeks 19–20), Sprint 1 — Foundation, auth, first project (weeks 1–2) (+4 more)
 
 ### Community 82 - "UI guide — how the interface behaves"
 Cohesion: 0.18
@@ -571,21 +555,21 @@ Nodes (10): beginLogin(), escapeRegExp(), LoginMail, MailpitAddress, MailpitDeta
 Cohesion: 0.17
 Nodes (12): env, ALLOWED_EMAIL_DOMAINS, APP_SECRET, APP_URL, DATABASE_URL, DEFAULT_LOCALE, INSTANCE_TIMEZONE, MAIL_DEV_LOG (+4 more)
 
-### Community 85 - "notification-preferences.ts"
-Cohesion: 0.16
-Nodes (21): notificationsRouter, DEFAULT_PREFERENCES, defaultNotificationPreferences(), disabledInAppNotificationTypes(), EmailMode, getNotificationPreferences(), isEmailMode(), normalizeNotificationPreferences() (+13 more)
+### Community 85 - "core/src/notifications.ts"
+Cohesion: 0.40
+Nodes (9): notificationsRouter, getNotificationPreferences(), filterActiveRecipients(), listNotifications(), markAllNotificationsRead(), markNotificationRead(), notificationAccessCondition(), notifyUser() (+1 more)
 
 ### Community 86 - "export/route.ts"
-Cohesion: 0.19
-Nodes (14): dynamic, GET(), RouteProps, safeName(), getStorage(), readStoredBuffer(), storeBuffer(), crc32() (+6 more)
+Cohesion: 0.16
+Nodes (18): dynamic, GET(), parseRange(), RouteProps, dynamic, GET(), RouteProps, safeName() (+10 more)
 
-### Community 87 - "seed.ts"
-Cohesion: 0.30
-Nodes (7): loadRootEnv(), statuses, transitions, BASE, rankFor(), seedLarge(), seed()
+### Community 87 - "M2 hardening slice"
+Cohesion: 0.25
+Nodes (7): Closed in this slice, Fourth hardening slice — drag, live updates, large seed, M2 hardening slice, Second hardening slice — table view, Still open from S2/S3, Third hardening slice — table polish and trash purge, Verification
 
 ### Community 88 - "layoutGantt"
-Cohesion: 0.18
-Nodes (10): `/p/[key]/timeline` — Timeline/Gantt, 6.6 Views, 8a.9 Timeline (`/p/[key]/timeline`), Sprint 7 — Timeline/Gantt + importer foundation (weeks 13–14), isMilestone(), layoutGantt(), pushIssue(), spanFor() (+2 more)
+Cohesion: 0.22
+Nodes (9): `/p/[key]/timeline` — Timeline/Gantt, 6.6 Views, 8a.9 Timeline (`/p/[key]/timeline`), Sprint 7 — Timeline/Gantt + importer foundation (weeks 13–14), isMilestone(), layoutGantt(), pushIssue(), layout() (+1 more)
 
 ### Community 89 - "landing/page.tsx"
 Cohesion: 0.18
@@ -615,33 +599,33 @@ Nodes (11): A.1 ADR template, A.2 ADR-001 — License: AGPL-3.0, A.3 ADR-002 —
 Cohesion: 0.33
 Nodes (10): applyTheme(), capture(), isUp(), MailpitMessage, main(), OUTPUT, ROOT, signIn() (+2 more)
 
-### Community 96 - "tokenizeForSearch"
-Cohesion: 0.36
-Nodes (6): ReindexInput, reindexIssues(), reindexPages(), ReindexResult, reindexSearch(), issues
+### Community 96 - "Sprint 6 — search, palette, preferences, and screenshot tooling (closed)"
+Cohesion: 0.33
+Nodes (5): Decisions, Evidence, Follow-ups, Shipped, Sprint 6 — search, palette, preferences, and screenshot tooling (closed)
 
-### Community 97 - "sprint9.spec.ts"
-Cohesion: 0.38
-Nodes (7): onePixelPng, clearRateLimits(), createTestUser(), inviteTestUser(), upsertTestUser(), signIn(), uniqueEmail()
+### Community 97 - "exports"
+Cohesion: 0.33
+Nodes (6): exports, ./gantt, ./page-templates, ./project-key, ./query, ./search-tokenize
 
 ### Community 98 - "Graph Report - Vectorize  (2026-12-04)"
-Cohesion: 0.10
-Nodes (19): Agent guide, Always, Codebase graph (graphify), Commands, Conventions, graphify, Layout and dependency rules, Never (+11 more)
+Cohesion: 0.20
+Nodes (8): Community Hubs (Navigation), Corpus Check, Graph Freshness, Graph Report - Vectorize  (2026-12-04), Import Cycles, Knowledge Gaps, Summary, Surprising Connections (you probably didn't know these)
 
 ### Community 99 - "caddy"
 Cohesion: 0.20
 Nodes (10): depends_on, environment, image, ports, restart, volumes, web, DOMAIN (+2 more)
 
+### Community 100 - "scripts"
+Cohesion: 0.67
+Nodes (3): scripts, test, typecheck
+
 ### Community 101 - "Project Plan — Part V-a: Phase-by-Phase Roadmap"
 Cohesion: 0.18
 Nodes (11): Gate rules, Milestones, Overview, Phase 0 — Setup and foundations (Week 0), Phase 1 — Core platform and auth (Sprint 1, W1–W2), Phase 2 — Issue tracking (Sprints 2–3, W3–W6), Phase 3 — Knowledge and collaboration (Sprints 4–5, W7–W10), Phase 4 — Discovery and migration prep (Sprints 6–7, W11–W14) (+3 more)
 
-### Community 102 - "space-home.tsx"
-Cohesion: 0.32
-Nodes (6): DeletedRow, PageRow, BLANK_PAGE_TEMPLATE, PAGE_TEMPLATES, PageTemplate, PageTemplateId
-
 ### Community 103 - "sprint5.spec.ts"
-Cohesion: 0.22
-Nodes (9): signInWithCode(), MailpitAddress, MailpitDetail, MailpitList, MailpitMessage, signIn(), waitForLoginMail(), fillOtp() (+1 more)
+Cohesion: 0.17
+Nodes (16): onePixelPng, clearRateLimits(), createTestUser(), inviteTestUser(), upsertTestUser(), signInWithCode(), MailpitAddress, MailpitDetail (+8 more)
 
 ### Community 104 - "Sprint 5 — spaces, pages, and the wiki half (closed)"
 Cohesion: 0.33
@@ -650,10 +634,6 @@ Nodes (5): Design review notes, Follow-ups (still out of scope), Security notes,
 ### Community 105 - "Feature roadmap — Jira and Confluence gaps"
 Cohesion: 0.29
 Nodes (7): 1. Current baseline (v0.1.x), 2. Jira Cloud gaps, 3. Confluence Cloud gaps, 4. Cross-cutting quality gaps, 5. Suggested sequencing, 6. Related documents, Feature roadmap — Jira and Confluence gaps
-
-### Community 106 - "verify/page.tsx"
-Cohesion: 0.33
-Nodes (5): dynamic, metadata, VerifyPage(), VerifyPageProps, VerifyForm()
 
 ### Community 107 - "scheduler"
 Cohesion: 0.22
@@ -679,9 +659,9 @@ Nodes (9): GITHUB_TOKEN, jobs, secret-scan, verify, runs-on, steps, env, runs-on
 Cohesion: 0.18
 Nodes (10): Confluence 移行ガイド（日本語）, インポート後の確認, コミット, ドライラン, プレースホルダーユーザー, マッピング設定, 中断と再開, 再実行 (+2 more)
 
-### Community 113 - "LoadingOverlay"
-Cohesion: 0.09
-Nodes (19): badgeClass(), csvCell(), ImportRun, ImportRuns(), downloadReport(), RunStats, AdminImportsPage(), dynamic (+11 more)
+### Community 113 - "import-runs.tsx"
+Cohesion: 0.25
+Nodes (8): badgeClass(), csvCell(), ImportRun, ImportRuns(), downloadReport(), RunStats, AdminImportsPage(), dynamic
 
 ### Community 114 - "Sprint 1 — demo, retro, and security review"
 Cohesion: 0.25
@@ -724,24 +704,20 @@ Cohesion: 0.25
 Nodes (8): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, env, image, options, ports, postgres
 
 ### Community 124 - "OtpInput"
-Cohesion: 0.27
-Nodes (11): isRateLimited(), LoginForm(), requestLink(), submitCode(), verifyCode(), LoginPage(), OtpInput(), commit() (+3 more)
+Cohesion: 0.23
+Nodes (12): isRateLimited(), LoginForm(), requestLink(), submitCode(), verifyCode(), LoginPage(), metadata, OtpInput() (+4 more)
 
-### Community 125 - "pages.integration.test.ts"
-Cohesion: 0.29
-Nodes (12): syncEntityLinks(), createPage(), access(), addMember(), createUser(), setup(), setupPage(), setupSpace() (+4 more)
-
-### Community 126 - "newId"
+### Community 126 - "executeConfluenceImport"
 Cohesion: 0.08
-Nodes (48): importsRouter, requireAdmin(), createAttachment(), getAttachmentByExternalId(), newId(), cancelImportRun(), createImportRun(), deleteImportSecret() (+40 more)
+Nodes (36): importsRouter, requireAdmin(), importConfluence(), cancelImportRun(), createImportRun(), deleteImportSecret(), getImportRun(), ImportOutcome (+28 more)
 
-### Community 127 - "storage/src/index.ts"
-Cohesion: 0.31
-Nodes (4): contentDisposition(), sha256(), count, pages
+### Community 127 - "ref_vitest"
+Cohesion: 0.08
+Nodes (17): nextConfig, rootPackage, withNextIntl, appSecret, migrationsFolder, runMigrations(), fixtureDirectory, createOwner() (+9 more)
 
 ### Community 128 - "Project Plan — Part XII: Post-v1 and v2 plan"
-Cohesion: 0.20
-Nodes (11): Imports, Imports and administration, Post-v1 — Jira Cloud importer (formerly Sprint 8), 16.0 Status and principles, 16.1 v1.1 candidates, 16.2 v2 epic — Jira Cloud importer, 16.3 v2 themes after Jira, 16.4 Non-goals (+3 more)
+Cohesion: 0.29
+Nodes (7): 16.0 Status and principles, 16.1 v1.1 candidates, 16.2 v2 epic — Jira Cloud importer, 16.3 v2 themes after Jira, 16.4 Non-goals, 16.5 Decision log, Project Plan — Part XII: Post-v1 and v2 plan
 
 ### Community 129 - "e2e"
 Cohesion: 0.29
@@ -760,8 +736,8 @@ Cohesion: 0.33
 Nodes (5): compilerOptions, noEmit, types, extends, include
 
 ### Community 133 - "release.mjs"
-Cohesion: 0.57
-Nodes (6): fail(), git(), main(), nextVersion(), parseArgs(), ROOT
+Cohesion: 0.26
+Nodes (9): blocked, data, raw, fail(), git(), main(), nextVersion(), parseArgs() (+1 more)
 
 ### Community 134 - "workflow/page.tsx"
 Cohesion: 0.40
@@ -803,25 +779,9 @@ Nodes (5): interval, retries, test, timeout, healthcheck
 Cohesion: 0.40
 Nodes (4): Before reporting completion, Contributing, Quick start, Rules
 
-### Community 145 - "admin.ts"
-Cohesion: 0.30
-Nodes (9): deliverEmail(), getTransporter(), adminRouter, escapeHtml(), inviteEmail(), requireAdmin(), OutgoingEmail, revokeInvitation() (+1 more)
-
-### Community 146 - "worker/src/notifications.ts"
-Cohesion: 0.24
-Nodes (10): emailTick(), tick(), markEmailed(), PendingNotification, sendCoalescedNotifications(), sendCoalescedNotificationsOnce(), emailModeForNotificationTypes(), notifications (+2 more)
-
 ### Community 147 - "Project Plan — complete document set"
 Cohesion: 0.40
 Nodes (5): Design artifacts, Product in one sentence, Project Plan — complete document set, Reading order, Rules that apply across all parts
-
-### Community 150 - "@dnd-kit/core"
-Cohesion: 0.33
-Nodes (4): @dnd-kit/core@6.3.1, nodemailer@10.6.3, nodemailer, @dnd-kit/core
-
-### Community 151 - "TotpLoginForm"
-Cohesion: 0.67
-Nodes (3): TotpLoginForm(), onSubmit(), submitCode()
 
 ### Community 152 - "environment"
 Cohesion: 0.67
@@ -839,6 +799,10 @@ Nodes (6): MappingBuilder(), copy(), download(), validate(), ConfluenceMappingPa
 Cohesion: 0.29
 Nodes (11): capture(), captureAll(), isUp(), main(), OUTPUT, projectKey(), ROOT, signIn() (+3 more)
 
+### Community 167 - "@app/config@workspace:*"
+Cohesion: 0.33
+Nodes (4): @app/config@workspace:*, @app/storage@workspace:*, @app/config, @app/storage
+
 ### Community 180 - "Project Plan — Part IX: Week 0 and Day 1 Checklist (section 13)"
 Cohesion: 0.40
 Nodes (5): 13.1 Week 0 — tooling and agent tasks (T0), 13.2 Week 0 — operational and product tasks (W0), 13.3 Day 1 (Monday of Sprint 1), 13.4 Done-before-Sprint-1 checklist (single view), Project Plan — Part IX: Week 0 and Day 1 Checklist (section 13)
@@ -855,29 +819,17 @@ Nodes (4): ProjectMembers(), add(), remove(), run()
 Cohesion: 0.40
 Nodes (4): Confluence: what is not imported, Not imported, Related, What happens to unsupported content
 
-### Community 192 - "ui/src/index.ts"
-Cohesion: 0.15
-Nodes (18): AVATAR_HUES, AvatarProps, hashHue(), initials(), Button, ButtonProps, buttonVariants, DialogContentProps (+10 more)
+### Community 192 - "Avatar"
+Cohesion: 0.24
+Nodes (7): NotificationsPage(), relativeTime(), Avatar, AVATAR_HUES, AvatarProps, hashHue(), initials()
 
 ### Community 193 - "TwoFactorSettings"
 Cohesion: 0.52
 Nodes (7): TwoFactorSettings(), disable(), disableCode(), enable(), enableCode(), reset(), startSetup()
 
-### Community 195 - "set-app-url.mjs"
-Cohesion: 0.29
-Nodes (5): args, envPath, match, normalized, ROOT
-
-### Community 196 - "BacklogPage"
-Cohesion: 0.47
-Nodes (5): BacklogPage(), moveIssue(), reload(), run(), TypeIcon()
-
 ### Community 198 - "Sprint 7 — timeline and importer foundation (closed)"
 Cohesion: 0.33
 Nodes (5): Deliberately deferred to Sprint 9, Evidence, Security notes, Shipped, Sprint 7 — timeline and importer foundation (closed)
-
-### Community 200 - "next.config.ts"
-Cohesion: 0.40
-Nodes (3): nextConfig, rootPackage, withNextIntl
 
 ### Community 201 - "healthz/route.ts"
 Cohesion: 0.67
@@ -885,23 +837,23 @@ Nodes (3): dynamic, GET(), pingDatabase()
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `RFC-6238`, `RFC-6238`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1332 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1337 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `can()` connect `can` to `service.ts`, `convert.ts`, `newId`, `workflow/page.tsx`, `editor/src/index.ts`, `src/comments.ts`, `fields/page.tsx`, `getDb`, `Project Plan — Part VIII: Risks (section 12)`, `core/src/index.ts`, `errors.ts`, `src/spaces.ts`, `Project Plan — Part I: Foundations`, `export/route.ts`, `Sprint 2 — demo, retro, and security review`, `Project Plan — Part V: v1 Roadmap — 10 Sprints, Task by Task`, `export/route.ts`, `Project Plan — Part X: Appendices (section 14)`, `Graph Report - Vectorize  (2026-12-04)`, `Project Plan — Part V-a: Phase-by-Phase Roadmap`, `Sprint 5 — spaces, pages, and the wiki half (closed)`, `Sprint 1 — demo, retro, and security review`, `Project Plan — Part VI: Ways of Working and Quality (section 10)`?**
-  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+- **Why does `can()` connect `can` to `convert.ts`, `newId`, `workflow/page.tsx`, `editor/src/index.ts`, `getDb`, `Project Plan — Part VIII: Risks (section 12)`, `core/src/index.ts`, `core/src/index.ts`, `errors.ts`, `src/spaces.ts`, `Project Plan — Part I: Foundations`, `Sprint 2 — demo, retro, and security review`, `Project Plan — Part V: v1 Roadmap — 10 Sprints, Task by Task`, `export/route.ts`, `Project Plan — Part X: Appendices (section 14)`, `Graph Report - Vectorize  (2026-12-04)`, `Project Plan — Part V-a: Phase-by-Phase Roadmap`, `Sprint 5 — spaces, pages, and the wiki half (closed)`, `Sprint 1 — demo, retro, and security review`, `Project Plan — Part VI: Ways of Working and Quality (section 10)`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `AppError` (e.g. with `Conventions` and `Rules of the codebase`) actually correct?**
   _`AppError` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6238`, `RFC-6238` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Communities (194 total, 37 thin omitted)` be split into smaller, more focused modules?**
-  _Cohesion score 0.012738853503184714 - nodes in this community are weakly interconnected._
-- **Why does `AppError` connect `AppError` to `service.ts`, `db/src/index.ts`, `newId`, `_app.ts`, `src/comments.ts`, `admin.ts`, `can`, `core/src/index.ts`, `src/workflows.ts`, `parser.ts`, `totp.ts`, `errors.ts`, `src/spaces.ts`, `export/route.ts`, `Project Plan — Part V: v1 Roadmap — 10 Sprints, Task by Task`, `notification-preferences.ts`, `Contributing to Vectorize`, `Graph Report - Vectorize  (2026-12-04)`, `Project Plan — Part V-a: Phase-by-Phase Roadmap`, `Sprint 1 — demo, retro, and security review`, `pages.integration.test.ts`, `newId`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+  _Cohesion score 0.012345679012345678 - nodes in this community are weakly interconnected._
+- **Why does `next` connect `ref_react` to `service.ts`, `newId`, `workflow/page.tsx`, `_app.ts`, `issue-list-page.tsx`, `getDb`, `page-editor.tsx`, `can`, `confluence/page.tsx`, `ui/src/index.ts`, `ui/page.tsx`, `web/package.json`, `TimelinePage`, `dependencies`, `issue-full-page.tsx`, `new-project-dialog.tsx`, `src/spaces.ts`, `search-page-client.tsx`, `theme-provider.tsx`, `(app)/page.tsx`, `healthz/route.ts`, `SpaceHome`, `export/route.ts`, `landing/page.tsx`, `import-runs.tsx`, `request.ts`, `OtpInput`, `ref_vitest`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `newId()` (e.g. with `God Nodes (most connected - your core abstractions)` and `Suggested Questions`) actually correct?**
   _`newId()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `service.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10112994350282486 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05276907001044932 - nodes in this community are weakly interconnected._
