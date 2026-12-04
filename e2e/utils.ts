@@ -35,11 +35,18 @@ export async function hasMailFor(request: APIRequestContext, email: string): Pro
   return (await messagesFor(request, email)).length > 0;
 }
 
-export async function waitForLoginMail(request: APIRequestContext, email: string): Promise<string> {
+export async function waitForLoginMail(
+  request: APIRequestContext,
+  email: string,
+  excludeIds: ReadonlySet<string> = new Set(),
+): Promise<string> {
   const deadline = Date.now() + 20_000;
 
   while (Date.now() < deadline) {
     for (const message of await messagesFor(request, email)) {
+      if (excludeIds.has(message.ID)) {
+        continue;
+      }
       const detail = await request.get(`${mailpitURL}/api/v1/message/${message.ID}`);
       if (!detail.ok()) {
         continue;
@@ -74,12 +81,14 @@ export async function beginLogin(
   request: APIRequestContext,
   email: string,
 ): Promise<LoginMail> {
+  const existing = new Set((await messagesFor(request, email)).map((message) => message.ID));
+
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await expect(page.getByText("If this address can sign in, we sent you an email.")).toBeVisible();
 
-  return parseLoginMail(email, await waitForLoginMail(request, email));
+  return parseLoginMail(email, await waitForLoginMail(request, email, existing));
 }
 
 export async function signInWithCode(page: Page, login: LoginMail): Promise<void> {
