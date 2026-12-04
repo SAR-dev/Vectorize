@@ -176,4 +176,95 @@ describe("placeholder users", () => {
       await db.select().from(entityLinks).where(eq(entityLinks.sourceId, page.id)),
     ).toHaveLength(1);
   });
+
+  it("rolls back every rewrite when the merge fails", async () => {
+    const real = await createRealUser();
+    const space = await db.transaction((tx) =>
+      createSpace(tx, {
+        key: "ROLL",
+        name: "Rollback",
+        defaultRole: "viewer",
+        creatorId: real.id,
+      }),
+    );
+    const page = await db.transaction((tx) =>
+      createPage(tx, {
+        spaceId: space.id,
+        title: "Rollback page",
+        bodyText: "body",
+        actorId: real.id,
+        instanceAdmin: false,
+      }),
+    );
+    const placeholder = await db.transaction((tx) =>
+      ensurePlaceholderUser(tx, {
+        source: "confluence",
+        externalId: "account-rollback",
+        name: "Rollback Author",
+      }),
+    );
+
+    await db.update(pages).set({ createdBy: placeholder.id }).where(eq(pages.id, page.id));
+    await db.insert(comments).values({
+      id: newId(),
+      pageId: page.id,
+      authorId: placeholder.id,
+      body: { type: "doc", content: [] },
+      bodyText: "comment",
+    });
+    await db.insert(memberships).values({
+      id: newId(),
+      userId: placeholder.id,
+      resourceType: "space",
+      resourceId: space.id,
+      role: "editor",
+    });
+
+    // Force the final placeholder delete to fail after all rewrites have run.
+    await sql`
+      create or replace function vectorize_test_block_placeholder_delete()
+      returns trigger language plpgsql as $$
+      begin
+        if old.is_placeholder then
+          raise exception 'blocked placeholder delete';
+        end if;
+        return old;
+      end $$;
+    `;
+    await sql`
+      create trigger vectorize_test_block_placeholder_delete
+      before delete on users
+      for each row execute function vectorize_test_block_placeholder_delete();
+    `;
+
+    try {
+      await expect(
+        db.transaction((tx) =>
+          mergePlaceholderUser(tx, { placeholderId: placeholder.id, realUserId: real.id }),
+        ),
+      ).rejects.toThrow(/delete from "users"/);
+
+      const [stillThere] = await db.select().from(users).where(eq(users.id, placeholder.id));
+      expect(stillThere?.isPlaceholder).toBe(true);
+
+      const [unchangedPage] = await db.select().from(pages).where(eq(pages.id, page.id));
+      expect(unchangedPage?.createdBy).toBe(placeholder.id);
+
+      const [unchangedComment] = await db
+        .select()
+        .from(comments)
+        .where(eq(comments.pageId, page.id));
+      expect(unchangedComment?.authorId).toBe(placeholder.id);
+
+      const placeholderMemberships = await db
+        .select()
+        .from(memberships)
+        .where(eq(memberships.userId, placeholder.id));
+      expect(placeholderMemberships).toHaveLength(1);
+      expect(placeholderMemberships[0]?.role).toBe("editor");
+    } finally {
+      await sql`drop trigger if exists vectorize_test_block_placeholder_delete on users`;
+      await sql`drop function if exists vectorize_test_block_placeholder_delete()`;
+    }
+  });
 });
