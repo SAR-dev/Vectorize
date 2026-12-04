@@ -246,7 +246,7 @@ function fieldCondition(
     const column = term.field === "assignee" ? issues.assigneeId : issues.reporterId;
     const conditions = term.values.map((value) => {
       const normalized = value.toLowerCase();
-      if (normalized === "me") {
+      if (normalized === "me" || normalized === "currentuser()") {
         return sql`${column} = ${context.actorId}`;
       }
       if (normalized === "none" || normalized === "unassigned") {
@@ -263,6 +263,14 @@ function fieldCondition(
     });
 
     const condition = joinOr(conditions);
+    return term.operator === "!=" ? sql`not (${condition})` : condition;
+  }
+
+  if (term.field === "project") {
+    const matches = term.values.some(
+      (value) => value.toUpperCase() === context.projectKey.toUpperCase(),
+    );
+    const condition = matches ? sql`true` : sql`false`;
     return term.operator === "!=" ? sql`not (${condition})` : condition;
   }
 

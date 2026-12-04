@@ -75,6 +75,7 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),
       }))}
+      currentUserId={auth.user.id}
       canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
       canRestore={can(context.access, "restore")}

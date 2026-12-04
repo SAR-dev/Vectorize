@@ -14,6 +14,7 @@ export const QUERY_FIELDS = [
   "start",
   "resolved",
   "key",
+  "project",
   "is",
 ] as const;
 
@@ -69,6 +70,7 @@ const equalityFields = new Set<QueryField>([
   "parent",
   "epic",
   "key",
+  "project",
   "is",
 ]);
 const orderedFields = new Set<QueryField>(["priority"]);

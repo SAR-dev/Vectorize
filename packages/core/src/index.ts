@@ -96,6 +96,7 @@ export {
   createSavedFilter,
   deleteSavedFilter,
   listSavedFilters,
+  updateSavedFilter,
 } from "./filters";
 export {
   formatUtcDay,

@@ -1,4 +1,9 @@
-import { createSavedFilter, deleteSavedFilter, listSavedFilters } from "@app/core";
+import {
+  createSavedFilter,
+  deleteSavedFilter,
+  listSavedFilters,
+  updateSavedFilter,
+} from "@app/core";
 import { z } from "zod";
 import { requireProjectView } from "../access";
 import { protectedProcedure, router } from "../trpc";
@@ -32,6 +37,23 @@ export const filtersRouter = router({
           name: input.name,
           query: input.query,
           view: input.view,
+        }),
+      );
+    }),
+
+  update: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().uuid(),
+        shared: z.boolean().optional(),
+        pinned: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        updateSavedFilter(tx, {
+          ...input,
+          ownerId: ctx.auth.user.id,
         }),
       );
     }),

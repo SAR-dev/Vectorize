@@ -47,6 +47,7 @@ export function IssueListPage({
   initialIssues,
   initialCursor,
   initialIssueId,
+  currentUserId,
   canComment,
   canEdit,
   canRestore,
@@ -59,6 +60,7 @@ export function IssueListPage({
   initialIssues: IssueRow[];
   initialCursor: Cursor;
   initialIssueId?: string | null;
+  currentUserId: string;
   canComment: boolean;
   canEdit: boolean;
   canRestore: boolean;
@@ -76,7 +78,7 @@ export function IssueListPage({
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(initialIssueId ?? null);
   const [savedFilters, setSavedFilters] = useState<
-    Array<{ id: string; name: string; query: string }>
+    Array<{ id: string; name: string; query: string; ownerId: string; shared: boolean }>
   >([]);
   const [filterName, setFilterName] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -665,14 +667,31 @@ export function IssueListPage({
             >
               {filter.name}
             </button>
-            <button
-              aria-label={t("remove")}
-              className="chip-action"
-              onClick={() => void removeSavedFilter(filter.id)}
-              type="button"
-            >
-              <X className="nav-icon" aria-hidden="true" />
-            </button>
+            {filter.ownerId === currentUserId ? (
+              <button
+                className="chip-action"
+                onClick={async () => {
+                  await trpc.filters.update.mutate({
+                    id: filter.id,
+                    shared: !filter.shared,
+                  });
+                  setSavedFilters(await trpc.filters.list.query({ projectId: project.id }));
+                }}
+                type="button"
+              >
+                {filter.shared ? t("unshare") : t("share")}
+              </button>
+            ) : null}
+            {filter.ownerId === currentUserId ? (
+              <button
+                aria-label={t("remove")}
+                className="chip-action"
+                onClick={() => void removeSavedFilter(filter.id)}
+                type="button"
+              >
+                <X className="nav-icon" aria-hidden="true" />
+              </button>
+            ) : null}
           </span>
         ))}
         <input

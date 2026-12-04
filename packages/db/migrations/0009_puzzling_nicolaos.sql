@@ -1,0 +1,1 @@
+ALTER TABLE "saved_filters" ADD COLUMN "pinned" boolean DEFAULT false NOT NULL;

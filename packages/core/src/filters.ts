@@ -1,5 +1,5 @@
 import { type Database, savedFilters } from "@app/db";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import { AppError } from "./errors";
 import { newId } from "./ids";
 import type { Transaction } from "./transaction";
@@ -12,9 +12,12 @@ export async function listSavedFilters(
     .select()
     .from(savedFilters)
     .where(
-      and(eq(savedFilters.ownerId, input.ownerId), eq(savedFilters.projectId, input.projectId)),
+      and(
+        eq(savedFilters.projectId, input.projectId),
+        or(eq(savedFilters.ownerId, input.ownerId), eq(savedFilters.shared, true)),
+      ),
     )
-    .orderBy(savedFilters.name);
+    .orderBy(desc(savedFilters.pinned), savedFilters.name);
 }
 
 export async function createSavedFilter(
@@ -64,6 +67,25 @@ export async function createSavedFilter(
     .returning();
 
   return created;
+}
+
+export async function updateSavedFilter(
+  tx: Transaction,
+  input: { id: string; ownerId: string; shared?: boolean; pinned?: boolean },
+) {
+  const [updated] = await tx
+    .update(savedFilters)
+    .set({
+      ...(input.shared !== undefined ? { shared: input.shared } : {}),
+      ...(input.pinned !== undefined ? { pinned: input.pinned } : {}),
+    })
+    .where(and(eq(savedFilters.id, input.id), eq(savedFilters.ownerId, input.ownerId)))
+    .returning();
+
+  if (!updated) {
+    throw new AppError("NOT_FOUND", "Saved filter not found");
+  }
+  return updated;
 }
 
 export async function deleteSavedFilter(tx: Transaction, input: { id: string; ownerId: string }) {
