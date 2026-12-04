@@ -17,6 +17,7 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 | `/p/[key]/backlog` | Backlog | Project viewer+ | Ranked backlog and sprints |
 | `/p/[key]/timeline` | Timeline | Project viewer+ | Gantt bars, dependencies, drag/resize |
 | `/p/[key]/settings/workflow` | Workflow settings | Project admin | Statuses and transitions |
+| `/p/[key]/settings/members` | Project members | Project admin | Add, change role, remove |
 | `/p/[key]/trash` | Project trash | Project admin | Restore or permanently delete issues |
 | `/spaces` | Spaces | Signed in | Space list and creation |
 | `/s/[key]` | Space home | Space viewer+ | Page tree and templates |
@@ -131,6 +132,16 @@ attachments, watchers, issue links, version-conflict handling, Japanese titles.
 **Features to show:** deterministic `layoutGantt`, date editing, dependency conflicts, large-project
 windowing. See [plan/08a §8a.9](plan/08a-ui-layouts.md) and the 500-bar benchmark note in
 [the Sprint 9 retro](retro/sprint-9.md).
+
+### `/p/[key]/settings/members`
+
+**Display**
+
+- Add a member by active account email with viewer/editor/admin role.
+- Member list with inline role changes and removal.
+- Last-admin protection: a project always keeps at least one explicit admin.
+
+**Features to show:** project-scoped roles, `manage_members`, last-admin guard.
 
 ### `/p/[key]/settings/workflow`
 

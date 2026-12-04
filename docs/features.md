@@ -22,7 +22,7 @@ dark themes.
 | Hashed sessions and `__Host-sid` cookie | Available | Sign out current session or all sessions |
 | Two-factor authentication | Available | TOTP authenticator apps; enrollment at `/settings/profile`; replay-protected codes; pending sessions cannot access the app |
 | Invited/active/deactivated users | Available | Instance admin invites by email; first successful sign-in activates the account. No self-registration. |
-| Project and space roles | Available | Viewer, editor, admin |
+| Project and space roles | Available | Viewer, editor, admin; project admins manage members at `/p/[key]/settings/members` |
 | Default access per resource | Available | Private, everyone can view, everyone can edit |
 | Instance admins | Available | Admin everywhere, including private resources |
 | Last-admin protection | Available | Cannot remove or demote the last project/space admin |

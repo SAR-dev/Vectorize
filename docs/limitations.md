@@ -110,8 +110,6 @@ explicit so operators do not discover them during a pilot.
   500-bar large-seed benchmark is still open.
 - The home page calls issue/page queries per project/space, which is expensive on large workspaces.
 - Uploads are parsed before the size limit is checked; a reverse proxy body limit is required.
-- Project membership add/update/remove is not implemented; private projects cannot gain a second
-  member through the UI.
 - Page version history transfers every full body eagerly and is not paginated.
 - The worker is interval/scheduler-based; there is no durable job queue.
 - Migration 0004 created unique indexes inside the migration transaction. On a large production
