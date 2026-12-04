@@ -259,6 +259,9 @@
     "confirmBulkDelete": "Delete {count} selected issues?",
     "confirmDeleteSprint": "Delete this sprint?",
     "sprint": "Sprint",
+    "component": "Component",
+    "fixVersion": "Fix version",
+    "affectsVersion": "Affects version",
     "linkAdded": "Link added.",
     "linkRemoved": "Link removed.",
     "parent": "Parent",
@@ -368,7 +371,8 @@
     "saved": "Saved.",
     "categoryRequired": "Keep at least one status in each category.",
     "backToIssues": "Back to issues",
-    "members": "Members"
+    "members": "Members",
+    "fields": "Components & versions"
   },
   "members": {
     "title": "Project members",
@@ -394,6 +398,32 @@
     "removed": "Member removed.",
     "confirmRemove": "Remove {name} from this project?",
     "error": "Could not update project members."
+  },
+  "fields": {
+    "title": "Components and versions",
+    "subtitle": "Reusable components and release versions for {project}.",
+    "members": "Members",
+    "workflow": "Workflow",
+    "back": "Back to issues",
+    "name": "Name",
+    "releaseDate": "Release date",
+    "componentsTitle": "Components",
+    "componentsCopy": "Group issues by area or service.",
+    "addComponent": "Add component",
+    "noComponents": "No components yet.",
+    "versionsTitle": "Versions and releases",
+    "versionsCopy": "Track fix versions and release progress.",
+    "addVersion": "Add version",
+    "noVersions": "No versions yet.",
+    "release": "Release",
+    "released": "released",
+    "done": "done",
+    "delete": "Delete",
+    "componentAdded": "Component added.",
+    "versionAdded": "Version added.",
+    "versionReleased": "Version released.",
+    "deleted": "Deleted.",
+    "error": "Could not update components or versions."
   },
   "profile": {
     "title": "Profile and preferences",

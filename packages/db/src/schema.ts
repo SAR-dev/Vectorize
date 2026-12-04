@@ -171,6 +171,43 @@ export const rateLimits = pgTable(
   (table) => [primaryKey({ columns: [table.key, table.windowStart] })],
 );
 
+export const components = pgTable(
+  "components",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    leadId: uuid("lead_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("components_project_name_unique").on(table.projectId, table.name),
+    index("components_project_idx").on(table.projectId),
+  ],
+);
+
+export const projectVersions = pgTable(
+  "project_versions",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    releaseDate: date("release_date"),
+    releasedAt: timestamp("released_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("project_versions_project_name_unique").on(table.projectId, table.name),
+    index("project_versions_project_idx").on(table.projectId),
+  ],
+);
+
 export const projects = pgTable(
   "projects",
   {
@@ -301,6 +338,13 @@ export const issues = pgTable(
     dueDate: date("due_date"),
     parentId: uuid("parent_id").references((): AnyPgColumn => issues.id, { onDelete: "cascade" }),
     sprintId: uuid("sprint_id").references(() => sprints.id, { onDelete: "set null" }),
+    componentId: uuid("component_id").references(() => components.id, { onDelete: "set null" }),
+    fixVersionId: uuid("fix_version_id").references(() => projectVersions.id, {
+      onDelete: "set null",
+    }),
+    affectsVersionId: uuid("affects_version_id").references(() => projectVersions.id, {
+      onDelete: "set null",
+    }),
     rank: text("rank").notNull(),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),

@@ -1,18 +1,27 @@
 import {
   AppError,
   addProjectMember,
+  createComponent,
   createLabel,
   createProject,
+  createVersion,
+  deleteComponent,
   deleteLabel,
+  deleteVersion,
   getUserByEmail,
+  listProjectComponents,
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
   listProjectStatuses,
   listProjects,
+  listProjectVersions,
+  releaseVersion,
   removeProjectMember,
+  updateComponent,
   updateLabel,
   updateProjectMember,
+  updateVersion,
   WORKFLOW_TEMPLATE_LIST,
 } from "@app/core";
 import { z } from "zod";
@@ -122,6 +131,140 @@ export const projectsRouter = router({
         }),
       );
       return { ok: true as const };
+    }),
+
+  components: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      return listProjectComponents(ctx.db, input.projectId);
+    }),
+
+  createComponent: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        name: z.string().trim().min(1).max(80),
+        description: z.string().max(500).nullable().optional(),
+        leadId: z.string().uuid().nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        createComponent(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  updateComponent: protectedProcedure
+    .input(
+      z.object({
+        componentId: z.string().uuid(),
+        name: z.string().trim().min(1).max(80).optional(),
+        description: z.string().max(500).nullable().optional(),
+        leadId: z.string().uuid().nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        updateComponent(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  deleteComponent: protectedProcedure
+    .input(z.object({ componentId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        deleteComponent(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  versions: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requireProjectView(ctx, input.projectId);
+      return listProjectVersions(ctx.db, input.projectId);
+    }),
+
+  createVersion: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        name: z.string().trim().min(1).max(80),
+        description: z.string().max(500).nullable().optional(),
+        releaseDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .nullable()
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        createVersion(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  updateVersion: protectedProcedure
+    .input(
+      z.object({
+        versionId: z.string().uuid(),
+        name: z.string().trim().min(1).max(80).optional(),
+        description: z.string().max(500).nullable().optional(),
+        releaseDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .nullable()
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        updateVersion(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  releaseVersion: protectedProcedure
+    .input(z.object({ versionId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        releaseVersion(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  deleteVersion: protectedProcedure
+    .input(z.object({ versionId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        deleteVersion(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
     }),
 
   members: protectedProcedure

@@ -53,6 +53,9 @@ export type Patch = {
   startDate?: string | null;
   dueDate?: string | null;
   sprintId?: string | null;
+  componentId?: string | null;
+  fixVersionId?: string | null;
+  affectsVersionId?: string | null;
   labelIds?: string[];
 };
 

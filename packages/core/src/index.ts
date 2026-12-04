@@ -78,6 +78,17 @@ export {
   updateComment,
   watchIssue,
 } from "./comments";
+export {
+  createComponent,
+  createVersion,
+  deleteComponent,
+  deleteVersion,
+  listProjectComponents,
+  listProjectVersions,
+  releaseVersion,
+  updateComponent,
+  updateVersion,
+} from "./components";
 export { syncEntityLinks } from "./entity-links";
 export { AppError, type AppErrorCode, isAppError } from "./errors";
 export { type IssueEventInput, writeIssueEvent } from "./events";

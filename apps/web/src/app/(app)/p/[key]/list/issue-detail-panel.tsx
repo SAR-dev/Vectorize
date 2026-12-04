@@ -4,11 +4,12 @@ import type { JSONContent } from "@app/editor";
 import { Avatar } from "@app/ui";
 import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
 import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { ProjectLabel, ProjectMember, ProjectSprint, ProjectStatus } from "@/lib/issue-types";
+import { trpc } from "@/lib/trpc";
 import {
   formatDateTime,
   type IssuePriority,
@@ -102,6 +103,30 @@ export function IssueDetailPanel({
     onSaved: onChanged,
     onRemoved: onClose,
   });
+  const [components, setComponents] = useState<Array<{ id: string; name: string }>>([]);
+  const [versions, setVersions] = useState<Array<{ id: string; name: string }>>([]);
+
+  useEffect(() => {
+    const projectId = detail?.project.id;
+    if (!projectId) {
+      return;
+    }
+    let cancelled = false;
+    void Promise.all([
+      trpc.projects.components.query({ projectId }),
+      trpc.projects.versions.query({ projectId }),
+    ])
+      .then(([nextComponents, nextVersions]) => {
+        if (!cancelled) {
+          setComponents(nextComponents);
+          setVersions(nextVersions);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [detail?.project.id]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -303,6 +328,60 @@ export function IssueDetailPanel({
                   {sprints.map((sprint) => (
                     <option key={sprint.id} value={sprint.id}>
                       {sprint.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field" htmlFor="detail-component">
+                <span className="label">{t("component")}</span>
+                <select
+                  className="input"
+                  disabled={saving || !canEdit}
+                  id="detail-component"
+                  onChange={(event) => void save({ componentId: event.target.value || null })}
+                  value={detail.component?.id ?? ""}
+                >
+                  <option value="">{t("none")}</option>
+                  {components.map((component) => (
+                    <option key={component.id} value={component.id}>
+                      {component.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field" htmlFor="detail-fix-version">
+                <span className="label">{t("fixVersion")}</span>
+                <select
+                  className="input"
+                  disabled={saving || !canEdit}
+                  id="detail-fix-version"
+                  onChange={(event) => void save({ fixVersionId: event.target.value || null })}
+                  value={detail.fixVersion?.id ?? ""}
+                >
+                  <option value="">{t("none")}</option>
+                  {versions.map((version) => (
+                    <option key={version.id} value={version.id}>
+                      {version.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field" htmlFor="detail-affects-version">
+                <span className="label">{t("affectsVersion")}</span>
+                <select
+                  className="input"
+                  disabled={saving || !canEdit}
+                  id="detail-affects-version"
+                  onChange={(event) => void save({ affectsVersionId: event.target.value || null })}
+                  value={detail.affectsVersion?.id ?? ""}
+                >
+                  <option value="">{t("none")}</option>
+                  {versions.map((version) => (
+                    <option key={version.id} value={version.id}>
+                      {version.name}
                     </option>
                   ))}
                 </select>

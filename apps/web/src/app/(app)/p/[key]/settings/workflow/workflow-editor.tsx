@@ -87,6 +87,9 @@ export function WorkflowEditor({
           <Link className="btn btn--sm" href={`/p/${project.key}/settings/members`}>
             {t("members")}
           </Link>
+          <Link className="btn btn--sm" href={`/p/${project.key}/settings/fields`}>
+            {t("fields")}
+          </Link>
           <Link className="btn" href={`/p/${project.key}/list`}>
             <ArrowLeft className="nav-icon" aria-hidden="true" />
             {t("backToIssues")}
