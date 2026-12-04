@@ -40,3 +40,13 @@ export async function createTestUser(
 ): Promise<void> {
   await upsertTestUser(email, options.status ?? "active", options);
 }
+
+/** Keeps the per-IP login/verify counters from accumulating across the suite. */
+export async function clearRateLimits(): Promise<void> {
+  const sql = postgres(databaseUrl, { max: 1, onnotice: () => undefined });
+  try {
+    await sql`delete from rate_limits`;
+  } finally {
+    await sql.end();
+  }
+}

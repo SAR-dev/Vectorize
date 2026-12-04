@@ -1,9 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { inviteTestUser } from "./db";
+import { clearRateLimits, inviteTestUser } from "./db";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const mailpitURL = process.env.MAILPIT_URL ?? "http://localhost:8025";
+
+test.beforeEach(async () => {
+  await clearRateLimits();
+});
 
 type MailpitAddress = { Address?: string };
 type MailpitMessage = { ID: string; To?: MailpitAddress[] };

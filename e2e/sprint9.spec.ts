@@ -1,8 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { createTestUser } from "./db";
+import { clearRateLimits, createTestUser } from "./db";
 import { beginLogin, hasMailFor, signIn, totpCode, uniqueEmail } from "./utils";
 
 const adminEmail = process.env.INITIAL_ADMIN_EMAIL ?? "admin@example.com";
+
+test.beforeEach(async () => {
+  await clearRateLimits();
+});
 
 test("only invited addresses can sign in", async ({ page, request }) => {
   await signIn(page, request, adminEmail);
