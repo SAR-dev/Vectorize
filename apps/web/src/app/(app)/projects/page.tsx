@@ -64,7 +64,7 @@ export default async function ProjectsPage() {
 
       {auth && rows.length === 0 ? (
         <EmptyState
-          action={<NewProjectDialog />}
+          action={<NewProjectDialog label={t("emptyAction")} />}
           description={t("emptyCopy")}
           icon={<FolderKanban aria-hidden="true" className="nav-icon" />}
           title={t("emptyTitle")}

@@ -26,6 +26,7 @@ sync with the origin users actually open.
 | `APP_URL` | **yes** | — | Public origin used in magic links, invitations, metadata, and PWA URLs. Must be an absolute `http(s)` URL. Change it with `pnpm app:url <url>`. |
 | `APP_SECRET` | **yes** | — | At least 32 characters. Encrypts import credentials and TOTP secrets, and signs session tokens. Rotating it invalidates sessions and encrypted secrets. |
 | `INITIAL_ADMIN_EMAIL` | no | — | Bootstrap admin address when the instance has **zero** users. `pnpm db:seed` also creates this account as admin. Existing databases are unaffected. |
+| `MOCK_MODE` | no | `false` | Runs the app against an in-memory PGlite fixture database with mock auth and SSE. Use `pnpm dev:mock`; rejected in production. See [Mock server](/mock-server). |
 
 ## Authentication and email
 

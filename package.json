@@ -10,10 +10,12 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "dev:mock": "node scripts/mock-server.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "playwright test",
+    "test:e2e:mock": "MOCK_MODE=true playwright test e2e/mock.spec.ts",
     "lint": "biome check .",
     "design:audit": "node scripts/design-audit.mjs",
     "format": "biome check --write .",

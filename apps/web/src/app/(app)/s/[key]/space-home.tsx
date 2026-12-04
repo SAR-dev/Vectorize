@@ -311,11 +311,6 @@ export function SpaceHome({
             <a className="btn btn--sm" href={`/api/spaces/${space.key}/export`}>
               {t("exportSpace")}
             </a>
-            {canManage ? (
-              <Link className="btn btn--sm" href={`/s/${space.key}/settings`}>
-                {t("settings")}
-              </Link>
-            ) : null}
             {canCreate ? (
               <>
                 <label className="sr-only" htmlFor="page-template">

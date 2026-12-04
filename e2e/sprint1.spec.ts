@@ -203,13 +203,16 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await expect(page.getByRole("link", { name: projectName, exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: projectName, exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === `/p/${key}`);
+  await page.getByRole("link", { name: "List", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === `/p/${key}/list`);
 
-  await page.getByRole("button", { name: "Create issue" }).click();
+  await page.locator("#main").getByRole("button", { name: "Create issue" }).click();
   await page.getByLabel("Title").fill("E2E issue 請求書");
   await page.getByLabel("Title").press("Enter");
   await expect(page.getByText("E2E issue 請求書")).toBeVisible();
 
+  await page.locator("details.advanced-filter summary").click();
   await page.getByPlaceholder(/status:/).fill("請求書");
   await page.getByPlaceholder(/status:/).press("Enter");
   await expect(page.getByText("E2E issue 請求書")).toBeVisible();
@@ -238,14 +241,16 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByText("E2E updated 請求書")).toBeVisible();
 
-  await page.getByRole("link", { name: "Workflow" }).click();
+  await page.locator(".project-nav").getByRole("link", { name: "Settings", exact: true }).click();
+  await page.locator(".settings-grid").getByRole("link").filter({ hasText: "Workflow" }).click();
   await expect(page.getByText("Transition matrix")).toBeVisible();
   await expect(page.getByText("To Do", { exact: true }).first()).toBeVisible();
 
   await page.goto(`/p/${key}/board`);
   const boardCard = page.locator(".board-card").filter({ hasText: "E2E updated 請求書" });
   await expect(boardCard).toBeVisible();
-  await boardCard.locator("select").selectOption({ label: "In Progress" });
+  await boardCard.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "In Progress" }).click();
   await expect(
     page
       .locator(".board-column")
@@ -254,8 +259,13 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   ).toBeVisible();
 
   await page.goto(`/p/${key}/backlog`);
-  await page.getByPlaceholder("Sprint name").fill("E2E sprint");
-  await page.getByRole("button", { name: "Create sprint" }).click();
+  await page
+    .locator(".backlog-section-foot")
+    .getByRole("button", { name: "Create sprint" })
+    .click();
+  const sprintForm = page.locator(".backlog-sprint-form");
+  await sprintForm.getByPlaceholder("Sprint name").fill("E2E sprint");
+  await sprintForm.getByRole("button", { name: "Create sprint" }).click();
   await expect(page.getByRole("heading", { name: "E2E sprint" })).toBeVisible();
 
   await page.goto(`/p/${key}/list`);
@@ -294,8 +304,10 @@ test("a version conflict keeps the draft after refresh", async ({ page, request 
   await page.getByLabel("Key").fill(key);
   await page.getByRole("button", { name: "Create project" }).click();
   await page.getByRole("link", { name: projectName, exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === `/p/${key}`);
+  await page.getByRole("link", { name: "List", exact: true }).click();
 
-  await page.getByRole("button", { name: "Create issue" }).click();
+  await page.locator("#main").getByRole("button", { name: "Create issue" }).click();
   await page.getByLabel("Title").fill(issueTitle);
   await page.getByLabel("Title").press("Enter");
   await page.getByText(issueTitle).click();
@@ -339,8 +351,10 @@ test("the board receives live updates over SSE", async ({ page, request }) => {
   await page.getByLabel("Key").fill(key);
   await page.getByRole("button", { name: "Create project" }).click();
   await page.getByRole("link", { name: projectName, exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === `/p/${key}`);
+  await page.getByRole("link", { name: "List", exact: true }).click();
 
-  await page.getByRole("button", { name: "Create issue" }).click();
+  await page.locator("#main").getByRole("button", { name: "Create issue" }).click();
   await page.getByLabel("Title").fill(issueTitle);
   await page.getByLabel("Title").press("Enter");
   await expect(page.getByText(issueTitle)).toBeVisible();

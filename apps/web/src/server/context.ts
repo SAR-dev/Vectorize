@@ -6,6 +6,7 @@ import { cookies, headers } from "next/headers";
 import { LOCALE_COOKIE_NAME } from "@/i18n/config";
 import { getDb } from "./db";
 import { getAuthSettings, getEnv } from "./env";
+import { getMockAuth, isMockMode } from "./mock-db";
 
 export type AuthContext = {
   session: Session;
@@ -41,7 +42,12 @@ export async function createContext(): Promise<Context> {
   const cookieStore = await cookies();
   const requestHeaders = await headers();
   const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const session = sessionToken ? await resolveSession(db, sessionToken, settings) : null;
+  const mockAuth = isMockMode() ? await getMockAuth() : null;
+  const session = mockAuth
+    ? mockAuth
+    : sessionToken
+      ? await resolveSession(db, sessionToken, settings)
+      : null;
   const pendingSession =
     !session && sessionToken
       ? await resolveSession(db, sessionToken, settings, new Date(), { allowPending: true })

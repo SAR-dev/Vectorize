@@ -57,7 +57,7 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
           href: `/p/${project.key}/settings/fields`,
           icon: SlidersHorizontal,
           title: fields("title"),
-          copy: fields("subtitle"),
+          copy: fields("subtitle", { project: project.name }),
         }
       : null,
     can(context.access, "manage_members")
@@ -65,7 +65,7 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
           href: `/p/${project.key}/settings/members`,
           icon: Users,
           title: members("title"),
-          copy: members("subtitle"),
+          copy: members("subtitle", { project: project.name }),
         }
       : null,
   ].filter((card): card is NonNullable<typeof card> => card !== null);

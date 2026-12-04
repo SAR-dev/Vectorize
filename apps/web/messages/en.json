@@ -150,6 +150,7 @@
     "noResults": "No projects match.",
     "clearSearch": "Clear search",
     "newProject": "New project",
+    "emptyAction": "Create your first project",
     "emptyTitle": "No projects yet",
     "emptyCopy": "Create a project with a default workflow in one step. The first issue is seconds away.",
     "name": "Name",

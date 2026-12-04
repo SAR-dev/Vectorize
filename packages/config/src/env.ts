@@ -54,6 +54,12 @@ export const envSchema = z.object({
   INSTANCE_TIMEZONE: z.string().default("UTC"),
   DEFAULT_LOCALE: z.enum(["en", "ja"]).default("en"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
+
+  /**
+   * Runs the app against an in-process, seeded PGlite database instead of PostgreSQL.
+   * Intended for local demos, screenshots, and the mock e2e suite. Never enable in production.
+   */
+  MOCK_MODE: booleanFromEnv,
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -64,6 +70,10 @@ export type Env = z.infer<typeof envSchema>;
  */
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const env = envSchema.parse(source);
+
+  if (env.MOCK_MODE && env.NODE_ENV === "production") {
+    throw new Error("MOCK_MODE cannot be enabled in production");
+  }
 
   if (env.STORAGE_DRIVER === "s3") {
     const missing = ["S3_BUCKET", "S3_REGION", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"].filter(

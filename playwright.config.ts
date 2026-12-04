@@ -3,8 +3,11 @@ import { defineConfig, devices } from "@playwright/test";
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const hasExternalServer = Boolean(process.env.E2E_BASE_URL);
 
+const mockMode = process.env.MOCK_MODE === "true" || process.env.MOCK_MODE === "1";
+
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: mockMode ? undefined : "**/mock.spec.ts",
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
   workers: 1,
