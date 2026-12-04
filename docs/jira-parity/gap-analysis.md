@@ -83,8 +83,8 @@ matrix wording.
 | JP-C07 | Agile reports | `/reports` shows sprint velocity and burndown from daily snapshots | Burndown charts beyond the basic bar view, created/resolved reports | **P1** |
 | JP-C08 | Shared filters and subscriptions | Personal/shared saved filters plus daily/weekly email subscriptions | Filter subscriptions beyond owner-only, scheduled delivery options | **P1** |
 | JP-C09 | Query language parity | Query DSL with parser, whitelist SQL, basic bar and advanced text | JQL-compatible subset and clearer discoverability | **P1** |
-| JP-C10 | Automation | Project-admin creation rules with issue-type/priority conditions and assign/priority/status/notify actions | Status-change/comment triggers, compound conditions, audit history, webhook actions | **P1** |
-| JP-C11 | Groups, roles, issue security | Direct viewer/editor/admin memberships plus instance-admin groups that grant project/space roles | Issue-level security, permission schemes, and per-project group management | **P1** |
+| JP-C10 | Automation | Creation, status-change, and comment triggers; all/any conditions for type, priority, label, component, sprint, status, and custom fields; preview and run history | Scheduled/field triggers, nested groups, comment/webhook actions, retention | **P1** |
+| JP-C11 | Groups, roles, issue security | Viewer/editor permission matrix, per-project issue security levels, access review, and project-admin group grants | Custom roles, space schemes, default security schemes, field-level security | **P1** |
 | JP-C12 | Public API and webhooks | Personal hashed bearer tokens with read-only `/api/v1/projects` and `/api/v1/issues` | Write endpoints, OpenAPI, webhooks, OAuth apps | **P1** |
 | JP-C13 | Dashboards | `/dashboards` shows visible projects, open-issue totals, and last activity | Gadgets, saved layouts, per-user filters | **P1** |
 | JP-C14 | Notification completion | Coalesced instant email, 12-hour digest, signed unsubscribe, and mention preferences | Per-event digest schedules | **P1** |
@@ -309,3 +309,23 @@ Tests: `e2e/{sprint1,sprint5,sprint9,mock,attachments}.spec.ts`; no dedicated Ji
 - Core integration tests cover admin-only CRUD and execution. Mock E2E covers creating a rule and
   seeing it change a newly created issue.
 - Migration `0017`; see `docs/jira-parity/increment-5-automation.md` for scope and follow-ups.
+
+### 2026-12-04 — Increment 6 complete
+
+- Automation triggers now cover issue creation, status changes, and comments.
+- Compound all/any conditions support issue type, priority, label, component, sprint, status, and
+  custom fields.
+- Added read-only preview, run audit history, and skipped-action reasons.
+- Migration `0018`; core integration tests and mock E2E updated.
+- See `docs/jira-parity/increment-6-automation-depth.md`.
+
+### 2026-12-04 — Increment 7 complete
+
+- Projects have a configurable viewer/editor permission matrix; admins retain all admin actions.
+- Issue security levels with user/group membership are enforced across lists, detail, search,
+  comments, worklogs, transitions, notifications, and the read-only API.
+- Added `/p/[key]/settings/permissions`, `/p/[key]/settings/security`, and
+  `/p/[key]/settings/access`.
+- Project admins can grant existing groups project roles.
+- Migration `0019`; core authorization/security integration tests and mock E2E added.
+- See `docs/jira-parity/increment-7-issue-security-and-permissions.md`.

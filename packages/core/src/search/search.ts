@@ -126,6 +126,32 @@ export async function search(db: Database, input: SearchInput): Promise<SearchRe
   if (!input.instanceAdmin) {
     issueConditions.push(sql`(p.default_role is not null or pm.id is not null)`);
     pageConditions.push(sql`(s.default_role is not null or sm.id is not null)`);
+    issueConditions.push(sql`(
+      i.security_level_id is null
+      or exists (
+        select 1 from issue_security_members ism
+        left join group_members gm
+          on gm.group_id = ism.group_id and gm.user_id = ${input.actorId}::uuid
+        where ism.level_id = i.security_level_id
+          and (ism.user_id = ${input.actorId}::uuid or gm.user_id is not null)
+      )
+      or p.default_role = 'admin'
+      or exists (
+        select 1 from memberships admin_m
+        where admin_m.resource_type = 'project'
+          and admin_m.resource_id = i.project_id
+          and admin_m.user_id = ${input.actorId}::uuid
+          and admin_m.role = 'admin'
+      )
+      or exists (
+        select 1 from group_resource_roles admin_gr
+        join group_members admin_gm on admin_gm.group_id = admin_gr.group_id
+        where admin_gr.resource_type = 'project'
+          and admin_gr.resource_id = i.project_id
+          and admin_gr.role = 'admin'
+          and admin_gm.user_id = ${input.actorId}::uuid
+      )
+    )`);
   }
 
   if (input.projectId) {

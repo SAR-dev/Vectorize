@@ -233,14 +233,15 @@ Reports should use the existing sprint snapshots where possible.
 
 #### 4.11 Automation
 
-Shipped in Increment 5: project-admin rules that run on issue creation with one issue-type and one
-priority condition, plus assign/priority/status/notify actions. See
-[`jira-parity/increment-5-automation.md`](jira-parity/increment-5-automation.md).
+Shipped through Increments 5–6: project-admin rules for issue creation, status changes, and comments;
+all/any compound conditions for type, priority, label, component, sprint, status, and custom fields;
+preview; and run history. See
+[`jira-parity/increment-6-automation-depth.md`](jira-parity/increment-6-automation-depth.md).
 
 Still planned:
 
-- Trigger: status changed, field changed, comment added, scheduled.
-- Condition: project, status, field, label, compound groups.
+- Trigger: field changed and scheduled.
+- Condition: nested condition groups and more field types.
 - Action: assign, set field, add label, transition, comment, notify.
 - Dry-run/test mode.
 - Execution log and loop protection.
@@ -249,11 +250,15 @@ Do not ship a general scripting runtime or arbitrary HTTP actions in the first v
 
 #### 4.12 Groups, roles, and issue security
 
-- Instance groups.
-- Project roles instead of per-user members only.
-- Permission schemes for common roles.
-- Issue-level security for sensitive projects.
-- Access review page for admins.
+Shipped through Increment 7: instance groups, project group grants, a viewer/editor permission
+matrix, per-project issue security levels, and an access-review page. See
+[`jira-parity/increment-7-issue-security-and-permissions.md`](jira-parity/increment-7-issue-security-and-permissions.md).
+
+Still planned:
+
+- Custom named project roles.
+- Space permission schemes.
+- Default security schemes, field-level security, and bulk assignment.
 
 #### 4.13 Public REST API and webhooks
 

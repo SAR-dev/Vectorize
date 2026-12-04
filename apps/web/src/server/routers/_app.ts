@@ -11,6 +11,7 @@ import { importsRouter } from "./imports";
 import { issuesRouter } from "./issues";
 import { notificationsRouter } from "./notifications";
 import { pagesRouter } from "./pages";
+import { permissionsRouter } from "./permissions";
 import { projectsRouter } from "./projects";
 import { searchRouter } from "./search";
 import { spacesRouter } from "./spaces";
@@ -31,6 +32,7 @@ export const appRouter = router({
   issues: issuesRouter,
   notifications: notificationsRouter,
   pages: pagesRouter,
+  permissions: permissionsRouter,
   projects: projectsRouter,
   search: searchRouter,
   spaces: spacesRouter,

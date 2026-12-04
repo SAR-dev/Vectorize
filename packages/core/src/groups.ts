@@ -9,8 +9,10 @@ import {
   users,
 } from "@app/db";
 import { and, asc, eq, sql } from "drizzle-orm";
+import { assertCan } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
+import { resolveProjectContext } from "./projects";
 import type { Transaction } from "./transaction";
 
 function requireInstanceAdmin(actorId: string, instanceAdmin: boolean): void {
@@ -183,4 +185,117 @@ export async function removeGroupRole(
   requireInstanceAdmin(input.actorId, input.instanceAdmin);
   await tx.delete(groupResourceRoles).where(eq(groupResourceRoles.id, input.roleId));
   return { ok: true as const };
+}
+
+async function requireProjectManager(
+  db: Pick<Database, "select">,
+  input: { projectId: string; actorId: string; instanceAdmin: boolean },
+) {
+  const context = await resolveProjectContext(db, {
+    projectId: input.projectId,
+    userId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+  if (!context) {
+    throw new AppError("NOT_FOUND", "Project not found");
+  }
+  assertCan(context.access, "manage_members");
+  return context;
+}
+
+export async function listProjectGroupGrants(
+  db: Pick<Database, "select">,
+  input: { projectId: string; actorId: string; instanceAdmin: boolean },
+) {
+  await requireProjectManager(db, input);
+  return db
+    .select({
+      id: groupResourceRoles.id,
+      groupId: groups.id,
+      groupName: groups.name,
+      role: groupResourceRoles.role,
+      memberCount: sql<number>`(
+        select count(*)::int from ${groupMembers}
+        where ${groupMembers.groupId} = ${groups.id}
+      )`,
+    })
+    .from(groupResourceRoles)
+    .innerJoin(groups, eq(groupResourceRoles.groupId, groups.id))
+    .where(
+      and(
+        eq(groupResourceRoles.resourceType, "project"),
+        eq(groupResourceRoles.resourceId, input.projectId),
+      ),
+    )
+    .orderBy(asc(groups.name));
+}
+
+export async function assignProjectGroupRole(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    groupId: string;
+    role: MemberRole;
+  },
+) {
+  await requireProjectManager(tx, input);
+  const [group] = await tx
+    .select({ id: groups.id })
+    .from(groups)
+    .where(eq(groups.id, input.groupId))
+    .limit(1);
+  if (!group) {
+    throw new AppError("NOT_FOUND", "Group not found");
+  }
+  const [grant] = await tx
+    .insert(groupResourceRoles)
+    .values({
+      id: newId(),
+      groupId: input.groupId,
+      resourceType: "project",
+      resourceId: input.projectId,
+      role: input.role,
+    })
+    .onConflictDoUpdate({
+      target: [
+        groupResourceRoles.groupId,
+        groupResourceRoles.resourceType,
+        groupResourceRoles.resourceId,
+      ],
+      set: { role: input.role },
+    })
+    .returning();
+  return grant;
+}
+
+export async function removeProjectGroupRole(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    grantId: string;
+  },
+) {
+  await requireProjectManager(tx, input);
+  const [removed] = await tx
+    .delete(groupResourceRoles)
+    .where(
+      and(
+        eq(groupResourceRoles.id, input.grantId),
+        eq(groupResourceRoles.resourceType, "project"),
+        eq(groupResourceRoles.resourceId, input.projectId),
+      ),
+    )
+    .returning({ id: groupResourceRoles.id });
+  if (!removed) {
+    throw new AppError("NOT_FOUND", "Group access grant not found");
+  }
+  return { ok: true as const };
+}
+
+export async function listAssignableGroups(db: Pick<Database, "select">) {
+  return db.select({ id: groups.id, name: groups.name }).from(groups).orderBy(asc(groups.name));
 }

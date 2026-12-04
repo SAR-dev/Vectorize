@@ -5,6 +5,7 @@ import { AppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
 import { resolveProjectContext } from "./projects";
+import { assertIssueVisible } from "./security";
 import type { Transaction } from "./transaction";
 
 type ReadExecutor = Pick<Database, "select">;
@@ -37,6 +38,13 @@ async function requireWorklogAccess(
   if (!project) {
     throw new AppError("NOT_FOUND", "Project not found");
   }
+
+  await assertIssueVisible(executor, {
+    issueId: issue.id,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+    context: project.access,
+  });
 
   assertCan(project.access, action);
   return { issue, project };

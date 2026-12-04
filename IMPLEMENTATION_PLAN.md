@@ -208,8 +208,16 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
   with issue-type/priority conditions and assign/priority/status/notify actions. Follow-ups:
   status-change/comment triggers, compound conditions, audit history, and webhook actions.
   Spec: `docs/jira-parity/increment-5-automation.md`.
-- **Increment 6+:** write API and OpenAPI, webhooks, issue-level security and permission schemes,
-  and richer dashboard gadgets.
+- **Increment 6 — automation depth: complete.** Creation, status-change, and comment triggers;
+  all/any compound conditions; label/component/sprint/status/custom-field conditions; preview; and
+  an execution audit trail. Follow-ups: comment/webhook actions, scheduled triggers, nested groups.
+  Spec: `docs/jira-parity/increment-6-automation-depth.md`.
+- **Increment 7 — issue security and permissions: complete.** Viewer/editor permission matrix,
+  issue security levels with visibility enforcement, access-review page, and per-project group
+  grants. Follow-ups: custom roles, space schemes, default security schemes, field-level security.
+  Spec: `docs/jira-parity/increment-7-issue-security-and-permissions.md`.
+- **Increment 8+:** write API and OpenAPI, webhooks, dashboard gadgets, and deeper agile/reporting
+  and query work.
 
 ## Contract documents
 

@@ -33,6 +33,7 @@ export async function GET(request: Request, context: { params: Promise<{ key: st
         startDate: detail.startDate,
         dueDate: detail.dueDate,
         labels: detail.labels,
+        securityLevel: detail.securityLevel,
         fieldValues: detail.fieldValues.map((entry) => ({
           key: entry.field.key,
           name: entry.field.name,

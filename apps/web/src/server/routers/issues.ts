@@ -80,6 +80,7 @@ const updateInput = z.object({
   componentId: nullableId.optional(),
   fixVersionId: nullableId.optional(),
   affectsVersionId: nullableId.optional(),
+  securityLevelId: nullableId.optional(),
   labelIds: z.array(z.string().uuid()).max(20).optional(),
 });
 

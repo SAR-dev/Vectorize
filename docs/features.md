@@ -27,7 +27,9 @@ dark themes.
 | Two-factor authentication | Available | TOTP authenticator apps; enrollment at `/settings/profile`; replay-protected codes; pending sessions cannot access the app |
 | Invited/active/deactivated users | Available | Instance admin invites by email; first successful sign-in activates the account. No self-registration. |
 | Project and space roles | Available | Viewer, editor, admin; project admins manage members at `/p/[key]/settings/members` |
-| Group access grants | Available | Instance admins create groups at `/admin/groups` and grant a viewer/editor/admin role on projects or spaces |
+| Group access grants | Available | Instance admins create groups at `/admin/groups`; project admins grant project roles at `/p/[key]/settings/access` |
+| Permission schemes | Available | Project admins configure viewer/editor actions at `/p/[key]/settings/permissions`; admins retain all admin actions |
+| Issue security levels | Available | Per-project levels with user/group membership; enforced across lists, detail, search, comments, worklogs, notifications, and the API |
 | Components and versions | Available | Project components, fix/affects versions, release progress at `/p/[key]/settings/fields` |
 | Default access per resource | Available | Private, everyone can view, everyone can edit |
 | Instance admins | Available | Admin everywhere, including private resources |
@@ -181,7 +183,7 @@ created, updated, due, start, resolved, key, is
 | Groups | Available | Instance-admin groups with membership and project/space role grants at `/admin/groups` |
 | Personal API tokens | Available | Create/revoke `vz_…` tokens at `/settings/profile`; only hashes are stored |
 | Read-only REST API | Available | Bearer-token `GET /api/v1/projects` and `/api/v1/issues`; no write API or webhooks |
-| Automation rules | Available | Project admins define creation-time rules with type/priority conditions and assign, priority, status, or notify actions |
+| Automation rules | Available | Project admins define creation, status-change, or comment rules with all/any conditions, assign/priority/status/notify actions, preview, and run history |
 | Webhooks | Not shipped | Requires an explicit outbound-network exception and a later increment |
 
 ## Quality and operations
@@ -198,7 +200,7 @@ created, updated, due, start, resolved, key, is
 
 - Jira Cloud import (post-v1).
 - Per-space templates, inline comments, page diff, Markdown import, shared saved filters.
-- Write APIs, webhooks, issue-level security, and compound automation triggers.
+- Write APIs, webhooks, custom named project roles, space permission schemes, and webhook automation actions.
 - Image thumbnails and virus scanning.
 - A realtime broker beyond PostgreSQL `LISTEN/NOTIFY`.
 - Durable Vercel file storage and a deployed worker in production.

@@ -16,33 +16,48 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { can } from "./authz";
 import {
   addGroupMember,
+  addSecurityLevelMember,
   assignGroupRole,
+  assignProjectGroupRole,
   createApiToken,
   createAutomationRule,
+  createComment,
   createGroup,
   createSavedFilter,
+  createSecurityLevel,
   createSprint,
   createUnsubscribeToken,
   deleteAutomationRule,
   disableEmailNotifications,
   exportIssuesCsv,
+  getIssueDetail,
   getNotificationPreferences,
+  getPermissionScheme,
   getProjectReports,
   importIssuesCsv,
   isAppError,
   listApiTokens,
+  listAutomationConditionOptions,
   listAutomationRules,
+  listAutomationRuns,
   listDueFilterSubscriptions,
-  listGroups,
+  listIssues,
+  listProjectGroupGrants,
   listProjects,
   markFilterSubscriptionSent,
   newId,
   parseCsv,
+  previewAutomation,
   recordSprintSnapshot,
+  removeProjectGroupRole,
   resolveApiToken,
   revokeApiToken,
+  search,
   setFilterSubscription,
+  transitionIssueInProject,
   updateAutomationRule,
+  updateIssue,
+  updatePermissionScheme,
   updateProjectBoard,
   verifyUnsubscribeToken,
 } from "./index";
@@ -347,6 +362,37 @@ describe("groups and api tokens", () => {
       ),
     );
     expect(denied.code).toBe("NOT_FOUND");
+    const grants = await listProjectGroupGrants(db, {
+      projectId: data.project.id,
+      actorId: data.admin.id,
+      instanceAdmin: false,
+    });
+    const grant = grants.find((entry) => entry.groupId === group.id);
+    if (!grant) {
+      throw new Error("Expected a project group grant");
+    }
+
+    const deniedGrant = await captureError(() =>
+      db.transaction((tx) =>
+        assignProjectGroupRole(tx, {
+          projectId: data.project.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          groupId: group.id,
+          role: "admin",
+        }),
+      ),
+    );
+    expect(deniedGrant.code).toBe("FORBIDDEN");
+
+    await db.transaction((tx) =>
+      removeProjectGroupRole(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        grantId: grant.id,
+      }),
+    );
   });
 
   it("creates, resolves, lists, and revokes API tokens", async () => {
@@ -516,5 +562,263 @@ describe("automation rules", () => {
     expect(disabled.enabled).toBe(false);
     await db.transaction((tx) => deleteAutomationRule(tx, { ...actor, ruleId: rule.id }));
     expect(await listAutomationRules(db, actor)).toHaveLength(0);
+  });
+});
+
+describe("automation depth", () => {
+  it("runs comment and status triggers, previews, and records audit runs", async () => {
+    const data = await fixture();
+    const projectStatuses = await db
+      .select()
+      .from(statuses)
+      .where(eq(statuses.projectId, data.project.id));
+    const inProgress = projectStatuses.find((status) => status.name === "In Progress");
+    if (!inProgress) {
+      throw new Error("Fixture is missing the In Progress status");
+    }
+
+    const issue = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        title: "Trigger target",
+        type: "task",
+        priority: "high",
+      }),
+    );
+
+    const commentRule = await db.transaction((tx) =>
+      createAutomationRule(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        name: "Comment high priority",
+        trigger: "comment_added",
+        conditions: { mode: "any", items: [{ type: "priority", priority: "high" }] },
+        assignUserId: data.editor.id,
+      }),
+    );
+
+    const preview = await previewAutomation(db, {
+      projectId: data.project.id,
+      actorId: data.admin.id,
+      instanceAdmin: false,
+      issueId: issue.id,
+      trigger: "comment_added",
+    });
+    expect(preview.rules.find((rule) => rule.ruleId === commentRule.id)?.matched).toBe(true);
+
+    await db.transaction((tx) =>
+      createComment(tx, {
+        issueId: issue.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        bodyText: "Please take a look",
+      }),
+    );
+
+    const [afterComment] = await db.select().from(issues).where(eq(issues.id, issue.id));
+    expect(afterComment?.assigneeId).toBe(data.editor.id);
+
+    const runsAfterComment = await listAutomationRuns(db, {
+      projectId: data.project.id,
+      actorId: data.admin.id,
+      instanceAdmin: false,
+    });
+    expect(runsAfterComment.some((run) => run.ruleName === "Comment high priority")).toBe(true);
+
+    await db.transaction((tx) =>
+      createAutomationRule(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        name: "Status rules",
+        trigger: "issue_status_changed",
+        conditions: {
+          mode: "any",
+          items: [
+            { type: "priority", priority: "high" },
+            { type: "status", statusId: inProgress.id },
+          ],
+        },
+        assignToReporter: true,
+        setPriority: "low",
+        setStatusId: inProgress.id,
+      }),
+    );
+
+    await db.transaction((tx) =>
+      transitionIssueInProject(tx, {
+        issueId: issue.id,
+        toStatusId: inProgress.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const [afterStatus] = await db.select().from(issues).where(eq(issues.id, issue.id));
+    expect(afterStatus?.assigneeId).toBe(data.admin.id);
+    expect(afterStatus?.priority).toBe("low");
+
+    const options = await listAutomationConditionOptions(db, {
+      projectId: data.project.id,
+      actorId: data.admin.id,
+      instanceAdmin: false,
+    });
+    expect(options.fields).toEqual([]);
+  });
+});
+
+describe("permission schemes and issue security", () => {
+  it("overrides editor permissions and hides secured issues from non-members", async () => {
+    const data = await fixture();
+    const viewer = await createUser("viewer@example.com");
+    await db.transaction((tx) =>
+      addProjectMember(tx, {
+        projectId: data.project.id,
+        userId: viewer.id,
+        role: "viewer",
+        actorId: data.admin.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const issue = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        title: "Restricted issue",
+        type: "task",
+      }),
+    );
+
+    const deniedScheme = await captureError(() =>
+      db.transaction((tx) =>
+        updatePermissionScheme(tx, {
+          projectId: data.project.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          scheme: { comment: ["admin"] },
+        }),
+      ),
+    );
+    expect(deniedScheme.code).toBe("FORBIDDEN");
+
+    await db.transaction((tx) =>
+      updatePermissionScheme(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        scheme: { comment: ["admin"] },
+      }),
+    );
+    expect(
+      await getPermissionScheme(db, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+      }),
+    ).toEqual({ comment: ["admin"] });
+
+    const deniedComment = await captureError(() =>
+      db.transaction((tx) =>
+        createComment(tx, {
+          issueId: issue.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          bodyText: "Blocked by the scheme",
+        }),
+      ),
+    );
+    expect(deniedComment.code).toBe("FORBIDDEN");
+
+    await db.transaction((tx) =>
+      updatePermissionScheme(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        scheme: { comment: ["editor", "admin"] },
+      }),
+    );
+    await db.transaction((tx) =>
+      createComment(tx, {
+        issueId: issue.id,
+        actorId: data.editor.id,
+        instanceAdmin: false,
+        bodyText: "Allowed by the scheme",
+      }),
+    );
+
+    const level = await db.transaction((tx) =>
+      createSecurityLevel(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        name: "Restricted",
+      }),
+    );
+    await db.transaction((tx) =>
+      addSecurityLevelMember(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        levelId: level.id,
+        userId: data.editor.id,
+      }),
+    );
+    await db.transaction((tx) =>
+      updateIssue(tx, {
+        issueId: issue.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        version: 1,
+        securityLevelId: level.id,
+      }),
+    );
+
+    const hidden = await captureError(() =>
+      getIssueDetail(db, {
+        issueId: issue.id,
+        actorId: viewer.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(hidden.code).toBe("NOT_FOUND");
+
+    const visibleToMember = await getIssueDetail(db, {
+      issueId: issue.id,
+      actorId: data.editor.id,
+      instanceAdmin: false,
+    });
+    expect(visibleToMember.securityLevel?.name).toBe("Restricted");
+
+    const viewerList = await listIssues(db, {
+      projectId: data.project.id,
+      actorId: viewer.id,
+      instanceAdmin: false,
+    });
+    expect(viewerList.items.some((entry) => entry.id === issue.id)).toBe(false);
+
+    const viewerSearch = await search(db, {
+      query: "Restricted",
+      types: ["issue"],
+      actorId: viewer.id,
+      instanceAdmin: false,
+    });
+    expect(viewerSearch.items.some((entry) => entry.id === issue.id)).toBe(false);
+
+    const deniedLevel = await captureError(() =>
+      db.transaction((tx) =>
+        createSecurityLevel(tx, {
+          projectId: data.project.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          name: "Nope",
+        }),
+      ),
+    );
+    expect(deniedLevel.code).toBe("FORBIDDEN");
   });
 });

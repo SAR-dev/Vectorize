@@ -138,14 +138,21 @@ explicit so operators do not discover them during a pilot.
   not implemented.
 - Saved filters can be shared within a project and subscribed by their owner; sidebar pinning UI,
   non-owner subscriptions, and `ORDER BY` parsing are not implemented.
-- Group access is instance-admin managed, has no nested groups or bulk membership editing, and only
-  grants a single viewer/editor/admin role per resource. There are no Jira-style permission schemes
-  or issue-level security levels.
+- Group access is instance-admin created, has no nested groups or bulk membership editing, and grants
+  a single viewer/editor/admin role per resource. Project admins can grant existing groups but cannot
+  create groups.
 - The public API is read-only (`/api/v1/projects` and `/api/v1/issues`) with personal bearer tokens.
   There is no write API, OpenAPI document, webhook delivery, OAuth app, or rate-limit header.
-- Automation rules run only when an issue is created. They support one issue-type and one priority
-  condition plus assign/priority/status/notify actions; there are no status-change, comment,
-  scheduled, compound-condition, or webhook rules, and no execution history.
+- Automation supports issue-created, status-changed, and comment-added triggers. Status and comment
+  triggers do not run status actions, to avoid loops; there are no scheduled or field-change triggers,
+  nested condition groups, webhook actions, or retention controls on run history.
+- Custom-field conditions compare stringified values; multi-select arrays use membership but user and
+  date values are not resolved to display labels in the condition summary.
+- Permission schemes use the fixed viewer/editor/admin roles. Admins always keep admin actions, and
+  space permission schemes are not implemented.
+- Issue security is per-project and optional. Issues without a level stay visible to all project
+  members; there is no default security scheme, bulk assignment, field-level security, or automatic
+  reporter/assignee access. Project admins and instance admins bypass levels.
 - The dashboard is a read-only project rollup; there are no gadgets, saved layouts, or per-user
   filters.
 - The home page calls issue/page queries per project/space, which is expensive on large workspaces.

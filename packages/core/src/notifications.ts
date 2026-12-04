@@ -1,5 +1,8 @@
 import {
   type Database,
+  groupMembers,
+  groupResourceRoles,
+  issueSecurityMembers,
   issues,
   memberships,
   notifications,
@@ -252,6 +255,32 @@ function notificationAccessCondition(userId: string, instanceAdmin: boolean): SQ
           where ${memberships.userId} = ${userId}
             and ${memberships.resourceType} = 'project'
             and ${memberships.resourceId} = ${projects.id}
+        )
+      )
+      and (
+        ${issues.securityLevelId} is null
+        or ${projects.defaultRole} = 'admin'
+        or exists (
+          select 1 from ${issueSecurityMembers} ism
+          left join ${groupMembers} igm
+            on igm.group_id = ism.group_id and igm.user_id = ${userId}
+          where ism.level_id = ${issues.securityLevelId}
+            and (ism.user_id = ${userId} or igm.user_id is not null)
+        )
+        or exists (
+          select 1 from ${memberships} admin_m
+          where admin_m.user_id = ${userId}
+            and admin_m.resource_type = 'project'
+            and admin_m.resource_id = ${projects.id}
+            and admin_m.role = 'admin'
+        )
+        or exists (
+          select 1 from ${groupResourceRoles} admin_gr
+          join ${groupMembers} admin_gm on admin_gm.group_id = admin_gr.group_id
+          where admin_gr.resource_type = 'project'
+            and admin_gr.resource_id = ${projects.id}
+            and admin_gr.role = 'admin'
+            and admin_gm.user_id = ${userId}
         )
       )
     )

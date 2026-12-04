@@ -6,6 +6,7 @@ import {
   issueEvents,
   issueLabels,
   issueLinks,
+  issueSecurityLevels,
   issues,
   labels,
   memberships,
@@ -22,7 +23,7 @@ import { type JSONContent, toPlainText, validateDoc } from "@app/editor";
 import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { assertCan, can } from "./authz";
-import { planCreationAutomation } from "./automation";
+import { planCreationAutomation, recordAutomationRuns, runIssueAutomation } from "./automation";
 import { syncEntityLinks } from "./entity-links";
 import { AppError, isAppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
@@ -44,6 +45,7 @@ import { parseQuery, QueryParseError } from "./query/parser";
 import { buildIssueFilter } from "./query/sql";
 import { generateKeyBetween, nextRankForProject, rebalanceRanks } from "./rank";
 import { tokenizeForSearch } from "./search/tokenize";
+import { assertIssueVisible, issueSecurityCondition } from "./security";
 import type { Transaction } from "./transaction";
 import { transitionIssue } from "./workflows";
 
@@ -388,6 +390,10 @@ export async function createIssue(
     statusName: status.name,
     statusCategory: status.category,
     assigneeId,
+    labelIds,
+    componentId: component?.id ?? null,
+    sprintId: sprint?.id ?? null,
+    fieldValues: new Map(fieldValues.map((entry) => [entry.field.id, entry.value])),
   });
 
   const [counter] = await tx
@@ -458,6 +464,12 @@ export async function createIssue(
   }
 
   const key = formatIssueKey(context.project.key, number);
+  await recordAutomationRuns(tx, {
+    projectId: input.projectId,
+    issueId: id,
+    trigger: "issue_created",
+    runs: automation.runs,
+  });
   for (const notification of automation.notifications) {
     await notifyUser(tx, {
       userId: notification.userId,
@@ -520,6 +532,7 @@ export type UpdateIssueInput = {
   componentId?: string | null;
   fixVersionId?: string | null;
   affectsVersionId?: string | null;
+  securityLevelId?: string | null;
   labelIds?: string[];
 };
 
@@ -570,7 +583,7 @@ export async function updateIssue(
     throw new AppError("NOT_FOUND", "Issue not found");
   }
 
-  await requireProject(
+  const context = await requireProject(
     tx,
     {
       projectId: issue.projectId,
@@ -579,6 +592,13 @@ export async function updateIssue(
     },
     "edit_content",
   );
+
+  await assertIssueVisible(tx, {
+    issueId: issue.id,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+    context: context.access,
+  });
 
   const resolvedType =
     input.issueTypeId !== undefined || input.type !== undefined
@@ -698,6 +718,29 @@ export async function updateIssue(
   if (input.affectsVersionId !== undefined) {
     const version = await ensureVersion(tx, issue.projectId, input.affectsVersionId);
     assign("affectsVersionId", "affectsVersionId", version?.id ?? null);
+  }
+  if (input.securityLevelId !== undefined) {
+    if (!can(context.access, "set_issue_security")) {
+      throw new AppError("FORBIDDEN", "You cannot set issue security");
+    }
+    if (input.securityLevelId) {
+      const [level] = await tx
+        .select({ id: issueSecurityLevels.id })
+        .from(issueSecurityLevels)
+        .where(
+          and(
+            eq(issueSecurityLevels.id, input.securityLevelId),
+            eq(issueSecurityLevels.projectId, issue.projectId),
+          ),
+        )
+        .limit(1);
+      if (!level) {
+        throw new AppError("BAD_REQUEST", "Security level not found", {
+          reason: "SECURITY_LEVEL_NOT_FOUND",
+        });
+      }
+    }
+    assign("securityLevelId", "securityLevelId", input.securityLevelId);
   }
 
   const [updated] = await tx
@@ -820,7 +863,7 @@ export async function moveIssue(
   const currentIssue = issue;
   const projectId = currentIssue.projectId;
 
-  await requireProject(
+  const projectContext = await requireProject(
     tx,
     {
       projectId,
@@ -830,12 +873,27 @@ export async function moveIssue(
     "move_content",
   );
 
+  await assertIssueVisible(tx, {
+    issueId: currentIssue.id,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+    context: projectContext.access,
+  });
+
   if (input.toStatusId !== currentIssue.statusId) {
     await transitionIssue(tx, {
       issueId: currentIssue.id,
       toStatusId: input.toStatusId,
       actorId: input.actorId,
       hasComment: input.hasComment,
+    });
+    await runIssueAutomation(tx, {
+      projectId,
+      actorId: input.actorId,
+      issueId: currentIssue.id,
+      trigger: "issue_status_changed",
+      issueKey: formatIssueKey(projectContext.project.key, currentIssue.number),
+      issueTitle: currentIssue.title,
     });
   }
 
@@ -1091,6 +1149,10 @@ export async function listIssues(
   });
 
   const conditions: SQL[] = [eq(issues.projectId, context.project.id), isNull(issues.deletedAt)];
+  const securityCondition = issueSecurityCondition(context.access, input.actorId);
+  if (securityCondition) {
+    conditions.push(securityCondition);
+  }
   if (filter) {
     conditions.push(filter);
   }
@@ -1369,6 +1431,8 @@ export type IssueDetail = {
   component: { id: string; name: string } | null;
   fixVersion: { id: string; name: string } | null;
   affectsVersion: { id: string; name: string } | null;
+  securityLevel: { id: string; name: string } | null;
+  canSetSecurity: boolean;
   resolvedAt: Date | null;
   version: number;
   createdAt: Date;
@@ -1461,6 +1525,13 @@ export async function getIssueDetail(
     "view",
   );
 
+  await assertIssueVisible(db, {
+    issueId: issue.id,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+    context: context.access,
+  });
+
   const [status] = await db.select().from(statuses).where(eq(statuses.id, issue.statusId)).limit(1);
 
   if (!status) {
@@ -1519,6 +1590,14 @@ export async function getIssueDetail(
         .limit(1)
     : [];
 
+  const [securityLevelRow] = issue.securityLevelId
+    ? await db
+        .select({ id: issueSecurityLevels.id, name: issueSecurityLevels.name })
+        .from(issueSecurityLevels)
+        .where(eq(issueSecurityLevels.id, issue.securityLevelId))
+        .limit(1)
+    : [];
+
   const labelRows = await db
     .select({ id: labels.id, name: labels.name, color: labels.color })
     .from(issueLabels)
@@ -1526,11 +1605,12 @@ export async function getIssueDetail(
     .where(eq(issueLabels.issueId, issue.id));
 
   let parent: IssueDetail["parent"] = null;
+  const securityCondition = issueSecurityCondition(context.access, input.actorId);
   if (issue.parentId) {
     const [parentRow] = await db
       .select({ id: issues.id, number: issues.number, title: issues.title })
       .from(issues)
-      .where(eq(issues.id, issue.parentId))
+      .where(and(eq(issues.id, issue.parentId), securityCondition ?? undefined))
       .limit(1);
 
     if (parentRow) {
@@ -1553,7 +1633,9 @@ export async function getIssueDetail(
     })
     .from(issues)
     .innerJoin(statuses, eq(issues.statusId, statuses.id))
-    .where(and(eq(issues.parentId, issue.id), isNull(issues.deletedAt)))
+    .where(
+      and(eq(issues.parentId, issue.id), isNull(issues.deletedAt), securityCondition ?? undefined),
+    )
     .orderBy(issues.number);
 
   return {
@@ -1590,6 +1672,8 @@ export async function getIssueDetail(
     component: componentRow ?? null,
     fixVersion: fixVersionRow ?? null,
     affectsVersion: affectsVersionRow ?? null,
+    securityLevel: securityLevelRow ?? null,
+    canSetSecurity: can(context.access, "set_issue_security"),
     resolvedAt: issue.resolvedAt,
     version: issue.version,
     createdAt: issue.createdAt,
@@ -1894,7 +1978,12 @@ export async function transitionIssueInProject(
   },
 ) {
   const [issue] = await tx
-    .select({ projectId: issues.projectId })
+    .select({
+      projectId: issues.projectId,
+      title: issues.title,
+      number: issues.number,
+      statusId: issues.statusId,
+    })
     .from(issues)
     .where(and(eq(issues.id, input.issueId), isNull(issues.deletedAt)))
     .limit(1);
@@ -1903,7 +1992,7 @@ export async function transitionIssueInProject(
     throw new AppError("NOT_FOUND", "Issue not found");
   }
 
-  await requireProject(
+  const context = await requireProject(
     tx,
     {
       projectId: issue.projectId,
@@ -1913,12 +2002,32 @@ export async function transitionIssueInProject(
     "edit_content",
   );
 
-  return transitionIssue(tx, {
+  await assertIssueVisible(tx, {
+    issueId: input.issueId,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+    context: context.access,
+  });
+
+  const result = await transitionIssue(tx, {
     issueId: input.issueId,
     toStatusId: input.toStatusId,
     actorId: input.actorId,
     hasComment: input.hasComment,
   });
+
+  if (input.toStatusId !== issue.statusId) {
+    await runIssueAutomation(tx, {
+      projectId: issue.projectId,
+      actorId: input.actorId,
+      issueId: input.issueId,
+      trigger: "issue_status_changed",
+      issueKey: formatIssueKey(context.project.key, issue.number),
+      issueTitle: issue.title,
+    });
+  }
+
+  return result;
 }
 
 export async function restoreIssue(

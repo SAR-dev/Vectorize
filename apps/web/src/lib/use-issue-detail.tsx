@@ -58,6 +58,7 @@ export type Patch = {
   componentId?: string | null;
   fixVersionId?: string | null;
   affectsVersionId?: string | null;
+  securityLevelId?: string | null;
   labelIds?: string[];
 };
 

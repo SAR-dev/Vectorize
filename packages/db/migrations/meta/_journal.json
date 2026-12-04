@@ -127,6 +127,20 @@
       "when": 1796423160099,
       "tag": "0017_workable_beyonder",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796424093965,
+      "tag": "0018_acoustic_zaran",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796424393319,
+      "tag": "0019_noisy_doctor_octopus",
+      "breakpoints": true
     }
   ]
 }

@@ -49,17 +49,20 @@ export function IssueProperties({
   const locale = useLocale();
   const [components, setComponents] = useState<Array<{ id: string; name: string }>>([]);
   const [versions, setVersions] = useState<Array<{ id: string; name: string }>>([]);
+  const [securityLevels, setSecurityLevels] = useState<Array<{ id: string; name: string }>>([]);
 
   useEffect(() => {
     let cancelled = false;
     void Promise.all([
       trpc.projects.components.query({ projectId: detail.project.id }),
       trpc.projects.versions.query({ projectId: detail.project.id }),
+      trpc.permissions.levels.query({ projectId: detail.project.id }),
     ])
-      .then(([nextComponents, nextVersions]) => {
+      .then(([nextComponents, nextVersions, nextLevels]) => {
         if (!cancelled) {
           setComponents(nextComponents);
           setVersions(nextVersions);
+          setSecurityLevels(nextLevels.map((level) => ({ id: level.id, name: level.name })));
         }
       })
       .catch(() => undefined);
@@ -125,6 +128,26 @@ export function IssueProperties({
           <span className="subtle">{t("none")}</span>
         )}
       </div>
+
+      {securityLevels.length > 0 ? (
+        <label className="field" htmlFor={`${idPrefix}-security-level`}>
+          <span className="label">{t("securityLevel")}</span>
+          <select
+            className="input"
+            disabled={saving || !canEdit || !detail.canSetSecurity}
+            id={`${idPrefix}-security-level`}
+            onChange={(event) => void save({ securityLevelId: event.target.value || null })}
+            value={detail.securityLevel?.id ?? ""}
+          >
+            <option value="">{t("none")}</option>
+            {securityLevels.map((level) => (
+              <option key={level.id} value={level.id}>
+                {level.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
 
       <label className="field" htmlFor={`${idPrefix}-estimate`}>
         <span className="label">{t("estimate")}</span>

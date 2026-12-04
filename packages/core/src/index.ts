@@ -77,13 +77,24 @@ export {
 } from "./authz";
 export {
   type AutomationActor,
+  type AutomationCondition,
+  type AutomationConditions,
+  type AutomationContext,
   type AutomationNotification,
+  type AutomationPreview,
   type AutomationRuleWrite,
+  type AutomationRunLog,
+  type AutomationTrigger,
   type CreationAutomationPlan,
   createAutomationRule,
   deleteAutomationRule,
+  listAutomationConditionOptions,
   listAutomationRules,
+  listAutomationRuns,
   planCreationAutomation,
+  previewAutomation,
+  recordAutomationRuns,
+  runIssueAutomation,
   updateAutomationRule,
 } from "./automation";
 export {
@@ -137,11 +148,15 @@ export {
 export {
   addGroupMember,
   assignGroupRole,
+  assignProjectGroupRole,
   createGroup,
   getGroup,
+  listAssignableGroups,
   listGroups,
+  listProjectGroupGrants,
   removeGroupMember,
   removeGroupRole,
+  removeProjectGroupRole,
 } from "./groups";
 export { newId } from "./ids";
 export { decryptImportSecret, encryptImportSecret } from "./import-secrets";
@@ -363,6 +378,23 @@ export {
   type SearchQuery,
   tokenizeForSearch,
 } from "./search/tokenize";
+export {
+  addSecurityLevelMember,
+  assertIssueVisible,
+  canViewIssueSecurity,
+  createSecurityLevel,
+  deleteSecurityLevel,
+  getPermissionScheme,
+  issueSecurityCondition,
+  listSecurityLevels,
+  PERMISSION_ACTIONS,
+  type PermissionAction,
+  type PermissionScheme,
+  removeSecurityLevelMember,
+  type SecurityLevelWithMembers,
+  updatePermissionScheme,
+  updateSecurityLevel,
+} from "./security";
 export {
   addSpaceMember,
   createSpace,

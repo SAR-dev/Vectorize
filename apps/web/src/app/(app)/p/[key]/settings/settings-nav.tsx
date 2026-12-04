@@ -1,7 +1,17 @@
 "use client";
 
 import { cn } from "@app/ui";
-import { ListPlus, ListTree, Shapes, SlidersHorizontal, Users, Zap } from "lucide-react";
+import {
+  KeyRound,
+  ListPlus,
+  ListTree,
+  LockKeyhole,
+  Shapes,
+  SlidersHorizontal,
+  Users,
+  UsersRound,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -14,6 +24,9 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
   const issueTypes = useTranslations("issueTypes");
   const customFields = useTranslations("customFields");
   const automation = useTranslations("automation");
+  const permissions = useTranslations("permissions");
+  const securityLevels = useTranslations("securityLevels");
+  const accessReview = useTranslations("accessReview");
   const pathname = usePathname();
   const items = [
     {
@@ -35,6 +48,17 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
     },
     { href: `/p/${projectKey}/settings/fields`, label: fields("title"), icon: SlidersHorizontal },
     { href: `/p/${projectKey}/settings/automation`, label: automation("title"), icon: Zap },
+    {
+      href: `/p/${projectKey}/settings/security`,
+      label: securityLevels("title"),
+      icon: LockKeyhole,
+    },
+    {
+      href: `/p/${projectKey}/settings/permissions`,
+      label: permissions("title"),
+      icon: KeyRound,
+    },
+    { href: `/p/${projectKey}/settings/access`, label: accessReview("title"), icon: UsersRound },
     { href: `/p/${projectKey}/settings/members`, label: members("title"), icon: Users },
   ];
 

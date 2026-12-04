@@ -259,6 +259,27 @@ test("project automation rules apply to new issues", async ({ page }) => {
   await expect(page.getByText(ruleName, { exact: true })).toHaveCount(0);
 });
 
+test("permission and issue security settings persist", async ({ page }) => {
+  await page.goto("/p/DEMO/settings/permissions");
+  await expect(page.getByRole("heading", { level: 1, name: "Permissions" })).toBeVisible();
+  await page.getByLabel("Editor Comment").uncheck();
+  await page.getByRole("button", { name: "Save permissions" }).click();
+  await expect(page.getByText("Permissions saved.")).toBeVisible();
+  await page.getByLabel("Editor Comment").check();
+  await page.getByRole("button", { name: "Save permissions" }).click();
+
+  await page.goto("/p/DEMO/settings/security");
+  await expect(page.getByRole("heading", { level: 1, name: "Issue security" })).toBeVisible();
+  const levelName = `E2E restricted ${Date.now().toString(36)}`;
+  await page.locator("#security-level-name").fill(levelName);
+  await page.getByRole("button", { name: "Create level" }).click();
+  await expect(page.getByText(levelName, { exact: true })).toBeVisible();
+
+  await page.goto("/p/DEMO/settings/access");
+  await expect(page.getByRole("heading", { level: 1, name: "Access review" })).toBeVisible();
+  await expect(page.getByText("Direct members", { exact: true })).toBeVisible();
+});
+
 test("required custom fields appear in create and detail", async ({ page }) => {
   const suffix = Date.now().toString(36);
   const fieldName = `Severity ${suffix}`;

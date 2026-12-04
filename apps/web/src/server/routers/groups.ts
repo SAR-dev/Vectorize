@@ -2,11 +2,15 @@ import {
   AppError,
   addGroupMember,
   assignGroupRole,
+  assignProjectGroupRole,
   createGroup,
   getGroup,
+  listAssignableGroups,
   listGroups,
+  listProjectGroupGrants,
   removeGroupMember,
   removeGroupRole,
+  removeProjectGroupRole,
 } from "@app/core";
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
@@ -106,4 +110,46 @@ export const groupsRouter = router({
         }),
       );
     }),
+
+  assignable: protectedProcedure.query(async ({ ctx }) => listAssignableGroups(ctx.db)),
+
+  projectGrants: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) =>
+      listProjectGroupGrants(ctx.db, {
+        projectId: input.projectId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      }),
+    ),
+
+  assignProjectRole: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        groupId: z.string().uuid(),
+        role: z.enum(["viewer", "editor", "admin"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      ctx.db.transaction((tx) =>
+        assignProjectGroupRole(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      ),
+    ),
+
+  removeProjectRole: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid(), grantId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) =>
+      ctx.db.transaction((tx) =>
+        removeProjectGroupRole(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      ),
+    ),
 });

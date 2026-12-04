@@ -245,6 +245,10 @@ export const automationRules = pgTable(
     name: text("name").notNull(),
     enabled: boolean("enabled").notNull().default(true),
     trigger: text("trigger").notNull().default("issue_created"),
+    conditions: jsonb("conditions")
+      .$type<{ mode: "all" | "any"; items: Array<Record<string, unknown>> }>()
+      .notNull()
+      .default({ mode: "all", items: [] }),
     conditionIssueTypeId: uuid("condition_issue_type_id").references(() => projectIssueTypes.id, {
       onDelete: "set null",
     }),
@@ -258,6 +262,67 @@ export const automationRules = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("automation_rules_project_enabled_idx").on(table.projectId, table.enabled)],
+);
+
+export const automationRuleRuns = pgTable(
+  "automation_rule_runs",
+  {
+    id: uuid("id").primaryKey(),
+    ruleId: uuid("rule_id").references(() => automationRules.id, { onDelete: "set null" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    issueId: uuid("issue_id").references(() => issues.id, { onDelete: "set null" }),
+    trigger: text("trigger").notNull(),
+    status: text("status").notNull(),
+    reason: text("reason"),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("automation_rule_runs_rule_created_idx").on(table.ruleId, table.createdAt),
+    index("automation_rule_runs_project_created_idx").on(table.projectId, table.createdAt),
+  ],
+);
+
+export const issueSecurityLevels = pgTable(
+  "issue_security_levels",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("issue_security_levels_name_unique").on(table.projectId, sql`lower(${table.name})`),
+  ],
+);
+
+export const issueSecurityMembers = pgTable(
+  "issue_security_members",
+  {
+    id: uuid("id").primaryKey(),
+    levelId: uuid("level_id")
+      .notNull()
+      .references(() => issueSecurityLevels.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    groupId: uuid("group_id").references(() => groups.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    check(
+      "issue_security_members_one_subject",
+      sql`((${table.userId} is not null)::int + (${table.groupId} is not null)::int) = 1`,
+    ),
+    uniqueIndex("issue_security_members_user_unique")
+      .on(table.levelId, table.userId)
+      .where(sql`${table.userId} is not null`),
+    uniqueIndex("issue_security_members_group_unique")
+      .on(table.levelId, table.groupId)
+      .where(sql`${table.groupId} is not null`),
+  ],
 );
 
 export const settings = pgTable("settings", {
@@ -322,6 +387,10 @@ export const projects = pgTable(
     defaultRole: memberRole("default_role"),
     estimateUnit: text("estimate_unit").notNull().default("points"),
     boardSwimlane: text("board_swimlane").notNull().default("none"),
+    permissionScheme: jsonb("permission_scheme")
+      .$type<Record<string, Array<"viewer" | "editor" | "admin">>>()
+      .notNull()
+      .default({}),
     issueCounter: integer("issue_counter").notNull().default(0),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     externalSource: text("external_source"),
@@ -524,6 +593,9 @@ export const issues = pgTable(
       onDelete: "set null",
     }),
     affectsVersionId: uuid("affects_version_id").references(() => projectVersions.id, {
+      onDelete: "set null",
+    }),
+    securityLevelId: uuid("security_level_id").references(() => issueSecurityLevels.id, {
       onDelete: "set null",
     }),
     rank: text("rank").notNull(),
@@ -1021,6 +1093,9 @@ export type GroupMember = typeof groupMembers.$inferSelect;
 export type GroupResourceRole = typeof groupResourceRoles.$inferSelect;
 export type ApiToken = typeof apiTokens.$inferSelect;
 export type AutomationRule = typeof automationRules.$inferSelect;
+export type AutomationRuleRun = typeof automationRuleRuns.$inferSelect;
+export type IssueSecurityLevel = typeof issueSecurityLevels.$inferSelect;
+export type IssueSecurityMember = typeof issueSecurityMembers.$inferSelect;
 export type FilterSubscription = typeof filterSubscriptions.$inferSelect;
 export type Status = typeof statuses.$inferSelect;
 export type Transition = typeof transitions.$inferSelect;

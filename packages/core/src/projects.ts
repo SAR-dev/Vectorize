@@ -125,6 +125,7 @@ export async function resolveProjectContext(
       defaultRole: project.defaultRole,
       membershipRole: membership?.role ?? null,
       groupRoles: groupRoles.map((row) => row.role),
+      permissionScheme: project.permissionScheme,
       instanceAdmin: input.instanceAdmin,
     },
   };

@@ -16,6 +16,9 @@ export type Action =
   | "delete_any_worklog"
   | "manage_workflow"
   | "manage_automation"
+  | "manage_permissions"
+  | "manage_issue_security"
+  | "set_issue_security"
   | "manage_labels"
   | "manage_fields"
   | "manage_issue_types"
@@ -33,6 +36,7 @@ export type ResourceContext = {
   defaultRole: Role | null;
   membershipRole?: Role | null;
   groupRoles?: Array<Role | null>;
+  permissionScheme?: Record<string, Role[]>;
   instanceAdmin?: boolean;
 };
 
@@ -66,6 +70,9 @@ const adminActions = new Set<Action>([
   "delete_any_worklog",
   "manage_workflow",
   "manage_automation",
+  "manage_permissions",
+  "manage_issue_security",
+  "set_issue_security",
   "manage_labels",
   "manage_fields",
   "manage_issue_types",
@@ -125,6 +132,11 @@ export function can(resource: ResourceContext, action: Action): boolean {
 
   if (role === "admin") {
     return adminActions.has(action);
+  }
+
+  const override = resource.permissionScheme?.[action];
+  if (override) {
+    return override.includes(role);
   }
 
   if (role === "editor") {

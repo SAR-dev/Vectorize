@@ -2,12 +2,15 @@ import { comments, type Database, issues, users } from "@app/db";
 import { docFromText, type JSONContent, toPlainText, validateDoc } from "@app/editor";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { assertCan, can } from "./authz";
+import { runIssueAutomation } from "./automation";
 import { syncEntityLinks } from "./entity-links";
 import { AppError } from "./errors";
 import { publishProjectEvent, writeIssueEvent } from "./events";
 import { newId } from "./ids";
+import { formatIssueKey } from "./issues";
 import { ensureWatcher, isWatching, notifyIssueWatchers, removeWatcher } from "./notifications";
 import { resolveProjectContext } from "./projects";
+import { assertIssueVisible } from "./security";
 import type { Transaction } from "./transaction";
 
 type ReadExecutor = Pick<Database, "select">;
@@ -36,6 +39,13 @@ async function requireCommentAccess(
   if (!project) {
     throw new AppError("NOT_FOUND", "Project not found");
   }
+
+  await assertIssueVisible(executor, {
+    issueId: issue.id,
+    actorId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+    context: project.access,
+  });
 
   assertCan(project.access, action);
   return { issue, project };
@@ -87,7 +97,7 @@ export async function createComment(
     parentCommentId?: string | null;
   },
 ) {
-  const { issue } = await requireCommentAccess(tx, input, "comment");
+  const { issue, project } = await requireCommentAccess(tx, input, "comment");
 
   if (input.body) {
     validateDoc(input.body);
@@ -164,6 +174,15 @@ export async function createComment(
     type: "comment.created",
     issueId: issue.id,
     actorId: input.actorId,
+  });
+
+  await runIssueAutomation(tx, {
+    projectId: issue.projectId,
+    actorId: input.actorId,
+    issueId: issue.id,
+    trigger: "comment_added",
+    issueKey: formatIssueKey(project.project.key, issue.number),
+    issueTitle: issue.title,
   });
 
   return created;

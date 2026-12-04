@@ -1,7 +1,10 @@
 import {
   can,
   getProjectByKey,
+  listAutomationConditionOptions,
   listAutomationRules,
+  listAutomationRuns,
+  listIssues,
   listProjectIssueTypes,
   listProjectMembers,
   listProjectStatuses,
@@ -45,11 +48,19 @@ export default async function AutomationSettingsPage({ params }: PageProps) {
     actorId: auth.user.id,
     instanceAdmin: auth.user.isAdmin,
   };
-  const [rules, issueTypes, statuses, members, t] = await Promise.all([
+  const [rules, runs, options, issueTypes, statuses, members, issuePage, t] = await Promise.all([
     listAutomationRules(db, actor),
+    listAutomationRuns(db, actor),
+    listAutomationConditionOptions(db, actor),
     listProjectIssueTypes(db, project.id),
     listProjectStatuses(db, project.id),
     listProjectMembers(db, project.id),
+    listIssues(db, {
+      projectId: project.id,
+      actorId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
+      limit: 100,
+    }),
     getTranslations("automation"),
   ]);
 
@@ -61,16 +72,39 @@ export default async function AutomationSettingsPage({ params }: PageProps) {
         title={t("title")}
       />
       <AutomationSettings
+        initialRuns={runs.map((run) => ({
+          ...run,
+          createdAt: run.createdAt.toISOString(),
+          issue: issuePage.items.find((issue) => issue.id === run.issueId)
+            ? {
+                key:
+                  issuePage.items.find((issue) => issue.id === run.issueId)?.key ??
+                  run.issueId ??
+                  "",
+              }
+            : null,
+        }))}
         initialRules={rules.map((rule) => ({
           ...rule,
           createdAt: rule.createdAt.toISOString(),
           updatedAt: rule.updatedAt.toISOString(),
         }))}
         issueTypes={issueTypes.map((type) => ({ id: type.id, name: type.name }))}
+        issues={issuePage.items.map((issue) => ({
+          id: issue.id,
+          key: issue.key,
+          title: issue.title,
+        }))}
         members={members.map((member) => ({
           id: member.id,
           name: member.name ?? member.email,
         }))}
+        options={{
+          labels: options.labels,
+          components: options.components,
+          sprints: options.sprints,
+          fields: options.fields,
+        }}
         projectId={project.id}
         statuses={statuses.map((status) => ({
           id: status.id,
