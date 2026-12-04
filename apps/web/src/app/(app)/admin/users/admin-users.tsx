@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { InviteForm } from "./invite-form";
 
 type AdminUser = Awaited<ReturnType<typeof trpc.admin.users.query>>[number];
 
@@ -102,7 +103,21 @@ export function AdminUsers() {
   }, [load]);
 
   const placeholders = users.filter((user) => user.isPlaceholder);
+  const invited = users.filter((user) => !user.isPlaceholder && user.status === "invited");
   const realUsers = users.filter((user) => !user.isPlaceholder && user.status === "active");
+
+  async function revokeInvite(userId: string, email: string) {
+    if (!window.confirm(`Revoke the invitation for ${email}?`)) {
+      return;
+    }
+    try {
+      await trpc.admin.revokeInvite.mutate({ userId });
+      setNotice(`Revoked the invitation for ${email}.`);
+      await load();
+    } catch (revokeError) {
+      setError(revokeError instanceof Error ? revokeError.message : "Could not revoke the invite");
+    }
+  }
 
   if (loading) {
     return <p className="subtle">Loading users…</p>;
@@ -125,6 +140,42 @@ export function AdminUsers() {
       ) : null}
 
       <section className="card card--wide">
+        <h2 className="card-title">Invite a user</h2>
+        <p className="card-copy">
+          Only invited email addresses can sign in. The invitation email points them to the sign-in
+          page with this address.
+        </p>
+        <InviteForm
+          onInvited={async () => {
+            setNotice("Invitation sent.");
+            await load();
+          }}
+        />
+
+        {invited.length > 0 ? (
+          <div className="stack" style={{ marginTop: "var(--space-5)" }}>
+            <h3 className="card-title">Pending invitations</h3>
+            {invited.map((user) => (
+              <div className="list-row" key={user.id}>
+                <span>
+                  <strong>{user.name}</strong>
+                  <span className="subtle"> {user.email}</span>
+                  {user.isAdmin ? <span className="badge">admin</span> : null}
+                </span>
+                <button
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => void revokeInvite(user.id, user.email)}
+                  type="button"
+                >
+                  Revoke
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </section>
+
+      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
         <h2 className="card-title">Placeholder users</h2>
         <p className="card-copy">
           Placeholders represent imported Atlassian authors. Merge one into an active account to

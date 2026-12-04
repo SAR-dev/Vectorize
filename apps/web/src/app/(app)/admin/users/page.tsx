@@ -16,7 +16,9 @@ export default async function AdminUsersPage() {
       <div className="page-head">
         <div>
           <h1 className="h1">Users</h1>
-          <p className="sub">Instance members and imported placeholder accounts.</p>
+          <p className="sub">
+            Invite members, manage pending invitations, and merge imported placeholders.
+          </p>
         </div>
       </div>
       <AdminUsers />
