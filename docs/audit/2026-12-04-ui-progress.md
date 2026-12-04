@@ -71,3 +71,6 @@ only its local written guidance is used — no external assets or scripts).
   enterprise chrome.
 - The project shell is the structural change; content views should stop duplicating tabs/headers.
 - Rebuilds: Home, Backlog, project layout. Everything else is a targeted change.
+- Screens are implemented. Acceptance debt remains for issue-panel return context, drag-created
+  timeline dependencies, and a few empty-state actions; see
+  [`2026-12-04-jira-flow-comparison.md`](./2026-12-04-jira-flow-comparison.md) §9.

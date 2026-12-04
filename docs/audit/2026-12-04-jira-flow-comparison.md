@@ -1,6 +1,8 @@
 # Jira flow comparison and UI fix list — 2026-12-04
 
-Status: **analysis only; no flow changes implemented yet.**
+Status (2026-12-04): **implemented on `feat/ui-flow-rebuild`.** The UX-01–UX-19
+tracker is in [`2026-12-04-ui-progress.md`](./2026-12-04-ui-progress.md). Remaining
+acceptance gaps are recorded in §9 below.
 
 Scope: Vectorize `v0.3.4` at `f150b56`, compared with current Jira Cloud flows
 (For you, space navigation, Summary, List, Board, Backlog, Timeline, work item view).
@@ -184,3 +186,22 @@ After slices 1–2, a new user should be able to:
    view they came from.
 
 If any of those four fails, the flow is still wrong regardless of how polished the page looks.
+
+## 9. Implementation status — 2026-12-04
+
+The fix list has been implemented and pushed on `feat/ui-flow-rebuild`. All nineteen tracker
+items are marked complete, but three acceptance details should stay visible:
+
+- **UX-03 is partial.** The issue panel now has “Open full page” and “Open in new tab”, but those
+  links do not carry the originating view (`?from=list|board|backlog|home`). The full-page
+  breadcrumb always returns to List, so filters/selection are not preserved yet.
+- **UX-09 is partial.** Timeline drag-to-move, resize, keyboard movement, dependency arrows, and
+  blocker warnings are implemented. Dependency creation still happens in the issue detail panel,
+  not by dragging from a bar handle.
+- **UX-16 is partial.** `EmptyState` is now used broadly and the legacy gradient empty surface is
+  gone. A few empty states still rely on the page-level action instead of putting the action in
+  the empty state itself (for example List filtered-empty and Notifications).
+
+These are follow-up polish/continuity items, not missing screens. The project shell, Home, List,
+Board, Backlog, Timeline, issue panel/full page, Search, Notifications, Spaces, and Settings are
+all present and connected.
