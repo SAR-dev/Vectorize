@@ -22,6 +22,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   type AuthSettings,
   addIssueLink,
+  addProjectMember,
   bulkUpdateIssues,
   completeSprint,
   createComment,
@@ -41,6 +42,7 @@ import {
   listIssues,
   listNotifications,
   listProjectBlocksLinks,
+  listProjectMembers,
   listProjects,
   listSessions,
   markAllNotificationsRead,
@@ -50,6 +52,7 @@ import {
   peekLoginToken,
   permanentlyDeleteIssue,
   purgeDeletedIssues,
+  removeProjectMember,
   requestLogin,
   resolveSession,
   restoreIssue,
@@ -64,6 +67,7 @@ import {
   updateComment,
   updateIssue,
   updateLabel,
+  updateProjectMember,
   updateStatus,
   verifyLoginCode,
   verifyLoginToken,
@@ -442,6 +446,90 @@ describe("projects and workflows", () => {
       isInstanceAdmin: false,
     });
     expect(listed.map((project) => project.key)).toEqual(["PROD"]);
+  });
+
+  it("manages project members and protects the last admin", async () => {
+    const creator = await createUser({ email: "owner@example.com" });
+    const member = await createUser({ email: "member@example.com" });
+    const created = await db.transaction((tx) =>
+      createProject(tx, {
+        name: "Member project",
+        key: "MEMB",
+        access: "private",
+        creatorId: creator.id,
+      }),
+    );
+
+    await db.transaction((tx) =>
+      addProjectMember(tx, {
+        projectId: created.project.id,
+        userId: member.id,
+        role: "viewer",
+        actorId: creator.id,
+        instanceAdmin: false,
+      }),
+    );
+    expect(await listProjectMembers(db, created.project.id)).toHaveLength(2);
+
+    await db.transaction((tx) =>
+      updateProjectMember(tx, {
+        projectId: created.project.id,
+        userId: member.id,
+        role: "editor",
+        actorId: creator.id,
+        instanceAdmin: false,
+      }),
+    );
+    const editor = (await listProjectMembers(db, created.project.id)).find(
+      (row) => row.id === member.id,
+    );
+    expect(editor?.role).toBe("editor");
+
+    const denied = await captureError(() =>
+      db.transaction((tx) =>
+        addProjectMember(tx, {
+          projectId: created.project.id,
+          userId: creator.id,
+          role: "viewer",
+          actorId: member.id,
+          instanceAdmin: false,
+        }),
+      ),
+    );
+    expect(denied.code).toBe("FORBIDDEN");
+
+    const lastAdmin = await captureError(() =>
+      db.transaction((tx) =>
+        updateProjectMember(tx, {
+          projectId: created.project.id,
+          userId: creator.id,
+          role: "viewer",
+          actorId: creator.id,
+          instanceAdmin: false,
+        }),
+      ),
+    );
+    expect(lastAdmin).toMatchObject({ code: "CONFLICT", reason: "LAST_ADMIN" });
+
+    await db.transaction((tx) =>
+      updateProjectMember(tx, {
+        projectId: created.project.id,
+        userId: member.id,
+        role: "admin",
+        actorId: creator.id,
+        instanceAdmin: false,
+      }),
+    );
+    await db.transaction((tx) =>
+      removeProjectMember(tx, {
+        projectId: created.project.id,
+        userId: creator.id,
+        actorId: member.id,
+        instanceAdmin: false,
+      }),
+    );
+    const remaining = await listProjectMembers(db, created.project.id);
+    expect(remaining.map((row) => row.id)).toEqual([member.id]);
   });
 
   it("rejects invalid, reserved, and duplicate keys", async () => {

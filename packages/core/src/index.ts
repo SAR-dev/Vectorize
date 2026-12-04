@@ -228,6 +228,7 @@ export {
   type PlaceholderSource,
 } from "./placeholder-users";
 export {
+  addProjectMember,
   type CreatedProject,
   type CreateProjectInput,
   createProject,
@@ -243,8 +244,10 @@ export {
   projectInitialStatusName,
   projectKeyError,
   RESERVED_PROJECT_KEYS,
+  removeProjectMember,
   resolveProjectContext,
   suggestProjectKey,
+  updateProjectMember,
 } from "./projects";
 export {
   type IssueQuery,

@@ -8,9 +8,10 @@ import {
   type Status,
   statuses,
   transitions,
+  users,
 } from "@app/db";
 import { and, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
-import type { ResourceContext } from "./authz";
+import { assertCan, type ResourceContext } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
 import {
@@ -105,6 +106,158 @@ export async function resolveProjectContext(
       instanceAdmin: input.instanceAdmin,
     },
   };
+}
+
+async function requireProjectManage(
+  tx: Transaction,
+  input: { projectId: string; actorId: string; instanceAdmin: boolean },
+): Promise<Project> {
+  const context = await resolveProjectContext(tx, {
+    projectId: input.projectId,
+    userId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+  if (!context) {
+    throw new AppError("NOT_FOUND", "Project not found");
+  }
+  assertCan(context.access, "manage_members");
+  return context.project;
+}
+
+async function projectAdminCount(tx: Transaction, projectId: string): Promise<number> {
+  const rows = await tx
+    .select({ id: memberships.id })
+    .from(memberships)
+    .where(
+      and(
+        eq(memberships.resourceType, "project"),
+        eq(memberships.resourceId, projectId),
+        eq(memberships.role, "admin"),
+      ),
+    );
+
+  return rows.length;
+}
+
+export async function addProjectMember(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    userId: string;
+    role: MemberRole;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+) {
+  const project = await requireProjectManage(tx, input);
+
+  const [user] = await tx
+    .select({ id: users.id, status: users.status })
+    .from(users)
+    .where(eq(users.id, input.userId))
+    .limit(1);
+
+  if (user?.status !== "active") {
+    throw new AppError("NOT_FOUND", "User not found");
+  }
+
+  await tx
+    .insert(memberships)
+    .values({
+      id: newId(),
+      userId: user.id,
+      resourceType: "project",
+      resourceId: project.id,
+      role: input.role,
+    })
+    .onConflictDoUpdate({
+      target: [memberships.userId, memberships.resourceType, memberships.resourceId],
+      set: { role: input.role },
+    });
+
+  return { ok: true as const };
+}
+
+export async function updateProjectMember(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    userId: string;
+    role: MemberRole;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+) {
+  const project = await requireProjectManage(tx, input);
+
+  const [member] = await tx
+    .select({ id: memberships.id, role: memberships.role })
+    .from(memberships)
+    .where(
+      and(
+        eq(memberships.userId, input.userId),
+        eq(memberships.resourceType, "project"),
+        eq(memberships.resourceId, project.id),
+      ),
+    )
+    .limit(1);
+
+  if (!member) {
+    throw new AppError("NOT_FOUND", "Member not found");
+  }
+
+  if (member.role === "admin" && input.role !== "admin") {
+    if ((await projectAdminCount(tx, project.id)) <= 1) {
+      throw new AppError("CONFLICT", "A project needs at least one admin", {
+        reason: "LAST_ADMIN",
+      });
+    }
+  }
+
+  const [updated] = await tx
+    .update(memberships)
+    .set({ role: input.role })
+    .where(eq(memberships.id, member.id))
+    .returning();
+
+  return updated;
+}
+
+export async function removeProjectMember(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    userId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+  },
+) {
+  const project = await requireProjectManage(tx, input);
+
+  const [member] = await tx
+    .select({ id: memberships.id, role: memberships.role })
+    .from(memberships)
+    .where(
+      and(
+        eq(memberships.userId, input.userId),
+        eq(memberships.resourceType, "project"),
+        eq(memberships.resourceId, project.id),
+      ),
+    )
+    .limit(1);
+
+  if (!member) {
+    throw new AppError("NOT_FOUND", "Member not found");
+  }
+
+  if (member.role === "admin" && (await projectAdminCount(tx, project.id)) <= 1) {
+    throw new AppError("CONFLICT", "A project needs at least one admin", {
+      reason: "LAST_ADMIN",
+    });
+  }
+
+  await tx.delete(memberships).where(eq(memberships.id, member.id));
+  return { ok: true as const };
 }
 
 function isUniqueViolation(error: unknown): boolean {
