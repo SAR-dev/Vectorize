@@ -3,11 +3,13 @@
 import {
   Avatar,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  PageHeader,
 } from "@app/ui";
 import {
   closestCorners,
@@ -37,6 +39,7 @@ import {
   ListTree,
   MoreHorizontal,
   Plus,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -49,6 +52,7 @@ import type {
   ProjectStatus,
 } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
+import { type CardFields, useCardFields } from "@/lib/use-card-fields";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
 import { NewIssueDialog } from "../list/new-issue-dialog";
@@ -82,6 +86,7 @@ export function BoardPage({
   currentUserId: string;
 }) {
   const t = useTranslations("issues");
+  const { fields, toggle: toggleField } = useCardFields();
   const [issues, setIssues] = useState(initialIssues);
   const [cursor, setCursor] = useState(initialCursor);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -253,23 +258,23 @@ export function BoardPage({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            <h1 className="h1">{t("board")}</h1>
-          </div>
-          <p className="sub">{project.name}</p>
-        </div>
-        <div className="row">
-          {canEdit ? (
+      <PageHeader
+        actions={
+          canEdit ? (
             <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
               <Plus className="nav-icon" aria-hidden="true" />
               {t("createIssue")}
             </button>
-          ) : null}
-        </div>
-      </div>
+          ) : undefined
+        }
+        description={project.name}
+        title={
+          <span className="row" style={{ gap: "var(--space-3)" }}>
+            <span className="badge badge--accent project-key">{project.key}</span>
+            {t("board")}
+          </span>
+        }
+      />
 
       <section className="board-health" aria-label={t("boardHealth")}>
         <div className="board-health-copy">
@@ -356,6 +361,26 @@ export function BoardPage({
           <option value="epic">{t("typeEpic")}</option>
           <option value="subtask">{t("typeSubtask")}</option>
         </select>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="btn btn--sm" type="button">
+              <SlidersHorizontal aria-hidden="true" className="nav-icon" />
+              {t("fields")}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>{t("fields")}</DropdownMenuLabel>
+            {(["assignee", "priority", "estimate", "due", "labels"] as const).map((key) => (
+              <DropdownMenuCheckboxItem
+                checked={fields[key]}
+                key={key}
+                onCheckedChange={() => toggleField(key)}
+              >
+                {t(key)}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <span className="toolbar-summary">{t("issueCount", { count: visibleIssues.length })}</span>
       </div>
 
@@ -381,6 +406,7 @@ export function BoardPage({
                 cards={visibleIssues.filter((issue) => issue.status.id === status.id)}
                 key={status.id}
                 currentUserId={currentUserId}
+                fields={fields}
                 onAssign={(issue) => void assignToMe(issue)}
                 onCreate={() => {
                   setCreateStatusId(status.id);
@@ -472,6 +498,7 @@ function BoardColumn({
   onCreate,
   onAssign,
   currentUserId,
+  fields,
   t,
   blockedIds,
 }: {
@@ -479,6 +506,7 @@ function BoardColumn({
   cards: IssueRow[];
   statuses: ProjectStatus[];
   currentUserId: string;
+  fields: CardFields;
   onOpen: (id: string) => void;
   onCreate: () => void;
   onAssign: (issue: IssueRow) => void;
@@ -534,6 +562,7 @@ function BoardColumn({
               issue={issue}
               key={issue.id}
               currentUserId={currentUserId}
+              fields={fields}
               onAssign={onAssign}
               onMove={onMove}
               onOpen={onOpen}
@@ -557,12 +586,14 @@ function BoardCard({
   onMove,
   onAssign,
   currentUserId,
+  fields,
   t,
   blocked,
 }: {
   issue: IssueRow;
   statuses: ProjectStatus[];
   currentUserId: string;
+  fields: CardFields;
   onOpen: (id: string) => void;
   onAssign: (issue: IssueRow) => void;
   onMove: (
@@ -589,8 +620,8 @@ function BoardCard({
         <span className="board-card-top">
           <TypeIcon type={issue.type} />
           <span className="mono subtle">{issue.key}</span>
-          <span className="badge">{t(priorityKey(issue.priority))}</span>
-          {issue.estimate ? (
+          {fields.priority ? <span className="badge">{t(priorityKey(issue.priority))}</span> : null}
+          {fields.estimate && issue.estimate ? (
             <span className="badge" title={t("estimate")}>
               {issue.estimate}
             </span>
@@ -603,18 +634,22 @@ function BoardCard({
             {t("blocked")}
           </span>
         ) : null}
-        <span className="board-card-meta">
-          {issue.assignee ? (
-            <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
-          ) : null}
-          <span className="avatar-name">{issue.assignee?.name ?? t("unassigned")}</span>
-          {issue.dueDate ? (
-            <span className={isOverdue(issue.dueDate) ? "overdue due" : "due"}>
-              {formatDay(issue.dueDate)}
-            </span>
-          ) : null}
-        </span>
-        {issue.labels.length > 0 ? (
+        {fields.assignee || (fields.due && issue.dueDate) ? (
+          <span className="board-card-meta">
+            {fields.assignee && issue.assignee ? (
+              <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
+            ) : null}
+            {fields.assignee ? (
+              <span className="avatar-name">{issue.assignee?.name ?? t("unassigned")}</span>
+            ) : null}
+            {fields.due && issue.dueDate ? (
+              <span className={isOverdue(issue.dueDate) ? "overdue due" : "due"}>
+                {formatDay(issue.dueDate)}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+        {fields.labels && issue.labels.length > 0 ? (
           <span className="board-card-labels">
             {issue.labels.slice(0, 2).map((label) => (
               <span className="badge" key={label.id}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@app/ui";
+import { Avatar, PageHeader } from "@app/ui";
 import {
   AlertTriangle,
   Bug,
@@ -22,6 +22,7 @@ import type {
   ProjectStatus,
 } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
+import { useCardFields } from "@/lib/use-card-fields";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
 import { NewIssueDialog } from "../list/new-issue-dialog";
 
@@ -55,6 +56,7 @@ export function BacklogPage({
 }) {
   const t = useTranslations("issues");
   const common = useTranslations("common");
+  const { fields } = useCardFields();
   const [issues, setIssues] = useState(initialIssues);
   const [cursor, setCursor] = useState(initialCursor);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -192,25 +194,25 @@ export function BacklogPage({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <span className="eyebrow">{t("backlogPlanning")}</span>
-          <h1 className="h1">{t("backlog")}</h1>
-          <p className="sub">{project.name}</p>
-        </div>
-        {canEdit ? (
-          <button
-            className="btn btn--primary"
-            onClick={() => {
-              setCreateSprintId(null);
-            }}
-            type="button"
-          >
-            <Plus aria-hidden="true" className="nav-icon" />
-            {t("createIssue")}
-          </button>
-        ) : null}
-      </div>
+      <PageHeader
+        actions={
+          canEdit ? (
+            <button
+              className="btn btn--primary"
+              onClick={() => {
+                setCreateSprintId(null);
+              }}
+              type="button"
+            >
+              <Plus aria-hidden="true" className="nav-icon" />
+              {t("createIssue")}
+            </button>
+          ) : undefined
+        }
+        description={project.name}
+        eyebrow={t("backlogPlanning")}
+        title={t("backlog")}
+      />
 
       {error ? (
         <p className="notice notice--danger" role="alert">
@@ -388,17 +390,25 @@ export function BacklogPage({
                       <span className="dot" aria-hidden="true" />
                       {issue.status.name}
                     </span>
-                    {issue.assignee ? (
-                      <span className="backlog-assignee">
-                        <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
-                        <span className="subtle">{issue.assignee.name}</span>
+                    {fields.assignee ? (
+                      issue.assignee ? (
+                        <span className="backlog-assignee">
+                          <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
+                          <span className="subtle">{issue.assignee.name}</span>
+                        </span>
+                      ) : (
+                        <span className="subtle">{t("unassigned")}</span>
+                      )
+                    ) : (
+                      <span />
+                    )}
+                    {fields.estimate ? (
+                      <span className="subtle backlog-estimate">
+                        {issue.estimate ? `${issue.estimate} pts` : "—"}
                       </span>
                     ) : (
-                      <span className="subtle">{t("unassigned")}</span>
+                      <span />
                     )}
-                    <span className="subtle backlog-estimate">
-                      {issue.estimate ? `${issue.estimate} pts` : "—"}
-                    </span>
                     <select
                       aria-label={t("moveTo")}
                       className="input backlog-move"

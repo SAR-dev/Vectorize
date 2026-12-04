@@ -51,6 +51,7 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./components/dropdown-menu";
+export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export { Field, FieldError, FieldLabel } from "./components/field";
 export { IconButton, type IconButtonProps } from "./components/icon-button";
 export {
@@ -62,6 +63,7 @@ export {
   type TextareaProps,
 } from "./components/input";
 export { Kbd } from "./components/kbd";
+export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Skeleton } from "./components/skeleton";
 export {
   Tooltip,

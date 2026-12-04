@@ -1,4 +1,5 @@
 import { listSpaces } from "@app/core";
+import { PageHeader } from "@app/ui";
 import { ArrowRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -20,13 +21,11 @@ export default async function SpacesPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">{t("title")}</h1>
-          <p className="sub">{t("subtitle")}</p>
-        </div>
-        {auth ? <NewSpaceDialog /> : null}
-      </div>
+      <PageHeader
+        actions={auth ? <NewSpaceDialog /> : undefined}
+        description={t("subtitle")}
+        title={t("title")}
+      />
 
       {!auth ? (
         <div className="empty">

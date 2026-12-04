@@ -33,11 +33,11 @@ only its local written guidance is used — no external assets or scripts).
 
 ## P2 — consistency and polish
 
-- [~] **UX-15** Shared page header pattern
-- [~] **UX-16** Per-page empty/loading/error states
+- [x] **UX-15** Shared page header pattern
+- [x] **UX-16** Per-page empty/loading/error states
 - [x] **UX-17** Mobile project nav drawer and sticky primary action
 - [x] **UX-18** Keyboard map (`c`, `g`, `j/k`, `[`, `?`)
-- [~] **UX-19** Shared density/card-field settings
+- [x] **UX-19** Shared density/card-field settings
 
 ## Verification
 

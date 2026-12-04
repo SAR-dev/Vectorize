@@ -1,4 +1,5 @@
 import { listProjects, resolveSession, SESSION_COOKIE_NAME } from "@app/core";
+import { PageHeader } from "@app/ui";
 import { FolderKanban } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -40,13 +41,11 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">{t("title")}</h1>
-          <p className="sub">{auth ? t("subtitleCount", { count: rows.length }) : t("subtitle")}</p>
-        </div>
-        {auth ? <NewProjectDialog /> : null}
-      </div>
+      <PageHeader
+        actions={auth ? <NewProjectDialog /> : undefined}
+        description={auth ? t("subtitleCount", { count: rows.length }) : t("subtitle")}
+        title={t("title")}
+      />
 
       {auth && rows.length > 0 ? <ProjectsTable rows={tableRows} /> : null}
 

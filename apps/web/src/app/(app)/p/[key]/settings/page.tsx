@@ -1,4 +1,5 @@
 import { can, getProjectByKey, resolveProjectContext } from "@app/core";
+import { PageHeader } from "@app/ui";
 import { ArrowRight, ListTree, SlidersHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -71,13 +72,11 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <span className="eyebrow">{nav("settings")}</span>
-          <h1 className="h1">{project.name}</h1>
-          <p className="sub">{t("settingsSubtitle")}</p>
-        </div>
-      </div>
+      <PageHeader
+        description={t("settingsSubtitle")}
+        eyebrow={nav("settings")}
+        title={project.name}
+      />
 
       <div className="settings-grid">
         {cards.map((card) => {

@@ -8,6 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuTrigger,
+  PageHeader,
 } from "@app/ui";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -24,7 +25,6 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -622,23 +622,23 @@ export function IssueListPage({
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <span className="badge badge--accent project-key">{project.key}</span>
-            <h1 className="h1">{project.name}</h1>
-          </div>
-          <p className="sub">{project.description ?? ""}</p>
-        </div>
-        <div className="row">
-          {canEdit ? (
+      <PageHeader
+        actions={
+          canEdit ? (
             <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
               <Plus className="nav-icon" aria-hidden="true" />
               {t("createIssue")}
             </button>
-          ) : null}
-        </div>
-      </div>
+          ) : undefined
+        }
+        description={project.description ?? ""}
+        title={
+          <span className="row" style={{ gap: "var(--space-3)" }}>
+            <span className="badge badge--accent project-key">{project.key}</span>
+            {project.name}
+          </span>
+        }
+      />
 
       <div className="list-quick-filters">
         <fieldset aria-label={t("quickFilters")} className="segmented">

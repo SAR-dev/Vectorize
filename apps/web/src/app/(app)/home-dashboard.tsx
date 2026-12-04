@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@app/ui";
+import { Avatar, EmptyState } from "@app/ui";
 import {
   ArrowRight,
   Bell,
@@ -105,13 +105,11 @@ function IssueList({
 
   if (issues.length === 0) {
     return (
-      <div className="empty">
-        <div className="empty-mark">
-          <Inbox aria-hidden="true" className="nav-icon" />
-        </div>
-        <strong>{empty}</strong>
-        <p className="card-copy">{emptyCopy}</p>
-      </div>
+      <EmptyState
+        description={emptyCopy}
+        icon={<Inbox aria-hidden="true" className="nav-icon" />}
+        title={empty}
+      />
     );
   }
 
@@ -308,16 +306,16 @@ export function HomeDashboard({
 
       {tab === "starred" ? (
         starredProjects.length === 0 ? (
-          <div className="empty">
-            <div className="empty-mark">
-              <Star aria-hidden="true" className="nav-icon" />
-            </div>
-            <strong>{t("noStarred")}</strong>
-            <p className="card-copy">{t("noStarredCopy")}</p>
-            <Link className="btn btn--primary btn--sm" href="/projects">
-              {t("openProject")}
-            </Link>
-          </div>
+          <EmptyState
+            action={
+              <Link className="btn btn--primary btn--sm" href="/projects">
+                {t("openProject")}
+              </Link>
+            }
+            description={t("noStarredCopy")}
+            icon={<Star aria-hidden="true" className="nav-icon" />}
+            title={t("noStarred")}
+          />
         ) : (
           <div className="space-grid">
             {starredProjects.map((project) => (
@@ -379,13 +377,11 @@ function MentionsList({ mentions }: { mentions: HomeNotification[] }) {
 
   if (mentions.length === 0) {
     return (
-      <div className="empty">
-        <div className="empty-mark">
-          <Bell aria-hidden="true" className="nav-icon" />
-        </div>
-        <strong>{t("noMentions")}</strong>
-        <p className="card-copy">{t("noMentionsCopy")}</p>
-      </div>
+      <EmptyState
+        description={t("noMentionsCopy")}
+        icon={<Bell aria-hidden="true" className="nav-icon" />}
+        title={t("noMentions")}
+      />
     );
   }
 
@@ -422,13 +418,11 @@ function ActivityList({ activity, locale }: { activity: HomeNotification[]; loca
 
   if (activity.length === 0) {
     return (
-      <div className="empty">
-        <div className="empty-mark">
-          <Inbox aria-hidden="true" className="nav-icon" />
-        </div>
-        <strong>{home("noActivity")}</strong>
-        <p className="card-copy">{home("noActivityCopy")}</p>
-      </div>
+      <EmptyState
+        description={home("noActivityCopy")}
+        icon={<Inbox aria-hidden="true" className="nav-icon" />}
+        title={home("noActivity")}
+      />
     );
   }
 
@@ -457,13 +451,11 @@ function PageList({ pages }: { pages: HomePageItem[] }) {
 
   if (pages.length === 0) {
     return (
-      <div className="empty">
-        <div className="empty-mark">
-          <FileText aria-hidden="true" className="nav-icon" />
-        </div>
-        <strong>{home("noPages")}</strong>
-        <p className="card-copy">{home("noPagesCopy")}</p>
-      </div>
+      <EmptyState
+        description={home("noPagesCopy")}
+        icon={<FileText aria-hidden="true" className="nav-icon" />}
+        title={home("noPages")}
+      />
     );
   }
 

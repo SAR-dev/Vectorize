@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@app/ui";
+import { Avatar, PageHeader } from "@app/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -83,17 +83,15 @@ export default function NotificationsPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">{t("title")}</h1>
-          <p className="sub">
-            {unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("subtitle")}
-          </p>
-        </div>
-        <button className="btn btn--sm" onClick={() => void markAllRead()} type="button">
-          {t("markAllRead")}
-        </button>
-      </div>
+      <PageHeader
+        actions={
+          <button className="btn btn--sm" onClick={() => void markAllRead()} type="button">
+            {t("markAllRead")}
+          </button>
+        }
+        description={unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("subtitle")}
+        title={t("title")}
+      />
 
       <fieldset
         aria-label={t("title")}

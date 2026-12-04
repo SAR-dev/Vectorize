@@ -1,4 +1,5 @@
 import { listIssues, listNotifications, listPages, listProjects, listSpaces } from "@app/core";
+import { PageHeader } from "@app/ui";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -201,17 +202,17 @@ export default async function HomePage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <span className="eyebrow">{t("title")}</span>
-          <h1 className="h1">{greeting}</h1>
-          <p className="sub">{t("subtitle")}</p>
-        </div>
-        <Link className="btn btn--primary" href="/search">
-          <Search aria-hidden="true" className="nav-icon" />
-          {t("openSearch")}
-        </Link>
-      </div>
+      <PageHeader
+        actions={
+          <Link className="btn btn--primary" href="/search">
+            <Search aria-hidden="true" className="nav-icon" />
+            {t("openSearch")}
+          </Link>
+        }
+        description={t("subtitle")}
+        eyebrow={t("title")}
+        title={greeting}
+      />
 
       <HomeDashboard
         activity={work.activity}

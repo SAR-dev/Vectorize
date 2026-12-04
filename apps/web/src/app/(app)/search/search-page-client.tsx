@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@app/ui";
 import { Bug, CheckSquare, FileText, Layers, ListTree, Search } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -235,12 +236,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="h1">{t("title")}</h1>
-          <p className="sub">{t("subtitle")}</p>
-        </div>
-      </div>
+      <PageHeader description={t("subtitle")} title={t("title")} />
 
       <section className="card card--wide">
         <label className="field" htmlFor="search-query">

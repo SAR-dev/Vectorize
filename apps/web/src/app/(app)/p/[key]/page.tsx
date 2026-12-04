@@ -8,7 +8,7 @@ import {
   listProjectStatuses,
   resolveProjectContext,
 } from "@app/core";
-import { Avatar } from "@app/ui";
+import { Avatar, EmptyState, PageHeader } from "@app/ui";
 import {
   AlertTriangle,
   ArrowRight,
@@ -168,16 +168,16 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <span className="eyebrow">{t("summary")}</span>
-          <h1 className="h1">{project.name}</h1>
-          <p className="sub">{project.description ?? t("summarySubtitle")}</p>
-        </div>
-        {can(context.access, "create_content") ? (
-          <SummaryCreate members={members} projectId={project.id} statuses={statuses} />
-        ) : null}
-      </div>
+      <PageHeader
+        actions={
+          can(context.access, "create_content") ? (
+            <SummaryCreate members={members} projectId={project.id} statuses={statuses} />
+          ) : undefined
+        }
+        description={project.description ?? t("summarySubtitle")}
+        eyebrow={t("summary")}
+        title={project.name}
+      />
 
       <section aria-label={t("summary")} className="stat-grid">
         {stats.map((stat) => {
@@ -366,13 +366,11 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               </div>
             ))}
             {activity.length === 0 ? (
-              <div className="empty">
-                <div className="empty-mark">
-                  <CheckCircle2 aria-hidden="true" className="nav-icon" />
-                </div>
-                <strong>{home("noActivity")}</strong>
-                <p className="card-copy">{home("noActivityCopy")}</p>
-              </div>
+              <EmptyState
+                description={home("noActivityCopy")}
+                icon={<CheckCircle2 aria-hidden="true" className="nav-icon" />}
+                title={home("noActivity")}
+              />
             ) : null}
           </div>
         </section>
