@@ -28,6 +28,7 @@ dark themes.
 | Last-admin protection | Available | Cannot remove or demote the last project/space admin |
 | Archived resources are read-only | Available | Admins can restore |
 | Public landing page | Available | Product tour, four-view demo, Japanese/search proof, Confluence migration path, and sign-in CTA; signed-in visitors go to the workspace |
+| Installable PWA | Available | Web manifest, maskable icons, standalone display, service worker, and offline fallback; authenticated pages are never cached |
 | Interface locale | Available | English and Japanese catalogs |
 
 ## Projects and issues

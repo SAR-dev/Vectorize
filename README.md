@@ -51,6 +51,7 @@ through Mailpit instead; the E2E suite uses the Mailpit path.
 | `pnpm db:seed`          | Seed the first admin, demo project/space, and search index |
 | `pnpm screenshots`      | Capture the main pages using the seeded demo data          |
 | `pnpm screenshots:seed` | Seed/reindex, then capture the main pages                  |
+| `pnpm app:url <url>`    | Set `APP_URL` in `.env` for links, emails, and metadata    |
 
 The integration tests start their own PostgreSQL container, so Docker must be running. For the
 Playwright suite install the browser once with `pnpm exec playwright install chromium`; the suite
