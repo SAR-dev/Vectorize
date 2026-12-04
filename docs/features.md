@@ -85,7 +85,7 @@ created, updated, due, start, resolved, key, is
 | Page comments | Available | One-level replies, resolve/unresolve, author/admin delete |
 | Right rail | Available | Heading outline, access-filtered backlinks, comments, attachments |
 | Page watch/unwatch | Available | Creators auto-watch; snapshots notify watchers in-app |
-| Page attachments | Available | Upload, list, access-checked download |
+| Page attachments | Available | Upload, image thumbnails, in-app preview, access-checked download |
 | Markdown export | Available | Single page |
 | Space ZIP export | Available | `manifest.json`, page Markdown, attachments |
 | PDF | Available | Print stylesheet; use the browser print dialog |
@@ -125,7 +125,8 @@ created, updated, due, start, resolved, key, is
 |---|---|---|
 | Rich text editor | Available | Tiptap schema, headings, lists, quotes, code, tables, callouts, toggles |
 | Mentions and references | Available as schema/extraction | Mention/reference trigger menus are a follow-up |
-| Issue and page attachments | Available | Upload, list, download, range requests |
+| Issue and page attachments | Available | Upload, image thumbnails, preview, download, range requests |
+| Attachment previews | Available | In-app viewer for images, PDF, video, audio, and text/JSON/code up to 1 MB; Office/archive files download |
 | Editor image/file insertion | Available | Uploads through `/api/files/upload` and inserts image/attachment nodes |
 | Content-type sniffing and safe headers | Available | `nosniff`, CSP sandbox, UTF-8 filenames |
 | Local storage | Available | `STORAGE_DRIVER=local` |

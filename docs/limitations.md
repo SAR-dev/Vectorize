@@ -12,7 +12,9 @@ explicit so operators do not discover them during a pilot.
 - Page comments are page-level only; inline anchors are not imported or created.
 - Mention and reference chips have schema/extraction support, but the editor trigger menus are not
   complete.
-- No image thumbnails or virus scanning for uploads.
+- Attachment thumbnails and previews cover images, PDF, video, audio, and text/JSON/code up to 1 MB.
+  Office documents and archives download instead of rendering in the app.
+- No virus scanning for uploads.
 - The timeline/Gantt is primarily a desktop view.
 - Search caps the ranking candidate set to the 5,000 most recently updated matches for latency.
 - Search does not stem English; prefix matching is intentional.
