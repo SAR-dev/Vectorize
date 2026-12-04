@@ -83,10 +83,15 @@ export function WorkflowEditor({
           </div>
           <p className="sub">{t("subtitle")}</p>
         </div>
-        <Link className="btn" href={`/p/${project.key}/list`}>
-          <ArrowLeft className="nav-icon" aria-hidden="true" />
-          {t("backToIssues")}
-        </Link>
+        <div className="row">
+          <Link className="btn btn--sm" href={`/p/${project.key}/settings/members`}>
+            {t("members")}
+          </Link>
+          <Link className="btn" href={`/p/${project.key}/list`}>
+            <ArrowLeft className="nav-icon" aria-hidden="true" />
+            {t("backToIssues")}
+          </Link>
+        </div>
       </div>
 
       {error ? (

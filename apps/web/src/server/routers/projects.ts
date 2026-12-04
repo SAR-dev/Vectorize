@@ -1,13 +1,18 @@
 import {
+  AppError,
+  addProjectMember,
   createLabel,
   createProject,
   deleteLabel,
+  getUserByEmail,
   listProjectLabels,
   listProjectMembers,
   listProjectSprints,
   listProjectStatuses,
   listProjects,
+  removeProjectMember,
   updateLabel,
+  updateProjectMember,
   WORKFLOW_TEMPLATE_LIST,
 } from "@app/core";
 import { z } from "zod";
@@ -124,6 +129,61 @@ export const projectsRouter = router({
     .query(async ({ ctx, input }) => {
       await requireProjectView(ctx, input.projectId);
       return listProjectMembers(ctx.db, input.projectId);
+    }),
+
+  addMember: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        email: z.string().trim().email().max(320),
+        role: z.enum(["viewer", "editor", "admin"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const user = await getUserByEmail(ctx.db, input.email);
+      if (!user || user.status !== "active" || user.isPlaceholder) {
+        throw new AppError("NOT_FOUND", "User not found");
+      }
+
+      return ctx.db.transaction((tx) =>
+        addProjectMember(tx, {
+          projectId: input.projectId,
+          userId: user.id,
+          role: input.role,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  updateMember: protectedProcedure
+    .input(
+      z.object({
+        projectId: z.string().uuid(),
+        userId: z.string().uuid(),
+        role: z.enum(["viewer", "editor", "admin"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        updateProjectMember(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
+    }),
+
+  removeMember: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid(), userId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      return ctx.db.transaction((tx) =>
+        removeProjectMember(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      );
     }),
 
   sprints: protectedProcedure
