@@ -267,12 +267,15 @@ list.
 
 **Display**
 
+- Invite form: email, optional name, instance-admin toggle; sends an invitation email.
+- Pending invitations with a Revoke action.
 - Placeholder users created by imports.
 - Active real users eligible as merge targets.
 - Per-placeholder target selector and Merge action.
 - Merge repoints all content references and folds memberships.
 
-**Features to show:** placeholder accounts, safe merge, admin-only access.
+**Features to show:** invite-only sign-up, pending invitations, placeholder accounts, safe merge,
+admin-only access.
 
 ### `/admin/imports`
 

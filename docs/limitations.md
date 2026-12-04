@@ -101,6 +101,8 @@ explicit so operators do not discover them during a pilot.
   daily digest window.
 - Two-factor authentication is TOTP-only; there are no recovery codes or admin reset flow yet.
   Losing the authenticator device requires a database-level `totp_secret` reset.
+- User onboarding is invite-only with manual revoke; there is no bulk invite, resend action, or
+  admin deactivate/reactivate UI yet.
 - The PWA installs and opens standalone with an offline fallback, but issues/pages are not cached for
   offline use. Service workers require HTTPS outside localhost.
 - Board and backlog load at most 100 issues with no pagination; projects above that cap are

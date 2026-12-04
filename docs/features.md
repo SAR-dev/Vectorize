@@ -21,7 +21,7 @@ dark themes.
 | Passwordless magic link and six-digit code | Available | Scanner-safe GET; POST consumes the token |
 | Hashed sessions and `__Host-sid` cookie | Available | Sign out current session or all sessions |
 | Two-factor authentication | Available | TOTP authenticator apps; enrollment at `/settings/profile`; replay-protected codes; pending sessions cannot access the app |
-| Invited/active/deactivated users | Available | Instance admin can create/promote users |
+| Invited/active/deactivated users | Available | Instance admin invites by email; first successful sign-in activates the account. No self-registration. |
 | Project and space roles | Available | Viewer, editor, admin |
 | Default access per resource | Available | Private, everyone can view, everyone can edit |
 | Instance admins | Available | Admin everywhere, including private resources |

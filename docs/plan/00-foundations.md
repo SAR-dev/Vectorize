@@ -292,7 +292,7 @@ Rules: every procedure validates input with Zod, resolves the session user, and 
 | `SMTP_URL` | yes (prod) | | `smtp://user:pass@host:587` |
 | `MAIL_FROM` | yes | | `Name <noreply@example.com>` |
 | `MAIL_DEV_LOG` | no | `false` | Print login links to the console instead of sending |
-| `ALLOWED_EMAIL_DOMAINS` | no | empty | Comma list. If set, anyone at these domains may self-register on first login |
+| `ALLOWED_EMAIL_DOMAINS` | no | empty | Comma list. If set, admins may invite addresses at these domains; empty allows invites to any domain |
 | `SESSION_TTL_DAYS` | no | `30` | Sliding |
 | `LOGIN_TOKEN_TTL_MINUTES` | no | `15` | |
 | `STORAGE_DRIVER` | no | `local` | `local` or `s3` |

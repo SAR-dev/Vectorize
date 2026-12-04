@@ -15,7 +15,7 @@ Format: behavior and rules first, then **AC** (acceptance criteria). Every AC is
 4. Alternative: type the 6-digit code on the original `/login` page (useful when the email is opened on another device).
 
 **Rules**
-- Who may receive a link: an existing `active` or `invited` user; an address at an `ALLOWED_EMAIL_DOMAINS` domain (user is created on first successful verify); or `INITIAL_ADMIN_EMAIL` while the instance has zero users. Placeholder and deactivated users never.
+- Who may receive a link: an existing `active` or `invited` user, or `INITIAL_ADMIN_EMAIL` while the instance has zero users. New addresses are only created by an admin invitation; `ALLOWED_EMAIL_DOMAINS` optionally restricts which domains admins may invite. Placeholder and deactivated users never.
 - Token: 32 random bytes, stored as SHA-256. Code: stored as HMAC-SHA-256 keyed by `APP_SECRET` over `id || code`; compared in constant time. Both expire after `LOGIN_TOKEN_TTL_MINUTES`, are single use, and a new request invalidates the previous unconsumed token for that email. Five wrong codes kill the token.
 - Rate limits (table `rate_limits`): 5 emails per address per hour, 30 per IP per hour, 20 verify attempts per IP per 10 minutes. Exceeding returns `RATE_LIMITED`.
 - Session: random 32-byte cookie `__Host-sid` (`HttpOnly; Secure; SameSite=Lax; Path=/`), SHA-256 stored in `sessions`. Sliding expiry (`SESSION_TTL_DAYS`); `last_seen_at` is written at most every 10 minutes.
