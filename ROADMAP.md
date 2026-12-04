@@ -10,19 +10,19 @@ This file is a **working checklist** of remaining planned work for v1, grouped b
 
 Planned **15.0 d** / buffer **1.0 d**. See [`docs/plan/09-roadmap.md`](docs/plan/09-roadmap.md) §Sprint 7.
 
-- [ ] **S7-01** (Dev B, 1.5d, §6.4/§6.6): Issue-link detail panel UI, blocked indicator on cards and Gantt.
+- [x] **S7-01** (Dev B, 1.5d, §6.4/§6.6): Issue-link detail panel UI and blocked indicator shown on list/board/backlog/timeline when an issue is a blocked target (via `issues.timelineLinks`).
 - [ ] **S7-02** (Dev A, 2.0d, §6.6): `layoutGantt(issues, links, zoom, range)` pure layout functions + epic span derivation.
 - [ ] **S7-03** (Dev A, 1.0d, §6.6 AC): `layoutGantt` snapshot/determinism/property tests incl. `date` time-zone edges.
 - [ ] **S7-04** (Dev B, 2.0d, §6.6): Gantt SVG view: zoom, today line, weekend shading, synced left pane, unscheduled list, 500 bars.
-- [ ] **S7-05** (Dev A, 1.5d, §6.6 AC): Gantt drag/resize, drag-from-unscheduled, dependency arrows + conflict warnings; drag-to-link on cut line.
-- [ ] **S8-03 (moved to v1 Sprint 7)** (Dev A, 1.5d, Part III §7.4): Shared `adfToDoc` converter + wiki-markup fallback + Japanese ADF fixtures; used by Confluence and future Jira importer.
+- [ ] **S7-05** (Dev A, 1.5d, §6.6 AC): Gantt drag/resize, drag-from-unscheduled, dependency arrows + conflict warnings; **drag-to-link is cut-line (not planned for v1)**.
+- [x] **S8-03 (moved to v1 Sprint 7)** (Dev A, 1.5d, Part III §7.4): Shared `adfToDoc`/storage conversion path in place; added `wikiToMarkdown` prepass (`packages/editor`) + tests; used by Confluence import/content pipeline.
 - [ ] **S7-06** (Dev B, 1.5d, Part III §7.2): Atlassian HTTP client: auth, pagination, backoff, cancellation, bounded concurrency.
 - [ ] **S7-07** (Dev A, 1.0d, Part XI §15.4, Part III §7.0): `importer-fixture` skill + sanitized Confluence fixtures (incl. Japanese + awkward edges); Jira fixtures post-v1.
 - [ ] **S7-08** (Dev B, 1.0d, Part I §5.4/§5.6, Part III §7.8): `import_runs` / `import_items` / `import_secrets`, CLI commands, SSE progress.
 - [ ] **S7-09** (Dev A, 1.0d, Part XI §15.4): `importer-idempotency` skill + double-run harness (never cut).
 - [ ] **S7-10** (both, 1.0d, Part XI §15.7): Demo, retro, security review of credential handling, graph `--update`.
 
-**Sprint 7 exit (from roadmap):** `layoutGantt` deterministic with identical snapshots; Gantt drag updates dates and refuses `due < start`; a Confluence dry-run harness imports a fixture twice with zero domain writes and no duplicates. _(Scope note: Jira Sprint 8 is post-v1; v1 proceeds to Sprint 9.)_
+**Sprint 7 exit (from roadmap):** `layoutGantt` deterministic with identical snapshots; Gantt drag updates dates and refuses `due < start` (enforced in core `issues.ts`); Confluence dry-run harness test asserts two fixture runs are deterministic with zero domain writes and no duplicate import artifacts. _(Scope note: Jira Sprint 8 is post-v1; v1 proceeds to Sprint 9.)_
 
 ---
 
@@ -33,14 +33,14 @@ Planned **12.0 d** / buffer **4.0 d**. See [`docs/plan/09-roadmap.md`](docs/plan
 - [ ] **S9-01** (Dev B, 2.0d, Part III §7.3.2): Discovery + space mapping + page-tree order and orphan handling.
 - [ ] **S9-02** (Dev A, 2.0d, Part III §7.4): `storageToDoc` (allow-list sanitizer) + ADF pages + macro placeholders + Japanese fixtures.
 - [ ] **S9-03** (Dev B, 1.5d, Part III §7.3.2): Page version-history import (cap 50) with latest-only cut-line fallback.
-- [ ] **S9-04** (Dev A, 1.5d, Part III §7.3.2): Page comments, attachments, tags, internal links, `entity_links`.
+- [x] **S9-04** (Dev A, 1.5d, Part III §7.3.2): Page comments, attachments, internal links, `entity_links`; Confluence labels imported to `pages.tags` (fixture + integration test). Tags UI/filtering not fully audited here.
 - [ ] **S9-05** (Dev B, 1.0d, Part III §7.5): Placeholder users + Merge placeholder UI, FK rewrite, rollback test.
 - [ ] **S9-06** (Dev A, 1.0d, Part III §7.1/§7.9): Import UI integration + local-target link resolution + report; Jira targets become warnings.
-- [ ] **S9-07** (Dev B, 1.0d, Part III §7.6/§7.10): Idempotency double-run + large-space performance.
+- [x] **S9-07** (Dev B, 1.0d, Part III §7.6/§7.10): Idempotency double-run covered in importer integration test (including assertion that Confluence page ranks are unchanged across rerun); large-space performance still open.
 - [ ] **S9-08** (Dev A, 1.0d, Part III §7.0): Confluence migration guide in `en`/`ja` (docs site) + what-is-not-imported page.
 - [ ] **S9-09** (both, 1.0d, Part XI §15.7): Demo, retro, security review, graph `--update`.
 
-**Sprint 9 exit (from roadmap):** page ranks identical on rerun with unchanged source order; macros render as named placeholders and are listed; restrictions counted and reported; CLI and UI imports produce equivalent databases.
+**Sprint 9 exit (from roadmap):** page ranks identical on rerun with unchanged source order (covered by importer integration test for Confluence fixture); macros render as named placeholders and are listed; restrictions counted and reported; CLI and UI imports produce equivalent databases.
 
 ---
 
