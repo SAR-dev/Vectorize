@@ -34,6 +34,7 @@ export default defineConfig({
         items: [
           { text: "Home", link: "/" },
           { text: "Features", link: "/features" },
+          { text: "Feature roadmap (gaps)", link: "/roadmap" },
           { text: "Architecture", link: "/architecture" },
           { text: "Pages", link: "/pages" },
           { text: "Limitations", link: "/limitations" },
