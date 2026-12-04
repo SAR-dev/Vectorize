@@ -43,6 +43,13 @@
       "when": 1796298595682,
       "tag": "0005_sturdy_frightful_four",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796355450877,
+      "tag": "0006_glamorous_raider",
+      "breakpoints": true
     }
   ]
 }

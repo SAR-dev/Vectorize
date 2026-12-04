@@ -39,6 +39,7 @@ export type SessionResult = {
   token: string;
   expiresAt: Date;
   user: User;
+  mfaRequired: boolean;
 };
 
 /**
@@ -404,17 +405,20 @@ async function completeLogin(
   const token = generateSessionToken();
   const expiresAt = sessionExpiry(input.now, input.settings.sessionTtlDays);
 
+  const mfaRequired = user.totpEnabledAt !== null;
+
   await tx.insert(sessions).values({
     id: newId(),
     userId: user.id,
     tokenHash: hashToken(token),
     expiresAt,
     lastSeenAt: input.now,
+    mfaPending: mfaRequired,
     userAgent: input.userAgent,
     ip: input.ip,
   });
 
-  return { token, expiresAt, user };
+  return { token, expiresAt, user, mfaRequired };
 }
 
 export async function verifyLoginToken(
@@ -542,6 +546,7 @@ export async function resolveSession(
   token: string,
   settings: AuthSettings,
   now = new Date(),
+  options: { allowPending?: boolean } = {},
 ): Promise<{ session: typeof sessions.$inferSelect; user: User } | null> {
   const [row] = await db
     .select({ session: sessions, user: users })
@@ -560,6 +565,10 @@ export async function resolveSession(
   }
 
   if (row.user.status === "deactivated" || row.user.isPlaceholder) {
+    return null;
+  }
+
+  if (row.session.mfaPending && !options.allowPending) {
     return null;
   }
 

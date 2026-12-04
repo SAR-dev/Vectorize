@@ -47,6 +47,19 @@ export {
   sessionExpiry,
 } from "./auth/tokens";
 export {
+  beginTotpSetup,
+  decodeBase32,
+  disableTotp,
+  enableTotp,
+  generateTotpSecret,
+  isTotpEnabled,
+  matchedTotpStep,
+  totpCode,
+  totpCodeForStep,
+  totpUri,
+  verifyTotpLogin,
+} from "./auth/totp";
+export {
   type Action,
   assertCan,
   can,
