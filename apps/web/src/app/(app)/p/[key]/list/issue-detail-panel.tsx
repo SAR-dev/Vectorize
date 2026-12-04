@@ -696,7 +696,11 @@ export function IssueDetailPanel({
               <button
                 className="btn btn--ghost"
                 disabled={saving || !canEdit}
-                onClick={() => void removeIssue()}
+                onClick={() => {
+                  if (window.confirm(t("confirmDelete"))) {
+                    void removeIssue();
+                  }
+                }}
                 type="button"
               >
                 <Trash2 className="nav-icon" aria-hidden="true" />

@@ -404,9 +404,19 @@ export function IssueListPage({
     );
   }
 
-  function renderRow(issue: IssueRow, style?: React.CSSProperties) {
+  function renderRow(
+    issue: IssueRow,
+    style?: React.CSSProperties,
+    virtual?: { index: number; measure: (node: HTMLElement | null) => void },
+  ) {
     return (
-      <div className="issue-table-row" key={issue.id} style={style}>
+      <div
+        className="issue-table-row"
+        data-index={virtual?.index}
+        key={issue.id}
+        ref={virtual?.measure}
+        style={style}
+      >
         <span className="row-check">
           {canEdit ? (
             <input
@@ -762,7 +772,11 @@ export function IssueListPage({
           <button
             className="btn btn--ghost btn--sm"
             disabled={loading}
-            onClick={() => void runBulk({ delete: true })}
+            onClick={() => {
+              if (window.confirm(t("confirmBulkDelete", { count: selectedIds.size }))) {
+                void runBulk({ delete: true });
+              }
+            }}
             type="button"
           >
             {t("bulkDelete")}
@@ -850,13 +864,20 @@ export function IssueListPage({
                     return null;
                   }
 
-                  return renderRow(issue, {
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    transform: `translateY(${virtualRow.start - rowVirtualizer.options.scrollMargin}px)`,
-                  });
+                  return renderRow(
+                    issue,
+                    {
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      width: "100%",
+                      transform: `translateY(${virtualRow.start - rowVirtualizer.options.scrollMargin}px)`,
+                    },
+                    {
+                      index: virtualRow.index,
+                      measure: (node) => rowVirtualizer.measureElement(node),
+                    },
+                  );
                 })}
               </div>
             ) : (

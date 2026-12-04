@@ -63,7 +63,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-500);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -660,7 +660,7 @@ textarea:disabled {
   z-index: var(--z-modal);
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--gray-900) 36%, transparent);
+  background: var(--overlay);
   padding: var(--space-6);
   backdrop-filter: blur(2px);
 }
@@ -1181,7 +1181,7 @@ textarea:disabled {
   z-index: var(--z-modal);
   display: flex;
   justify-content: flex-end;
-  background: color-mix(in srgb, var(--gray-900) 24%, transparent);
+  background: var(--overlay);
 }
 
 .side-panel {

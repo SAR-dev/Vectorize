@@ -22,7 +22,6 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   AlertTriangle,
-  ArrowLeft,
   Bug,
   CheckSquare,
   GripVertical,
@@ -175,13 +174,6 @@ export function BoardPage({
           <p className="sub">{project.name}</p>
         </div>
         <div className="row">
-          <Link className="btn btn--sm" href={`/p/${project.key}/list`}>
-            <ArrowLeft className="nav-icon" aria-hidden="true" />
-            {t("list")}
-          </Link>
-          <Link className="btn btn--sm" href={`/p/${project.key}/backlog`}>
-            {t("backlog")}
-          </Link>
           {canEdit ? (
             <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
               <Plus className="nav-icon" aria-hidden="true" />
@@ -190,6 +182,21 @@ export function BoardPage({
           ) : null}
         </div>
       </div>
+
+      <nav className="tabs" aria-label={project.name}>
+        <Link className="tab" href={`/p/${project.key}/list`}>
+          {t("list")}
+        </Link>
+        <Link className="tab" aria-current="page" href={`/p/${project.key}/board`}>
+          {t("board")}
+        </Link>
+        <Link className="tab" href={`/p/${project.key}/backlog`}>
+          {t("backlog")}
+        </Link>
+        <Link className="tab" href={`/p/${project.key}/timeline`}>
+          {t("timeline")}
+        </Link>
+      </nav>
 
       <div
         className="row"
@@ -329,7 +336,7 @@ function BoardColumn({
     >
       <header className="board-column-head">
         <span className="row" style={{ gap: "var(--space-2)" }}>
-          <span className="dot" style={{ color: status.color ?? "var(--accent)" }} />
+          <span className={`dot dot--${status.category}`} />
           <strong>{status.name}</strong>
           <span className="badge">{cards.length}</span>
         </span>

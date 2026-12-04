@@ -533,9 +533,10 @@ export function TimelinePage({
     if (!node) {
       return;
     }
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     node.scrollTo({
       left: todayLeftDays * pxPerDay - node.clientWidth / 2,
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [todayLeftDays, pxPerDay]);
 

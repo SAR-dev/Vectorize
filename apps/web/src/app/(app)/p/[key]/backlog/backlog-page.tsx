@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar } from "@app/ui";
-import { AlertTriangle, ArrowLeft, Bug, CheckSquare, Layers, ListTree, Plus } from "lucide-react";
+import { AlertTriangle, Bug, CheckSquare, Layers, ListTree, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -117,16 +117,22 @@ export function BacklogPage({
           </div>
           <p className="sub">{project.name}</p>
         </div>
-        <div className="row">
-          <Link className="btn btn--sm" href={`/p/${project.key}/list`}>
-            <ArrowLeft className="nav-icon" aria-hidden="true" />
-            {t("list")}
-          </Link>
-          <Link className="btn btn--sm" href={`/p/${project.key}/board`}>
-            {t("board")}
-          </Link>
-        </div>
       </div>
+
+      <nav className="tabs" aria-label={project.name}>
+        <Link className="tab" href={`/p/${project.key}/list`}>
+          {t("list")}
+        </Link>
+        <Link className="tab" href={`/p/${project.key}/board`}>
+          {t("board")}
+        </Link>
+        <Link className="tab" aria-current="page" href={`/p/${project.key}/backlog`}>
+          {t("backlog")}
+        </Link>
+        <Link className="tab" href={`/p/${project.key}/timeline`}>
+          {t("timeline")}
+        </Link>
+      </nav>
 
       {error ? (
         <p className="notice notice--danger" role="alert">
@@ -237,12 +243,15 @@ export function BacklogPage({
                 <button
                   className="btn btn--ghost btn--sm"
                   disabled={saving}
-                  onClick={() =>
+                  onClick={() => {
+                    if (!window.confirm(t("confirmDeleteSprint"))) {
+                      return;
+                    }
                     void run(
                       () => trpc.sprints.delete.mutate({ sprintId: group.sprint?.id ?? "" }),
                       t("saved"),
-                    )
-                  }
+                    );
+                  }}
                   type="button"
                 >
                   {t("deleteSprint")}
