@@ -31,6 +31,11 @@ import { tokenizeForSearch } from "./search/tokenize";
 import type { Transaction } from "./transaction";
 import { transitionIssue } from "./workflows";
 
+function isUniqueViolation(error: unknown): boolean {
+  const candidate = error as { code?: unknown; cause?: { code?: unknown } } | null;
+  return candidate?.code === "23505" || candidate?.cause?.code === "23505";
+}
+
 const hierarchyParents: Record<IssueType, IssueType[]> = {
   epic: [],
   story: ["epic"],
@@ -1488,8 +1493,11 @@ export async function addIssueLink(
       type: input.type,
       createdBy: input.actorId,
     });
-  } catch {
-    throw new AppError("CONFLICT", "That link already exists");
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new AppError("CONFLICT", "That link already exists");
+    }
+    throw error;
   }
 
   await writeIssueEvent(tx, {

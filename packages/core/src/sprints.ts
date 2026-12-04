@@ -32,6 +32,17 @@ function addDays(date: string, days: number): string {
   return value.toISOString().slice(0, 10);
 }
 
+function assertSprintDates(
+  startDate: string | null | undefined,
+  endDate: string | null | undefined,
+) {
+  if (startDate && endDate && endDate < startDate) {
+    throw new AppError("BAD_REQUEST", "Sprint end date cannot be before its start date", {
+      reason: "SPRINT_DATES",
+    });
+  }
+}
+
 export async function createSprint(
   tx: Transaction,
   input: {
@@ -50,6 +61,7 @@ export async function createSprint(
   if (!name) {
     throw new AppError("BAD_REQUEST", "Sprint name is required");
   }
+  assertSprintDates(input.startDate, input.endDate);
 
   const [created] = await tx
     .insert(sprints)
@@ -98,6 +110,10 @@ export async function updateSprint(
   if (input.name !== undefined && !input.name.trim()) {
     throw new AppError("BAD_REQUEST", "Sprint name is required");
   }
+  assertSprintDates(
+    input.startDate !== undefined ? input.startDate : sprint.startDate,
+    input.endDate !== undefined ? input.endDate : sprint.endDate,
+  );
 
   const [updated] = await tx
     .update(sprints)
@@ -153,6 +169,7 @@ export async function startSprint(
   const today = new Date().toISOString().slice(0, 10);
   const startDate = input.startDate ?? sprint.startDate ?? today;
   const endDate = input.endDate ?? sprint.endDate ?? addDays(startDate, 14);
+  assertSprintDates(startDate, endDate);
 
   const [started] = await tx
     .update(sprints)

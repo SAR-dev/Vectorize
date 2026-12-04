@@ -1364,6 +1364,19 @@ describe("ranks, sprints, and trash", () => {
     );
     expect(await ranked()).toEqual(["Third", "First", "Second"]);
 
+    await expect(
+      db.transaction((tx) =>
+        createSprint(tx, {
+          projectId: project.project.id,
+          actorId: user.id,
+          instanceAdmin: false,
+          name: "Bad dates",
+          startDate: "2026-02-10",
+          endDate: "2026-02-01",
+        }),
+      ),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST", reason: "SPRINT_DATES" });
+
     const sprint = await db.transaction((tx) =>
       createSprint(tx, {
         projectId: project.project.id,
