@@ -2,7 +2,17 @@
 
 import type { JSONContent } from "@app/editor";
 import { Avatar } from "@app/ui";
-import { ArrowDownLeft, ArrowUpRight, Bell, BellOff, Link2, Trash2, X } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Bell,
+  BellOff,
+  ExternalLink,
+  Link2,
+  Trash2,
+  X,
+} from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
@@ -146,6 +156,27 @@ export function IssueDetailPanel({
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span className="mono subtle">{detail?.key ?? "…"}</span>
           <div className="row">
+            {detail ? (
+              <>
+                <Link
+                  className="btn btn--ghost btn--sm"
+                  href={`/browse/${detail.key}`}
+                  title={t("openFullPage")}
+                >
+                  <ExternalLink aria-hidden="true" className="nav-icon" />
+                  {t("openFullPage")}
+                </Link>
+                <Link
+                  className="btn btn--ghost btn--sm"
+                  href={`/browse/${detail.key}`}
+                  target="_blank"
+                  title={t("openInNewTab")}
+                >
+                  <span className="visually-hidden">{t("openInNewTab")}</span>
+                  <ArrowUpRight aria-hidden="true" className="nav-icon" />
+                </Link>
+              </>
+            ) : null}
             <button
               className="btn btn--ghost btn--sm"
               disabled={saving || !canEdit}

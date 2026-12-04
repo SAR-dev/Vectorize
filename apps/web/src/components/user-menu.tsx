@@ -12,7 +12,7 @@ import { LogOut, Settings, Shield, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
 export type ShellUser = {
@@ -38,6 +38,29 @@ export function UserMenu({ user }: { user: ShellUser }) {
   const profile = useTranslations("profile");
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("vectorize-density");
+      if (stored === "compact") {
+        setDensity("compact");
+        document.documentElement.dataset.density = "compact";
+      }
+    } catch {
+      // Density is a preference only; ignore storage failures.
+    }
+  }, []);
+
+  function changeDensity(next: "comfortable" | "compact") {
+    setDensity(next);
+    document.documentElement.dataset.density = next;
+    try {
+      window.localStorage.setItem("vectorize-density", next);
+    } catch {
+      // ignore
+    }
+  }
 
   async function signOut() {
     if (pending) {
@@ -95,6 +118,16 @@ export function UserMenu({ user }: { user: ShellUser }) {
             <Sparkles aria-hidden="true" />
             {t("designSystem")}
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>{t("density")}</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => changeDensity("comfortable")}>
+          {density === "comfortable" ? "✓ " : ""}
+          {t("comfortable")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => changeDensity("compact")}>
+          {density === "compact" ? "✓ " : ""}
+          {t("compact")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

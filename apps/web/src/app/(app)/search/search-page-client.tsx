@@ -91,6 +91,52 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [spaces, setSpaces] = useState<SpaceOption[]>([]);
   const [members, setMembers] = useState<MemberOption[]>([]);
+  const [mode, setMode] = useState<"basic" | "advanced">("basic");
+  const [recent, setRecent] = useState<string[]>([]);
+  const [saved, setSaved] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const recentRaw = window.localStorage.getItem("vectorize-recent-searches");
+      const savedRaw = window.localStorage.getItem("vectorize-saved-searches");
+      setRecent(recentRaw ? (JSON.parse(recentRaw) as string[]) : []);
+      setSaved(savedRaw ? (JSON.parse(savedRaw) as string[]) : []);
+    } catch {
+      // Search history is a convenience; ignore unavailable storage.
+    }
+  }, []);
+
+  function remember(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return;
+    }
+    setRecent((current) => {
+      const next = [trimmed, ...current.filter((item) => item !== trimmed)].slice(0, 6);
+      try {
+        window.localStorage.setItem("vectorize-recent-searches", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
+
+  function saveSearch() {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      return;
+    }
+    setSaved((current) => {
+      const next = [trimmed, ...current.filter((item) => item !== trimmed)].slice(0, 8);
+      try {
+        window.localStorage.setItem("vectorize-saved-searches", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
 
   useEffect(() => {
     void Promise.all([trpc.projects.list.query(), trpc.spaces.list.query()]).then(
@@ -204,13 +250,76 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
             <input
               className="input"
               id="search-query"
+              onBlur={() => remember(query)}
               onChange={(event) => updateQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  remember(query);
+                }
+              }}
               placeholder={t("placeholder")}
               type="search"
               value={query}
             />
           </div>
         </label>
+
+        <div className="search-mode-row">
+          <fieldset aria-label={t("title")} className="segmented">
+            <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")} type="button">
+              {t("basicSearch")}
+            </button>
+            <button
+              aria-pressed={mode === "advanced"}
+              onClick={() => setMode("advanced")}
+              type="button"
+            >
+              {t("advancedSearch")}
+            </button>
+          </fieldset>
+          <button className="btn btn--sm" onClick={saveSearch} type="button">
+            {t("saveView")}
+          </button>
+        </div>
+
+        {!query.trim() && (recent.length > 0 || saved.length > 0) ? (
+          <div className="search-history">
+            {recent.length > 0 ? (
+              <div className="search-history-group">
+                <span className="label">{t("recentSearches")}</span>
+                <div className="chips">
+                  {recent.map((item) => (
+                    <button
+                      className="chip"
+                      key={item}
+                      onClick={() => updateQuery(item)}
+                      type="button"
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {saved.length > 0 ? (
+              <div className="search-history-group">
+                <span className="label">{t("savedSearches")}</span>
+                <div className="chips">
+                  {saved.map((item) => (
+                    <button
+                      className="chip"
+                      key={item}
+                      onClick={() => updateQuery(item)}
+                      type="button"
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="grid search-filters">
           <label className="field" htmlFor="search-type">
@@ -272,40 +381,44 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
             </select>
           </label>
 
-          <label className="field" htmlFor="search-assignee">
-            <span className="label">{t("assignee")}</span>
-            <select
-              className="input"
-              disabled={!projectId}
-              id="search-assignee"
-              onChange={(event) => {
-                setAssigneeId(event.target.value);
-                setOffset(0);
-              }}
-              value={assigneeId}
-            >
-              <option value="">{t("anyone")}</option>
-              {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name ?? member.email}
-                </option>
-              ))}
-            </select>
-          </label>
+          {mode === "advanced" ? (
+            <label className="field" htmlFor="search-assignee">
+              <span className="label">{t("assignee")}</span>
+              <select
+                className="input"
+                disabled={!projectId}
+                id="search-assignee"
+                onChange={(event) => {
+                  setAssigneeId(event.target.value);
+                  setOffset(0);
+                }}
+                value={assigneeId}
+              >
+                <option value="">{t("anyone")}</option>
+                {members.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name ?? member.email}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
-          <label className="field" htmlFor="search-updated">
-            <span className="label">{t("updatedAfter")}</span>
-            <input
-              className="input"
-              id="search-updated"
-              onChange={(event) => {
-                setUpdatedAfter(event.target.value);
-                setOffset(0);
-              }}
-              type="date"
-              value={updatedAfter}
-            />
-          </label>
+          {mode === "advanced" ? (
+            <label className="field" htmlFor="search-updated">
+              <span className="label">{t("updatedAfter")}</span>
+              <input
+                className="input"
+                id="search-updated"
+                onChange={(event) => {
+                  setUpdatedAfter(event.target.value);
+                  setOffset(0);
+                }}
+                type="date"
+                value={updatedAfter}
+              />
+            </label>
+          ) : null}
         </div>
 
         {oneCharacterCjk ? <p className="notice">{t("oneCharacterHint")}</p> : null}

@@ -112,6 +112,8 @@ async function captureAll(
   const key = projectKey(projectHref);
 
   if (key) {
+    await page.goto(`${BASE_URL}/p/${key}`, { waitUntil: "networkidle" });
+    await capture(page, viewport.name, "project-summary");
     for (const view of ["list", "board", "backlog", "timeline"]) {
       await page.goto(`${BASE_URL}/p/${key}/${view}`, { waitUntil: "networkidle" });
       await capture(page, viewport.name, `project-${view}`);

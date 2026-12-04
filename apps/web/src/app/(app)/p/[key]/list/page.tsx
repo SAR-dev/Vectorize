@@ -17,12 +17,12 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ key: string }>;
-  searchParams: Promise<{ issue?: string }>;
+  searchParams: Promise<{ issue?: string; create?: string }>;
 };
 
 export default async function ProjectListPage({ params, searchParams }: PageProps) {
   const { key } = await params;
-  const { issue: initialIssueId } = await searchParams;
+  const { issue: initialIssueId, create } = await searchParams;
   const auth = await getSessionAuth();
 
   if (!auth) {
@@ -70,6 +70,7 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
             }
           : issuePage.nextCursor
       }
+      initialCreateOpen={create === "1"}
       initialIssueId={initialIssueId ?? null}
       initialIssues={issuePage.items.map((issue) => ({
         ...issue,
@@ -78,7 +79,6 @@ export default async function ProjectListPage({ params, searchParams }: PageProp
       currentUserId={auth.user.id}
       canComment={can(context.access, "comment")}
       canEdit={can(context.access, "edit_content")}
-      canRestore={can(context.access, "restore")}
       labels={labels}
       members={members}
       project={{

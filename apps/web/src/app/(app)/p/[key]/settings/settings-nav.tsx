@@ -1,0 +1,48 @@
+"use client";
+
+import { cn } from "@app/ui";
+import { ListTree, SlidersHorizontal, Users } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+
+export function SettingsNav({ projectKey }: { projectKey: string }) {
+  const t = useTranslations("issues");
+  const nav = useTranslations("nav");
+  const fields = useTranslations("fields");
+  const members = useTranslations("members");
+  const pathname = usePathname();
+  const items = [
+    {
+      href: `/p/${projectKey}/settings`,
+      label: nav("settings"),
+      icon: SlidersHorizontal,
+      exact: true,
+    },
+    { href: `/p/${projectKey}/settings/workflow`, label: t("workflowSettings"), icon: ListTree },
+    { href: `/p/${projectKey}/settings/fields`, label: fields("title"), icon: SlidersHorizontal },
+    { href: `/p/${projectKey}/settings/members`, label: members("title"), icon: Users },
+  ];
+
+  return (
+    <nav aria-label={nav("settings")} className="settings-nav">
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = item.exact
+          ? pathname === item.href
+          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return (
+          <Link
+            aria-current={active ? "page" : undefined}
+            className={cn("settings-nav-link", active && "settings-nav-link--active")}
+            href={item.href}
+            key={item.href}
+          >
+            <Icon aria-hidden="true" className="nav-icon" />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

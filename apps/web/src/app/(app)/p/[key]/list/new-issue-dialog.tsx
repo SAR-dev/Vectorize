@@ -3,7 +3,7 @@
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import type { ProjectMember, ProjectStatus } from "@/lib/issue-types";
+import type { ProjectMember, ProjectSprint, ProjectStatus } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
 
 type IssueType = "epic" | "story" | "task" | "bug" | "subtask";
@@ -14,6 +14,9 @@ export function NewIssueDialog({
   projectId,
   statuses,
   members,
+  sprints = [],
+  initialStatusId,
+  initialSprintId,
   onClose,
   onCreated,
 }: {
@@ -21,6 +24,9 @@ export function NewIssueDialog({
   projectId: string;
   statuses: ProjectStatus[];
   members: ProjectMember[];
+  sprints?: ProjectSprint[];
+  initialStatusId?: string | null;
+  initialSprintId?: string | null;
   onClose: () => void;
   onCreated: (issueId: string, open: boolean) => void;
 }) {
@@ -30,10 +36,16 @@ export function NewIssueDialog({
   const [type, setType] = useState<IssueType>("task");
   const [title, setTitle] = useState("");
   const [statusId, setStatusId] = useState(
-    statuses.find((status) => status.isInitial)?.id ?? statuses[0]?.id ?? "",
+    initialStatusId ?? statuses.find((status) => status.isInitial)?.id ?? statuses[0]?.id ?? "",
   );
   const [assigneeId, setAssigneeId] = useState("");
   const [priority, setPriority] = useState<IssuePriority>("medium");
+  const [description, setDescription] = useState("");
+  const [estimate, setEstimate] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [sprintId, setSprintId] = useState(initialSprintId ?? "");
+  const [createAnother, setCreateAnother] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,12 +56,19 @@ export function NewIssueDialog({
 
     setType("task");
     setTitle("");
-    setStatusId(statuses.find((status) => status.isInitial)?.id ?? statuses[0]?.id ?? "");
+    setStatusId(
+      initialStatusId ?? statuses.find((status) => status.isInitial)?.id ?? statuses[0]?.id ?? "",
+    );
     setAssigneeId("");
     setPriority("medium");
+    setDescription("");
+    setEstimate("");
+    setDueDate("");
+    setSprintId(initialSprintId ?? "");
+    setShowMore(false);
     setError(null);
     titleRef.current?.focus();
-  }, [open, statuses]);
+  }, [open, statuses, initialStatusId, initialSprintId]);
 
   useEffect(() => {
     if (!open) {
@@ -79,16 +98,30 @@ export function NewIssueDialog({
     setError(null);
 
     try {
+      const bodyText = description.trim();
       const created = await trpc.issues.create.mutate({
         projectId,
         type,
         title,
+        body: bodyText
+          ? {
+              type: "doc",
+              content: [{ type: "paragraph", content: [{ type: "text", text: bodyText }] }],
+            }
+          : null,
+        bodyText,
         statusId: statusId || undefined,
         assigneeId: assigneeId || null,
         priority,
+        estimate: estimate.trim() || null,
+        dueDate: dueDate || null,
+        sprintId: sprintId || null,
       });
-      onClose();
-      onCreated(created.id, openAfter);
+      const keepOpen = createAnother || openAfter;
+      onCreated(created.id, openAfter && !createAnother);
+      if (!keepOpen) {
+        onClose();
+      }
     } catch (createError) {
       setError(createError instanceof Error ? createError.message : "Could not create the issue");
     } finally {
@@ -205,25 +238,105 @@ export function NewIssueDialog({
           </label>
         </div>
 
+        <label
+          className="field"
+          htmlFor="new-issue-description"
+          style={{ marginTop: "var(--space-5)" }}
+        >
+          <span className="label">{t("description")}</span>
+          <textarea
+            className="input"
+            id="new-issue-description"
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder={t("descriptionPlaceholder")}
+            rows={3}
+            value={description}
+          />
+        </label>
+
+        <button
+          className="btn btn--ghost btn--sm"
+          onClick={() => setShowMore((current) => !current)}
+          type="button"
+        >
+          {showMore ? t("hideAdvancedQuery") : t("more")}
+        </button>
+
+        {showMore ? (
+          <div className="grid" style={{ marginTop: "var(--space-3)" }}>
+            <label className="field" htmlFor="new-issue-estimate" style={{ gridColumn: "span 4" }}>
+              <span className="label">{t("estimate")}</span>
+              <input
+                className="input"
+                id="new-issue-estimate"
+                inputMode="decimal"
+                onChange={(event) => setEstimate(event.target.value)}
+                value={estimate}
+              />
+            </label>
+            <label className="field" htmlFor="new-issue-due" style={{ gridColumn: "span 4" }}>
+              <span className="label">{t("dueDate")}</span>
+              <input
+                className="input"
+                id="new-issue-due"
+                onChange={(event) => setDueDate(event.target.value)}
+                type="date"
+                value={dueDate}
+              />
+            </label>
+            <label className="field" htmlFor="new-issue-sprint" style={{ gridColumn: "span 4" }}>
+              <span className="label">{t("sprint")}</span>
+              <select
+                className="input"
+                id="new-issue-sprint"
+                onChange={(event) => setSprintId(event.target.value)}
+                value={sprintId}
+              >
+                <option value="">{t("none")}</option>
+                {sprints
+                  .filter((sprint) => sprint.state !== "closed")
+                  .map((sprint) => (
+                    <option key={sprint.id} value={sprint.id}>
+                      {sprint.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </div>
+        ) : null}
+
         {error ? (
           <p className="notice notice--danger" role="alert">
             {error}
           </p>
         ) : null}
 
-        <div className="row" style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}>
-          <button className="btn" onClick={onClose} type="button">
-            {common("cancel")}
-          </button>
-          <button
-            className="btn btn--primary"
-            disabled={pending || !title.trim()}
-            onClick={() => void create(false)}
-            type="button"
-          >
-            <Plus className="nav-icon" aria-hidden="true" />
-            {pending ? t("creating") : t("create")}
-          </button>
+        <div
+          className="row"
+          style={{ justifyContent: "space-between", marginTop: "var(--space-5)" }}
+        >
+          <label className="row" style={{ gap: "var(--space-2)", fontSize: "var(--text-sm)" }}>
+            <input
+              checked={createAnother}
+              onChange={(event) => setCreateAnother(event.target.checked)}
+              type="checkbox"
+            />
+            {t("createAnother")}
+          </label>
+          <div className="row">
+            <button className="btn" onClick={onClose} type="button">
+              {common("cancel")}
+            </button>
+            <button
+              className="btn btn--primary"
+              disabled={pending || !title.trim()}
+              onClick={() => void create(false)}
+              type="button"
+            >
+              <Plus className="nav-icon" aria-hidden="true" />
+              {pending ? t("creating") : t("create")}
+            </button>
+          </div>
         </div>
       </div>
     </div>

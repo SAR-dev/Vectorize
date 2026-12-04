@@ -611,21 +611,6 @@ export function TimelinePage({
         </div>
       </div>
 
-      <nav className="tabs" aria-label={project.name}>
-        <Link className="tab" href={`/p/${project.key}/list`}>
-          {t("list")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/board`}>
-          {t("board")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/backlog`}>
-          {t("backlog")}
-        </Link>
-        <Link className="tab" aria-current="page" href={`/p/${project.key}/timeline`}>
-          {t("timeline")}
-        </Link>
-      </nav>
-
       {narrow ? (
         <div className="card" role="note">
           <p className="card-copy" style={{ margin: 0 }}>

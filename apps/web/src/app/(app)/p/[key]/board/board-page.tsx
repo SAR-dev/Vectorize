@@ -1,6 +1,14 @@
 "use client";
 
-import { Avatar } from "@app/ui";
+import {
+  Avatar,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@app/ui";
 import {
   closestCorners,
   DndContext,
@@ -27,9 +35,9 @@ import {
   GripVertical,
   Layers,
   ListTree,
+  MoreHorizontal,
   Plus,
 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type {
@@ -60,6 +68,7 @@ export function BoardPage({
   initialCursor,
   canComment,
   canEdit,
+  currentUserId,
 }: {
   project: ProjectHeader;
   statuses: ProjectStatus[];
@@ -70,6 +79,7 @@ export function BoardPage({
   initialCursor: BoardCursor;
   canComment: boolean;
   canEdit: boolean;
+  currentUserId: string;
 }) {
   const t = useTranslations("issues");
   const [issues, setIssues] = useState(initialIssues);
@@ -80,6 +90,10 @@ export function BoardPage({
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [createStatusId, setCreateStatusId] = useState<string | null>(null);
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [priorityFilter, setPriorityFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -91,11 +105,36 @@ export function BoardPage({
   });
 
   const activeSprint = sprints.find((sprint) => sprint.state === "active");
-  const visibleIssues =
+  const scopedIssues =
     scope === "active" && activeSprint
       ? issues.filter((issue) => issue.sprintId === activeSprint.id)
       : issues;
+  const visibleIssues = scopedIssues.filter((issue) => {
+    if (onlyMine && issue.assignee?.id !== currentUserId) {
+      return false;
+    }
+    if (priorityFilter && issue.priority !== priorityFilter) {
+      return false;
+    }
+    if (typeFilter && issue.type !== typeFilter) {
+      return false;
+    }
+    return true;
+  });
   const activeIssue = activeId ? issues.find((issue) => issue.id === activeId) : null;
+  const sprintDone = activeSprint
+    ? issues.filter(
+        (issue) => issue.sprintId === activeSprint.id && issue.status.category === "done",
+      ).length
+    : 0;
+  const sprintTotal = activeSprint
+    ? issues.filter((issue) => issue.sprintId === activeSprint.id).length
+    : 0;
+  const sprintPoints = activeSprint
+    ? issues
+        .filter((issue) => issue.sprintId === activeSprint.id)
+        .reduce((total, issue) => total + (issue.estimate ? Number(issue.estimate) : 0), 0)
+    : 0;
 
   async function reload() {
     const [result, links] = await Promise.all([
@@ -152,6 +191,23 @@ export function BoardPage({
     } catch (moveError) {
       setError(moveError instanceof Error ? moveError.message : "Could not move the issue");
       await reload();
+    }
+  }
+
+  async function assignToMe(issue: IssueRow) {
+    if (issue.assignee?.id === currentUserId) {
+      return;
+    }
+    setError(null);
+    try {
+      await trpc.issues.update.mutate({
+        issueId: issue.id,
+        version: issue.version,
+        assigneeId: currentUserId,
+      });
+      await reload();
+    } catch (assignError) {
+      setError(assignError instanceof Error ? assignError.message : t("updateFailed"));
     }
   }
 
@@ -215,25 +271,44 @@ export function BoardPage({
         </div>
       </div>
 
-      <nav className="tabs" aria-label={project.name}>
-        <Link className="tab" href={`/p/${project.key}/list`}>
-          {t("list")}
-        </Link>
-        <Link className="tab" aria-current="page" href={`/p/${project.key}/board`}>
-          {t("board")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/backlog`}>
-          {t("backlog")}
-        </Link>
-        <Link className="tab" href={`/p/${project.key}/timeline`}>
-          {t("timeline")}
-        </Link>
-      </nav>
+      <section className="board-health" aria-label={t("boardHealth")}>
+        <div className="board-health-copy">
+          <span className="eyebrow">{t("boardHealth")}</span>
+          <h2>{activeSprint?.name ?? t("noActiveSprint")}</h2>
+          <p className="subtle">
+            {activeSprint?.goal ??
+              (activeSprint
+                ? `${activeSprint.startDate ?? "…"} → ${activeSprint.endDate ?? "…"}`
+                : t("createSprintHint"))}
+          </p>
+        </div>
+        <div className="board-health-stats">
+          <span>
+            <strong>
+              {sprintDone}/{sprintTotal}
+            </strong>
+            {t("done")}
+          </span>
+          <span>
+            <strong>{sprintPoints}</strong>
+            pts
+          </span>
+          <span>
+            <strong>{visibleIssues.length}</strong>
+            {t("issuesLabel")}
+          </span>
+        </div>
+        <span className="board-health-track" aria-hidden="true">
+          <span
+            className="summary-bar-fill summary-bar-fill--done"
+            style={{
+              width: `${sprintTotal === 0 ? 0 : Math.round((sprintDone / sprintTotal) * 100)}%`,
+            }}
+          />
+        </span>
+      </section>
 
-      <div
-        className="row"
-        style={{ justifyContent: "space-between", marginBottom: "var(--space-4)" }}
-      >
+      <div className="board-filters">
         <fieldset aria-label={t("board")} className="segmented">
           <button
             aria-pressed={scope === "active"}
@@ -247,6 +322,40 @@ export function BoardPage({
             {t("all")} · {issues.length}
           </button>
         </fieldset>
+        <label className="board-filter-toggle">
+          <input
+            checked={onlyMine}
+            onChange={(event) => setOnlyMine(event.target.checked)}
+            type="checkbox"
+          />
+          {t("onlyMine")}
+        </label>
+        <select
+          aria-label={t("filterPriority")}
+          className="input"
+          onChange={(event) => setPriorityFilter(event.target.value)}
+          value={priorityFilter}
+        >
+          <option value="">{t("anyPriority")}</option>
+          <option value="highest">{t("priorityHighest")}</option>
+          <option value="high">{t("priorityHigh")}</option>
+          <option value="medium">{t("priorityMedium")}</option>
+          <option value="low">{t("priorityLow")}</option>
+          <option value="lowest">{t("priorityLowest")}</option>
+        </select>
+        <select
+          aria-label={t("filterType")}
+          className="input"
+          onChange={(event) => setTypeFilter(event.target.value)}
+          value={typeFilter}
+        >
+          <option value="">{t("anyType")}</option>
+          <option value="story">{t("typeStory")}</option>
+          <option value="task">{t("typeTask")}</option>
+          <option value="bug">{t("typeBug")}</option>
+          <option value="epic">{t("typeEpic")}</option>
+          <option value="subtask">{t("typeSubtask")}</option>
+        </select>
         <span className="toolbar-summary">{t("issueCount", { count: visibleIssues.length })}</span>
       </div>
 
@@ -271,6 +380,12 @@ export function BoardPage({
               <BoardColumn
                 cards={visibleIssues.filter((issue) => issue.status.id === status.id)}
                 key={status.id}
+                currentUserId={currentUserId}
+                onAssign={(issue) => void assignToMe(issue)}
+                onCreate={() => {
+                  setCreateStatusId(status.id);
+                  setCreateOpen(true);
+                }}
                 onMove={move}
                 onOpen={setSelectedIssueId}
                 status={status}
@@ -311,8 +426,13 @@ export function BoardPage({
       ) : null}
 
       <NewIssueDialog
+        initialStatusId={createStatusId}
+        initialSprintId={activeSprint?.id ?? null}
         members={members}
-        onClose={() => setCreateOpen(false)}
+        onClose={() => {
+          setCreateOpen(false);
+          setCreateStatusId(null);
+        }}
         onCreated={(issueId, open) => {
           void reload();
           if (open) {
@@ -321,6 +441,7 @@ export function BoardPage({
         }}
         open={createOpen}
         projectId={project.id}
+        sprints={sprints}
         statuses={statuses}
       />
 
@@ -348,13 +469,19 @@ function BoardColumn({
   statuses,
   onOpen,
   onMove,
+  onCreate,
+  onAssign,
+  currentUserId,
   t,
   blockedIds,
 }: {
   status: ProjectStatus;
   cards: IssueRow[];
   statuses: ProjectStatus[];
+  currentUserId: string;
   onOpen: (id: string) => void;
+  onCreate: () => void;
+  onAssign: (issue: IssueRow) => void;
   onMove: (
     issueId: string,
     toStatusId: string,
@@ -387,7 +514,17 @@ function BoardColumn({
             </span>
           ) : null}
         </span>
-        <span className="subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
+        <span className="row" style={{ gap: "var(--space-2)" }}>
+          <span className="subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
+          <button
+            aria-label={t("createIssueHere")}
+            className="board-column-add"
+            onClick={onCreate}
+            type="button"
+          >
+            <Plus aria-hidden="true" className="nav-icon" />
+          </button>
+        </span>
       </header>
 
       <SortableContext items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
@@ -396,6 +533,8 @@ function BoardColumn({
             <BoardCard
               issue={issue}
               key={issue.id}
+              currentUserId={currentUserId}
+              onAssign={onAssign}
               onMove={onMove}
               onOpen={onOpen}
               statuses={statuses}
@@ -416,12 +555,16 @@ function BoardCard({
   statuses,
   onOpen,
   onMove,
+  onAssign,
+  currentUserId,
   t,
   blocked,
 }: {
   issue: IssueRow;
   statuses: ProjectStatus[];
+  currentUserId: string;
   onOpen: (id: string) => void;
+  onAssign: (issue: IssueRow) => void;
   onMove: (
     issueId: string,
     toStatusId: string,
@@ -492,27 +635,46 @@ function BoardCard({
         <GripVertical className="nav-icon" aria-hidden="true" />
       </button>
 
-      <div className="board-move">
-        <select
-          aria-label={t("status")}
-          className="input"
-          onChange={(event) => {
-            const toStatusId = event.target.value;
-            if (toStatusId) {
-              void onMove(issue.id, toStatusId, null, null);
-            }
-          }}
-          value=""
-        >
-          <option value="">{t("moveTo")}…</option>
-          {statuses
-            .filter((candidate) => candidate.id !== issue.status.id)
-            .map((candidate) => (
-              <option key={candidate.id} value={candidate.id}>
-                {candidate.name}
-              </option>
-            ))}
-        </select>
+      <div className="board-card-actions">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button aria-label={t("more")} className="board-card-menu" type="button">
+              <MoreHorizontal aria-hidden="true" className="nav-icon" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>{issue.key}</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => onOpen(issue.id)}>
+              {t("openFullPage")}
+            </DropdownMenuItem>
+            {issue.assignee?.id === currentUserId ? null : (
+              <DropdownMenuItem onSelect={() => onAssign(issue)}>
+                {t("assignedToMe")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{t("moveTo")}</DropdownMenuLabel>
+            {statuses
+              .filter((candidate) => candidate.id !== issue.status.id)
+              .map((candidate) => (
+                <DropdownMenuItem
+                  key={candidate.id}
+                  onSelect={() => void onMove(issue.id, candidate.id, null, null)}
+                >
+                  <span className={`dot dot--${candidate.category}`} />
+                  {candidate.name}
+                </DropdownMenuItem>
+              ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => {
+                void navigator.clipboard?.writeText(issue.key);
+              }}
+            >
+              {t("copyKey")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </li>
   );

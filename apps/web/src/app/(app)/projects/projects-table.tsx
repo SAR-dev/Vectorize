@@ -1,10 +1,11 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Star } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { projectInitial, projectMarkClass } from "@/lib/project-mark";
+import { useStarredProjects } from "@/lib/use-starred";
 
 export type ProjectRowData = {
   key: string;
@@ -38,13 +39,16 @@ function relativeTime(iso: string, locale: string): string {
 
 export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
   const t = useTranslations("projects");
+  const issuesT = useTranslations("issues");
   const locale = useLocale();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [view, setView] = useState<"all" | "starred" | "recent">("all");
+  const { isStarred, toggle } = useStarredProjects();
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return rows.filter((row) => {
+    const filtered = rows.filter((row) => {
       if (filter === "workspace" && row.access === "private") {
         return false;
       }
@@ -59,7 +63,17 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
       }
       return true;
     });
-  }, [rows, query, filter]);
+
+    if (view === "starred") {
+      return filtered.filter((row) => isStarred(row.key));
+    }
+    if (view === "recent") {
+      return filtered
+        .slice()
+        .sort((left, right) => right.lastActivityAt.localeCompare(left.lastActivityAt));
+    }
+    return filtered;
+  }, [rows, query, filter, view, isStarred]);
 
   const filters: { id: Filter; label: string }[] = [
     { id: "all", label: t("filterAll") },
@@ -87,6 +101,25 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
     <>
       <div className="toolbar">
         <div className="toolbar-start">
+          <fieldset aria-label={t("title")} className="segmented">
+            <button aria-pressed={view === "all"} onClick={() => setView("all")} type="button">
+              {t("filterAll")}
+            </button>
+            <button
+              aria-pressed={view === "starred"}
+              onClick={() => setView("starred")}
+              type="button"
+            >
+              {issuesT("starred")}
+            </button>
+            <button
+              aria-pressed={view === "recent"}
+              onClick={() => setView("recent")}
+              type="button"
+            >
+              {issuesT("recentlyUpdated")}
+            </button>
+          </fieldset>
           <label className="search-field">
             <span className="visually-hidden">{t("searchPlaceholder")}</span>
             <Search aria-hidden="true" className="nav-icon" />
@@ -132,17 +165,35 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
               <tr key={row.key}>
                 <td className="mono subtle">{row.key}</td>
                 <td>
-                  <Link className="table-project" href={`/p/${row.key}/list`}>
-                    <span
-                      aria-hidden="true"
-                      className={`project-mark ${projectMarkClass(row.key)}`}
+                  <div className="row" style={{ gap: "var(--space-2)", flexWrap: "nowrap" }}>
+                    <Link className="table-project" href={`/p/${row.key}`}>
+                      <span
+                        aria-hidden="true"
+                        className={`project-mark ${projectMarkClass(row.key)}`}
+                      >
+                        {projectInitial(row.name)}
+                      </span>
+                      <span className="table-project-name">
+                        <strong>{row.name}</strong>
+                      </span>
+                    </Link>
+                    <button
+                      aria-label={
+                        isStarred(row.key) ? issuesT("unstarProject") : issuesT("starProject")
+                      }
+                      className={
+                        isStarred(row.key) ? "project-star project-star--active" : "project-star"
+                      }
+                      onClick={() => toggle(row.key)}
+                      type="button"
                     >
-                      {projectInitial(row.name)}
-                    </span>
-                    <span className="table-project-name">
-                      <strong>{row.name}</strong>
-                    </span>
-                  </Link>
+                      <Star
+                        aria-hidden="true"
+                        className="nav-icon"
+                        fill={isStarred(row.key) ? "currentColor" : "none"}
+                      />
+                    </button>
+                  </div>
                 </td>
                 <td>
                   <span className={`badge ${row.access === "edit" ? "badge--accent" : ""}`}>

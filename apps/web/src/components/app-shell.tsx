@@ -1,6 +1,18 @@
 "use client";
 
-import { Button, cn, IconButton, Kbd, Tooltip, TooltipProvider } from "@app/ui";
+import {
+  Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+  IconButton,
+  Kbd,
+  Tooltip,
+  TooltipProvider,
+} from "@app/ui";
 import {
   Bell,
   BookOpen,
@@ -9,6 +21,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Search,
   Settings,
   Shield,
@@ -78,6 +91,20 @@ export function AppShell({
     }
   }, []);
 
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((current) => {
+      const next = !current;
+
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // Ignore storage failures.
+      }
+
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     mobileOpenRef.current = mobileOpen;
   }, [mobileOpen]);
@@ -123,6 +150,18 @@ export function AppShell({
 
       const key = event.key.toLowerCase();
 
+      if (key === "?") {
+        event.preventDefault();
+        setPaletteOpen(true);
+        return;
+      }
+
+      if (event.key === "[") {
+        event.preventDefault();
+        toggleCollapsed();
+        return;
+      }
+
       if (key === "g") {
         lastG.current = Date.now();
         return;
@@ -142,21 +181,7 @@ export function AppShell({
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [router, closeMobile]);
-
-  function toggleCollapsed() {
-    setCollapsed((current) => {
-      const next = !current;
-
-      try {
-        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
-      } catch {
-        // Ignore storage failures.
-      }
-
-      return next;
-    });
-  }
+  }, [router, closeMobile, toggleCollapsed]);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -184,6 +209,7 @@ export function AppShell({
     const sections: Record<string, string> = {
       projects: t("projects"),
       spaces: t("spaces"),
+      s: t("spaces"),
       search: t("search"),
       notifications: t("notifications"),
       settings: t("settings"),
@@ -201,7 +227,7 @@ export function AppShell({
         trash: issues("trash"),
       };
 
-      return view ? (views[view] ?? t("workspace")) : t("workspace");
+      return view ? (views[view] ?? t("workspace")) : issues("summary");
     }
 
     return sections[root] ?? t("workspace");
@@ -358,7 +384,7 @@ export function AppShell({
                       <Link
                         aria-current={active ? "page" : undefined}
                         className="sidebar-project"
-                        href={`/p/${project.key}/list`}
+                        href={`/p/${project.key}`}
                         key={project.id}
                         title={`${project.key} · ${project.name}`}
                       >
@@ -489,7 +515,7 @@ export function AppShell({
                   <>
                     <Link
                       className="mono shrink-0 text-[length:var(--text-xs)] text-fg-subtle hover:text-fg"
-                      href={`/p/${projectKey}/list`}
+                      href={`/p/${projectKey}`}
                     >
                       {projectKey}
                     </Link>
@@ -510,6 +536,26 @@ export function AppShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-[var(--space-1)]">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="primary">
+                    <Plus aria-hidden="true" />
+                    <span className="hidden sm:inline">{issues("createIssue")}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>{t("commandProjects")}</DropdownMenuLabel>
+                  {projects.slice(0, 8).map((project) => (
+                    <DropdownMenuItem
+                      key={project.id}
+                      onSelect={() => router.push(`/p/${project.key}/list?create=1`)}
+                    >
+                      <span className="mono text-fg-subtle">{project.key}</span>
+                      <span className="truncate">{project.name}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               <button
                 className={cn(
                   "topbar-search hidden h-[var(--control-md)] w-[min(340px,30vw)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-4)]",
