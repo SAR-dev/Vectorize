@@ -46,6 +46,7 @@ export default defineConfig({
       {
         text: "Deploy",
         items: [
+          { text: "Environment variables", link: "/env" },
           { text: "Docker", link: "/deploy/docker" },
           { text: "Vercel", link: "/deploy/vercel" },
           { text: "Confluence migration", link: "/deploy/confluence-migration" },

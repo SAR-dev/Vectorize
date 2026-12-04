@@ -29,6 +29,9 @@ pnpm db:seed
 pnpm dev
 ```
 
+See [`docs/env.md`](docs/env.md) for every environment variable, required values, and production
+examples. `pnpm app:url <url>` updates `APP_URL` in `.env` without editing it by hand.
+
 The web app runs at <http://localhost:3000>. Mailpit is at <http://localhost:8025>. The UI token
 gallery is at <http://localhost:3000/dev/ui>.
 
