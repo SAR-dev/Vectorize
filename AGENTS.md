@@ -24,6 +24,7 @@ pnpm dev
 pnpm typecheck
 pnpm test
 pnpm lint
+pnpm design:audit
 pnpm boundaries
 pnpm build
 ```
@@ -65,7 +66,8 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - Run the checks for the package you touched, then `pnpm typecheck`, `pnpm test`, and `pnpm lint`
   before reporting completion.
 - Add an authorization test for every new procedure.
-- Run the `design-system-review` skill for UI changes before reporting completion.
+- Use the `ui-polish` skill for visual work, then run `pnpm design:audit` and the
+  `design-system-review` skill before reporting completion.
 - Test Japanese text when touching the editor, search, email, or file names.
 - Keep server secrets out of client bundles and logs.
 - Update the plan, ADR, or design artifact when the contract changes.
@@ -88,8 +90,10 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - Page layouts: `docs/plan/08a-ui-layouts.md`
 - Sprint tasks: `docs/plan/09-roadmap.md`
 - Security and AI workflow: `docs/plan/10-ways-of-working.md`, `docs/plan/15-ai-tooling.md`
+- UI polish workflow: `.opencode/skills/ui-polish/SKILL.md`
 - Design review skill: `.opencode/skills/design-system-review/SKILL.md`
 - Editor extension skill: `.opencode/skills/editor-extension/SKILL.md`
+- Design audit tool: `scripts/design-audit.mjs` (`pnpm design:audit`)
 - Graph report: `GRAPH_REPORT.md`; query with `graphify query "..."`
 
 ## Codebase graph (graphify)

@@ -40,23 +40,25 @@ through Mailpit instead; the E2E suite uses the Mailpit path.
 
 ## Commands
 
-| Command                       | Purpose                                                             |
-| ----------------------------- | ------------------------------------------------------------------- |
-| `pnpm dev`                    | Run web and worker in watch mode                                    |
-| `pnpm build`                  | Build all packages and apps                                         |
-| `pnpm typecheck`              | Type-check every workspace                                          |
-| `pnpm test`                   | Run unit and disposable-Postgres integration tests                  |
-| `pnpm test:e2e`               | Run the Playwright browser flows                                    |
-| `pnpm lint`                   | Run Biome checks                                                    |
-| `pnpm boundaries`             | Enforce package dependency rules                                    |
-| `pnpm db:generate`            | Generate a forward-only migration from the Drizzle schema           |
-| `pnpm db:migrate`             | Apply migrations                                                    |
-| `pnpm db:seed`                | Seed the first admin, demo project/space, and search index          |
-| `pnpm db:reset`               | Drop/recreate the schema, migrate, optionally `--seed`              |
-| `pnpm screenshots`            | Capture the main pages using the seeded demo data                   |
-| `pnpm screenshots:seed`       | Seed/reindex, then capture the main pages                           |
-| `pnpm screenshots:responsive` | Capture desktop + mobile screenshots into `screenshots/responsive/` |
-| `pnpm app:url <url>`          | Set `APP_URL` in `.env` for links, emails, and metadata             |
+| Command                       | Purpose                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `pnpm dev`                    | Run web and worker in watch mode                                        |
+| `pnpm build`                  | Build all packages and apps                                             |
+| `pnpm typecheck`              | Type-check every workspace                                              |
+| `pnpm test`                   | Run unit and disposable-Postgres integration tests                      |
+| `pnpm test:e2e`               | Run the Playwright browser flows                                        |
+| `pnpm lint`                   | Run Biome checks                                                        |
+| `pnpm boundaries`             | Enforce package dependency rules                                        |
+| `pnpm db:generate`            | Generate a forward-only migration from the Drizzle schema               |
+| `pnpm db:migrate`             | Apply migrations                                                        |
+| `pnpm db:seed`                | Seed the first admin, demo project/space, and search index              |
+| `pnpm db:reset`               | Drop/recreate the schema, migrate, optionally `--seed`                  |
+| `pnpm screenshots`            | Capture the main pages using the seeded demo data                       |
+| `pnpm screenshots:seed`       | Seed/reindex, then capture the main pages                               |
+| `pnpm screenshots:responsive` | Capture desktop + mobile screenshots into `screenshots/responsive/`     |
+| `pnpm screenshots:dark`       | Capture the same pages in dark mode into `screenshots/responsive-dark/` |
+| `pnpm design:audit`           | Check token contrast in light/dark and scan for raw colors              |
+| `pnpm app:url <url>`          | Set `APP_URL` in `.env` for links, emails, and metadata                 |
 
 The integration tests start their own PostgreSQL container, so Docker must be running. For the
 Playwright suite install the browser once with `pnpm exec playwright install chromium`; the suite

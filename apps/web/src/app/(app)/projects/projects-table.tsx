@@ -1,8 +1,10 @@
 "use client";
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { projectInitial, projectMarkClass } from "@/lib/project-mark";
 
 export type ProjectRowData = {
   key: string;
@@ -83,31 +85,35 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
 
   return (
     <>
-      <div className="row" style={{ marginBottom: "var(--space-4)" }}>
-        <label>
-          <span className="visually-hidden">{t("searchPlaceholder")}</span>
-          <input
-            className="input"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("searchPlaceholder")}
-            style={{ maxWidth: 280 }}
-            type="search"
-            value={query}
-          />
-        </label>
-        <div className="row" style={{ gap: "var(--space-2)" }}>
-          {filters.map((item) => (
-            <button
-              aria-pressed={filter === item.id}
-              className={filter === item.id ? "btn btn--primary btn--sm" : "btn btn--sm"}
-              key={item.id}
-              onClick={() => setFilter(item.id)}
-              type="button"
-            >
-              {item.label}
-            </button>
-          ))}
+      <div className="toolbar">
+        <div className="toolbar-start">
+          <label className="search-field">
+            <span className="visually-hidden">{t("searchPlaceholder")}</span>
+            <Search aria-hidden="true" className="nav-icon" />
+            <input
+              className="input"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("searchPlaceholder")}
+              type="search"
+              value={query}
+            />
+          </label>
+          <fieldset aria-label={t("title")} className="segmented">
+            {filters.map((item) => (
+              <button
+                aria-pressed={filter === item.id}
+                key={item.id}
+                onClick={() => setFilter(item.id)}
+                type="button"
+              >
+                {item.label}
+              </button>
+            ))}
+          </fieldset>
         </div>
+        <span className="toolbar-summary">
+          {visible.length} / {rows.length}
+        </span>
       </div>
 
       <div className="table-wrap">
@@ -124,14 +130,26 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
           <tbody>
             {visible.map((row) => (
               <tr key={row.key}>
-                <td className="mono">{row.key}</td>
+                <td className="mono subtle">{row.key}</td>
                 <td>
-                  <Link href={`/p/${row.key}/list`}>{row.name}</Link>
+                  <Link className="table-project" href={`/p/${row.key}/list`}>
+                    <span
+                      aria-hidden="true"
+                      className={`project-mark ${projectMarkClass(row.key)}`}
+                    >
+                      {projectInitial(row.name)}
+                    </span>
+                    <span className="table-project-name">
+                      <strong>{row.name}</strong>
+                    </span>
+                  </Link>
                 </td>
                 <td>
-                  <span className="badge">{accessLabel(row.access)}</span>
+                  <span className={`badge ${row.access === "edit" ? "badge--accent" : ""}`}>
+                    {accessLabel(row.access)}
+                  </span>
                 </td>
-                <td>{row.openIssueCount}</td>
+                <td className="mono">{row.openIssueCount}</td>
                 <td className="subtle" suppressHydrationWarning>
                   {relativeTime(row.lastActivityAt, locale)}
                 </td>
@@ -141,7 +159,14 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={5}>
-                  <div className="row" style={{ padding: "var(--space-6)", gap: "var(--space-4)" }}>
+                  <div
+                    className="row"
+                    style={{
+                      justifyContent: "center",
+                      padding: "var(--space-7)",
+                      gap: "var(--space-4)",
+                    }}
+                  >
                     <strong>{t("noResults")}</strong>
                     <button className="btn btn--sm" onClick={clear} type="button">
                       {t("clearSearch")}

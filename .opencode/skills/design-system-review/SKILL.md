@@ -5,8 +5,11 @@ description: Use when reviewing a Vectorize UI change for tokens, contrast, stat
 
 # Design-system review
 
-Review against `docs/plan/08-design-system.md`, `docs/plan/08a-ui-layouts.md`, and the canonical
-tokens in `packages/ui/src/tokens.css`.
+Review against `docs/plan/08-design-system.md`, `docs/plan/08a-ui-layouts.md`, `docs/ui-guide.md`,
+and the canonical tokens in `packages/ui/src/tokens.css`.
+
+For implementation work, pair this with the `ui-polish` skill. Run `pnpm design:audit` first: it
+checks light/dark token contrast and fails on raw colors outside the token/style layer.
 
 - No raw colors, spacing, radii, shadows, or z-index values; use tokens.
 - Verify light and dark contrast (WCAG AA) and that status is not conveyed by color alone.

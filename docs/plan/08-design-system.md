@@ -28,8 +28,8 @@ All tokens are defined in [`packages/ui/src/tokens.css`](../../packages/ui/src/t
 | `--gray-100` | `#f1f3f8` | `#141824` | Subtle surface, hover rows |
 | `--gray-200` | `#e5e8f0` | `#1b2130` | Muted surface, code blocks |
 | `--gray-300` | `#d3d8e5` | `#232a3c` | Borders (light), muted (dark) |
-| `--gray-400` | `#aeb6cb` | `#2c3448` | Strong borders, disabled text |
-| `--gray-500` | `#828da6` | `#3e4863` | Dividers, disabled surfaces |
+| `--gray-400` | `#aeb6cb` | `#5d6a87` | Strong borders, disabled text (≥ 3:1 on surface) |
+| `--gray-500` | `#828da6` | `#6b7896` | Dividers, input/card borders (≥ 3:1 on surface) |
 | `--gray-600` | `#566076` | `#8891ab` | Subtle text (≥ 4.5:1) |
 | `--gray-700` | `#464f63` | `#a7afc6` | Muted text (≥ 4.5:1) |
 | `--gray-800` | `#313848` | `#c2c8d8` | Strong muted text |
@@ -65,7 +65,7 @@ Aliases: `--accent` = 600, `--accent-hover` = 700, `--accent-active` = 800, `--a
 | `--fg-subtle` | `--gray-600` | `--gray-600` | Metadata, placeholders (≥ 4.5:1 on surface, subtle, and muted backgrounds) |
 | `--border-subtle` | `--gray-200` | `--gray-300` | Internal dividers |
 | `--border-default` | `--gray-500` | `--gray-500` | Input and card borders (≥ 3:1) |
-| `--border-strong` | `--gray-600` | `--gray-400` | Hover/focus borders |
+| `--border-strong` | `--gray-600` | `--gray-600` | Hover/focus borders (≥ 3:1 on surface) |
 | `--success` / `--success-subtle` | `#15803d` / `#e9f7ee` | `#4ade80` / `#12271a` | Done, saved |
 | `--fg-on-success` | `#ffffff` | `#0a1a10` | Text on a success fill (10.3:1 dark, 5.0:1 light) |
 | `--warning` / `--warning-subtle` | `#b45309` / `#fdf3e4` | `#fbbf24` / `#2e230d` | Due soon, unmet rule |

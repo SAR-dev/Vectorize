@@ -1,3 +1,4 @@
+import { FolderKanban } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { PrimitivesGallery } from "@/components/primitives-gallery";
@@ -199,6 +200,60 @@ export default function DesignSystemPage() {
                 <span className="label">Key</span>
                 <input className="input mono" id="gallery-key" defaultValue="PROJ" />
               </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="gallery-section">
+        <h2 className="h2">Product patterns</h2>
+        <div className="grid">
+          <div className="card">
+            <h3 className="card-title">Project marks</h3>
+            <p className="card-copy">
+              A stable hue from the key keeps a project recognizable in the sidebar, tables, and
+              cards.
+            </p>
+            <div className="row" style={{ marginTop: "var(--space-5)" }}>
+              {["PROJ", "OPS", "DOCS", "WEB", "OPS2"].map((key) => (
+                <span className="row" key={key} style={{ gap: "var(--space-2)" }}>
+                  <span aria-hidden="true" className={`project-mark project-mark--${key.length}`}>
+                    {key.charAt(0)}
+                  </span>
+                  <span className="mono subtle">{key}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="card">
+            <h3 className="card-title">Board card</h3>
+            <div style={{ marginTop: "var(--space-5)" }}>
+              <div className="board-card">
+                <div className="board-card-main">
+                  <span className="board-card-top">
+                    <span className="mono subtle">PROJ-124</span>
+                    <span className="badge">Medium</span>
+                    <span className="badge">3</span>
+                  </span>
+                  <strong className="board-card-title">システム設計書の更新</strong>
+                  <span className="board-card-meta">
+                    <span className="avatar-name">A. Ito</span>
+                    <span className="due">Dec 4</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="card card--wide">
+            <h3 className="card-title">Empty state and call to action</h3>
+            <div className="empty">
+              <div className="empty-mark">
+                <FolderKanban aria-hidden="true" className="nav-icon" />
+              </div>
+              <strong>No projects yet</strong>
+              <p className="card-copy">Create a project with a default workflow in one step.</p>
             </div>
           </div>
         </div>

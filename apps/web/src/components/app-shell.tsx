@@ -21,6 +21,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { projectInitial, projectMarkClass } from "@/lib/project-mark";
 import { CommandPalette, type PaletteProject } from "./command-palette";
 import { NotificationBell } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
@@ -166,7 +167,7 @@ export function AppShell({
   const showLabels = mobileOpen || (isWide && !collapsed);
   const labelClass = mobileOpen ? "inline" : collapsed ? "hidden" : "hidden xl:inline";
   const navItemClass = cn(
-    "flex min-h-[var(--control-md)] items-center gap-[var(--space-4)] rounded-md px-[var(--space-3)] py-[var(--space-2)]",
+    "shell-nav flex min-h-[var(--control-md)] items-center gap-[var(--space-4)] rounded-md px-[var(--space-3)] py-[var(--space-2)]",
     "text-[length:var(--text-sm)] text-fg-muted transition-colors",
     "hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
     mobileOpen
@@ -356,21 +357,24 @@ export function AppShell({
                     return (
                       <Link
                         aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-[var(--control-sm)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-3)] py-[var(--space-1)]",
-                          "text-[length:var(--text-sm)] text-fg-muted hover:bg-subtle hover:text-fg",
-                          active && "bg-accent-subtle text-accent",
-                        )}
+                        className="sidebar-project"
                         href={`/p/${project.key}/list`}
                         key={project.id}
+                        title={`${project.key} · ${project.name}`}
                       >
                         <span
-                          className="project-key w-[10ch] shrink-0 truncate text-[length:var(--text-xs)] text-fg-subtle"
-                          title={project.key}
+                          aria-hidden="true"
+                          className={cn(
+                            "project-mark project-mark--compact",
+                            projectMarkClass(project.key),
+                          )}
                         >
-                          {project.key}
+                          {projectInitial(project.name)}
                         </span>
-                        <span className="truncate">{project.name}</span>
+                        <span className="sidebar-project-copy">
+                          <span className="sidebar-project-name">{project.name}</span>
+                          <span className="sidebar-project-key">{project.key}</span>
+                        </span>
                       </Link>
                     );
                   })}
@@ -508,8 +512,8 @@ export function AppShell({
             <div className="flex shrink-0 items-center gap-[var(--space-1)]">
               <button
                 className={cn(
-                  "hidden h-[var(--control-md)] w-[min(340px,30vw)] items-center gap-[var(--space-3)] rounded-md border border-line bg-surface px-[var(--space-4)]",
-                  "text-[length:var(--text-sm)] text-fg-subtle transition-colors hover:border-line-strong hover:text-fg-muted sm:flex",
+                  "topbar-search hidden h-[var(--control-md)] w-[min(340px,30vw)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-4)]",
+                  "text-[length:var(--text-sm)] text-fg-subtle hover:text-fg-muted sm:flex",
                 )}
                 onClick={() => setPaletteOpen(true)}
                 type="button"

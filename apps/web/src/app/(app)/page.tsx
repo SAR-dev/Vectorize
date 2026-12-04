@@ -229,38 +229,44 @@ export default async function HomePage() {
 
       <div className="grid">
         <section className="card card--primary">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <h2 className="h2" style={{ margin: 0 }}>
-              {t("myOpenIssues")}
-            </h2>
-            <span className="subtle">{t("assigned", { count: issues.length })}</span>
+          <div className="card-head">
+            <div className="card-heading">
+              <span className="card-icon">
+                <CheckSquare className="nav-icon" aria-hidden="true" />
+              </span>
+              <h2 className="h2">{t("myOpenIssues")}</h2>
+              <span className="count-pill">{issues.length}</span>
+            </div>
+            <span className="subtle" style={{ fontSize: "var(--text-xs)" }}>
+              {t("assigned", { count: issues.length })}
+            </span>
           </div>
 
           {issues.length === 0 ? (
-            <div className="empty" style={{ marginTop: "var(--space-5)" }}>
+            <div className="empty">
               <div className="empty-mark">
                 <Inbox className="nav-icon" aria-hidden="true" />
               </div>
               <strong>{t("noIssuesTitle")}</strong>
-              <p className="card-copy" style={{ maxWidth: 420, marginInline: "auto" }}>
-                {t("noIssuesCopy")}
-              </p>
+              <p className="card-copy">{t("noIssuesCopy")}</p>
             </div>
           ) : (
-            <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+            <div className="home-list">
               {issues.map((issue) => (
                 <Link
-                  className="home-item"
+                  className="home-item home-item--issue"
                   href={`/p/${issue.projectKey}/list?issue=${issue.id}`}
                   key={issue.id}
                 >
                   <TypeIcon type={issue.type} />
-                  <span className="home-key mono">{issue.key}</span>
+                  <span className="home-issue-key mono">{issue.key}</span>
                   <span className="home-title">{issue.title}</span>
-                  <span className="badge">{tIssues(`priority${cap(issue.priority)}`)}</span>
-                  <span className={`badge badge--${issue.statusCategory}`}>
-                    <span className="dot" aria-hidden="true" />
-                    {issue.status}
+                  <span className="home-meta">
+                    <span className="badge">{tIssues(`priority${cap(issue.priority)}`)}</span>
+                    <span className={`badge badge--${issue.statusCategory} home-issue-status`}>
+                      <span className="dot" aria-hidden="true" />
+                      {issue.status}
+                    </span>
                   </span>
                 </Link>
               ))}
@@ -269,10 +275,14 @@ export default async function HomePage() {
         </section>
 
         <section className="card card--secondary">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <h2 className="h2" style={{ margin: 0 }}>
-              {t("recentPages")}
-            </h2>
+          <div className="card-head">
+            <div className="card-heading">
+              <span className="card-icon card-icon--neutral">
+                <FileText className="nav-icon" aria-hidden="true" />
+              </span>
+              <h2 className="h2">{t("recentPages")}</h2>
+              <span className="count-pill">{pages.length}</span>
+            </div>
             <Link className="btn btn--ghost btn--sm" href="/spaces">
               {t("viewAll")}
               <ArrowRight className="nav-icon" aria-hidden="true" />
@@ -280,19 +290,21 @@ export default async function HomePage() {
           </div>
 
           {pages.length === 0 ? (
-            <div className="empty" style={{ marginTop: "var(--space-5)" }}>
+            <div className="empty">
               <div className="empty-mark">
                 <FileText className="nav-icon" aria-hidden="true" />
               </div>
               <strong>{t("noPages")}</strong>
-              <p className="card-copy" style={{ maxWidth: 360, marginInline: "auto" }}>
-                {t("noPagesCopy")}
-              </p>
+              <p className="card-copy">{t("noPagesCopy")}</p>
             </div>
           ) : (
-            <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+            <div className="home-list">
               {pages.map((page) => (
-                <Link className="home-item" href={`/s/${page.spaceKey}/${page.id}`} key={page.id}>
+                <Link
+                  className="home-item home-item--page"
+                  href={`/s/${page.spaceKey}/${page.id}`}
+                  key={page.id}
+                >
                   <FileText className="nav-icon" aria-hidden="true" />
                   <span className="home-title">{page.title}</span>
                   <span className="home-when">{relativeTime(page.updatedAt, locale)}</span>
@@ -303,10 +315,14 @@ export default async function HomePage() {
         </section>
 
         <section className="card card--wide">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <h2 className="h2" style={{ margin: 0 }}>
-              {t("recentActivity")}
-            </h2>
+          <div className="card-head">
+            <div className="card-heading">
+              <span className="card-icon card-icon--neutral">
+                <Inbox className="nav-icon" aria-hidden="true" />
+              </span>
+              <h2 className="h2">{t("recentActivity")}</h2>
+              <span className="count-pill">{activity.length}</span>
+            </div>
             <Link className="btn btn--ghost btn--sm" href="/notifications">
               {t("viewAll")}
               <ArrowRight className="nav-icon" aria-hidden="true" />
@@ -314,17 +330,15 @@ export default async function HomePage() {
           </div>
 
           {activity.length === 0 ? (
-            <div className="empty" style={{ marginTop: "var(--space-5)" }}>
+            <div className="empty">
               <div className="empty-mark">
                 <Inbox className="nav-icon" aria-hidden="true" />
               </div>
               <strong>{t("noActivity")}</strong>
-              <p className="card-copy" style={{ maxWidth: 420, marginInline: "auto" }}>
-                {t("noActivityCopy")}
-              </p>
+              <p className="card-copy">{t("noActivityCopy")}</p>
             </div>
           ) : (
-            <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+            <div className="home-list">
               {activity.map((item) => (
                 <div className="home-item" key={item.id}>
                   <Avatar name={item.actorName} size="sm" userId={item.actorId} />

@@ -178,8 +178,8 @@
   --gray-100: #141824;
   --gray-200: #1b2130;
   --gray-300: #232a3c;
-  --gray-400: #2c3448;
-  --gray-500: #3e4863;
+  --gray-400: #5d6a87;
+  --gray-500: #6b7896;
   --gray-600: #8891ab;
   --gray-700: #a7afc6;
   --gray-800: #c2c8d8;
@@ -209,7 +209,7 @@
   --fg-on-accent:   #062a3a;
   --border-subtle:  var(--gray-300);
   --border-default: var(--gray-500);
-  --border-strong:  var(--gray-400);
+  --border-strong:  var(--gray-600);
 
   --accent:              var(--accent-600);
   --accent-hover:        var(--accent-700);

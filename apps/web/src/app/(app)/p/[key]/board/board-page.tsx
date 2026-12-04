@@ -234,26 +234,20 @@ export function BoardPage({
         className="row"
         style={{ justifyContent: "space-between", marginBottom: "var(--space-4)" }}
       >
-        <div className="row">
+        <fieldset aria-label={t("board")} className="segmented">
           <button
             aria-pressed={scope === "active"}
-            className={scope === "active" ? "btn btn--primary btn--sm" : "btn btn--sm"}
             disabled={!activeSprint}
             onClick={() => setScope("active")}
             type="button"
           >
             {activeSprint ? activeSprint.name : t("noActiveSprint")}
           </button>
-          <button
-            aria-pressed={scope === "all"}
-            className={scope === "all" ? "btn btn--primary btn--sm" : "btn btn--sm"}
-            onClick={() => setScope("all")}
-            type="button"
-          >
+          <button aria-pressed={scope === "all"} onClick={() => setScope("all")} type="button">
             {t("all")} · {issues.length}
           </button>
-        </div>
-        <span className="subtle">{t("issueCount", { count: visibleIssues.length })}</span>
+        </fieldset>
+        <span className="toolbar-summary">{t("issueCount", { count: visibleIssues.length })}</span>
       </div>
 
       {error ? (
@@ -379,13 +373,14 @@ function BoardColumn({
   return (
     <section
       className={isOver ? "board-column board-column--over" : "board-column"}
+      data-category={status.category}
       ref={setNodeRef}
     >
       <header className="board-column-head">
         <span className="row" style={{ gap: "var(--space-2)" }}>
           <span className={`dot dot--${status.category}`} />
           <strong>{status.name}</strong>
-          <span className="badge">{cards.length}</span>
+          <span className="count-pill">{cards.length}</span>
           {status.wipLimit && cards.length > status.wipLimit ? (
             <span className="badge badge--warning" title={t("wipExceeded")}>
               {t("wipLimit", { count: status.wipLimit })}
@@ -448,10 +443,15 @@ function BoardCard({
       style={{ transform: CSS.Transform.toString(transform), transition }}
     >
       <button className="board-card-main" onClick={() => onOpen(issue.id)} type="button">
-        <span className="row" style={{ gap: "var(--space-2)" }}>
+        <span className="board-card-top">
           <TypeIcon type={issue.type} />
           <span className="mono subtle">{issue.key}</span>
           <span className="badge">{t(priorityKey(issue.priority))}</span>
+          {issue.estimate ? (
+            <span className="badge" title={t("estimate")}>
+              {issue.estimate}
+            </span>
+          ) : null}
         </span>
         <strong className="board-card-title">{issue.title}</strong>
         {blocked ? (
@@ -460,19 +460,19 @@ function BoardCard({
             {t("blocked")}
           </span>
         ) : null}
-        <span className="row" style={{ gap: "var(--space-2)" }}>
+        <span className="board-card-meta">
           {issue.assignee ? (
             <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
           ) : null}
-          <span className="subtle">{issue.assignee?.name ?? t("unassigned")}</span>
+          <span className="avatar-name">{issue.assignee?.name ?? t("unassigned")}</span>
           {issue.dueDate ? (
-            <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
+            <span className={isOverdue(issue.dueDate) ? "overdue due" : "due"}>
               {formatDay(issue.dueDate)}
             </span>
           ) : null}
         </span>
         {issue.labels.length > 0 ? (
-          <span className="row" style={{ gap: "var(--space-1)" }}>
+          <span className="board-card-labels">
             {issue.labels.slice(0, 2).map((label) => (
               <span className="badge" key={label.id}>
                 {label.name}

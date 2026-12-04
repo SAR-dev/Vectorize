@@ -65,6 +65,7 @@ Tools marked **core** are recommended for v1; **optional** can wait.
 | Load tests | `k6` for `scripts/loadtest/` | Verifies the 6.15 budgets on the large seed (list under 300 ms p95, search under 400 ms p95) | core |
 | DB insight | `pg_stat_statements` + `EXPLAIN` checks in tests | The slow-query log (over 200 ms) is already planned; add a test that asserts the board and search queries use their indexes | core |
 | Accessibility | `@axe-core/playwright` | Already in 6.15 (axe in CI); run it on every page in the `/dev/ui` gallery too | core |
+| Design tokens | `scripts/design-audit.mjs` (`pnpm design:audit`) | Checks WCAG contrast for every semantic text/border pair in light and dark, and fails on raw hex/rgb/hsl values outside the token/style layer. Cheap enough for every UI PR | core |
 | Visual regression | Playwright screenshots of `/dev/ui` | Sections 8 and 8-a make the gallery and key pages the visual test target; test light, dark, and a Japanese sample | optional |
 | Releases | `release-please` (or Changesets) | Works with Conventional Commits; creates changelog and version PRs; fits GHCR image publishing | core |
 | Supply chain | Trivy (image scan) + Syft (SBOM) + `osv-scanner` | Self-hosters pull your image; publish an SBOM with each release and scan in CI | optional |
@@ -87,6 +88,7 @@ Keep project skills in `.claude/skills/` (committed), so both developers and con
 | `i18n-check` | Finds hard-coded strings, keeps `en` and `ja` catalogs in sync, and verifies ICU plurals; checks that new UI has a Japanese fixture | Sprint 1 |
 | `editor-extension` | Checklist for a Tiptap extension: license check, `validateDoc` schema update, `toPlainText`/`toMarkdown`/ADF converter support, round-trip test with Japanese text | Sprint 4 |
 | `design-system-review` | Compares a component with section 8 tokens (spacing, radius, color roles, focus ring, density) and its page with section 8-a (states, responsive rules, keyboard model); checks light/dark and Japanese font fallback; pair with Anthropic's `frontend-design` skill for layout ideas | Sprint 2 |
+| `ui-polish` | Implements a beautification/polish pass within the contract: hierarchy, rhythm, surfaces, empty states, hover/keyboard/touch affordances; runs `pnpm design:audit`, then hands to `design-system-review` | Sprint 2 |
 | `importer-fixture` | Sanitizes Atlassian API responses (names, emails, tokens, tenant URLs, ADF text) into committed fixtures; keeps the shape and the awkward edge cases | Sprint 7 |
 | `importer-idempotency` | Runs an import twice on a fixture and checks that the second run changes nothing, the mapping/report is complete, and unmapped macros are listed | Sprint 7 |
 | `security-review` | Runs the 10.6 baseline checklist: authz on every procedure, CSRF/Origin checks, CSP/referrer/HSTS headers, file response headers (6.12), rate limits, secret handling, `NOT_FOUND` vs `FORBIDDEN` leaks, search counts | every sprint end |

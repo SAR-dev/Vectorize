@@ -6,7 +6,9 @@ description: Review a UI change against the Vectorize token, layout, contrast, k
 
 # Design-system review
 
-Use this skill after any UI change and before a sprint demo.
+Use this skill after any UI change and before a sprint demo. For implementation work, pair it
+with the `ui-polish` skill and run `pnpm design:audit` first (token contrast in light/dark plus a
+raw-color scan).
 
 1. Read `docs/plan/08-design-system.md` and the relevant layout in
    `docs/plan/08a-ui-layouts.md`.

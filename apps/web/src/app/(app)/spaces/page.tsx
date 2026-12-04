@@ -1,5 +1,5 @@
 import { listSpaces } from "@app/core";
-import { BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
@@ -50,23 +50,29 @@ export default async function SpacesPage() {
       ) : null}
 
       {rows.length > 0 ? (
-        <div className="list">
+        <div className="space-grid">
           {rows.map((space) => (
-            <Link className="list-row" href={`/s/${space.key}`} key={space.id}>
-              <div className="row">
-                <span className="badge badge--accent mono">{space.key}</span>
-                <div>
-                  <strong>{space.name}</strong>
-                  <div className="subtle">{space.description ?? ""}</div>
-                </div>
+            <Link className="space-card" href={`/s/${space.key}`} key={space.id}>
+              <div className="space-card-head">
+                <span className="space-card-icon">
+                  <BookOpen className="nav-icon" aria-hidden="true" />
+                </span>
+                <span className="badge">
+                  {space.defaultRole === "editor"
+                    ? t("edit")
+                    : space.defaultRole === "viewer"
+                      ? t("view")
+                      : t("private")}
+                </span>
               </div>
-              <span className="subtle">
-                {space.defaultRole === "editor"
-                  ? t("edit")
-                  : space.defaultRole === "viewer"
-                    ? t("view")
-                    : t("private")}
-              </span>
+              <div>
+                <h2 className="space-card-title">{space.name}</h2>
+                {space.description ? <p className="space-card-copy">{space.description}</p> : null}
+              </div>
+              <div className="space-card-foot">
+                <span className="space-key">{space.key}</span>
+                <ArrowRight aria-hidden="true" className="nav-icon" />
+              </div>
             </Link>
           ))}
         </div>

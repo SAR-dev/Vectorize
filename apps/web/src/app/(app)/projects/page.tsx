@@ -73,6 +73,7 @@ export default async function ProjectsPage() {
           <p className="card-copy" style={{ maxWidth: 480, marginInline: "auto" }}>
             {t("emptyCopy")}
           </p>
+          <NewProjectDialog />
         </div>
       ) : null}
     </>
