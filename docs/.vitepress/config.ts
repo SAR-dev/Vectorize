@@ -48,6 +48,8 @@ export default defineConfig({
           { text: "Docker", link: "/deploy/docker" },
           { text: "Vercel", link: "/deploy/vercel" },
           { text: "Confluence migration", link: "/deploy/confluence-migration" },
+          { text: "Confluence: not imported", link: "/deploy/confluence-not-imported" },
+          { text: "Confluence 移行（日本語）", link: "/ja/confluence-migration" },
         ],
       },
       {
@@ -89,6 +91,7 @@ export default defineConfig({
           { text: "Sprint 5 retro", link: "/retro/sprint-5" },
           { text: "Sprint 6 retro", link: "/retro/sprint-6" },
           { text: "Sprint 7 retro", link: "/retro/sprint-7" },
+          { text: "Sprint 9 retro", link: "/retro/sprint-9" },
           { text: "M2 hardening retro", link: "/retro/m2-hardening" },
         ],
       },

@@ -24,6 +24,8 @@ Macros:
 
 ## Not imported
 
+The full list lives in [Confluence: what is not imported](/deploy/confluence-not-imported). In short:
+
 - Confluence page restrictions.
 - Inline/anchored comments.
 - Versions older than the 50 most recent.
