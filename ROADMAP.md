@@ -11,9 +11,9 @@ This file is a **working checklist** of remaining planned work for v1, grouped b
 Planned **15.0 d** / buffer **1.0 d**. See [`docs/plan/09-roadmap.md`](docs/plan/09-roadmap.md) §Sprint 7.
 
 - [x] **S7-01** (Dev B, 1.5d, §6.4/§6.6): Issue-link detail panel UI and blocked indicator shown on list/board/backlog/timeline when an issue is a blocked target (via `issues.timelineLinks`).
-- [ ] **S7-02** (Dev A, 2.0d, §6.6): `layoutGantt(issues, links, zoom, range)` pure layout functions + epic span derivation.
-- [ ] **S7-03** (Dev A, 1.0d, §6.6 AC): `layoutGantt` snapshot/determinism/property tests incl. `date` time-zone edges.
-- [ ] **S7-04** (Dev B, 2.0d, §6.6): Gantt SVG view: zoom, today line, weekend shading, synced left pane, unscheduled list, 500 bars.
+- [x] **S7-02** (Dev A, 2.0d, §6.6): `layoutGantt(issues, links, zoom, range)` in `packages/core/src/gantt.ts` with deterministic ordering, epic span derivation, dependency arrows, and window padding.
+- [x] **S7-03** (Dev A, 1.0d, §6.6 AC): `packages/core/src/gantt.test.ts` covers reference snapshot, determinism, fast-check property invariants, and UTC date parsing/round-trips (time-zone edges).
+- [x] **S7-04** (Dev B, 2.0d, §6.6): Timeline view has zoom, today line, weekend shading, synced left pane, and unscheduled group (`timeline-page.tsx`). **Gap:** 500-bar virtualization/windowed columns are not implemented; large-project performance remains to verify.
 - [ ] **S7-05** (Dev A, 1.5d, §6.6 AC): Gantt drag/resize, drag-from-unscheduled, dependency arrows + conflict warnings; **drag-to-link is cut-line (not planned for v1)**.
 - [x] **S8-03 (moved to v1 Sprint 7)** (Dev A, 1.5d, Part III §7.4): Shared `adfToDoc`/storage conversion path in place; added `wikiToMarkdown` prepass (`packages/editor`) + tests; used by Confluence import/content pipeline.
 - [ ] **S7-06** (Dev B, 1.5d, Part III §7.2): Atlassian HTTP client: auth, pagination, backoff, cancellation, bounded concurrency.
@@ -30,7 +30,7 @@ Planned **15.0 d** / buffer **1.0 d**. See [`docs/plan/09-roadmap.md`](docs/plan
 
 Planned **12.0 d** / buffer **4.0 d**. See [`docs/plan/09-roadmap.md`](docs/plan/09-roadmap.md) §Sprint 9.
 
-- [ ] **S9-01** (Dev B, 2.0d, Part III §7.3.2): Discovery + space mapping + page-tree order and orphan handling.
+- [x] **S9-01** (Dev B, 2.0d, Part III §7.3.2): Discovery + space mapping + page-tree order and orphan handling; importer integration test now asserts shuffled tree traversal order, parent wiring, and orphan-to-root placement with a warning.
 - [ ] **S9-02** (Dev A, 2.0d, Part III §7.4): `storageToDoc` (allow-list sanitizer) + ADF pages + macro placeholders + Japanese fixtures.
 - [ ] **S9-03** (Dev B, 1.5d, Part III §7.3.2): Page version-history import (cap 50) with latest-only cut-line fallback.
 - [x] **S9-04** (Dev A, 1.5d, Part III §7.3.2): Page comments, attachments, internal links, `entity_links`; Confluence labels imported to `pages.tags` (fixture + integration test). Tags UI/filtering not fully audited here.
