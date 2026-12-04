@@ -281,6 +281,112 @@ export async function GET(request: Request) {
           },
         },
       },
+      "/issues/bulk": {
+        post: {
+          tags: ["Issues"],
+          summary: "Bulk update issues in one project",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["issues"],
+                  properties: {
+                    issues: { type: "array", items: { type: "string" }, maxItems: 200 },
+                    status: { type: "string" },
+                    statusId: { type: "string", format: "uuid" },
+                    assignee: { type: "string", format: "email", nullable: true },
+                    priority: { type: "string", enum: priority },
+                    sprintId: { type: "string", format: "uuid", nullable: true },
+                    delete: { type: "boolean" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Bulk result",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: { updated: { type: "integer" } },
+                  },
+                },
+              },
+            },
+            default: errorResponse,
+          },
+        },
+      },
+      "/issues/{key}/attachments": {
+        parameters: [{ $ref: "#/components/parameters/IssueKey" }],
+        get: {
+          tags: ["Issues"],
+          summary: "List issue attachments",
+          responses: {
+            "200": {
+              description: "Attachments",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      attachments: { type: "array", items: { type: "object" } },
+                    },
+                  },
+                },
+              },
+            },
+            default: errorResponse,
+          },
+        },
+        post: {
+          tags: ["Issues"],
+          summary: "Upload an issue attachment",
+          requestBody: {
+            required: true,
+            content: {
+              "multipart/form-data": {
+                schema: {
+                  type: "object",
+                  required: ["file"],
+                  properties: { file: { type: "string", format: "binary" } },
+                },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Attachment",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: { attachment: { type: "object" } },
+                  },
+                },
+              },
+            },
+            default: errorResponse,
+          },
+        },
+      },
+      "/attachments/{id}": {
+        get: {
+          tags: ["Issues"],
+          summary: "Download an issue attachment",
+          parameters: [
+            { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+          ],
+          responses: {
+            "200": { description: "Attachment bytes" },
+            default: errorResponse,
+          },
+        },
+      },
     },
     components: {
       securitySchemes: {

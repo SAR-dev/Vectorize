@@ -8,15 +8,15 @@ explicit so operators do not discover them during a pilot.
 - No Jira Cloud importer. It is the first post-v1 epic in `IMPLEMENTATION_PLAN.md`.
 - Worklogs do not adjust a remaining estimate automatically; estimate units can be points or hours.
   Time reports by user/project are not shipped yet.
-- Board swimlanes support assignee and priority only; epic swimlanes and per-user saved board views
-  are follow-ups.
-- Saved-filter subscriptions are owner-only and send a digest with up to 10 issues; shared-filter
-  subscriptions are not supported.
+- Board default swimlanes support assignee, priority, and epic. Per-user saved views store swimlane
+  and hidden columns but cannot be shared or reordered yet.
+- Saved-filter subscriptions send a digest with up to 10 issues. Shared filters can be subscribed by
+  project members; per-filter timezones are not implemented (UTC hour/weekday only).
 - CSV import is all-or-nothing and does not yet return a row-level error report. Unknown select or
   user labels are skipped.
 - Custom fields and custom issue types work in project settings, issue create, issue detail, list
-  columns, and text search. Custom-field query filters, Jira custom-field import mapping, and seed
-  fixtures are still pending. When a project has required fields, the List quick-add row is replaced
+  columns, text search, and `field:key=value` query filters. Jira custom-field import mapping and
+  seed fixtures are still pending. When a project has required fields, the List quick-add row is replaced
   by the full create dialog. Spec:
   [`jira-parity/increment-2-custom-fields-and-issue-types.md`](jira-parity/increment-2-custom-fields-and-issue-types.md).
 - Email digests use a fixed 12-hour window on the worker tick, not per-event daily/weekly schedules.
@@ -133,18 +133,22 @@ explicit so operators do not discover them during a pilot.
   benchmark is still open.
 - Components and versions are single-value per issue; Jira-style multi-component and multi-version
   selection is not implemented.
-- Board configuration covers WIP limits, hidden columns, and assignee/priority swimlanes only;
-  column-to-status mapping, epic swimlanes, quick-filter persistence, and card-field selection are
-  not implemented.
-- Saved filters can be shared within a project and subscribed by their owner; sidebar pinning UI,
-  non-owner subscriptions, and `ORDER BY` parsing are not implemented.
+- Board configuration covers WIP limits, hidden columns, epic/assignee/priority swimlanes, and
+  per-user saved views. Column-to-status mapping, shared/reorderable views, and card-field selection
+  per view are not implemented.
+- Saved filters can be shared within a project and subscribed by project members. Sidebar pinning,
+  `ORDER BY` parsing, and timezone-aware schedules are not implemented.
 - Group access is instance-admin created, has no nested groups or bulk membership editing, and grants
   a single viewer/editor/admin role per resource. Project admins can grant existing groups but cannot
   create groups.
-- The public API supports project/issue reads, issue create/update, comments, transitions, and
-  project metadata. There are no attachments, bulk operations, webhook delivery, idempotency keys,
-  OAuth apps, or generated client SDKs.
-- API write rate limits are in-memory per process (60/minute), not shared across instances.
+- The public API supports project/issue reads, issue create/update, comments, transitions, project
+  metadata, attachments, bulk operations, and idempotency keys for issue/comment creates. There are
+  no attachment deletion, OAuth apps, scoped API keys, or generated client SDKs.
+- API rate limits are DB-backed per user (120 reads / 60 writes per minute), not per token scope.
+- Webhooks have no SSRF egress restrictions beyond http/https validation, no retention policy, and
+  no replay UI. Multi-worker delivery is not leased, so delivery can duplicate if multiple workers
+  run concurrently.
+- Dashboard widgets cannot be reordered or filtered; board views cannot be shared.
 - Automation supports issue-created, status-changed, and comment-added triggers. Status and comment
   triggers do not run status actions, to avoid loops; there are no scheduled or field-change triggers,
   nested condition groups, webhook actions, or retention controls on run history.

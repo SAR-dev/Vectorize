@@ -1049,6 +1049,7 @@ export type IssueListItem = {
   updatedAt: Date;
   version: number;
   sprintId: string | null;
+  parent: { id: string; key: string; title: string } | null;
   rank: string;
   labels: Array<{ id: string; name: string; color: string | null }>;
   fieldValues: Array<{ field: IssueListField; value: unknown }>;
@@ -1174,6 +1175,7 @@ export async function listIssues(
   }
 
   const assignee = alias(users, "assignee");
+  const parentIssue = alias(issues, "parent_issue");
   const rows = await db
     .select({
       id: issues.id,
@@ -1193,11 +1195,15 @@ export async function listIssues(
       updatedAt: issues.updatedAt,
       version: issues.version,
       sprintId: issues.sprintId,
+      parentId: parentIssue.id,
+      parentNumber: parentIssue.number,
+      parentTitle: parentIssue.title,
       rank: issues.rank,
     })
     .from(issues)
     .innerJoin(statuses, eq(issues.statusId, statuses.id))
     .leftJoin(assignee, eq(issues.assigneeId, assignee.id))
+    .leftJoin(parentIssue, eq(issues.parentId, parentIssue.id))
     .where(and(...conditions))
     .orderBy(...orderByFor(sort, direction, input.order === "rank"))
     .limit(limit + 1);
@@ -1251,6 +1257,14 @@ export async function listIssues(
     updatedAt: row.updatedAt,
     version: row.version,
     sprintId: row.sprintId,
+    parent:
+      row.parentId && row.parentNumber !== null && row.parentTitle
+        ? {
+            id: row.parentId,
+            key: formatIssueKey(context.project.key, row.parentNumber),
+            title: row.parentTitle,
+          }
+        : null,
     rank: row.rank,
     labels: labelsByIssue.get(row.id) ?? [],
     fieldValues: fieldValuesByIssue.get(row.id) ?? [],
@@ -1308,6 +1322,7 @@ export async function listTimelineIssues(
   );
 
   const assignee = alias(users, "assignee");
+  const parentIssue = alias(issues, "parent_issue");
   const rows = await db
     .select({
       id: issues.id,

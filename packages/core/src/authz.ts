@@ -16,6 +16,7 @@ export type Action =
   | "delete_any_worklog"
   | "manage_workflow"
   | "manage_automation"
+  | "manage_webhooks"
   | "manage_permissions"
   | "manage_issue_security"
   | "set_issue_security"
@@ -70,6 +71,7 @@ const adminActions = new Set<Action>([
   "delete_any_worklog",
   "manage_workflow",
   "manage_automation",
+  "manage_webhooks",
   "manage_permissions",
   "manage_issue_security",
   "set_issue_security",

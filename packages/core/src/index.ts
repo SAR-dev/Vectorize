@@ -98,6 +98,11 @@ export {
   updateAutomationRule,
 } from "./automation";
 export {
+  deleteBoardView,
+  listBoardViews,
+  saveBoardView,
+} from "./board-views";
+export {
   createComment,
   deleteComment,
   getWatchState,
@@ -118,6 +123,17 @@ export {
   updateVersion,
 } from "./components";
 export { exportIssuesCsv, importIssuesCsv, parseCsv } from "./csv";
+export {
+  createDashboardWidget,
+  DASHBOARD_WIDGET_TYPES,
+  type DashboardIssue,
+  type DashboardWidgetData,
+  type DashboardWidgetInput,
+  type DashboardWidgetType,
+  deleteDashboardWidget,
+  getDashboardData,
+  listDashboardWidgets,
+} from "./dashboard";
 export { syncEntityLinks } from "./entity-links";
 export { AppError, type AppErrorCode, isAppError } from "./errors";
 export { type IssueEventInput, writeIssueEvent } from "./events";
@@ -364,7 +380,13 @@ export {
   type RateLimitInput,
   type RateLimitResult,
 } from "./rate-limit";
-export { getProjectReports, type SprintBurndownPoint, type SprintReportSummary } from "./reports";
+export {
+  type CreatedResolvedPoint,
+  getCreatedResolvedReport,
+  getProjectReports,
+  type SprintBurndownPoint,
+  type SprintReportSummary,
+} from "./reports";
 export { type ReindexResult, reindexSearch } from "./search/reindex";
 export {
   type SearchInput,
@@ -435,6 +457,19 @@ export {
   unsubscribeUrl,
   verifyUnsubscribeToken,
 } from "./unsubscribe";
+export {
+  createWebhook,
+  decryptWebhookSecret,
+  deleteWebhook,
+  enqueueTestWebhookDelivery,
+  enqueueWebhookDeliveries,
+  listWebhookDeliveries,
+  listWebhooks,
+  updateWebhook,
+  WEBHOOK_EVENTS,
+  type WebhookActor,
+  type WebhookEvent,
+} from "./webhooks";
 export {
   type AllowedTransition,
   assertValidWorkflowTemplate,

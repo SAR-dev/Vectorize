@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   Users,
   UsersRound,
+  Webhook,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,6 +28,7 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
   const permissions = useTranslations("permissions");
   const securityLevels = useTranslations("securityLevels");
   const accessReview = useTranslations("accessReview");
+  const webhooks = useTranslations("webhooks");
   const pathname = usePathname();
   const items = [
     {
@@ -59,6 +61,7 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
       icon: KeyRound,
     },
     { href: `/p/${projectKey}/settings/access`, label: accessReview("title"), icon: UsersRound },
+    { href: `/p/${projectKey}/settings/webhooks`, label: webhooks("title"), icon: Webhook },
     { href: `/p/${projectKey}/settings/members`, label: members("title"), icon: Users },
   ];
 

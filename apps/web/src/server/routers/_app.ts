@@ -4,7 +4,9 @@ import { apiTokensRouter } from "./api-tokens";
 import { attachmentsRouter } from "./attachments";
 import { authRouter } from "./auth";
 import { automationRouter } from "./automation";
+import { boardViewsRouter } from "./board-views";
 import { commentsRouter } from "./comments";
+import { dashboardRouter } from "./dashboard";
 import { filtersRouter } from "./filters";
 import { groupsRouter } from "./groups";
 import { importsRouter } from "./imports";
@@ -16,6 +18,7 @@ import { projectsRouter } from "./projects";
 import { searchRouter } from "./search";
 import { spacesRouter } from "./spaces";
 import { sprintsRouter } from "./sprints";
+import { webhooksRouter } from "./webhooks";
 import { workflowsRouter } from "./workflows";
 import { worklogsRouter } from "./worklogs";
 
@@ -23,7 +26,9 @@ export const appRouter = router({
   attachments: attachmentsRouter,
   auth: authRouter,
   automation: automationRouter,
+  boardViews: boardViewsRouter,
   comments: commentsRouter,
+  dashboard: dashboardRouter,
   filters: filtersRouter,
   groups: groupsRouter,
   admin: adminRouter,
@@ -38,6 +43,7 @@ export const appRouter = router({
   spaces: spacesRouter,
   sprints: sprintsRouter,
   workflows: workflowsRouter,
+  webhooks: webhooksRouter,
   worklogs: worklogsRouter,
   system: router({
     health: publicProcedure.query(() => ({

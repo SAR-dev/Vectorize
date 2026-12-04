@@ -26,6 +26,7 @@ import { uuidv7 } from "uuidv7";
 import { sendFilterDigests } from "./digests";
 import { purgeOrphanFiles } from "./files";
 import { sendCoalescedNotifications, sendNotificationDigests } from "./notifications";
+import { sendWebhookDeliveries } from "./webhooks";
 
 const COMMANDS = [
   "db:migrate",
@@ -33,6 +34,7 @@ const COMMANDS = [
   "ranks:rebalance [--project KEY]",
   "sprints:snapshot",
   "digests:send",
+  "webhooks:send",
   "search:reindex [--batch 1000]",
   "files:orphans [--hours 24]",
   "trash:purge [--days 30]",
@@ -154,6 +156,17 @@ async function sendDigestsNow(): Promise<void> {
   try {
     const sent = await sendFilterDigests(db, env);
     console.log(`Sent ${sent} saved-filter digest email(s)`);
+  } finally {
+    await sql.end();
+  }
+}
+
+async function sendWebhooksNow(): Promise<void> {
+  const env = parseEnv();
+  const { db, sql } = createDatabase(databaseUrl(), { max: 1 });
+  try {
+    const sent = await sendWebhookDeliveries(db, env);
+    console.log(`Delivered ${sent} webhook request(s)`);
   } finally {
     await sql.end();
   }
@@ -361,6 +374,10 @@ async function startWorker(): Promise<void> {
       if (sent > 0) {
         console.log(`Sent ${sent} coalesced notification email(s)`);
       }
+      const hooks = await sendWebhookDeliveries(db, env);
+      if (hooks > 0) {
+        console.log(`Delivered ${hooks} webhook request(s)`);
+      }
     } catch (error) {
       console.error("[worker] notification email tick failed", error);
     }
@@ -403,6 +420,10 @@ async function startScheduler(): Promise<void> {
       const digests = await sendNotificationDigests(db, env);
       if (digests > 0) {
         console.log(`Sent ${digests} notification digest email(s)`);
+      }
+      const hooks = await sendWebhookDeliveries(db, env);
+      if (hooks > 0) {
+        console.log(`Delivered ${hooks} webhook request(s)`);
       }
       const filterDigests = await sendFilterDigests(db, env);
       if (filterDigests > 0) {
@@ -501,6 +522,9 @@ async function main(): Promise<void> {
       break;
     case "digests:send":
       await sendDigestsNow();
+      break;
+    case "webhooks:send":
+      await sendWebhooksNow();
       break;
     case "search:reindex": {
       const batchIndex = args.indexOf("--batch");

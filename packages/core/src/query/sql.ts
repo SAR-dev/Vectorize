@@ -209,6 +209,41 @@ function fieldCondition(
     return term.operator === "!=" ? sql`not (${joinOr(conditions)})` : joinOr(conditions);
   }
 
+  if (term.field === "field") {
+    const conditions = term.values.map((value) => {
+      const separator = value.indexOf("=");
+      if (separator <= 0) {
+        throw invalidQuery("Use field:key=value for custom fields");
+      }
+      const key = value.slice(0, separator).trim().toLowerCase();
+      const expected = value
+        .slice(separator + 1)
+        .trim()
+        .toLowerCase();
+      return sql`exists (
+        select 1
+        from "issue_field_values" field_value
+        join "project_fields" field_def on field_def."id" = field_value."field_id"
+        where field_value."issue_id" = ${issues.id}
+          and field_def."project_id" = ${issues.projectId}
+          and lower(field_def."key") = ${key}
+          and (
+            lower(coalesce(field_value."value" #>> '{}', '')) = ${expected}
+            or (
+              jsonb_typeof(field_value."value") = 'array'
+              and exists (
+                select 1
+                from jsonb_array_elements_text(field_value."value") element
+                where lower(element) = ${expected}
+              )
+            )
+          )
+      )`;
+    });
+    const condition = joinOr(conditions);
+    return term.operator !== ":" ? sql`not (${condition})` : condition;
+  }
+
   if (term.field === "status") {
     const condition = sql`exists (
       select 1 from "statuses"

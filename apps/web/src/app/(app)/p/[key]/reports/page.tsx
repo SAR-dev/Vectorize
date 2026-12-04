@@ -42,6 +42,11 @@ export default async function ProjectReportsPage({ params }: PageProps) {
   ]);
 
   const maxBurndown = Math.max(1, ...reports.burndown.map((point) => point.scope));
+  const recentCreatedResolved = reports.createdResolved.slice(-14);
+  const maxFlow = Math.max(
+    1,
+    ...recentCreatedResolved.map((point) => Math.max(point.created, point.resolved)),
+  );
 
   return (
     <>
@@ -50,6 +55,48 @@ export default async function ProjectReportsPage({ params }: PageProps) {
         eyebrow={project.key}
         title={t("title")}
       />
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("createdResolved")}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-[var(--space-2)]">
+          <div className="flex items-center gap-[var(--space-3)] text-[length:var(--text-xs)] text-fg-subtle">
+            <span className="w-[7rem] shrink-0" />
+            <span className="flex-1">{t("created")}</span>
+            <span className="flex-1">{t("resolved")}</span>
+          </div>
+          {recentCreatedResolved.map((point) => (
+            <div className="flex items-center gap-[var(--space-3)]" key={point.day}>
+              <span className="mono w-[7rem] shrink-0 text-[length:var(--text-xs)] text-fg-subtle">
+                {point.day}
+              </span>
+              <span className="flex flex-1 items-center gap-[var(--space-2)]">
+                <span className="h-[var(--space-3)] flex-1 overflow-hidden rounded-full bg-subtle">
+                  <span
+                    className="block h-full rounded-full bg-accent"
+                    style={{ width: `${Math.round((point.created / maxFlow) * 100)}%` }}
+                  />
+                </span>
+                <span className="w-[2rem] text-right text-[length:var(--text-xs)] tabular-nums text-fg-muted">
+                  {point.created}
+                </span>
+              </span>
+              <span className="flex flex-1 items-center gap-[var(--space-2)]">
+                <span className="h-[var(--space-3)] flex-1 overflow-hidden rounded-full bg-subtle">
+                  <span
+                    className="block h-full rounded-full bg-success"
+                    style={{ width: `${Math.round((point.resolved / maxFlow) * 100)}%` }}
+                  />
+                </span>
+                <span className="w-[2rem] text-right text-[length:var(--text-xs)] tabular-nums text-fg-muted">
+                  {point.resolved}
+                </span>
+              </span>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
       {reports.summaries.length === 0 ? (
         <EmptyState
           icon={<BarChart3 aria-hidden="true" className="nav-icon" />}

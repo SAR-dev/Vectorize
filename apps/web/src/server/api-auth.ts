@@ -1,19 +1,6 @@
-import { resolveApiToken } from "@app/core";
+import { consumeRateLimit, isAppError, resolveApiToken } from "@app/core";
 import { NextResponse } from "next/server";
 import { getDb } from "./db";
-
-type RateState = { count: number; resetAt: number };
-
-const globalForApi = globalThis as unknown as {
-  __vectorizeApiRate?: Map<string, RateState>;
-};
-
-function rateStore(): Map<string, RateState> {
-  if (!globalForApi.__vectorizeApiRate) {
-    globalForApi.__vectorizeApiRate = new Map();
-  }
-  return globalForApi.__vectorizeApiRate;
-}
 
 export type ApiUser = NonNullable<Awaited<ReturnType<typeof resolveApiToken>>>;
 
@@ -50,45 +37,45 @@ export async function authenticateApi(
 
   const limit = options.limit ?? 120;
   const windowMs = options.windowMs ?? 60_000;
-  const now = Date.now();
-  const store = rateStore();
-  const key = `${user.id}:${limit}`;
-  const state = store.get(key);
+  const db = getDb();
 
-  if (!state || state.resetAt <= now) {
-    store.set(key, { count: 1, resetAt: now + windowMs });
-  } else if (state.count >= limit) {
-    const retryAfter = Math.max(1, Math.ceil((state.resetAt - now) / 1000));
+  try {
+    const result = await db.transaction((tx) =>
+      consumeRateLimit(tx, {
+        key: `api:${limit}:${user.id}`,
+        limit,
+        windowMs,
+      }),
+    );
     return {
-      response: NextResponse.json(
-        {
-          error: {
-            code: "RATE_LIMITED",
-            message: "Too many API requests. Retry later.",
-          },
-        },
-        {
-          status: 429,
-          headers: {
-            "retry-after": String(retryAfter),
-            "x-ratelimit-limit": String(limit),
-            "x-ratelimit-remaining": "0",
-            "x-ratelimit-reset": String(Math.ceil(state.resetAt / 1000)),
-          },
-        },
-      ),
+      user,
+      headers: {
+        "x-ratelimit-limit": String(limit),
+        "x-ratelimit-remaining": String(result.remaining),
+        "x-ratelimit-reset": String(Math.ceil((result.windowStart.getTime() + windowMs) / 1000)),
+      },
     };
-  } else {
-    state.count += 1;
+  } catch (error) {
+    if (isAppError(error) && error.code === "RATE_LIMITED") {
+      return {
+        response: NextResponse.json(
+          {
+            error: {
+              code: "RATE_LIMITED",
+              message: "Too many API requests. Retry later.",
+            },
+          },
+          {
+            status: 429,
+            headers: {
+              "retry-after": "60",
+              "x-ratelimit-limit": String(limit),
+              "x-ratelimit-remaining": "0",
+            },
+          },
+        ),
+      };
+    }
+    throw error;
   }
-
-  const current = store.get(key) ?? { count: 1, resetAt: now + windowMs };
-  return {
-    user,
-    headers: {
-      "x-ratelimit-limit": String(limit),
-      "x-ratelimit-remaining": String(Math.max(0, limit - current.count)),
-      "x-ratelimit-reset": String(Math.ceil(current.resetAt / 1000)),
-    },
-  };
 }

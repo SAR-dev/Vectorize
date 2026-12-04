@@ -1,5 +1,5 @@
-import { type Database, sprintDailyStats, sprints } from "@app/db";
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { type Database, issueEvents, issues, sprintDailyStats, sprints } from "@app/db";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { assertCan } from "./authz";
 import { AppError } from "./errors";
 import { resolveProjectContext } from "./projects";
@@ -26,10 +26,20 @@ export type SprintBurndownPoint = {
   remainingCount: number;
 };
 
+export type CreatedResolvedPoint = {
+  day: string;
+  created: number;
+  resolved: number;
+};
+
 export async function getProjectReports(
   db: Database,
   input: { projectId: string; actorId: string; instanceAdmin: boolean },
-): Promise<{ summaries: SprintReportSummary[]; burndown: SprintBurndownPoint[] }> {
+): Promise<{
+  summaries: SprintReportSummary[];
+  burndown: SprintBurndownPoint[];
+  createdResolved: CreatedResolvedPoint[];
+}> {
   const context = await resolveProjectContext(db, {
     projectId: input.projectId,
     userId: input.actorId,
@@ -47,8 +57,10 @@ export async function getProjectReports(
     .where(eq(sprints.projectId, input.projectId))
     .orderBy(desc(sprints.startDate));
 
+  const createdResolved = await getCreatedResolvedReport(db, input);
+
   if (sprintRows.length === 0) {
-    return { summaries: [], burndown: [] };
+    return { summaries: [], burndown: [], createdResolved };
   }
 
   const stats = await db
@@ -104,5 +116,55 @@ export async function getProjectReports(
       }))
     : [];
 
-  return { summaries, burndown };
+  return { summaries, burndown, createdResolved };
+}
+
+export async function getCreatedResolvedReport(
+  db: Database,
+  input: { projectId: string; actorId: string; instanceAdmin: boolean },
+): Promise<CreatedResolvedPoint[]> {
+  const context = await resolveProjectContext(db, {
+    projectId: input.projectId,
+    userId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+  if (!context) {
+    throw new AppError("NOT_FOUND", "Project not found");
+  }
+  assertCan(context.access, "view");
+
+  const createdRows = await db.execute(sql`
+    select to_char(date_trunc('day', ${issueEvents.createdAt}), 'YYYY-MM-DD') as day,
+           count(*)::int as count
+    from ${issueEvents}
+    join ${issues} on ${issues.id} = ${issueEvents.issueId}
+    where ${issues.projectId} = ${input.projectId}::uuid
+      and ${issueEvents.type} = 'issue_created'
+      and ${issueEvents.createdAt} >= now() - interval '30 days'
+    group by 1
+  `);
+  const resolvedRows = await db.execute(sql`
+    select to_char(date_trunc('day', ${issues.resolvedAt}), 'YYYY-MM-DD') as day,
+           count(*)::int as count
+    from ${issues}
+    where ${issues.projectId} = ${input.projectId}::uuid
+      and ${issues.resolvedAt} is not null
+      and ${issues.resolvedAt} >= now() - interval '30 days'
+    group by 1
+  `);
+
+  const byDay = new Map<string, CreatedResolvedPoint>();
+  for (let offset = 29; offset >= 0; offset -= 1) {
+    const day = new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10);
+    byDay.set(day, { day, created: 0, resolved: 0 });
+  }
+  for (const row of createdRows as unknown as Array<{ day: string; count: number }>) {
+    const point = byDay.get(row.day);
+    if (point) point.created = Number(row.count);
+  }
+  for (const row of resolvedRows as unknown as Array<{ day: string; count: number }>) {
+    const point = byDay.get(row.day);
+    if (point) point.resolved = Number(row.count);
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
 }

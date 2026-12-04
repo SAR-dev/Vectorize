@@ -205,6 +205,9 @@ test("worklogs, swimlanes, reports, and CSV work", async ({ page }) => {
   const subscription = page.getByLabel("Saved filters").last();
   await subscription.selectOption("daily");
   await expect(subscription).toHaveValue("daily");
+  const deliveryHour = page.getByLabel("Delivery hour").last();
+  await deliveryHour.selectOption("8");
+  await expect(deliveryHour).toHaveValue("8");
 });
 
 test("increment 4 surfaces: dashboard, groups, and API tokens", async ({ page }) => {
@@ -259,6 +262,20 @@ test("project automation rules apply to new issues", async ({ page }) => {
   await expect(page.getByText(ruleName, { exact: true })).toHaveCount(0);
 });
 
+test("webhook settings create, test, and log deliveries", async ({ page }) => {
+  await page.goto("/p/DEMO/settings/webhooks");
+  await expect(page.getByRole("heading", { level: 1, name: "Webhooks" })).toBeVisible();
+  const name = `E2E hook ${Date.now().toString(36)}`;
+  await page.locator("#webhook-name").fill(name);
+  await page.locator("#webhook-url").fill("https://example.com/hooks/e2e");
+  await page.getByRole("button", { name: "Create webhook" }).click();
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await expect(page.locator("code").filter({ hasText: "whsec_" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Send test" }).click();
+  await expect(page.getByText("webhook.test", { exact: true })).toBeVisible();
+});
+
 test("permission and issue security settings persist", async ({ page }) => {
   await page.goto("/p/DEMO/settings/permissions");
   await expect(page.getByRole("heading", { level: 1, name: "Permissions" })).toBeVisible();
@@ -308,6 +325,39 @@ test("write API creates, updates, comments, and transitions issues", async ({ pa
   const key = createdPayload.issue.key;
   expect(key).toMatch(/^DEMO-\d+$/);
 
+  const attachment = await page.request.post(`/api/v1/issues/${key}/attachments`, {
+    headers,
+    multipart: {
+      file: {
+        name: "api.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("hello from the api"),
+      },
+    },
+  });
+  expect(attachment.status()).toBe(201);
+  const attachmentPayload = (await attachment.json()) as {
+    attachment: { id: string; url: string };
+  };
+  const download = await page.request.get(attachmentPayload.attachment.url, { headers });
+  expect(download.status()).toBe(200);
+  expect(await download.text()).toBe("hello from the api");
+
+  const idempotentKey = `e2e-${Date.now().toString(36)}`;
+  const idempotentHeaders = { ...headers, "idempotency-key": idempotentKey };
+  const firstCreate = await page.request.post("/api/v1/issues", {
+    headers: idempotentHeaders,
+    data: { project: "DEMO", summary: `Idempotent ${Date.now()}`, priority: "medium" },
+  });
+  expect(firstCreate.status()).toBe(201);
+  const firstKey = ((await firstCreate.json()) as { issue: { key: string } }).issue.key;
+  const secondCreate = await page.request.post("/api/v1/issues", {
+    headers: idempotentHeaders,
+    data: { project: "DEMO", summary: `Idempotent retry ${Date.now()}`, priority: "high" },
+  });
+  expect(secondCreate.status()).toBe(201);
+  expect(((await secondCreate.json()) as { issue: { key: string } }).issue.key).toBe(firstKey);
+
   const patched = await page.request.patch(`/api/v1/issues/${key}`, {
     headers,
     data: { summary: `${summary} updated`, priority: "high" },
@@ -331,6 +381,13 @@ test("write API creates, updates, comments, and transitions issues", async ({ pa
   };
   expect(commentsPayload.comments.some((entry) => entry.body === "API comment")).toBe(true);
 
+  const bulk = await page.request.post("/api/v1/issues/bulk", {
+    headers,
+    data: { issues: [key, firstKey], priority: "low" },
+  });
+  expect(bulk.status()).toBe(200);
+  expect(((await bulk.json()) as { updated: number }).updated).toBe(2);
+
   const transition = await page.request.post(`/api/v1/issues/${key}/transitions`, {
     headers,
     data: { status: "In Progress" },
@@ -352,6 +409,21 @@ test("write API creates, updates, comments, and transitions issues", async ({ pa
   expect(missing.status()).toBe(404);
   const missingPayload = (await missing.json()) as { error: { code: string } };
   expect(missingPayload.error.code).toBe("NOT_FOUND");
+});
+
+test("dashboard widgets and saved board views", async ({ page }) => {
+  await page.goto("/dashboards");
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboards" })).toBeVisible();
+  await page.locator("#widget-type").selectOption("assigned");
+  await page.getByRole("button", { name: "Add widget" }).click();
+  await expect(page.getByRole("heading", { name: "Assigned to me" })).toBeVisible();
+
+  await page.goto("/p/DEMO/board");
+  page.once("dialog", (dialog) => void dialog.accept("E2E board view"));
+  await page.getByRole("button", { name: "Save view" }).click();
+  await expect(page.getByRole("option", { name: "E2E board view" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Delete view" }).click();
+  await expect(page.getByRole("option", { name: "E2E board view" })).toHaveCount(0);
 });
 
 test("required custom fields appear in create and detail", async ({ page }) => {

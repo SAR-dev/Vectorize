@@ -54,6 +54,9 @@ type Cursor =
 type SortKey = "updated" | "created" | "key" | "priority" | "due" | "title" | "status";
 type GroupKey = "none" | "status" | "assignee" | "priority" | "sprint";
 
+const DELIVERY_HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+const DELIVERY_WEEKDAYS = Array.from({ length: 7 }, (_, day) => day);
+
 export function IssueListPage({
   project,
   statuses,
@@ -124,6 +127,8 @@ export function IssueListPage({
     Array<{ id: string; name: string; query: string; ownerId: string; shared: boolean }>
   >([]);
   const [subscriptions, setSubscriptions] = useState<Record<string, string>>({});
+  const [scheduleHours, setScheduleHours] = useState<Record<string, number>>({});
+  const [scheduleWeekdays, setScheduleWeekdays] = useState<Record<string, number>>({});
   const [filterName, setFilterName] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState("");
@@ -288,6 +293,12 @@ export function IssueListPage({
           setSavedFilters(rows);
           setSubscriptions(
             Object.fromEntries(subscriptionRows.map((row) => [row.filterId, row.cadence])),
+          );
+          setScheduleHours(
+            Object.fromEntries(subscriptionRows.map((row) => [row.filterId, row.deliveryHour])),
+          );
+          setScheduleWeekdays(
+            Object.fromEntries(subscriptionRows.map((row) => [row.filterId, row.deliveryWeekday])),
           );
         }
       })
@@ -931,13 +942,18 @@ export function IssueListPage({
             >
               {filter.name}
             </button>
-            {filter.ownerId === currentUserId ? (
+            {filter.ownerId === currentUserId || filter.shared ? (
               <select
                 aria-label={t("savedFilters")}
                 className="input"
                 onChange={async (event) => {
                   const cadence = event.target.value as "off" | "daily" | "weekly";
-                  await trpc.filters.subscribe.mutate({ filterId: filter.id, cadence });
+                  await trpc.filters.subscribe.mutate({
+                    filterId: filter.id,
+                    cadence,
+                    deliveryHour: scheduleHours[filter.id] ?? 9,
+                    deliveryWeekday: scheduleWeekdays[filter.id] ?? 1,
+                  });
                   setSubscriptions((current) => {
                     const next = { ...current };
                     if (cadence === "off") {
@@ -954,6 +970,56 @@ export function IssueListPage({
                 <option value="off">{t("subscribeOff")}</option>
                 <option value="daily">{t("subscribeDaily")}</option>
                 <option value="weekly">{t("subscribeWeekly")}</option>
+              </select>
+            ) : null}
+            {filter.ownerId === currentUserId || filter.shared ? (
+              <select
+                aria-label={t("deliveryHour")}
+                className="input"
+                disabled={!subscriptions[filter.id] || subscriptions[filter.id] === "off"}
+                onChange={async (event) => {
+                  const hour = Number(event.target.value);
+                  setScheduleHours((current) => ({ ...current, [filter.id]: hour }));
+                  await trpc.filters.subscribe.mutate({
+                    filterId: filter.id,
+                    cadence: subscriptions[filter.id] as "daily" | "weekly",
+                    deliveryHour: hour,
+                    deliveryWeekday: scheduleWeekdays[filter.id] ?? 1,
+                  });
+                }}
+                style={{ width: "auto" }}
+                value={scheduleHours[filter.id] ?? 9}
+              >
+                {DELIVERY_HOURS.map((hour) => (
+                  <option key={hour} value={hour}>
+                    {t("hourUtc", { hour })}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            {(filter.ownerId === currentUserId || filter.shared) &&
+            subscriptions[filter.id] === "weekly" ? (
+              <select
+                aria-label={t("deliveryWeekday")}
+                className="input"
+                onChange={async (event) => {
+                  const day = Number(event.target.value);
+                  setScheduleWeekdays((current) => ({ ...current, [filter.id]: day }));
+                  await trpc.filters.subscribe.mutate({
+                    filterId: filter.id,
+                    cadence: "weekly",
+                    deliveryHour: scheduleHours[filter.id] ?? 9,
+                    deliveryWeekday: day,
+                  });
+                }}
+                style={{ width: "auto" }}
+                value={scheduleWeekdays[filter.id] ?? 1}
+              >
+                {DELIVERY_WEEKDAYS.map((day) => (
+                  <option key={day} value={day}>
+                    {t("dayUtc", { day })}
+                  </option>
+                ))}
               </select>
             ) : null}
             {filter.ownerId === currentUserId ? (

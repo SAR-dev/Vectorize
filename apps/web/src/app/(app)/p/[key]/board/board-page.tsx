@@ -76,6 +76,7 @@ export function BoardPage({
   canEdit,
   canManageBoard,
   currentUserId,
+  boardViews,
 }: {
   project: ProjectHeader;
   statuses: ProjectStatus[];
@@ -89,6 +90,12 @@ export function BoardPage({
   canEdit: boolean;
   canManageBoard: boolean;
   currentUserId: string;
+  boardViews: Array<{
+    id: string;
+    name: string;
+    swimlane: "none" | "assignee" | "priority" | "epic";
+    hiddenStatusIds: string[];
+  }>;
 }) {
   const t = useTranslations("issues");
   const { fields, toggle: toggleField } = useCardFields();
@@ -97,7 +104,12 @@ export function BoardPage({
   const [loadingMore, setLoadingMore] = useState(false);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [scope, setScope] = useState<"active" | "all">("active");
-  const [swimlane, setSwimlane] = useState<"none" | "assignee" | "priority">(project.boardSwimlane);
+  const [swimlane, setSwimlane] = useState<"none" | "assignee" | "priority" | "epic">(
+    project.boardSwimlane,
+  );
+  const [views, setViews] = useState(boardViews);
+  const [activeViewId, setActiveViewId] = useState<string>("");
+  const [hiddenStatusIds, setHiddenStatusIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -121,7 +133,59 @@ export function BoardPage({
       ? issues.filter((issue) => issue.sprintId === activeSprint.id)
       : issues;
 
-  async function changeSwimlane(next: "none" | "assignee" | "priority") {
+  function applyView(viewId: string) {
+    setActiveViewId(viewId);
+    const view = views.find((entry) => entry.id === viewId);
+    if (!view) {
+      setHiddenStatusIds([]);
+      return;
+    }
+    setSwimlane(view.swimlane);
+    setHiddenStatusIds(view.hiddenStatusIds);
+  }
+
+  async function saveCurrentView() {
+    const name = window.prompt(t("viewName"));
+    if (!name?.trim()) return;
+    try {
+      const saved = await trpc.boardViews.save.mutate({
+        projectId: project.id,
+        name: name.trim(),
+        swimlane,
+        hiddenStatusIds,
+      });
+      if (!saved) return;
+      setViews((current) => {
+        const next = current.filter((view) => view.id !== saved.id);
+        return [
+          ...next,
+          {
+            id: saved.id,
+            name: saved.name,
+            swimlane: saved.swimlane as "none" | "assignee" | "priority" | "epic",
+            hiddenStatusIds: saved.hiddenStatusIds,
+          },
+        ];
+      });
+      setActiveViewId(saved.id);
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Could not save the view.");
+    }
+  }
+
+  async function deleteCurrentView() {
+    if (!activeViewId) return;
+    try {
+      await trpc.boardViews.delete.mutate({ projectId: project.id, viewId: activeViewId });
+      setViews((current) => current.filter((view) => view.id !== activeViewId));
+      setActiveViewId("");
+      setHiddenStatusIds([]);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Could not delete the view.");
+    }
+  }
+
+  async function changeSwimlane(next: "none" | "assignee" | "priority" | "epic") {
     const previous = swimlane;
     setSwimlane(next);
     try {
@@ -374,19 +438,44 @@ export function BoardPage({
           <option value="subtask">{t("typeSubtask")}</option>
         </select>
         <label className="row" style={{ gap: "var(--space-2)" }}>
+          <span className="subtle">{t("view")}</span>
+          <select
+            aria-label={t("view")}
+            className="input"
+            onChange={(event) => applyView(event.target.value)}
+            value={activeViewId}
+          >
+            <option value="">{t("defaultView")}</option>
+            {views.map((view) => (
+              <option key={view.id} value={view.id}>
+                {view.name}
+              </option>
+            ))}
+          </select>
+          <button className="btn btn--sm" onClick={() => void saveCurrentView()} type="button">
+            {t("saveView")}
+          </button>
+          {activeViewId ? (
+            <button className="btn btn--sm" onClick={() => void deleteCurrentView()} type="button">
+              {t("deleteView")}
+            </button>
+          ) : null}
+        </label>
+        <label className="row" style={{ gap: "var(--space-2)" }}>
           <span className="subtle">{t("swimlane")}</span>
           <select
             aria-label={t("swimlane")}
             className="input"
             disabled={!canManageBoard}
             onChange={(event) =>
-              void changeSwimlane(event.target.value as "none" | "assignee" | "priority")
+              void changeSwimlane(event.target.value as "none" | "assignee" | "priority" | "epic")
             }
             value={swimlane}
           >
             <option value="none">{t("swimlaneNone")}</option>
             <option value="assignee">{t("swimlaneAssignee")}</option>
             <option value="priority">{t("swimlanePriority")}</option>
+            <option value="epic">{t("swimlaneEpic")}</option>
           </select>
         </label>
         <DropdownMenu>
@@ -428,7 +517,7 @@ export function BoardPage({
       >
         <div className="board">
           {statuses
-            .filter((status) => !status.boardHidden)
+            .filter((status) => !status.boardHidden && !hiddenStatusIds.includes(status.id))
             .map((status) => (
               <BoardColumn
                 cards={visibleIssues.filter((issue) => issue.status.id === status.id)}
@@ -543,7 +632,7 @@ function BoardColumn({
   cards: IssueRow[];
   statuses: ProjectStatus[];
   members: ProjectMember[];
-  swimlane: "none" | "assignee" | "priority";
+  swimlane: "none" | "assignee" | "priority" | "epic";
   currentUserId: string;
   fields: CardFields;
   onOpen: (id: string) => void;
@@ -587,6 +676,20 @@ function BoardColumn({
         ordered.push({ key: "__unassigned", label: t("unassigned"), cards: unassigned });
       }
       return ordered;
+    }
+
+    if (swimlane === "epic") {
+      const byKey = new Map<string, { label: string; cards: IssueRow[] }>();
+      for (const issue of cards) {
+        const key = issue.parent?.id ?? "__no_epic";
+        const label = issue.parent ? `${issue.parent.key} · ${issue.parent.title}` : t("noEpic");
+        const group = byKey.get(key) ?? { label, cards: [] };
+        group.cards.push(issue);
+        byKey.set(key, group);
+      }
+      return [...byKey.entries()]
+        .sort(([, left], [, right]) => left.label.localeCompare(right.label))
+        .map(([key, group]) => ({ key, label: group.label, cards: group.cards }));
     }
 
     return (["highest", "high", "medium", "low", "lowest"] as const)

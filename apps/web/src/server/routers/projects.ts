@@ -541,7 +541,7 @@ export const projectsRouter = router({
     .input(
       z.object({
         projectId: z.string().uuid(),
-        swimlane: z.enum(["none", "assignee", "priority"]),
+        swimlane: z.enum(["none", "assignee", "priority", "epic"]),
       }),
     )
     .mutation(async ({ ctx, input }) => {

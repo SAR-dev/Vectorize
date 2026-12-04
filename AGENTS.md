@@ -77,7 +77,8 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 
 - Edit a merged migration.
 - Import `next`, `react`, `react-dom`, or `@trpc/*` into `packages/core`.
-- Add runtime network calls other than SMTP, S3, and Atlassian.
+- Add runtime network calls other than SMTP, S3, Atlassian, and user-configured webhook delivery.
+  Webhooks are the only approved user-controlled outbound HTTP path.
 - Add a setting without a written justification.
 - Adopt a paid Tiptap Pro extension or an unlicensed dependency.
 - Commit `.env`, credentials, tokens, or real customer data.

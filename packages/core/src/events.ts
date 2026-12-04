@@ -2,6 +2,7 @@ import { issueEvents } from "@app/db";
 import { sql } from "drizzle-orm";
 import { newId } from "./ids";
 import type { Transaction } from "./transaction";
+import { enqueueWebhookDeliveries } from "./webhooks";
 
 export type IssueEventInput = {
   issueId: string;
@@ -37,4 +38,13 @@ export type ProjectEvent = {
  */
 export async function publishProjectEvent(tx: Transaction, event: ProjectEvent): Promise<void> {
   await tx.execute(sql`select pg_notify('vectorize_events', ${JSON.stringify(event)})`);
+  await enqueueWebhookDeliveries(tx, {
+    projectId: event.projectId,
+    eventType: event.type,
+    payload: {
+      projectId: event.projectId,
+      issueId: event.issueId ?? null,
+      actorId: event.actorId ?? null,
+    },
+  });
 }

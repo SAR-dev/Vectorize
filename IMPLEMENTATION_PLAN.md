@@ -220,7 +220,22 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
   transitions, project metadata, stable error envelopes, rate-limit headers, and an OpenAPI 3.1
   document. Follow-ups: webhooks, idempotency keys, shared rate limiting, and attachments.
   Spec: `docs/jira-parity/increment-8-write-api-and-openapi.md`.
-- **Increment 9+:** webhooks, dashboard gadgets, and deeper agile/reporting and query work.
+- **Increment 9 — webhooks: complete.** Signed, retried, logged project-event delivery with
+  one-time secrets, secret rotation, automatic failure disabling, and a settings surface. This is
+  the explicit outbound-network exception. Spec: `docs/jira-parity/increment-9-webhooks.md`.
+- **Increment 10 — API hardening and attachments: complete.** Idempotency keys, DB-backed rate
+  limiting, issue attachments, and bulk issue operations. Spec:
+  `docs/jira-parity/increment-10-api-hardening-and-attachments.md`.
+- **Increment 11 — dashboard gadgets: complete.** Persisted per-user assigned/recent/project/sprint
+  widgets on `/dashboards`. Spec: `docs/jira-parity/increment-11-dashboard-gadgets.md`.
+- **Increment 12 — agile and reporting depth: complete.** Epic swimlanes, saved per-user board views
+  with column visibility, and created-versus-resolved reporting. Spec:
+  `docs/jira-parity/increment-12-agile-and-reporting-depth.md`.
+- **Increment 13 — query and filter depth: complete.** `field:key=value` custom-field filters,
+  shared-filter subscriptions, and UTC hour/weekday delivery scheduling. Spec:
+  `docs/jira-parity/increment-13-query-and-filter-depth.md`.
+- **Increment 14+:** Jira Cloud importer, custom named roles, space permission schemes, and further
+  enterprise/operations depth.
 
 ## Contract documents
 

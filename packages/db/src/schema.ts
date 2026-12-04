@@ -325,6 +325,113 @@ export const issueSecurityMembers = pgTable(
   ],
 );
 
+export const webhooks = pgTable(
+  "webhooks",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    url: text("url").notNull(),
+    secret: text("secret").notNull(),
+    events: jsonb("events").$type<string[]>().notNull().default([]),
+    enabled: boolean("enabled").notNull().default(true),
+    failureCount: integer("failure_count").notNull().default(0),
+    disabledAt: timestamp("disabled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("webhooks_project_idx").on(table.projectId)],
+);
+
+export const webhookDeliveries = pgTable(
+  "webhook_deliveries",
+  {
+    id: uuid("id").primaryKey(),
+    webhookId: uuid("webhook_id")
+      .notNull()
+      .references(() => webhooks.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    eventType: text("event_type").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+    responseStatus: integer("response_status"),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("webhook_deliveries_pending_idx").on(table.status, table.nextAttemptAt),
+    index("webhook_deliveries_webhook_created_idx").on(table.webhookId, table.createdAt),
+  ],
+);
+
+export const apiIdempotencyKeys = pgTable(
+  "api_idempotency_keys",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    method: text("method").notNull(),
+    path: text("path").notNull(),
+    responseStatus: integer("response_status").notNull(),
+    responseBody: jsonb("response_body").$type<unknown>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("api_idempotency_keys_user_key_unique").on(table.userId, table.key),
+    index("api_idempotency_keys_created_idx").on(table.createdAt),
+  ],
+);
+
+export const boardViews = pgTable(
+  "board_views",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    swimlane: text("swimlane").notNull().default("none"),
+    hiddenStatusIds: jsonb("hidden_status_ids").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("board_views_user_project_name_unique").on(
+      table.userId,
+      table.projectId,
+      sql`lower(${table.name})`,
+    ),
+    index("board_views_user_project_idx").on(table.userId, table.projectId),
+  ],
+);
+
+export const dashboardWidgets = pgTable(
+  "dashboard_widgets",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("dashboard_widgets_user_position_idx").on(table.userId, table.position)],
+);
+
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
@@ -402,7 +509,7 @@ export const projects = pgTable(
     check("projects_estimate_unit_check", sql`${table.estimateUnit} in ('points', 'hours')`),
     check(
       "projects_board_swimlane_check",
-      sql`${table.boardSwimlane} in ('none', 'assignee', 'priority')`,
+      sql`${table.boardSwimlane} in ('none', 'assignee', 'priority', 'epic')`,
     ),
     uniqueIndex("projects_external_unique")
       .on(table.externalSource, table.externalId)
@@ -798,6 +905,8 @@ export const filterSubscriptions = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     cadence: text("cadence").notNull().default("daily"),
+    deliveryHour: integer("delivery_hour").notNull().default(9),
+    deliveryWeekday: integer("delivery_weekday").notNull().default(1),
     lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -805,6 +914,14 @@ export const filterSubscriptions = pgTable(
     uniqueIndex("filter_subscriptions_filter_user_unique").on(table.filterId, table.userId),
     index("filter_subscriptions_user_idx").on(table.userId),
     check("filter_subscriptions_cadence_check", sql`${table.cadence} in ('daily', 'weekly')`),
+    check(
+      "filter_subscriptions_hour_check",
+      sql`${table.deliveryHour} >= 0 and ${table.deliveryHour} <= 23`,
+    ),
+    check(
+      "filter_subscriptions_weekday_check",
+      sql`${table.deliveryWeekday} >= 0 and ${table.deliveryWeekday} <= 6`,
+    ),
   ],
 );
 
@@ -1096,6 +1213,11 @@ export type AutomationRule = typeof automationRules.$inferSelect;
 export type AutomationRuleRun = typeof automationRuleRuns.$inferSelect;
 export type IssueSecurityLevel = typeof issueSecurityLevels.$inferSelect;
 export type IssueSecurityMember = typeof issueSecurityMembers.$inferSelect;
+export type Webhook = typeof webhooks.$inferSelect;
+export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
+export type ApiIdempotencyKey = typeof apiIdempotencyKeys.$inferSelect;
+export type DashboardWidget = typeof dashboardWidgets.$inferSelect;
+export type BoardView = typeof boardViews.$inferSelect;
 export type FilterSubscription = typeof filterSubscriptions.$inferSelect;
 export type Status = typeof statuses.$inferSelect;
 export type Transition = typeof transitions.$inferSelect;

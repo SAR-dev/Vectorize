@@ -48,7 +48,7 @@ dark themes.
 | Issue create/edit with rich text | Available | Summary, description, type, status, assignee, priority, estimate, dates, sprint, labels |
 | Issue detail fields | Available | Shared panel/full-page properties: reporter, parent, component, fix/affects version, created/updated in the user locale |
 | Global create issue | Available | Header button and `c` open the dialog with the current project; non-project pages show a project picker |
-| Custom fields and issue types | Available | Project settings, create/detail values, required fields, list columns, and text search. Custom-field query filters and Jira import mapping are follow-ups. Spec: [`jira-parity/increment-2-custom-fields-and-issue-types.md`](jira-parity/increment-2-custom-fields-and-issue-types.md) |
+| Custom fields and issue types | Available | Project settings, create/detail values, required fields, list columns, text search, and `field:key=value` query filters. Jira import mapping remains a follow-up. Spec: [`jira-parity/increment-2-custom-fields-and-issue-types.md`](jira-parity/increment-2-custom-fields-and-issue-types.md) |
 | Full issue page | Available | Keeps the project shell; the breadcrumb returns to the originating view |
 | Issue hierarchy | Available | Epic → story/task/bug → subtask, max depth three |
 | Workflow editor | Available | Statuses, categories, initial status, transitions |
@@ -59,9 +59,9 @@ dark themes.
 | Watchers and notifications | Available | Auto-watch on create/assign/comment; manual watch/unwatch |
 | Saved filters | Available | Personal saved queries; opt-in project sharing |
 | Worklogs / time tracking | Available | Per-issue entries, totals, add/edit/delete, author/admin rights |
-| Board swimlanes | Available | Project setting for assignee or priority swimlanes |
-| Sprint reports | Available | Velocity table and burndown from daily snapshots at `/p/[key]/reports` |
-| Filter subscriptions | Available | Owner-only daily or weekly email digest of a saved filter |
+| Board swimlanes | Available | Project default for assignee, priority, or epic swimlanes; per-user saved views can override swimlane and column visibility |
+| Sprint reports | Available | Velocity, burndown, and 30-day created-versus-resolved flow at `/p/[key]/reports` |
+| Filter subscriptions | Available | Daily or weekly email digest of a saved filter; project members can subscribe to shared filters; UTC hour/weekday scheduling |
 | Issue CSV import/export | Available | Project export and all-or-nothing import with core and custom fields |
 | Issue trash | Available | Soft delete, restore, admin permanent delete, 30-day purge |
 | Bulk actions | Available | Status, assignee, priority, delete |
@@ -82,11 +82,12 @@ Issue filters support free text and field operators `:`, `!=`, `>`, `>=`, `<`, `
 
 ```text
 status, type, priority, assignee, reporter, label, sprint, parent, epic,
-created, updated, due, start, resolved, key, is
+created, updated, due, start, resolved, key, project, field, is
 ```
 
-`is:` supports open, done, overdue, unassigned, and blocked. Queries are parsed in
-`packages/core/src/query` and compiled to parameterized SQL.
+`is:` supports open, done, overdue, unassigned, and blocked. `field:key=value` filters a custom
+field by its project key; arrays match an element. Queries are parsed in `packages/core/src/query`
+and compiled to parameterized SQL.
 
 ## Spaces and pages
 
@@ -179,11 +180,11 @@ created, updated, due, start, resolved, key, is
 
 | Feature | Status | Notes |
 |---|---|---|
-| Cross-project dashboard | Available | `/dashboards` lists visible projects, open-issue totals, and last activity |
+| Cross-project dashboard | Available | `/dashboards` lists visible projects, open-issue totals, last activity, and persisted per-user widgets (assigned, recent, project open, sprint progress) |
 | Groups | Available | Instance-admin groups with membership and project/space role grants at `/admin/groups` |
 | Personal API tokens | Available | Create/revoke `vz_…` tokens at `/settings/profile`; only hashes are stored |
-| REST API | Available | Bearer-token project/issue reads, issue create/update, comments, transitions, project metadata, stable errors, rate-limit headers, and `/api/v1/openapi` |
-| Webhooks | Not shipped | Signed event delivery is the next platform increment |
+| REST API | Available | Bearer-token project/issue reads, issue create/update, comments, transitions, project metadata, attachments, bulk operations, idempotency keys, DB-backed rate limits, stable errors, and `/api/v1/openapi` |
+| Webhooks | Available | Signed project-event delivery with retries, delivery log, rotation, and automatic failure disabling |
 | Automation rules | Available | Project admins define creation, status-change, or comment rules with all/any conditions, assign/priority/status/notify actions, preview, and run history |
 
 ## Quality and operations
@@ -199,8 +200,8 @@ created, updated, due, start, resolved, key, is
 ## Explicitly not in v1
 
 - Jira Cloud import (post-v1).
-- Per-space templates, inline comments, page diff, Markdown import, shared saved filters.
-- Webhooks, custom named project roles, space permission schemes, and webhook automation actions.
+- Per-space templates, inline comments, page diff, and Markdown import.
+- Custom named project roles, space permission schemes, and webhook automation actions.
 - Image thumbnails and virus scanning.
 - A realtime broker beyond PostgreSQL `LISTEN/NOTIFY`.
 - Durable Vercel file storage and a deployed worker in production.

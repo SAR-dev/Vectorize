@@ -141,6 +141,41 @@
       "when": 1796424393319,
       "tag": "0019_noisy_doctor_octopus",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796426516469,
+      "tag": "0020_harsh_deathbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796426711285,
+      "tag": "0021_known_ser_duncan",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796426764304,
+      "tag": "0022_lovely_cable",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796426920081,
+      "tag": "0023_complete_power_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796427099645,
+      "tag": "0024_minor_xorn",
+      "breakpoints": true
     }
   ]
 }

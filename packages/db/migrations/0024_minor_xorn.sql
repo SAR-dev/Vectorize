@@ -1,0 +1,4 @@
+ALTER TABLE "filter_subscriptions" ADD COLUMN "delivery_hour" integer DEFAULT 9 NOT NULL;--> statement-breakpoint
+ALTER TABLE "filter_subscriptions" ADD COLUMN "delivery_weekday" integer DEFAULT 1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "filter_subscriptions" ADD CONSTRAINT "filter_subscriptions_hour_check" CHECK ("filter_subscriptions"."delivery_hour" >= 0 and "filter_subscriptions"."delivery_hour" <= 23);--> statement-breakpoint
+ALTER TABLE "filter_subscriptions" ADD CONSTRAINT "filter_subscriptions_weekday_check" CHECK ("filter_subscriptions"."delivery_weekday" >= 0 and "filter_subscriptions"."delivery_weekday" <= 6);

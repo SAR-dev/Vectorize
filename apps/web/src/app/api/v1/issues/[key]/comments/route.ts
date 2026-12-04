@@ -1,6 +1,7 @@
 import { createComment, getIssueDetail, listComments } from "@app/core";
 import { z } from "zod";
 import { authenticateApi } from "@/server/api-auth";
+import { readIdempotentResponse, storeIdempotentResponse } from "@/server/api-idempotency";
 import { apiError, apiException, apiJson } from "@/server/api-response";
 import { getDb } from "@/server/db";
 
@@ -61,6 +62,14 @@ export async function POST(request: Request, context: { params: Promise<{ key: s
 
   const { key } = await context.params;
   try {
+    const replay = await readIdempotentResponse(request, auth.user.id);
+    if (replay) {
+      return apiJson(replay.body, {
+        status: replay.status,
+        headers: { ...auth.headers, "idempotent-replayed": "true" },
+      });
+    }
+
     const parsed = commentSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return apiError(
@@ -87,17 +96,16 @@ export async function POST(request: Request, context: { params: Promise<{ key: s
       }),
     );
 
-    return apiJson(
-      {
-        comment: {
-          id: comment.id,
-          parentCommentId: comment.parentCommentId,
-          body: comment.bodyText,
-          createdAt: comment.createdAt.toISOString(),
-        },
+    const bodyOut = {
+      comment: {
+        id: comment.id,
+        parentCommentId: comment.parentCommentId,
+        body: comment.bodyText,
+        createdAt: comment.createdAt.toISOString(),
       },
-      { status: 201, headers: auth.headers },
-    );
+    };
+    await storeIdempotentResponse(request, auth.user.id, { status: 201, body: bodyOut });
+    return apiJson(bodyOut, { status: 201, headers: auth.headers });
   } catch (error) {
     return apiException(error, auth.headers);
   }

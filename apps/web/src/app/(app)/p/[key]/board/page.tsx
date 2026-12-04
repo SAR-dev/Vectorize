@@ -1,6 +1,7 @@
 import {
   can,
   getProjectByKey,
+  listBoardViews,
   listIssues,
   listProjectLabels,
   listProjectMembers,
@@ -46,7 +47,7 @@ export default async function ProjectBoardPage({ params, searchParams }: PagePro
     notFound();
   }
 
-  const [statuses, members, labels, sprints, issues] = await Promise.all([
+  const [statuses, members, labels, sprints, issues, views] = await Promise.all([
     listProjectStatuses(db, project.id),
     listProjectMembers(db, project.id),
     listProjectLabels(db, project.id),
@@ -57,6 +58,11 @@ export default async function ProjectBoardPage({ params, searchParams }: PagePro
       instanceAdmin: auth.user.isAdmin,
       limit: 100,
       order: "rank",
+    }),
+    listBoardViews(db, {
+      projectId: project.id,
+      userId: auth.user.id,
+      instanceAdmin: auth.user.isAdmin,
     }),
   ]);
 
@@ -72,6 +78,11 @@ export default async function ProjectBoardPage({ params, searchParams }: PagePro
         ...issue,
         updatedAt: issue.updatedAt.toISOString(),
       }))}
+      boardViews={views.map((view) => ({
+        ...view,
+        swimlane: view.swimlane as "none" | "assignee" | "priority" | "epic",
+        createdAt: view.createdAt.toISOString(),
+      }))}
       labels={labels}
       members={members}
       project={{
@@ -79,7 +90,7 @@ export default async function ProjectBoardPage({ params, searchParams }: PagePro
         key: project.key,
         name: project.name,
         description: project.description,
-        boardSwimlane: project.boardSwimlane as "none" | "assignee" | "priority",
+        boardSwimlane: project.boardSwimlane as "none" | "assignee" | "priority" | "epic",
       }}
       sprints={sprints.map((sprint) => ({
         ...sprint,

@@ -19,5 +19,5 @@ export type ProjectHeader = {
   key: string;
   name: string;
   description: string | null;
-  boardSwimlane: "none" | "assignee" | "priority";
+  boardSwimlane: "none" | "assignee" | "priority" | "epic";
 };

@@ -300,7 +300,7 @@ export type CreateProjectInput = {
   creatorId: string;
 };
 
-export type BoardSwimlane = "none" | "assignee" | "priority";
+export type BoardSwimlane = "none" | "assignee" | "priority" | "epic";
 
 export async function updateProjectBoard(
   tx: Transaction,
@@ -323,7 +323,7 @@ export async function updateProjectBoard(
 
   assertCan(context.access, "manage_board");
 
-  if (!["none", "assignee", "priority"].includes(input.swimlane)) {
+  if (!["none", "assignee", "priority", "epic"].includes(input.swimlane)) {
     throw new AppError("BAD_REQUEST", "Invalid board swimlane", {
       reason: "BOARD_SWIMLANE_INVALID",
     });

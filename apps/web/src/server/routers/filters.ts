@@ -84,6 +84,8 @@ export const filtersRouter = router({
       z.object({
         filterId: z.string().uuid(),
         cadence: z.enum(["off", "daily", "weekly"]),
+        deliveryHour: z.number().int().min(0).max(23).optional(),
+        deliveryWeekday: z.number().int().min(0).max(6).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -92,6 +94,9 @@ export const filtersRouter = router({
           filterId: input.filterId,
           userId: ctx.auth.user.id,
           cadence: input.cadence,
+          deliveryHour: input.deliveryHour,
+          deliveryWeekday: input.deliveryWeekday,
+          instanceAdmin: ctx.auth.user.isAdmin,
         }),
       );
     }),

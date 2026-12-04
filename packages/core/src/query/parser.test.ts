@@ -36,6 +36,25 @@ describe("parseQuery", () => {
     });
   });
 
+  it("parses custom-field filters", () => {
+    expect(parseQuery("field:team=platform field:severity=high").terms).toEqual([
+      {
+        kind: "field",
+        field: "field",
+        operator: ":",
+        values: ["team=platform"],
+        negated: false,
+      },
+      {
+        kind: "field",
+        field: "field",
+        operator: ":",
+        values: ["severity=high"],
+        negated: false,
+      },
+    ]);
+  });
+
   it("treats Japanese free text as text", () => {
     expect(parseQuery("請求書 エクスポート").terms).toEqual([
       { kind: "text", value: "請求書", negated: false },

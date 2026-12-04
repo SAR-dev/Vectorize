@@ -27,9 +27,12 @@ import {
   createSecurityLevel,
   createSprint,
   createUnsubscribeToken,
+  createWebhook,
   deleteAutomationRule,
+  deleteBoardView,
   disableEmailNotifications,
   exportIssuesCsv,
+  getCreatedResolvedReport,
   getIssueDetail,
   getNotificationPreferences,
   getPermissionScheme,
@@ -40,10 +43,13 @@ import {
   listAutomationConditionOptions,
   listAutomationRules,
   listAutomationRuns,
+  listBoardViews,
   listDueFilterSubscriptions,
   listIssues,
   listProjectGroupGrants,
   listProjects,
+  listWebhookDeliveries,
+  listWebhooks,
   markFilterSubscriptionSent,
   newId,
   parseCsv,
@@ -52,6 +58,7 @@ import {
   removeProjectGroupRole,
   resolveApiToken,
   revokeApiToken,
+  saveBoardView,
   search,
   setFilterSubscription,
   transitionIssueInProject,
@@ -59,6 +66,7 @@ import {
   updateIssue,
   updatePermissionScheme,
   updateProjectBoard,
+  updateSavedFilter,
   verifyUnsubscribeToken,
 } from "./index";
 import { createIssue } from "./issues";
@@ -243,6 +251,7 @@ describe("filter subscriptions", () => {
         filterId: filter.id,
         userId: data.admin.id,
         cadence: "daily",
+        deliveryHour: 0,
       }),
     );
 
@@ -820,5 +829,160 @@ describe("permission schemes and issue security", () => {
       ),
     );
     expect(deniedLevel.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("webhooks", () => {
+  it("encrypts secrets and queues project events", async () => {
+    const data = await fixture();
+    const created = await db.transaction((tx) =>
+      createWebhook(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        name: "CI",
+        url: "https://example.com/hooks/vectorize",
+        events: ["issue.created", "issue.updated"],
+        appSecret: "test-secret-0123456789abcdef0123456789",
+      }),
+    );
+    expect(created.secret.startsWith("whsec_")).toBe(true);
+
+    const actor = {
+      projectId: data.project.id,
+      actorId: data.admin.id,
+      instanceAdmin: false,
+    };
+    expect(await listWebhooks(db, actor)).toHaveLength(1);
+
+    await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        title: "Webhook issue",
+        type: "task",
+      }),
+    );
+
+    const deliveries = await listWebhookDeliveries(db, actor);
+    expect(deliveries.some((delivery) => delivery.eventType === "issue.created")).toBe(true);
+
+    const denied = await captureError(() =>
+      db.transaction((tx) =>
+        createWebhook(tx, {
+          projectId: data.project.id,
+          actorId: data.editor.id,
+          instanceAdmin: false,
+          name: "Nope",
+          url: "https://example.com/hooks/nope",
+          events: ["issue.created"],
+          appSecret: "test-secret-0123456789abcdef0123456789",
+        }),
+      ),
+    );
+    expect(denied.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("agile depth", () => {
+  it("supports epic swimlanes, saved board views, and flow reports", async () => {
+    const data = await fixture();
+    const updated = await db.transaction((tx) =>
+      updateProjectBoard(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        swimlane: "epic",
+      }),
+    );
+    expect(updated.boardSwimlane).toBe("epic");
+
+    const view = await db.transaction((tx) =>
+      saveBoardView(tx, {
+        projectId: data.project.id,
+        userId: data.admin.id,
+        instanceAdmin: false,
+        name: "My view",
+        swimlane: "epic",
+        hiddenStatusIds: [],
+      }),
+    );
+    expect(view?.name).toBe("My view");
+    const views = await listBoardViews(db, {
+      projectId: data.project.id,
+      userId: data.admin.id,
+      instanceAdmin: false,
+    });
+    expect(views.some((entry) => entry.id === view?.id)).toBe(true);
+
+    await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        title: "Flow issue",
+        type: "task",
+      }),
+    );
+    const flow = await getCreatedResolvedReport(db, {
+      projectId: data.project.id,
+      actorId: data.admin.id,
+      instanceAdmin: false,
+    });
+    expect(flow).toHaveLength(30);
+    expect(flow.reduce((total, point) => total + point.created, 0)).toBeGreaterThan(0);
+
+    await db.transaction((tx) =>
+      deleteBoardView(tx, {
+        projectId: data.project.id,
+        userId: data.admin.id,
+        instanceAdmin: false,
+        viewId: view?.id ?? "",
+      }),
+    );
+    expect(
+      await listBoardViews(db, {
+        projectId: data.project.id,
+        userId: data.admin.id,
+        instanceAdmin: false,
+      }),
+    ).toHaveLength(0);
+  });
+});
+
+describe("shared filter subscriptions", () => {
+  it("lets a project member subscribe to a shared filter with a schedule", async () => {
+    const data = await fixture();
+    const filter = await db.transaction((tx) =>
+      createSavedFilter(tx, {
+        ownerId: data.admin.id,
+        projectId: data.project.id,
+        name: "Shared work",
+        query: "assignee:me",
+      }),
+    );
+    if (!filter) {
+      throw new Error("Could not create saved filter");
+    }
+    await db.transaction((tx) =>
+      updateSavedFilter(tx, {
+        id: filter.id,
+        ownerId: data.admin.id,
+        shared: true,
+      }),
+    );
+    const subscription = await db.transaction((tx) =>
+      setFilterSubscription(tx, {
+        filterId: filter.id,
+        userId: data.editor.id,
+        cadence: "weekly",
+        deliveryHour: 0,
+        deliveryWeekday: 0,
+        instanceAdmin: false,
+      }),
+    );
+    expect(subscription?.deliveryHour).toBe(0);
+    expect(subscription?.deliveryWeekday).toBe(0);
   });
 });

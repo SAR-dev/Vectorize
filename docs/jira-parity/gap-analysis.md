@@ -79,16 +79,16 @@ matrix wording.
 | JP-C03 | Jira Cloud importer | Not shipped; Confluence importer exists | The v2 epic already scoped in `IMPLEMENTATION_PLAN.md`; do not block flow work on it | **P0** |
 | JP-C04 | Components, versions, releases | Components and versions have routers, settings, and issue fields; version release toggle exists | Release hub, version assignment at scale, release progress views | **P1** |
 | JP-C05 | Worklogs and time tracking | Worklogs, totals, add/edit/delete, issue events, and authz are shipped; remaining estimate is not auto-adjusted | Manual remaining estimate and time reports | **P1** |
-| JP-C06 | Board configuration | Swimlanes by assignee/priority persist per project; WIP limits, quick filters, per-column create, and card menus exist | Epic swimlanes, per-user board views, column configuration | **P1** |
-| JP-C07 | Agile reports | `/reports` shows sprint velocity and burndown from daily snapshots | Burndown charts beyond the basic bar view, created/resolved reports | **P1** |
-| JP-C08 | Shared filters and subscriptions | Personal/shared saved filters plus daily/weekly email subscriptions | Filter subscriptions beyond owner-only, scheduled delivery options | **P1** |
-| JP-C09 | Query language parity | Query DSL with parser, whitelist SQL, basic bar and advanced text | JQL-compatible subset and clearer discoverability | **P1** |
+| JP-C06 | Board configuration | Epic/assignee/priority swimlanes, WIP limits, quick filters, per-column create, and per-user saved views with column visibility | Shared/reorderable views, column-to-status mapping, per-view card fields | **P1** |
+| JP-C07 | Agile reports | Sprint velocity, burndown, and 30-day created-versus-resolved flow | Richer charts, reopen-aware reports, cross-project reporting | **P1** |
+| JP-C08 | Shared filters and subscriptions | Shared filters can be subscribed by project members with UTC hour/weekday scheduling | Timezone-aware schedules, sidebar pinning, schedule UI beyond the list row | **P1** |
+| JP-C09 | Query language parity | Query DSL with parser, whitelist SQL, custom-field `field:key=value`, and JQL-like fields | `ORDER BY`, richer operators, clearer discoverability | **P1** |
 | JP-C10 | Automation | Creation, status-change, and comment triggers; all/any conditions for type, priority, label, component, sprint, status, and custom fields; preview and run history | Scheduled/field triggers, nested groups, comment/webhook actions, retention | **P1** |
 | JP-C11 | Groups, roles, issue security | Viewer/editor permission matrix, per-project issue security levels, access review, and project-admin group grants | Custom roles, space schemes, default security schemes, field-level security | **P1** |
-| JP-C12 | Public API and webhooks | Bearer-token reads, issue create/update, comments, transitions, project metadata, stable errors, rate limits, and OpenAPI 3.0 | Webhooks, attachments, bulk operations, idempotency keys, OAuth apps | **P1** |
-| JP-C13 | Dashboards | `/dashboards` shows visible projects, open-issue totals, and last activity | Gadgets, saved layouts, per-user filters | **P1** |
-| JP-C14 | Notification completion | Coalesced instant email, 12-hour digest, signed unsubscribe, and mention preferences | Per-event digest schedules | **P1** |
-| JP-C15 | CSV import/export | Project issue CSV export/import with core and custom fields | Row-level error reports and partial import | **P1** |
+| JP-C12 | Public API and webhooks | Bearer-token reads/writes, attachments, bulk operations, idempotency keys, DB rate limits, OpenAPI 3.0, and signed webhooks | OAuth apps, scoped keys, webhook replay/retention, generated SDKs | **P1** |
+| JP-C13 | Dashboards | Persisted per-user assigned/recent/project/sprint widgets plus the project rollup | Reordering, shared dashboards, gadget filters, charts | **P1** |
+| JP-C14 | Notification completion | Coalesced instant email, 12-hour digest, signed unsubscribe, and mention preferences | Per-event digest schedules | **P2** |
+| JP-C15 | CSV import/export | Project issue CSV export/import with core and custom fields | Row-level error reports and partial import | **P2** |
 | JP-C16 | Roadmap capacity and baselines | Timeline links, drag/resize, unscheduled section | Capacity, baselines, cross-project roadmap | **P2** |
 | JP-C17 | Documentation parity | Pages, versions, templates, comments, export | Page diff, inline comments, per-space templates | **P2** |
 | JP-C18 | Enterprise | Local accounts plus TOTP | OIDC/SAML, SCIM, audit log, data residency | **P3** |
@@ -337,3 +337,16 @@ Tests: `e2e/{sprint1,sprint5,sprint9,mock,attachments}.spec.ts`; no dedicated Ji
 - OpenAPI 3.0 document at `/api/v1/openapi`.
 - Mock E2E covers token creation, create/update/comment/transition, metadata, 401, and 404.
 - See `docs/jira-parity/increment-8-write-api-and-openapi.md`.
+
+### 2026-12-04 — Increments 9–13 complete
+
+- **9 Webhooks:** signed deliveries, retry/backoff, one-time secrets, rotation, delivery log, and
+  automatic disabling after repeated failures.
+- **10 API hardening:** DB rate limits, idempotency keys, attachment upload/download, and bulk issue
+  operations.
+- **11 Dashboards:** persisted per-user assigned/recent/project/sprint widgets.
+- **12 Agile depth:** epic swimlanes, per-user saved board views with hidden columns, and
+  created-versus-resolved reporting.
+- **13 Query/filter depth:** `field:key=value` custom-field filters, shared-filter subscriptions,
+  and UTC hour/weekday delivery scheduling.
+- Migrations `0020`–`0024`; core integration tests and mock E2E updated.

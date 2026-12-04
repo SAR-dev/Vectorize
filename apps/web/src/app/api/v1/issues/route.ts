@@ -9,6 +9,7 @@ import {
 import { docFromText } from "@app/editor";
 import { z } from "zod";
 import { authenticateApi } from "@/server/api-auth";
+import { readIdempotentResponse, storeIdempotentResponse } from "@/server/api-idempotency";
 import {
   findIssueType,
   findStatusByName,
@@ -93,6 +94,14 @@ export async function POST(request: Request) {
   }
 
   try {
+    const replay = await readIdempotentResponse(request, auth.user.id);
+    if (replay) {
+      return apiJson(replay.body, {
+        status: replay.status,
+        headers: { ...auth.headers, "idempotent-replayed": "true" },
+      });
+    }
+
     const parsed = createSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return apiError(
@@ -180,13 +189,12 @@ export async function POST(request: Request) {
       instanceAdmin: auth.user.isAdmin,
     });
     const origin = new URL(request.url).origin;
-    return apiJson(
-      { issue: serializeIssueDetail(detail, origin) },
-      {
-        status: 201,
-        headers: { ...auth.headers, location: `${origin}/api/v1/issues/${detail.key}` },
-      },
-    );
+    const bodyOut = { issue: serializeIssueDetail(detail, origin) };
+    await storeIdempotentResponse(request, auth.user.id, { status: 201, body: bodyOut });
+    return apiJson(bodyOut, {
+      status: 201,
+      headers: { ...auth.headers, location: `${origin}/api/v1/issues/${detail.key}` },
+    });
   } catch (error) {
     return apiException(error, auth.headers);
   }
