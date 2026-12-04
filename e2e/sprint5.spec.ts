@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { inviteTestUser } from "./db";
 
 const mailpitURL = process.env.MAILPIT_URL ?? "http://localhost:8025";
 
@@ -42,6 +43,7 @@ async function waitForLoginMail(request: APIRequestContext, email: string): Prom
 
 async function signIn(page: Page, request: APIRequestContext): Promise<string> {
   const email = `spaces-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await inviteTestUser(email);
 
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);

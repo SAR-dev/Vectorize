@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { inviteTestUser } from "./db";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 const mailpitURL = process.env.MAILPIT_URL ?? "http://localhost:8025";
@@ -67,6 +68,7 @@ function parseLoginMail(email: string, text: string): LoginMail {
 
 async function beginLogin(page: Page, request: APIRequestContext, prefix = "e2e") {
   const email = uniqueEmail(prefix);
+  await inviteTestUser(email);
 
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
