@@ -147,80 +147,91 @@ export default async function LandingPage() {
         </div>
 
         <div aria-label={t("previewLabel")} className="landing-stage" role="img">
-          <div className="landing-stage-search">
-            <Search className="nav-icon" aria-hidden="true" />
-            <span>{t("stageSearch")}</span>
-            <kbd className="landing-kbd">⌘K</kbd>
-          </div>
+          <div className="landing-stage-window">
+            <div className="landing-stage-chrome">
+              <span aria-hidden="true" className="landing-stage-dots">
+                <span />
+                <span />
+                <span />
+              </span>
+              <div className="landing-stage-search">
+                <Search className="nav-icon" aria-hidden="true" />
+                <span>{t("stageSearch")}</span>
+                <kbd className="landing-kbd">⌘K</kbd>
+              </div>
+            </div>
 
-          <div className="landing-stage-card landing-stage-board">
-            <div className="landing-stage-head">
-              <span>{t("stageSprint")}</span>
-              <span className="landing-stage-head-meta">{t("previewKicker")}</span>
-            </div>
-            <div className="landing-stage-columns">
-              <div className="landing-stage-column">
-                <span className="landing-stage-column-label">
-                  <span className="landing-stage-dot landing-stage-dot--todo" />
-                  {t("previewTodo")}
-                </span>
-                <div className="landing-stage-item">
-                  <span className="landing-stage-item-key">DEMO-131</span>
-                  <span className="landing-stage-item-title">{t("demoIssueThree")}</span>
-                  <span className="landing-stage-line" />
-                  <span className="landing-stage-line landing-stage-line--short" />
+            <div className="landing-stage-board">
+              <div className="landing-stage-head">
+                <span>{t("stageSprint")}</span>
+                <span className="landing-stage-head-meta">{t("previewKicker")}</span>
+              </div>
+              <div className="landing-stage-columns">
+                <div className="landing-stage-column">
+                  <span className="landing-stage-column-label">
+                    <span className="landing-stage-dot landing-stage-dot--todo" />
+                    {t("previewTodo")}
+                  </span>
+                  <div className="landing-stage-item">
+                    <span className="landing-stage-item-key">DEMO-131</span>
+                    <span className="landing-stage-item-title">{t("demoIssueThree")}</span>
+                    <span className="landing-stage-line" />
+                    <span className="landing-stage-line landing-stage-line--short" />
+                  </div>
+                </div>
+                <div className="landing-stage-column">
+                  <span className="landing-stage-column-label">
+                    <span className="landing-stage-dot landing-stage-dot--progress" />
+                    {t("previewStatus")}
+                  </span>
+                  <div className="landing-stage-item">
+                    <span className="landing-stage-item-key">DEMO-128</span>
+                    <span className="landing-stage-item-title">{t("previewIssueOne")}</span>
+                    <span className="landing-stage-line" />
+                    <span className="landing-stage-line landing-stage-line--short" />
+                  </div>
+                </div>
+                <div className="landing-stage-column">
+                  <span className="landing-stage-column-label">
+                    <span className="landing-stage-dot landing-stage-dot--done" />
+                    {t("demoDone")}
+                  </span>
+                  <div className="landing-stage-item">
+                    <span className="landing-stage-item-key">DEMO-124</span>
+                    <span className="landing-stage-item-title">{t("previewIssueTwo")}</span>
+                    <span className="landing-stage-line" />
+                  </div>
                 </div>
               </div>
-              <div className="landing-stage-column">
-                <span className="landing-stage-column-label">
-                  <span className="landing-stage-dot landing-stage-dot--progress" />
-                  {t("previewStatus")}
-                </span>
-                <div className="landing-stage-item">
-                  <span className="landing-stage-item-key">DEMO-128</span>
-                  <span className="landing-stage-item-title">{t("previewIssueOne")}</span>
-                  <span className="landing-stage-line" />
-                  <span className="landing-stage-line landing-stage-line--short" />
-                </div>
-              </div>
-              <div className="landing-stage-column">
-                <span className="landing-stage-column-label">
-                  <span className="landing-stage-dot landing-stage-dot--done" />
-                  {t("demoDone")}
-                </span>
-                <div className="landing-stage-item">
-                  <span className="landing-stage-item-key">DEMO-124</span>
-                  <span className="landing-stage-item-title">{t("previewIssueTwo")}</span>
-                  <span className="landing-stage-line" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="landing-stage-card landing-stage-issue">
-            <div className="landing-stage-issue-head">
-              <span className="landing-stage-item-key">DEMO-128</span>
-              <span className="badge badge--in_progress">{t("previewStatus")}</span>
-            </div>
-            <strong>{t("previewIssueOne")}</strong>
-            <div className="landing-stage-meta">
-              <span className="landing-stage-avatar">A</span>
-              <span>{t("stageAssignee")}</span>
-              <span className="landing-stage-label">{t("stageLabel")}</span>
             </div>
           </div>
 
-          <div className="landing-stage-card landing-stage-page">
-            <span className="landing-stage-crumb">{t("stagePage")}</span>
-            <strong>{t("previewPage")}</strong>
-            <p>{t("docsSampleBody")}</p>
-            <div className="landing-stage-toolbar" aria-hidden="true">
-              <span>B</span>
-              <span>I</span>
-              <span>H2</span>
-              <span>•</span>
-              <span>1.</span>
-              <span>Link</span>
+          <div className="landing-stage-lower">
+            <div className="landing-stage-card landing-stage-page">
+              <span className="landing-stage-crumb">{t("stagePage")}</span>
+              <strong>{t("previewPage")}</strong>
+              <p>{t("docsSampleBody")}</p>
+              <div className="landing-stage-toolbar" aria-hidden="true">
+                <span>B</span>
+                <span>I</span>
+                <span>H2</span>
+                <span>•</span>
+                <span>1.</span>
+                <span>Link</span>
+              </div>
+            </div>
+
+            <div className="landing-stage-card landing-stage-issue">
+              <div className="landing-stage-issue-head">
+                <span className="landing-stage-item-key">DEMO-128</span>
+                <span className="badge badge--in_progress">{t("previewStatus")}</span>
+              </div>
+              <strong>{t("previewIssueOne")}</strong>
+              <div className="landing-stage-meta">
+                <span className="landing-stage-avatar">A</span>
+                <span>{t("stageAssignee")}</span>
+                <span className="landing-stage-label">{t("stageLabel")}</span>
+              </div>
             </div>
           </div>
         </div>

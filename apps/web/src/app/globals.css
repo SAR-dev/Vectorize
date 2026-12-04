@@ -2641,8 +2641,16 @@ button.page-tree-chevron:focus-visible {
 }
 
 .landing-stage {
-  position: relative;
-  min-height: calc(var(--space-11) * 5);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.landing-stage-window {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-4);
 }
 
 .landing-stage-card {
@@ -2652,19 +2660,35 @@ button.page-tree-chevron:focus-visible {
   box-shadow: var(--shadow-lg);
 }
 
-.landing-stage-search {
-  position: absolute;
-  top: calc(-1 * var(--space-4));
-  right: 0;
-  z-index: 2;
+.landing-stage-chrome {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  border: 1px solid var(--border-default);
+  margin-bottom: var(--space-3);
+}
+
+.landing-stage-dots {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.landing-stage-dots span {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--border-default);
+}
+
+.landing-stage-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  padding: var(--space-3) var(--space-4);
-  box-shadow: var(--shadow-md);
+  background: var(--bg-subtle);
+  padding: var(--space-2) var(--space-3);
   color: var(--fg-muted);
   font-size: var(--text-xs);
 }
@@ -2674,13 +2698,18 @@ button.page-tree-chevron:focus-visible {
 }
 
 .landing-stage-search .landing-kbd {
-  margin-left: var(--space-3);
+  margin-left: auto;
 }
 
 .landing-stage-board {
-  position: absolute;
-  inset: var(--space-5) var(--space-8) var(--space-9) 0;
-  padding: var(--space-4);
+  padding: var(--space-2);
+}
+
+.landing-stage-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: stretch;
+  gap: var(--space-4);
 }
 
 .landing-stage-head {
@@ -2778,13 +2807,9 @@ button.page-tree-chevron:focus-visible {
 }
 
 .landing-stage-issue {
-  position: absolute;
-  bottom: var(--space-6);
-  left: calc(-1 * var(--space-6));
-  z-index: 3;
   display: grid;
+  align-content: start;
   gap: var(--space-3);
-  width: min(82%, calc(var(--space-11) * 3));
   padding: var(--space-4);
 }
 
@@ -2830,14 +2855,10 @@ button.page-tree-chevron:focus-visible {
 }
 
 .landing-stage-page {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
   display: grid;
+  align-content: start;
   gap: var(--space-2);
-  width: min(74%, calc(var(--space-11) * 4));
-  padding: var(--space-5);
+  padding: var(--space-4);
 }
 
 .landing-stage-crumb {
@@ -3534,19 +3555,6 @@ button.page-tree-chevron:focus-visible {
 
 .landing-hero {
   position: relative;
-  isolation: isolate;
-}
-
-.landing-hero::before {
-  position: absolute;
-  z-index: -1;
-  top: calc(-1 * var(--space-8));
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background: radial-gradient(ellipse at 18% 12%, var(--accent-subtle) 0%, transparent 62%);
-  content: "";
-  pointer-events: none;
 }
 
 .landing-proof {
@@ -3795,8 +3803,12 @@ button.page-tree-chevron:focus-visible {
     width: auto;
   }
 
+  .landing-stage-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .landing-stage-board {
-    padding: var(--space-4);
+    padding: var(--space-2);
   }
 
   .landing-stage-issue,
