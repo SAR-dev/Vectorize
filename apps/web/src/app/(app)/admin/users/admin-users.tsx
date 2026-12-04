@@ -22,6 +22,14 @@ function PlaceholderRow({
     if (!target || pending) {
       return;
     }
+    const targetUser = realUsers.find((user) => user.id === target);
+    if (
+      !window.confirm(
+        `Merge ${placeholder.name} into ${targetUser?.name ?? "the selected user"}? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
     setPending(true);
     setError(null);
     try {
