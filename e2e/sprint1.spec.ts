@@ -243,6 +243,7 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await expect(page.getByLabel(/^Priority /).first()).toHaveValue("high");
 
   await page.locator(".issue-table-row input[type=checkbox]").first().check();
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete selected" }).click();
   await expect(page.getByText("E2E updated 請求書")).toHaveCount(0);
 
