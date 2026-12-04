@@ -249,6 +249,7 @@
     "estimate": "Estimate",
     "startDate": "Start date",
     "dueDate": "Due date",
+    "blocked": "Blocked",
     "sprint": "Sprint",
     "linkAdded": "Link added.",
     "linkRemoved": "Link removed.",
