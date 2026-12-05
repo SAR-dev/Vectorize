@@ -101,8 +101,12 @@ Each group is a separate commit with its own screenshot diff and E2E run.
   - Pruned 321 lines (41 classes) in this pass; 12 more names remain only inside selectors shared with live classes
 - [x] Add a script that reports legacy classes still referenced
 - [ ] Target: under 1,000 lines in `globals.css`
-  - Current: 5,602 lines, 521 referenced classes
-  - Not met. Every remaining long-lived class is page-specific layout kept out of Phase 4 on purpose (`landing-*`, `board-*`, `gantt-*`, `issue-table-*`, `page-tree-*`, `home-*`, `search-*`, `list-row`, `stack`, `row`, `chip`, `card-head*`, `otp-*`, ...). Reaching the target means rewriting those rules as utilities in the components that use them, page group by page group
+  - Current: 2,836 lines, 290 classes (down from 5,977 / 562)
+  - Utilities conversion done: shared `row`/`stack`/`subtle`/`mono`/`row-check`, the issue table, the board, the twelve-column `.grid` and the `.card` shells. `scripts/convert-legacy-classes.mjs` codemods `className` literals with `--map`
+  - Colocated per route/component: `landing/landing.css`, `timeline/timeline.css`, `backlog/backlog.css`, `(app)/home.css`, `search/search.css`
+  - Existing E2E selectors that depended on removed classes now use `data-testid` (`issue-row`, `issue-table-head`, `board-card`, `board-column`, `board-swimlane-head`, `backlog-row`, `backlog-section-foot`, `backlog-sprint-form`, `#totp-secret`)
+  - Not met yet. What remains is feature CSS (shells, issue page, page editor, rich editor, settings, auth) plus the shared primitives still defined as classes (`btn`, `input`, `badge`, `table`, `field`, `label`)
+  - Note: backlog was converted to utilities twice and reverted both times - its seven-column row with overlapping `max-width: 900px` / `720px` blocks does not translate to arbitrary-value utilities reliably (it compiled to 3 columns instead of 2). It is colocated as CSS instead
 
 ## Phase 6: Code structure
 
