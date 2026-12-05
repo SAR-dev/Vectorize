@@ -52,12 +52,12 @@ Exit: `/dev/ui` shows every primitive in every state.
 
 ## Phase 3: App shells
 
-- [ ] App shell (top bar, sidebar)
-- [ ] Project shell
-- [ ] Space shell
-- [ ] Command palette
+- [x] App shell (top bar, sidebar) (user menu trigger moved to the `Button` primitive; top-bar search trigger is still a raw button)
+- [ ] Project shell (still uses legacy `project-nav*` and `project-star` classes in `globals.css`; removed in Phase 5)
+- [ ] Space shell (still uses legacy `settings-nav*` classes in `globals.css`; removed in Phase 5)
+- [x] Command palette (already built on the `Command` primitive)
 
-Exit: screenshots match the baseline except for intended changes.
+Exit: screenshots match the baseline except for intended changes. Checked light desktop `/projects` after the change; no pixel diff against the baseline yet.
 
 ## Phase 4: Pages
 

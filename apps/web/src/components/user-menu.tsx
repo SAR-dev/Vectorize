@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -81,13 +82,15 @@ export function UserMenu({ user }: { user: ShellUser }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
           aria-label={`${t("account")} ${initials(user)}`}
-          className="flex size-[var(--control-md)] items-center justify-center rounded-full border border-line bg-accent-subtle text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] text-accent transition-colors hover:border-line-strong hover:bg-accent-subtle-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
+          className="rounded-full bg-accent-subtle text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] text-accent hover:bg-accent-subtle-hover"
+          size="icon"
           type="button"
+          variant="secondary"
         >
           <span aria-hidden="true">{initials(user)}</span>
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(90vw,var(--sidebar-w))]">
         <DropdownMenuLabel className="normal-case tracking-normal">
