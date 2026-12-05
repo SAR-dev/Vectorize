@@ -108,6 +108,21 @@ Each group is a separate commit with its own screenshot diff and E2E run.
   - Not met yet. What remains is feature CSS (shells, issue page, page editor, rich editor, settings, auth) plus the shared primitives still defined as classes (`btn`, `input`, `badge`, `table`, `field`, `label`)
   - Note: backlog was converted to utilities twice and reverted both times - its seven-column row with overlapping `max-width: 900px` / `720px` blocks does not translate to arbitrary-value utilities reliably (it compiled to 3 columns instead of 2). It is colocated as CSS instead
 
+  Remaining `globals.css` buckets (2,836 lines, 284 classes, ~2,518 rule lines):
+
+  | Bucket                  | Lines | Classes | Contents                                                                                                                                                                                        |
+  | ----------------------- | ----- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Shells                  | ~446  | 44      | `shell-nav`, `topbar`, `brand`, `nav-*`, `project-nav*`, `project-star`, `project-mark`, `settings-nav*`, `settings-grid`                                                                       |
+  | Issue page + comments   | ~398  | 51      | `issue-*`, `comment`, `menu`, `page-*`, `summary-*`, `dot`, `overdue`                                                                                                                           |
+  | Shared primitives/forms | ~483  | 45      | `btn`, `input`, `badge`, `table`, `field`, `label`, `chip`, `empty`, `card-title/copy`, `h1/h2`, `list-row`, `toolbar`                                                                          |
+  | Editor + doc tree       | ~189  | 18      | `rich-editor`, `page-tree`, `doc-tree`, `page-body`, `doc-meta`, `outline`, `rail-*`                                                                                                            |
+  | Settings pages          | ~102  | 12      | residual settings-only rules                                                                                                                                                                    |
+  | Auth/onboarding         | ~79   | 7       | `otp*`, `auth*`                                                                                                                                                                                 |
+  | Everything else         | ~821  | 107     | `advanced-filter`, `home-item`, `sidebar-project`, `file-input`, `notice`, `tab`, `attachment-*`, `loading-*`, `bulk-bar`, `sort-button`, `filter-*`, `flow-chart*`, `side-panel`, `stat-card*` |
+  | Dead rules              | ~43   | 6       | prunable now                                                                                                                                                                                    |
+
+  To reach `<1,000` about 1,840 lines still have to go. Colocating shells, issue, editor, settings and auth with their routes/components removes ~1,214 lines (leaving ~1,620); the shared primitives bucket then has to be converted or deleted to cross the line.
+
 ## Phase 6: Code structure
 
 - [ ] Replace the 8 raw `<table>` usages with the table component
