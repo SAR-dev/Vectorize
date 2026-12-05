@@ -75,7 +75,14 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
   - Done: space settings (cards, fields, selects, textarea, buttons, badges)
   - Still legacy in these settings (Phase 5): layout and row classes such as `list-row`, `stack`, `row`, `settings-index-row`, `workflow-row`, `subtle`. Kept because the grid layout depends on them
   - Note: the workflow editor's "initial status" control stays a native radio; there is no `Radio` primitive in Phase 2's list. It is styled with the shared focus ring and accent token
-- [ ] 4d Issue detail, full issue page, page editor, space home, space page view
+- [x] 4d Issue detail, full issue page, page editor, space home, space page view
+  - Done: full issue page and detail panel (summary input, status dropdown to the `DropdownMenu` primitive, watch and more actions to `IconButton`/`DropdownMenu`, notices to token utilities, description card, label/link/attachment/comment forms to primitives)
+  - Done: page editor (header actions, history card, Normal/Wide `segmented` to `ToggleGroup`, comment and reply forms to `Textarea`/`Button`, rail sections, upload field to `Field`/`FieldLabel`)
+  - Done: space home (tree action buttons, export link, template select, trash card, notices); space page view had no legacy controls
+  - Fixed: moved `button, input, select, textarea { font: inherit }` into `@layer base`. It was unlayered, so it beat every Tailwind utility and the primitives' own sizing on form controls
+  - Note: legacy `.row > .input` set `width: auto`, so primitives placed in an inline `.row` need `w-auto min-w-0`; applied in both issue views
+  - Note: the Phase 0 baseline for `issue-full-page` was captured while the page was still a loading skeleton. `scripts/responsive-screenshots.ts` now waits for `.issue-props` and the panel's summary field before capturing
+  - Still legacy (Phase 5): `page-tree-*`, `doc-tree*`, `list-row`, `stack`, `row`, `comment*`, `chip`, `chip-action`, `issue-key`, `card--wide`, `page-rail`, `outline-*`
 - [ ] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
 
 Each group is a separate commit with its own screenshot diff and E2E run.

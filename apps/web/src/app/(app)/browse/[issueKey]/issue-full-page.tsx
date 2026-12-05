@@ -1,7 +1,23 @@
 "use client";
 
 import type { JSONContent } from "@app/editor";
-import { Avatar } from "@app/ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  CardTitle,
+  Checkbox,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  IconButton,
+  Input,
+  Select,
+  Textarea,
+} from "@app/ui";
 import {
   ArrowDownLeft,
   ArrowLeft,
@@ -20,6 +36,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
+import { IssueStatusBadge } from "@/components/issue-inline-fields";
 import { IssueProperties } from "@/components/issue-properties";
 import { IssueWorklogs } from "@/components/issue-worklogs";
 import { LoadingOverlay } from "@/components/loading-overlay";
@@ -105,7 +122,9 @@ function Crumb({
           <ArrowLeft className="nav-icon" aria-hidden="true" />
           <span>{project.name}</span>
         </Link>
-        {issueKey ? <span className="mono subtle">/ {issueKey}</span> : null}
+        {issueKey ? (
+          <span className="font-[family-name:var(--font-mono)] text-fg-subtle">/ {issueKey}</span>
+        ) : null}
       </span>
     </nav>
   );
@@ -149,7 +168,7 @@ function DeletedIssueView({
       <header className="issue-page-head">
         <div className="issue-head">
           <TypeIcon type={deleted.type} />
-          <span className="mono subtle">
+          <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
             {project.key}-{deleted.number}
           </span>
         </div>
@@ -157,33 +176,37 @@ function DeletedIssueView({
 
       <div className="issue-page">
         <div className="stack">
-          <p className="h1">{deleted.title}</p>
-          <span className={`badge badge--${deleted.statusCategory}`}>
-            <span className="dot" aria-hidden="true" />
-            {deleted.statusName}
-          </span>
-          <div className="notice">
-            <p>{t("deletedBanner")}</p>
+          <p className="m-0 text-[length:var(--text-title)] font-[number:var(--weight-semibold)] leading-[var(--leading-tight)] tracking-[-0.01em]">
+            {deleted.title}
+          </p>
+          <IssueStatusBadge
+            status={{ category: deleted.statusCategory, name: deleted.statusName }}
+          />
+          <div className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-accent-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-accent">
+            <p className="m-0">{t("deletedBanner")}</p>
             {deleted.deletedAt ? (
-              <p className="subtle" style={{ margin: 0 }}>
+              <p className="m-0 mt-[var(--space-2)] text-fg-subtle">
                 {formatDateTime(deleted.deletedAt)}
               </p>
             ) : null}
           </div>
           {error ? (
-            <p className="notice notice--danger" role="alert">
+            <p
+              className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
           <div>
-            <button
-              className="btn btn--primary"
+            <Button
               disabled={restoring}
               onClick={() => void restore()}
               type="button"
+              variant="primary"
             >
               {t("restore")}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -216,8 +239,6 @@ function IssueDocument({
   const [openMenu, setOpenMenu] = useState<"status" | "more" | null>(null);
   const [copied, setCopied] = useState<"link" | "key" | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
-  const statusAnchorRef = useRef<HTMLDivElement>(null);
-  const moreAnchorRef = useRef<HTMLDivElement>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
@@ -321,25 +342,6 @@ function IssueDocument({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [canEdit, toggleWatch]);
 
-  useEffect(() => {
-    if (!openMenu) {
-      return;
-    }
-
-    function onPointerDown(event: MouseEvent) {
-      const target = event.target as Node;
-
-      if (statusAnchorRef.current?.contains(target) || moreAnchorRef.current?.contains(target)) {
-        return;
-      }
-
-      setOpenMenu(null);
-    }
-
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [openMenu]);
-
   useEffect(
     () => () => {
       if (copyTimer.current) {
@@ -375,7 +377,10 @@ function IssueDocument({
       <div className="page">
         <Crumb issueKey={issueKey} project={project} returnTo={returnTo} />
         {error ? (
-          <p className="notice notice--danger" role="alert">
+          <p
+            className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
@@ -391,7 +396,7 @@ function IssueDocument({
         <div className="issue-head">
           <TypeIcon type={live.type} />
           <button
-            className="issue-key mono"
+            className="issue-key"
             onClick={() => flashCopied("link")}
             title={t("copyLink")}
             type="button"
@@ -399,9 +404,9 @@ function IssueDocument({
             {live.key}
             <Copy className="nav-icon" aria-hidden="true" />
           </button>
-          <input
+          <Input
             aria-label={t("summary")}
-            className="issue-title-input"
+            className="h-auto min-w-0 flex-1 border-0 bg-transparent px-0 text-[length:var(--text-lg)] font-[number:var(--weight-semibold)] leading-[1.3]"
             disabled={!canEdit || saving}
             onBlur={() => {
               if (title.trim() && title !== live.title) {
@@ -416,148 +421,129 @@ function IssueDocument({
 
         <div className="row">
           {canEdit && transitions.length > 0 ? (
-            <div className="menu-anchor" ref={statusAnchorRef}>
-              <button
-                aria-expanded={openMenu === "status"}
-                aria-haspopup="menu"
-                className="status-btn"
-                onClick={() => setOpenMenu((menu) => (menu === "status" ? null : "status"))}
-                type="button"
-              >
-                <span className={`badge badge--${live.status.category}`}>
-                  <span className="dot" aria-hidden="true" />
-                  {live.status.name}
-                </span>
-                <ChevronDown className="nav-icon" aria-hidden="true" />
-              </button>
-              {openMenu === "status" ? (
-                <div className="menu" role="menu">
-                  {transitions.map((status) => (
-                    <button
-                      className="menu-item"
-                      key={status.id}
-                      onClick={() => {
-                        setOpenMenu(null);
-                        void transition(status.id);
-                      }}
-                      role="menuitem"
-                      type="button"
-                    >
-                      <span className={`badge badge--${status.category}`}>{status.name}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            <DropdownMenu
+              onOpenChange={(open) => setOpenMenu(open ? "status" : null)}
+              open={openMenu === "status"}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button className="bg-subtle px-[var(--space-3)]" variant="secondary">
+                  <IssueStatusBadge status={live.status} />
+                  <ChevronDown aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {transitions.map((status) => (
+                  <DropdownMenuItem
+                    key={status.id}
+                    onSelect={() => {
+                      void transition(status.id);
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`status-dot status-dot--${status.category}`}
+                    />
+                    {status.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
-            <span className={`badge badge--${live.status.category}`}>
-              <span className="dot" aria-hidden="true" />
-              {live.status.name}
-            </span>
+            <IssueStatusBadge status={live.status} />
           )}
 
-          <button
-            aria-label={watchState ? t("unwatch") : t("watch")}
-            className="btn btn--ghost btn--sm"
+          <IconButton
+            label={watchState ? t("unwatch") : t("watch")}
             disabled={saving}
             onClick={() => void toggleWatch()}
-            title={watchState ? t("unwatch") : t("watch")}
+            size="icon-sm"
             type="button"
+            variant="ghost"
           >
-            {watchState ? (
-              <BellOff className="nav-icon" aria-hidden="true" />
-            ) : (
-              <Bell className="nav-icon" aria-hidden="true" />
-            )}
-          </button>
+            {watchState ? <BellOff aria-hidden="true" /> : <Bell aria-hidden="true" />}
+          </IconButton>
 
-          <div className="menu-anchor" ref={moreAnchorRef}>
-            <button
-              aria-expanded={openMenu === "more"}
-              aria-haspopup="menu"
-              aria-label={t("more")}
-              className="btn btn--ghost btn--sm"
-              onClick={() => setOpenMenu((menu) => (menu === "more" ? null : "more"))}
-              type="button"
-            >
-              <MoreHorizontal className="nav-icon" aria-hidden="true" />
-            </button>
-            {openMenu === "more" ? (
-              <div className="menu" role="menu">
-                <button
-                  className="menu-item"
-                  onClick={() => {
-                    setOpenMenu(null);
-                    flashCopied("link");
-                  }}
-                  role="menuitem"
-                  type="button"
-                >
-                  <Copy className="nav-icon" aria-hidden="true" />
-                  {copied === "link" ? t("linkCopied") : t("copyLink")}
-                </button>
-                <button
-                  className="menu-item"
-                  onClick={() => {
-                    setOpenMenu(null);
-                    flashCopied("key");
-                  }}
-                  role="menuitem"
-                  type="button"
-                >
-                  <Copy className="nav-icon" aria-hidden="true" />
-                  {copied === "key" ? t("keyCopied") : t("copyKey")}
-                </button>
-                {canEdit ? (
-                  <>
-                    <div className="menu-sep" role="none" />
-                    <button
-                      className="menu-item menu-item--danger"
-                      onClick={() => {
-                        setOpenMenu(null);
-                        void removeIssue();
-                      }}
-                      role="menuitem"
-                      type="button"
-                    >
-                      <Trash2 className="nav-icon" aria-hidden="true" />
-                      {t("delete")}
-                    </button>
-                  </>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+          <DropdownMenu
+            onOpenChange={(open) => setOpenMenu(open ? "more" : null)}
+            open={openMenu === "more"}
+          >
+            <DropdownMenuTrigger asChild>
+              <IconButton label={t("more")} size="icon-sm" type="button" variant="ghost">
+                <MoreHorizontal aria-hidden="true" />
+              </IconButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onSelect={() => {
+                  flashCopied("link");
+                }}
+              >
+                <Copy aria-hidden="true" />
+                {copied === "link" ? t("linkCopied") : t("copyLink")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => {
+                  flashCopied("key");
+                }}
+              >
+                <Copy aria-hidden="true" />
+                {copied === "key" ? t("keyCopied") : t("copyKey")}
+              </DropdownMenuItem>
+              {canEdit ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-danger"
+                    onSelect={() => {
+                      void removeIssue();
+                    }}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    {t("delete")}
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
       <div className="issue-page">
         <div className="stack">
           {conflict ? (
-            <div className="notice notice--danger" role="alert">
+            <div
+              className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+              role="alert"
+            >
               <strong>{t("conflict")}</strong>
-              <p style={{ margin: "var(--space-2) 0" }}>{t("conflictCopy")}</p>
-              <button className="btn btn--sm" onClick={refreshWithDraftPreserved} type="button">
+              <p className="my-[var(--space-2)]">{t("conflictCopy")}</p>
+              <Button
+                onClick={refreshWithDraftPreserved}
+                size="sm"
+                type="button"
+                variant="secondary"
+              >
                 {t("refresh")}
-              </button>
+              </Button>
             </div>
           ) : null}
 
           {error ? (
-            <p className="notice notice--danger" role="alert">
+            <p
+              className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
           {notice && !error ? (
-            <p className="badge badge--success" role="status">
+            <Badge role="status" variant="success">
               {notice}
-            </p>
+            </Badge>
           ) : null}
 
-          <section className="card">
-            <h3 className="card-title" style={{ marginBottom: "var(--space-3)" }}>
-              {t("description")}
-            </h3>
+          <Card className="p-[var(--space-6)]">
+            <CardTitle className="mb-[var(--space-3)]">{t("description")}</CardTitle>
             {canEdit ? (
               <RichEditor
                 initialContent={descriptionDoc}
@@ -591,26 +577,27 @@ function IssueDocument({
             ) : (
               <RichContent doc={descriptionDoc} fallback={description} />
             )}
-          </section>
+          </Card>
 
           {live.children.length > 0 || live.type === "epic" ? (
             <section>
-              <h3 className="card-title">{t("subIssues")}</h3>
-              <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+              <CardTitle>{t("subIssues")}</CardTitle>
+              <div className="stack mt-[var(--space-3)]">
                 {live.children.map((child) => (
                   <Link className="list-row" key={child.id} href={`/browse/${child.key}`}>
                     <div className="row">
                       <TypeIcon type={child.type} />
-                      <span className="mono subtle">{child.key}</span>
-                      <span>{child.title}</span>
-                      <span className={`badge badge--${child.status.category}`}>
-                        <span className="dot" aria-hidden="true" />
-                        {child.status.name}
+                      <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                        {child.key}
                       </span>
+                      <span>{child.title}</span>
+                      <IssueStatusBadge status={child.status} />
                     </div>
                   </Link>
                 ))}
-                {live.children.length === 0 ? <p className="subtle">{t("noSubIssues")}</p> : null}
+                {live.children.length === 0 ? (
+                  <p className="text-fg-subtle">{t("noSubIssues")}</p>
+                ) : null}
               </div>
             </section>
           ) : null}
@@ -618,16 +605,17 @@ function IssueDocument({
           <IssueWorklogs canLog={canEdit} issueId={live.id} />
 
           <section>
-            <h3 className="card-title">{t("labels")}</h3>
-            <div className="row" style={{ marginTop: "var(--space-3)" }}>
+            <CardTitle>{t("labels")}</CardTitle>
+            <div className="row mt-[var(--space-3)]">
               {labelOptions.map((label) => {
                 const selected = live.labels.some((item) => item.id === label.id);
                 return (
                   <span className="row" key={label.id}>
-                    <label className="chip">
-                      <input
+                    <label className="chip" htmlFor={`full-label-${label.id}`}>
+                      <Checkbox
                         checked={selected}
                         disabled={!canEdit || saving}
+                        id={`full-label-${label.id}`}
                         onChange={() => {
                           const ids = selected
                             ? live.labels
@@ -636,7 +624,6 @@ function IssueDocument({
                             : [...live.labels.map((item) => item.id), label.id];
                           void save({ labelIds: ids });
                         }}
-                        type="checkbox"
                       />
                       {label.name}
                     </label>
@@ -654,37 +641,40 @@ function IssueDocument({
                   </span>
                 );
               })}
-              {labelOptions.length === 0 ? <span className="subtle">{t("none")}</span> : null}
+              {labelOptions.length === 0 ? (
+                <span className="text-fg-subtle">{t("none")}</span>
+              ) : null}
             </div>
             {canEdit ? (
-              <div className="row" style={{ marginTop: "var(--space-3)" }}>
-                <input
-                  className="input"
+              <div className="row mt-[var(--space-3)]">
+                <Input
+                  className="min-w-0 w-auto"
                   onChange={(event) => setNewLabel(event.target.value)}
                   placeholder={t("labels")}
                   value={newLabel}
                 />
-                <button
-                  className="btn btn--sm"
+                <Button
                   disabled={saving || !newLabel.trim()}
                   onClick={() => void addLabel()}
+                  size="sm"
                   type="button"
+                  variant="secondary"
                 >
                   {t("create")}
-                </button>
+                </Button>
               </div>
             ) : null}
           </section>
 
           <section>
-            <h3 className="card-title">{t("links")}</h3>
+            <CardTitle>{t("links")}</CardTitle>
             {blockedBy && blockedBy.length > 0 ? (
-              <p className="notice notice--danger" style={{ marginTop: "var(--space-3)" }}>
+              <p className="mt-[var(--space-3)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger">
                 {t("blockedBy", { keys: blockedBy.map((link) => link.issue.key).join(", ") })}
               </p>
             ) : null}
 
-            <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+            <div className="stack mt-[var(--space-3)]">
               {live.links.map((link) => (
                 <div className="list-row" key={link.id}>
                   <div className="row">
@@ -693,95 +683,105 @@ function IssueDocument({
                     ) : (
                       <ArrowUpRight className="nav-icon" aria-hidden="true" />
                     )}
-                    <Link className="mono subtle" href={`/browse/${link.issue.key}`}>
+                    <Link
+                      className="font-[family-name:var(--font-mono)] text-fg-subtle"
+                      href={`/browse/${link.issue.key}`}
+                    >
                       {link.issue.key}
                     </Link>
                     <Link href={`/browse/${link.issue.key}`}>{link.issue.title}</Link>
-                    <span className="badge">{t(link.type)}</span>
+                    <Badge>{t(link.type)}</Badge>
                   </div>
                   {canEdit ? (
-                    <button
-                      className="btn btn--ghost btn--sm"
+                    <Button
                       disabled={saving}
                       onClick={() => void removeLink(link.id)}
+                      size="sm"
                       type="button"
+                      variant="ghost"
                     >
                       {t("remove")}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               ))}
             </div>
 
             {canEdit ? (
-              <div className="row" style={{ marginTop: "var(--space-3)" }}>
-                <input
-                  className="input mono"
+              <div className="row mt-[var(--space-3)]">
+                <Input
+                  className="min-w-0 w-auto font-[family-name:var(--font-mono)]"
                   onChange={(event) => setLinkKey(event.target.value.toUpperCase())}
                   placeholder="PROJ-12"
                   value={linkKey}
                 />
-                <select
-                  className="input"
+                <Select
+                  className="w-auto"
                   onChange={(event) => setLinkType(event.target.value as LinkType)}
                   value={linkType}
                 >
                   <option value="relates">{t("relates")}</option>
                   <option value="blocks">{t("blocks")}</option>
                   <option value="duplicates">{t("duplicates")}</option>
-                </select>
-                <button
-                  className="btn btn--sm"
+                </Select>
+                <Button
                   disabled={saving || !linkKey.trim()}
                   onClick={() => void addLink()}
+                  size="sm"
                   type="button"
+                  variant="secondary"
                 >
-                  <Link2 className="nav-icon" aria-hidden="true" />
+                  <Link2 aria-hidden="true" />
                   {t("addLink")}
-                </button>
+                </Button>
               </div>
             ) : null}
           </section>
 
           <section>
-            <h3 className="card-title">{t("attachments")}</h3>
-            <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+            <CardTitle>{t("attachments")}</CardTitle>
+            <div className="stack mt-[var(--space-3)]">
               {attachments.map((attachment) => (
                 <AttachmentItem attachment={attachment} key={attachment.id} />
               ))}
-              {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
+              {attachments.length === 0 ? (
+                <p className="text-fg-subtle">{t("noAttachments")}</p>
+              ) : null}
             </div>
             {canEdit ? (
-              <label className="btn btn--sm" style={{ marginTop: "var(--space-3)" }}>
-                <input
-                  className="visually-hidden"
-                  disabled={saving}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      void uploadFile(file);
-                    }
-                    event.target.value = "";
-                  }}
-                  type="file"
-                />
-                {saving ? t("uploading") : t("upload")}
-              </label>
+              <Button asChild size="sm" variant="secondary">
+                <label className="mt-[var(--space-3)] cursor-pointer">
+                  <input
+                    className="sr-only"
+                    disabled={saving}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) {
+                        void uploadFile(file);
+                      }
+                      event.target.value = "";
+                    }}
+                    type="file"
+                  />
+                  {saving ? t("uploading") : t("upload")}
+                </label>
+              </Button>
             ) : null}
           </section>
 
           <section>
-            <div className="row" style={{ marginBottom: "var(--space-3)" }}>
+            <div className="row mb-[var(--space-3)]">
               {(["comments", "activity", "all"] as const).map((value) => (
-                <button
+                <Button
                   aria-pressed={tab === value}
-                  className={tab === value ? "btn btn--primary btn--sm" : "btn btn--sm"}
                   key={value}
                   onClick={() => setTab(value)}
+                  size="sm"
                   type="button"
+                  variant={tab === value ? "primary" : "secondary"}
                 >
                   {t(value)}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -790,21 +790,22 @@ function IssueDocument({
                 {canEdit ? (
                   <>
                     {replyTo ? (
-                      <div className="row" style={{ marginBottom: "var(--space-2)" }}>
-                        <span className="badge">
+                      <div className="row mb-[var(--space-2)]">
+                        <Badge>
                           {t("replyingTo", {
                             name:
                               comments.find((comment) => comment.id === replyTo)?.authorName ??
                               "comment",
                           })}
-                        </span>
-                        <button
-                          className="btn btn--ghost btn--sm"
+                        </Badge>
+                        <Button
                           onClick={() => setReplyTo(null)}
+                          size="sm"
                           type="button"
+                          variant="ghost"
                         >
                           {common("cancel")}
-                        </button>
+                        </Button>
                       </div>
                     ) : null}
                     <RichEditor
@@ -820,23 +821,21 @@ function IssueDocument({
                       }}
                       placeholder={t("commentPlaceholder")}
                     />
-                    <div
-                      className="row"
-                      style={{ justifyContent: "flex-end", marginTop: "var(--space-2)" }}
-                    >
-                      <button
-                        className="btn btn--primary btn--sm"
+                    <div className="row mt-[var(--space-2)] justify-end">
+                      <Button
                         disabled={saving || !commentText.trim()}
                         onClick={() => void addComment()}
+                        size="sm"
                         type="button"
+                        variant="primary"
                       >
                         {t("addComment")}
-                      </button>
+                      </Button>
                     </div>
                   </>
                 ) : null}
 
-                <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+                <div className="stack mt-[var(--space-4)]">
                   {comments.map((comment) => (
                     <div
                       className={comment.parentCommentId ? "comment comment--reply" : "comment"}
@@ -850,37 +849,41 @@ function IssueDocument({
                         />
                         <strong>
                           {comment.authorName ?? comment.authorEmail ?? "Unknown"}
-                          {comment.edited ? <span className="subtle"> ({t("edit")})</span> : null}
+                          {comment.edited ? (
+                            <span className="text-fg-subtle"> ({t("edit")})</span>
+                          ) : null}
                         </strong>
-                        <span className="subtle">{formatDateTime(comment.createdAt)}</span>
+                        <span className="text-fg-subtle">{formatDateTime(comment.createdAt)}</span>
                       </div>
 
                       {comment.deletedAt ? (
-                        <p className="subtle">{t("commentDeleted")}</p>
+                        <p className="text-fg-subtle">{t("commentDeleted")}</p>
                       ) : editingComment === comment.id ? (
                         <>
-                          <textarea
-                            className="input textarea"
+                          <Textarea
+                            className="min-h-[120px] resize-y"
                             onChange={(event) => setEditingText(event.target.value)}
                             rows={3}
                             value={editingText}
                           />
-                          <div className="row" style={{ marginTop: "var(--space-2)" }}>
-                            <button
-                              className="btn btn--primary btn--sm"
+                          <div className="row mt-[var(--space-2)]">
+                            <Button
                               disabled={saving || !editingText.trim()}
                               onClick={() => void saveComment(comment.id)}
+                              size="sm"
                               type="button"
+                              variant="primary"
                             >
                               {t("save")}
-                            </button>
-                            <button
-                              className="btn btn--ghost btn--sm"
+                            </Button>
+                            <Button
                               onClick={() => setEditingComment(null)}
+                              size="sm"
                               type="button"
+                              variant="ghost"
                             >
                               {common("cancel")}
-                            </button>
+                            </Button>
                           </div>
                         </>
                       ) : (
@@ -893,62 +896,67 @@ function IssueDocument({
                       {!comment.deletedAt && editingComment !== comment.id ? (
                         <div className="row">
                           {comment.canEdit ? (
-                            <button
-                              className="btn btn--ghost btn--sm"
+                            <Button
                               onClick={() => {
                                 setEditingComment(comment.id);
                                 setEditingText(comment.bodyText);
                               }}
+                              size="sm"
                               type="button"
+                              variant="ghost"
                             >
                               {t("edit")}
-                            </button>
+                            </Button>
                           ) : null}
                           {comment.canDelete ? (
-                            <button
-                              className="btn btn--ghost btn--sm"
+                            <Button
                               onClick={() => void removeComment(comment.id)}
+                              size="sm"
                               type="button"
+                              variant="ghost"
                             >
                               {t("remove")}
-                            </button>
+                            </Button>
                           ) : null}
                           {canEdit && !comment.parentCommentId ? (
-                            <button
-                              className="btn btn--ghost btn--sm"
+                            <Button
                               onClick={() => {
                                 setReplyTo(comment.id);
                                 setComposerKey((key) => key + 1);
                               }}
+                              size="sm"
                               type="button"
+                              variant="ghost"
                             >
                               {t("reply")}
-                            </button>
+                            </Button>
                           ) : null}
                         </div>
                       ) : null}
                     </div>
                   ))}
-                  {comments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+                  {comments.length === 0 ? (
+                    <p className="text-fg-subtle">{t("noComments")}</p>
+                  ) : null}
                 </div>
               </>
             ) : null}
 
             {tab !== "comments" ? (
-              <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+              <div className="stack mt-[var(--space-4)]">
                 {events.map((event) => (
                   <div className="list-row" key={event.id}>
                     <span>
                       <strong>{event.type.replaceAll("_", " ")}</strong>
-                      <span className="subtle">
+                      <span className="text-fg-subtle">
                         {" "}
                         · {event.actorName ?? event.actorEmail ?? "system"}
                       </span>
                     </span>
-                    <span className="subtle">{formatDateTime(event.createdAt)}</span>
+                    <span className="text-fg-subtle">{formatDateTime(event.createdAt)}</span>
                   </div>
                 ))}
-                {events.length === 0 ? <p className="subtle">{t("noActivity")}</p> : null}
+                {events.length === 0 ? <p className="text-fg-subtle">{t("noActivity")}</p> : null}
               </div>
             ) : null}
           </section>

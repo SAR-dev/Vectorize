@@ -1,7 +1,7 @@
 "use client";
 
 import { findPageTemplate, PAGE_TEMPLATES, type PageTemplateId } from "@app/core/page-templates";
-import { PageHeader } from "@app/ui";
+import { Button, Card, CardDescription, CardTitle, IconButton, PageHeader, Select } from "@app/ui";
 import {
   ChevronDown,
   ChevronUp,
@@ -248,54 +248,59 @@ export function SpaceHome({
           </Link>
           {canEdit ? (
             <div className="page-tree-actions">
-              <button
-                aria-label={`${t("moveUp")}: ${page.title}`}
-                className="btn btn--ghost btn--sm"
+              <IconButton
+                label={`${t("moveUp")}: ${page.title}`}
                 disabled={pending}
                 onClick={() => moveUp(page)}
+                size="icon-sm"
                 type="button"
+                variant="ghost"
               >
-                <ChevronUp className="nav-icon" aria-hidden="true" />
-              </button>
-              <button
-                aria-label={`${t("moveDown")}: ${page.title}`}
-                className="btn btn--ghost btn--sm"
+                <ChevronUp aria-hidden="true" />
+              </IconButton>
+              <IconButton
+                label={`${t("moveDown")}: ${page.title}`}
                 disabled={pending}
                 onClick={() => moveDown(page)}
+                size="icon-sm"
                 type="button"
+                variant="ghost"
               >
-                <ChevronDown className="nav-icon" aria-hidden="true" />
-              </button>
-              <button
-                aria-label={`${t("indent")}: ${page.title}`}
-                className="btn btn--ghost btn--sm"
+                <ChevronDown aria-hidden="true" />
+              </IconButton>
+              <IconButton
+                label={`${t("indent")}: ${page.title}`}
                 disabled={pending}
                 onClick={() => indent(page)}
+                size="icon-sm"
                 type="button"
+                variant="ghost"
               >
-                <IndentIncrease className="nav-icon" aria-hidden="true" />
-              </button>
-              <button
-                aria-label={`${t("outdent")}: ${page.title}`}
-                className="btn btn--ghost btn--sm"
+                <IndentIncrease aria-hidden="true" />
+              </IconButton>
+              <IconButton
+                label={`${t("outdent")}: ${page.title}`}
                 disabled={pending}
                 onClick={() => outdent(page)}
+                size="icon-sm"
                 type="button"
+                variant="ghost"
               >
-                <IndentDecrease className="nav-icon" aria-hidden="true" />
-              </button>
+                <IndentDecrease aria-hidden="true" />
+              </IconButton>
             </div>
           ) : null}
           {canCreate ? (
-            <button
-              aria-label={`${t("newPage")}: ${page.title}`}
-              className="btn btn--ghost btn--sm"
+            <IconButton
+              label={`${t("newPage")}: ${page.title}`}
               disabled={pending}
               onClick={() => void createPage(page.id)}
+              size="icon-sm"
               type="button"
+              variant="ghost"
             >
-              <Plus className="nav-icon" aria-hidden="true" />
-            </button>
+              <Plus aria-hidden="true" />
+            </IconButton>
           ) : null}
         </div>
         {renderTree(page.id, depth + 1)}
@@ -308,16 +313,16 @@ export function SpaceHome({
       <PageHeader
         actions={
           <div className="row row--nowrap">
-            <a className="btn btn--sm" href={`/api/spaces/${space.key}/export`}>
-              {t("exportSpace")}
-            </a>
+            <Button asChild size="sm" variant="secondary">
+              <a href={`/api/spaces/${space.key}/export`}>{t("exportSpace")}</a>
+            </Button>
             {canCreate ? (
               <>
                 <label className="sr-only" htmlFor="page-template">
                   {t("template")}
                 </label>
-                <select
-                  className="input input--auto"
+                <Select
+                  className="w-auto"
                   id="page-template"
                   onChange={(event) => setTemplateId(event.target.value as PageTemplateId)}
                   value={templateId}
@@ -327,16 +332,16 @@ export function SpaceHome({
                       {t(template.titleKey)}
                     </option>
                   ))}
-                </select>
-                <button
-                  className="btn btn--primary"
+                </Select>
+                <Button
                   disabled={pending}
                   onClick={() => void createPage(null)}
                   type="button"
+                  variant="primary"
                 >
-                  <Plus aria-hidden="true" className="nav-icon" />
+                  <Plus aria-hidden="true" />
                   {t("newPage")}
-                </button>
+                </Button>
               </>
             ) : null}
           </div>
@@ -348,68 +353,76 @@ export function SpaceHome({
 
       {canManage && deletedPages.length > 0 ? (
         <div className="row row--end space-trash-bar">
-          <button
-            className="btn btn--sm"
+          <Button
             onClick={() => setShowTrash((value) => !value)}
+            size="sm"
             type="button"
+            variant="secondary"
           >
-            <Trash2 className="nav-icon" aria-hidden="true" />
+            <Trash2 aria-hidden="true" />
             {t("trash")} ({deletedPages.length})
-          </button>
+          </Button>
         </div>
       ) : null}
 
       {showTrash && canManage ? (
-        <section className="card card--wide space-trash-card">
-          <h2 className="card-title">{t("trash")}</h2>
-          <p className="subtle">{t("trashCopy")}</p>
+        <Card className="space-trash-card p-[var(--space-6)]">
+          <CardTitle>{t("trash")}</CardTitle>
+          <CardDescription className="mt-[var(--space-2)]">{t("trashCopy")}</CardDescription>
           <div className="stack space-trash-list">
             {deletedPages.map((page) => (
               <div className="list-row" key={page.id}>
                 <span>
                   <strong>{page.title || t("untitled")}</strong>
-                  <span className="subtle">
+                  <span className="text-fg-subtle">
                     {" "}
                     · {page.deletedAt ? new Date(page.deletedAt).toLocaleDateString() : ""}
                   </span>
                 </span>
                 <div className="row">
-                  <button
-                    className="btn btn--sm"
+                  <Button
                     disabled={pending}
                     onClick={() => void restoreDeleted(page.id)}
+                    size="sm"
                     type="button"
+                    variant="secondary"
                   >
                     {t("restore")}
-                  </button>
-                  <button
-                    className="btn btn--ghost btn--sm"
+                  </Button>
+                  <Button
                     disabled={pending}
                     onClick={() => void purgeDeleted(page.id)}
+                    size="sm"
                     type="button"
+                    variant="ghost"
                   >
                     {t("purge")}
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
           </div>
-        </section>
+        </Card>
       ) : null}
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
 
-      <section className="card card--wide">
-        <h2 className="card-title">{t("pages")}</h2>
-        {pages.length === 0 ? <p className="subtle">{t("emptyPages")}</p> : null}
+      <Card className="p-[var(--space-6)]">
+        <CardTitle>{t("pages")}</CardTitle>
+        {pages.length === 0 ? (
+          <CardDescription className="mt-[var(--space-2)]">{t("emptyPages")}</CardDescription>
+        ) : null}
         <div className="page-tree" role="tree">
           {renderTree(null)}
         </div>
-      </section>
+      </Card>
     </>
   );
 }

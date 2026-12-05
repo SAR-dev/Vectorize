@@ -1,7 +1,20 @@
 "use client";
 
 import type { JSONContent } from "@app/editor";
-import { Avatar } from "@app/ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  CardTitle,
+  Field,
+  FieldLabel,
+  IconButton,
+  Input,
+  Textarea,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@app/ui";
 import {
   ArrowLeft,
   Bell,
@@ -607,133 +620,147 @@ export function PageEditor({
     <>
       <div className="page-head">
         <div>
-          <div className="row" style={{ gap: "var(--space-3)" }}>
-            <button
-              aria-label={t("pages")}
-              className="btn btn--ghost btn--sm doc-tree-toggle"
+          <div className="row">
+            <IconButton
+              className="doc-tree-toggle"
+              label={t("pages")}
               onClick={() => setTreeOpen(true)}
+              size="icon-sm"
               type="button"
+              variant="ghost"
             >
-              <ListTree className="nav-icon" aria-hidden="true" />
-            </button>
-            <span className="badge badge--accent mono">{space.key}</span>
-            <Link className="sub" href={`/s/${space.key}`}>
+              <ListTree aria-hidden="true" />
+            </IconButton>
+            <Badge className="font-[family-name:var(--font-mono)]" variant="accent">
+              {space.key}
+            </Badge>
+            <Link
+              className="mt-[var(--space-3)] text-[length:var(--text-sm)] text-fg-muted"
+              href={`/s/${space.key}`}
+            >
               <ArrowLeft className="nav-icon" aria-hidden="true" />
               {t("backToSpace")}
             </Link>
           </div>
         </div>
         <div className="row">
-          <button className="btn btn--sm" onClick={() => void toggleWatch()} type="button">
-            {watching ? (
-              <BellOff className="nav-icon" aria-hidden="true" />
-            ) : (
-              <Bell className="nav-icon" aria-hidden="true" />
-            )}
+          <Button onClick={() => void toggleWatch()} size="sm" type="button" variant="secondary">
+            {watching ? <BellOff aria-hidden="true" /> : <Bell aria-hidden="true" />}
             {watching ? t("unwatch") : t("watch")}
-          </button>
-          <button
-            className="btn btn--sm"
+          </Button>
+          <Button
             onClick={() => setShowVersions((value) => !value)}
+            size="sm"
             type="button"
+            variant="secondary"
           >
-            <History className="nav-icon" aria-hidden="true" />
+            <History aria-hidden="true" />
             {t("versions")}
-          </button>
-          <button className="btn btn--sm" onClick={() => void exportMarkdown()} type="button">
-            <Download className="nav-icon" aria-hidden="true" />
+          </Button>
+          <Button onClick={() => void exportMarkdown()} size="sm" type="button" variant="secondary">
+            <Download aria-hidden="true" />
             {t("export")}
-          </button>
+          </Button>
           {canEdit ? (
-            <button className="btn btn--sm" onClick={() => void snapshot()} type="button">
-              <Save className="nav-icon" aria-hidden="true" />
+            <Button onClick={() => void snapshot()} size="sm" type="button" variant="secondary">
+              <Save aria-hidden="true" />
               {t("snapshot")}
-            </button>
+            </Button>
           ) : null}
           {canDelete ? (
-            <button className="btn btn--ghost btn--sm" onClick={() => void remove()} type="button">
-              <Trash2 className="nav-icon" aria-hidden="true" />
+            <Button onClick={() => void remove()} size="sm" type="button" variant="ghost">
+              <Trash2 aria-hidden="true" />
               {t("delete")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
       {conflictVersion !== null ? (
-        <div className="notice notice--warning" role="alert">
-          <div className="row" style={{ justifyContent: "space-between", gap: "var(--space-4)" }}>
+        <div
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-warning-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-warning"
+          role="alert"
+        >
+          <div className="row justify-between" style={{ gap: "var(--space-4)" }}>
             <span>{t("conflict")}</span>
             <div className="row">
-              <button className="btn btn--sm" onClick={() => void overwrite()} type="button">
+              <Button onClick={() => void overwrite()} size="sm" type="button" variant="secondary">
                 {t("overwrite")}
-              </button>
-              <button
-                className="btn btn--sm"
+              </Button>
+              <Button
                 onClick={() => window.location.reload()}
+                size="sm"
                 type="button"
+                variant="secondary"
               >
                 {t("refresh")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       ) : null}
       {notice && !error ? (
-        <p className="badge badge--success" role="status">
+        <Badge role="status" variant="success">
           {notice}
-        </p>
+        </Badge>
       ) : null}
 
       {showVersions ? (
-        <section className="card card--wide" style={{ marginBottom: "var(--space-5)" }}>
-          <h2 className="card-title">{t("versions")}</h2>
-          <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+        <Card className="card--wide mb-[var(--space-5)] p-[var(--space-6)]">
+          <CardTitle>{t("versions")}</CardTitle>
+          <div className="stack mt-[var(--space-3)]">
             {versions.map((row) => (
               <div className="list-row" key={row.id}>
                 <span>
                   v{row.version} · {row.title} · {new Date(row.createdAt).toLocaleString()}
                 </span>
                 <div className="row">
-                  <button
-                    className="btn btn--sm"
+                  <Button
                     onClick={() => setViewingVersion(row)}
+                    size="sm"
                     type="button"
+                    variant="secondary"
                   >
                     {t("preview")}
-                  </button>
+                  </Button>
                   {canEdit ? (
-                    <button
-                      className="btn btn--sm"
+                    <Button
                       onClick={() => void restore(row.version)}
+                      size="sm"
                       type="button"
+                      variant="secondary"
                     >
                       {t("restore")}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </div>
             ))}
-            {versions.length === 0 ? <p className="subtle">{t("emptyPages")}</p> : null}
+            {versions.length === 0 ? <p className="text-fg-subtle">{t("emptyPages")}</p> : null}
           </div>
 
           {viewingVersion ? (
             <div className="version-preview">
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <h3 className="card-title">
+              <div className="row justify-between">
+                <CardTitle>
                   v{viewingVersion.version} · {viewingVersion.title}
-                </h3>
-                <button
-                  className="btn btn--ghost btn--sm"
+                </CardTitle>
+                <Button
                   onClick={() => setViewingVersion(null)}
+                  size="sm"
                   type="button"
+                  variant="ghost"
                 >
                   {t("close")}
-                </button>
+                </Button>
               </div>
               <RichEditor
                 editable={false}
@@ -742,7 +769,7 @@ export function PageEditor({
               />
             </div>
           ) : null}
-        </section>
+        </Card>
       ) : null}
 
       <div className="page-layout">
@@ -757,15 +784,17 @@ export function PageEditor({
         <nav aria-label={t("pages")} className={`doc-tree${treeOpen ? " doc-tree--open" : ""}`}>
           {renderTree(null, 0, new Set([page.id]))}
           {canCreate ? (
-            <button
-              className="btn btn--ghost btn--sm page-tree-new"
+            <Button
+              className="page-tree-new"
               disabled={creatingPage}
               onClick={() => void createRootPage()}
+              size="sm"
               type="button"
+              variant="ghost"
             >
-              <Plus className="nav-icon" aria-hidden="true" />
+              <Plus aria-hidden="true" />
               {t("newPage")}
-            </button>
+            </Button>
           ) : null}
         </nav>
 
@@ -784,9 +813,9 @@ export function PageEditor({
             <span aria-current="page">{title || t("untitled")}</span>
           </nav>
 
-          <input
+          <Input
             aria-label={t("pageTitle")}
-            className="page-title-input"
+            className="h-auto w-full max-w-[720px] border-0 bg-transparent px-0 text-[length:var(--text-2xl)] font-[number:var(--weight-semibold)] tracking-[-0.02em]"
             disabled={!canEdit}
             onBlur={() => {
               if (title.trim() && title !== page.title) {
@@ -809,33 +838,26 @@ export function PageEditor({
             ) : null}
             <span>v{version}</span>
             <div className="doc-meta-actions">
-              <div className="segmented">
-                <button
-                  aria-pressed={!wide}
-                  className="segmented-option"
-                  onClick={() => setWide(false)}
-                  type="button"
-                >
-                  {t("normal")}
-                </button>
-                <button
-                  aria-pressed={wide}
-                  className="segmented-option"
-                  onClick={() => setWide(true)}
-                  type="button"
-                >
-                  {t("wide")}
-                </button>
-              </div>
+              <ToggleGroup
+                aria-label={t("readingWidth")}
+                onValueChange={(value) => {
+                  if (value) {
+                    setWide(value === "wide");
+                  }
+                }}
+                type="single"
+                value={wide ? "wide" : "normal"}
+              >
+                <ToggleGroupItem value="normal">{t("normal")}</ToggleGroupItem>
+                <ToggleGroupItem value="wide">{t("wide")}</ToggleGroupItem>
+              </ToggleGroup>
             </div>
           </div>
 
           {page.tags.length > 0 ? (
-            <div className="row" style={{ gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
+            <div className="row mt-[var(--space-3)]" style={{ gap: "var(--space-2)" }}>
               {page.tags.map((tag) => (
-                <span className="badge" key={tag}>
-                  {tag}
-                </span>
+                <Badge key={tag}>{tag}</Badge>
               ))}
             </div>
           ) : null}
@@ -855,16 +877,19 @@ export function PageEditor({
 
           <section aria-label={t("comments")}>
             <div className="doc-section-head">
-              <h2 className="card-title">{t("comments")}</h2>
-              <span className="badge">{rootComments.length}</span>
+              <CardTitle>{t("comments")}</CardTitle>
+              <Badge>{rootComments.length}</Badge>
             </div>
 
             {commentError ? (
-              <p className="notice notice--danger" role="alert">
+              <p
+                className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+                role="alert"
+              >
                 {commentError}
               </p>
             ) : null}
-            {rootComments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+            {rootComments.length === 0 ? <p className="text-fg-subtle">{t("noComments")}</p> : null}
 
             <div className="stack">
               {rootComments.map((comment) => (
@@ -879,48 +904,51 @@ export function PageEditor({
                       userId={comment.authorId ?? "unknown"}
                     />
                     <strong>{authorName(comment, t("unknownAuthor"))}</strong>
-                    <span className="subtle">
+                    <span className="text-fg-subtle">
                       {relativeTime(comment.createdAt, locale)}
                       {comment.resolvedAt ? ` · ${t("resolved")}` : ""}
                     </span>
                     {comment.canResolve ? (
-                      <button
-                        className="btn btn--ghost btn--sm"
+                      <Button
+                        className="ml-auto"
                         onClick={() => void toggleResolved(comment)}
-                        style={{ marginLeft: "auto" }}
+                        size="sm"
                         type="button"
+                        variant="ghost"
                       >
                         {comment.resolvedAt ? t("unresolve") : t("resolve")}
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                   {comment.bodyText ? (
                     <p className="comment-body">{comment.bodyText}</p>
                   ) : (
-                    <p className="subtle">{t("commentDeleted")}</p>
+                    <p className="text-fg-subtle">{t("commentDeleted")}</p>
                   )}
 
                   <div className="row">
                     {canComment && !comment.resolvedAt ? (
-                      <button
-                        className="btn btn--ghost btn--sm"
+                      <Button
                         onClick={() => {
                           setReplyTo(comment.id);
                           setReplyText("");
                         }}
+                        size="sm"
                         type="button"
+                        variant="ghost"
                       >
                         {t("reply")}
-                      </button>
+                      </Button>
                     ) : null}
                     {comment.canDelete ? (
-                      <button
-                        className="btn btn--ghost btn--sm"
+                      <Button
                         onClick={() => void removeComment(comment.id)}
+                        size="sm"
                         type="button"
+                        variant="ghost"
                       >
                         {t("deleteComment")}
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
 
@@ -933,17 +961,20 @@ export function PageEditor({
                           userId={reply.authorId ?? "unknown"}
                         />
                         <strong>{authorName(reply, t("unknownAuthor"))}</strong>
-                        <span className="subtle">{relativeTime(reply.createdAt, locale)}</span>
+                        <span className="text-fg-subtle">
+                          {relativeTime(reply.createdAt, locale)}
+                        </span>
                       </div>
                       <p className="comment-body">{reply.bodyText}</p>
                       {reply.canDelete ? (
-                        <button
-                          className="btn btn--ghost btn--sm"
+                        <Button
                           onClick={() => void removeComment(reply.id)}
+                          size="sm"
                           type="button"
+                          variant="ghost"
                         >
                           {t("deleteComment")}
-                        </button>
+                        </Button>
                       ) : null}
                     </div>
                   ))}
@@ -956,24 +987,24 @@ export function PageEditor({
                         void addComment(comment.id, replyText);
                       }}
                     >
-                      <textarea
+                      <Textarea
                         aria-label={`${t("reply")}: ${comment.bodyText.slice(0, 40)}`}
-                        className="input"
                         onChange={(event) => setReplyText(event.target.value)}
                         rows={2}
                         value={replyText}
                       />
                       <div className="row">
-                        <button
-                          className="btn btn--sm"
+                        <Button
                           onClick={() => setReplyTo(null)}
+                          size="sm"
                           type="button"
+                          variant="secondary"
                         >
                           {t("cancel")}
-                        </button>
-                        <button className="btn btn--primary btn--sm" type="submit">
+                        </Button>
+                        <Button size="sm" type="submit" variant="primary">
                           {t("post")}
-                        </button>
+                        </Button>
                       </div>
                     </form>
                   ) : null}
@@ -983,28 +1014,23 @@ export function PageEditor({
 
             {canComment ? (
               <form
-                className="card comment-composer"
+                className="comment-composer rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void addComment(null, commentText);
                 }}
               >
                 <Avatar name={user.name} size="sm" userId={user.id} />
-                <textarea
+                <Textarea
                   aria-label={t("addComment")}
-                  className="input"
                   onChange={(event) => setCommentText(event.target.value)}
                   placeholder={t("commentPlaceholder")}
                   rows={2}
                   value={commentText}
                 />
-                <button
-                  className="btn btn--primary btn--sm"
-                  disabled={!commentText.trim()}
-                  type="submit"
-                >
+                <Button disabled={!commentText.trim()} size="sm" type="submit" variant="primary">
                   {t("post")}
-                </button>
+                </Button>
               </form>
             ) : null}
           </section>
@@ -1013,7 +1039,7 @@ export function PageEditor({
         <aside aria-label={t("outline")} className="page-rail">
           {headings.length > 0 ? (
             <section className="rail-section">
-              <h2 className="card-title">{t("outline")}</h2>
+              <CardTitle>{t("outline")}</CardTitle>
               <ul className="outline-list">
                 {headings.map((heading) => (
                   <li
@@ -1029,9 +1055,9 @@ export function PageEditor({
 
           {backlinks.length > 0 ? (
             <section className="rail-section">
-              <div className="row" style={{ alignItems: "center", gap: "var(--space-2)" }}>
-                <h2 className="card-title">{t("backlinks")}</h2>
-                <span className="badge">{backlinks.length}</span>
+              <div className="row" style={{ gap: "var(--space-2)" }}>
+                <CardTitle>{t("backlinks")}</CardTitle>
+                <Badge>{backlinks.length}</Badge>
               </div>
               <ul className="outline-list">
                 {backlinks.map((link) => (
@@ -1047,9 +1073,9 @@ export function PageEditor({
 
           {rootComments.length > 0 ? (
             <section className="rail-section">
-              <div className="row" style={{ alignItems: "center", gap: "var(--space-2)" }}>
-                <h2 className="card-title">{t("comments")}</h2>
-                <span className="badge">{rootComments.length}</span>
+              <div className="row" style={{ gap: "var(--space-2)" }}>
+                <CardTitle>{t("comments")}</CardTitle>
+                <Badge>{rootComments.length}</Badge>
               </div>
               <ul className="outline-list">
                 {rootComments.map((comment) => (
@@ -1066,7 +1092,7 @@ export function PageEditor({
                         {relativeTime(comment.createdAt, locale)}
                       </span>
                       {comment.bodyText ? (
-                        <span className="subtle">{comment.bodyText.slice(0, 48)}</span>
+                        <span className="text-fg-subtle">{comment.bodyText.slice(0, 48)}</span>
                       ) : null}
                     </div>
                   </li>
@@ -1077,8 +1103,10 @@ export function PageEditor({
 
           {attachments.length > 0 || canEdit ? (
             <section className="rail-section">
-              <h2 className="card-title">{t("attachments")}</h2>
-              {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
+              <CardTitle>{t("attachments")}</CardTitle>
+              {attachments.length === 0 ? (
+                <p className="text-fg-subtle">{t("noAttachments")}</p>
+              ) : null}
               <ul className="outline-list">
                 {attachments.map((attachment) => (
                   <li key={attachment.id}>
@@ -1087,11 +1115,12 @@ export function PageEditor({
                 ))}
               </ul>
               {canEdit ? (
-                <label className="field">
-                  <span className="label">{t("uploadAttachment")}</span>
+                <Field className="mb-[var(--space-5)]">
+                  <FieldLabel htmlFor="page-attachment">{t("uploadAttachment")}</FieldLabel>
                   <input
                     aria-label={t("uploadAttachment")}
                     className="file-input"
+                    id="page-attachment"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (file) {
@@ -1101,7 +1130,7 @@ export function PageEditor({
                     }}
                     type="file"
                   />
-                </label>
+                </Field>
               ) : null}
             </section>
           ) : null}
