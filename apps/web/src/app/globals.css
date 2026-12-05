@@ -2835,7 +2835,7 @@ button.page-tree-chevron:focus-visible {
   gap: var(--space-2);
 }
 
-.outline {
+.outline-list {
   display: grid;
   gap: var(--space-1);
   margin: 0;

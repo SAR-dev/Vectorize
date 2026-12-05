@@ -105,4 +105,4 @@ layout, spacing, typography, forms/tables, and light + dark themes have been rev
 
 ## `(app)/dev/`
 
-- [ ] `dev/ui/page.tsx`: Design system gallery
+- [x] `dev/ui/page.tsx`: Design system gallery

@@ -1014,7 +1014,7 @@ export function PageEditor({
           {headings.length > 0 ? (
             <section className="rail-section">
               <h2 className="card-title">{t("outline")}</h2>
-              <ul className="outline">
+              <ul className="outline-list">
                 {headings.map((heading) => (
                   <li
                     className={`outline-item outline-item--${Math.min(heading.level, 3)}`}
@@ -1033,7 +1033,7 @@ export function PageEditor({
                 <h2 className="card-title">{t("backlinks")}</h2>
                 <span className="badge">{backlinks.length}</span>
               </div>
-              <ul className="outline">
+              <ul className="outline-list">
                 {backlinks.map((link) => (
                   <li className="outline-item" key={link.id}>
                     <Link href={`/s/${link.spaceKey}/${link.id}`}>
@@ -1051,7 +1051,7 @@ export function PageEditor({
                 <h2 className="card-title">{t("comments")}</h2>
                 <span className="badge">{rootComments.length}</span>
               </div>
-              <ul className="outline">
+              <ul className="outline-list">
                 {rootComments.map((comment) => (
                   <li className="rail-comment" key={comment.id}>
                     <Avatar
@@ -1079,7 +1079,7 @@ export function PageEditor({
             <section className="rail-section">
               <h2 className="card-title">{t("attachments")}</h2>
               {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
-              <ul className="outline">
+              <ul className="outline-list">
                 {attachments.map((attachment) => (
                   <li key={attachment.id}>
                     <AttachmentItem attachment={attachment} className="attachment-item--rail" />
