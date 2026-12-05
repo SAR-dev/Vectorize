@@ -6,10 +6,22 @@ import {
   projectKeyError,
   suggestProjectKey,
 } from "@app/core/project-key";
-import { Plus, X } from "lucide-react";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  Field,
+  FieldLabel,
+  Input,
+  Select,
+} from "@app/ui";
+import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trpc } from "@/lib/trpc";
 
 type WorkflowId = "simple" | "dev" | "bug_triage";
@@ -18,62 +30,30 @@ export function NewProjectDialog({ label }: { label?: string }) {
   const t = useTranslations("projects");
   const common = useTranslations("common");
   const router = useRouter();
-  const titleId = useId();
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
-
   return (
-    <>
-      <button className="btn btn--primary" onClick={() => setOpen(true)} type="button">
-        <Plus className="nav-icon" aria-hidden="true" />
-        {label ?? t("newProject")}
-      </button>
+    <Dialog onOpenChange={setOpen} open={open}>
+      <DialogTrigger asChild>
+        <Button variant="primary">
+          <Plus className="nav-icon" aria-hidden="true" />
+          {label ?? t("newProject")}
+        </Button>
+      </DialogTrigger>
 
-      {open ? (
-        <div className="modal-backdrop" role="presentation">
-          <div aria-labelledby={titleId} aria-modal="true" className="modal" role="dialog">
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <div>
-                <h2 className="h2" id={titleId} style={{ margin: 0 }}>
-                  {t("dialogTitle")}
-                </h2>
-                <p className="sub">{t("dialogCopy")}</p>
-              </div>
-              <button
-                aria-label={common("cancel")}
-                className="btn btn--ghost btn--sm"
-                onClick={() => setOpen(false)}
-                type="button"
-              >
-                <X className="nav-icon" aria-hidden="true" />
-              </button>
-            </div>
+      <DialogContent closeLabel={common("cancel")}>
+        <DialogTitle>{t("dialogTitle")}</DialogTitle>
+        <DialogDescription>{t("dialogCopy")}</DialogDescription>
 
-            <CreateProjectForm
-              onCancel={() => setOpen(false)}
-              onCreated={() => {
-                setOpen(false);
-                router.refresh();
-              }}
-            />
-          </div>
-        </div>
-      ) : null}
-    </>
+        <CreateProjectForm
+          onCancel={() => setOpen(false)}
+          onCreated={() => {
+            setOpen(false);
+            router.refresh();
+          }}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -138,10 +118,9 @@ function CreateProjectForm({
 
   return (
     <form onSubmit={onSubmit} style={{ marginTop: "var(--space-6)" }}>
-      <label className="field" htmlFor="project-name">
-        <span className="label">{t("name")}</span>
-        <input
-          className="input"
+      <Field className="mb-[var(--space-4)]">
+        <FieldLabel htmlFor="project-name">{t("name")}</FieldLabel>
+        <Input
           id="project-name"
           maxLength={120}
           onChange={(event) => onNameChange(event.target.value)}
@@ -150,13 +129,14 @@ function CreateProjectForm({
           required
           value={name}
         />
-      </label>
+      </Field>
 
-      <label className="field" htmlFor="project-key">
-        <span className="label">{t("key")}</span>
-        <input
+      <Field className="mb-[var(--space-4)]">
+        <FieldLabel htmlFor="project-key">{t("key")}</FieldLabel>
+        <Input
           aria-describedby="project-key-hint"
-          className="input mono"
+          aria-invalid={Boolean(keyProblem) || undefined}
+          className="font-[family-name:var(--font-mono)]"
           id="project-key"
           maxLength={10}
           onChange={(event) => {
@@ -167,21 +147,20 @@ function CreateProjectForm({
           required
           value={key}
         />
-        <span className="subtle" id="project-key-hint" style={{ fontSize: "var(--text-xs)" }}>
+        <span className="text-[length:var(--text-xs)] text-fg-subtle" id="project-key-hint">
           {t("keyHint")}
         </span>
         {keyProblem ? (
-          <span className="field-error" role="alert">
+          <span className="text-[length:var(--text-xs)] text-danger" role="alert">
             {keyProblem === "KEY_RESERVED" ? t("keyReserved") : t("keyInvalid")}
           </span>
         ) : null}
-      </label>
+      </Field>
 
       <div className="grid" style={{ gap: "var(--space-4)" }}>
-        <label className="field" htmlFor="project-workflow" style={{ gridColumn: "span 6" }}>
-          <span className="label">{t("workflow")}</span>
-          <select
-            className="input"
+        <Field className="col-span-6">
+          <FieldLabel htmlFor="project-workflow">{t("workflow")}</FieldLabel>
+          <Select
             id="project-workflow"
             onChange={(event) => setWorkflow(event.target.value as WorkflowId)}
             value={workflow}
@@ -189,13 +168,12 @@ function CreateProjectForm({
             <option value="simple">{t("workflowSimple")}</option>
             <option value="dev">{t("workflowDev")}</option>
             <option value="bug_triage">{t("workflowBugTriage")}</option>
-          </select>
-        </label>
+          </Select>
+        </Field>
 
-        <label className="field" htmlFor="project-access" style={{ gridColumn: "span 6" }}>
-          <span className="label">{t("access")}</span>
-          <select
-            className="input"
+        <Field className="col-span-6">
+          <FieldLabel htmlFor="project-access">{t("access")}</FieldLabel>
+          <Select
             id="project-access"
             onChange={(event) => setAccess(event.target.value as ProjectAccess)}
             value={access}
@@ -203,23 +181,26 @@ function CreateProjectForm({
             <option value="private">{t("accessPrivate")}</option>
             <option value="view">{t("accessView")}</option>
             <option value="edit">{t("accessEdit")}</option>
-          </select>
-        </label>
+          </Select>
+        </Field>
       </div>
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mt-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
 
       <div className="row" style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}>
-        <button className="btn" onClick={onCancel} type="button">
+        <Button onClick={onCancel} type="button" variant="secondary">
           {common("cancel")}
-        </button>
-        <button className="btn btn--primary" disabled={!canSubmit} type="submit">
+        </Button>
+        <Button disabled={!canSubmit} type="submit" variant="primary">
           {pending ? t("creating") : t("createProject")}
-        </button>
+        </Button>
       </div>
     </form>
   );

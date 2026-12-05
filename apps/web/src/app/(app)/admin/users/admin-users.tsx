@@ -1,6 +1,6 @@
 "use client";
 
-import { EmptyState } from "@app/ui";
+import { Badge, Button, Card, CardDescription, CardTitle, EmptyState, Select } from "@app/ui";
 import { Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { LoadingOverlay } from "@/components/loading-overlay";
@@ -59,9 +59,9 @@ function PlaceholderRow({
         {error ? <div className="field-error">{error}</div> : null}
       </div>
       <div className="row">
-        <select
+        <Select
           aria-label={`Merge ${placeholder.name} into`}
-          className="input"
+          className="w-auto"
           onChange={(event) => setTarget(event.target.value)}
           value={target}
         >
@@ -70,15 +70,16 @@ function PlaceholderRow({
               {user.name} · {user.email}
             </option>
           ))}
-        </select>
-        <button
-          className="btn btn--primary btn--sm"
+        </Select>
+        <Button
           disabled={pending || !target}
           onClick={() => void merge()}
+          size="sm"
           type="button"
+          variant="primary"
         >
           {pending ? "Merging…" : "Merge"}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -128,7 +129,7 @@ export function AdminUsers() {
 
   if (error) {
     return (
-      <p className="notice notice--danger" role="alert">
+      <p className="m-0 text-[length:var(--text-sm)] text-danger" role="alert">
         {error}
       </p>
     );
@@ -137,17 +138,17 @@ export function AdminUsers() {
   return (
     <>
       {notice ? (
-        <p className="badge badge--success" role="status">
+        <Badge className="mb-[var(--space-4)]" role="status" variant="success">
           {notice}
-        </p>
+        </Badge>
       ) : null}
 
-      <section className="card card--wide">
-        <h2 className="card-title">Invite a user</h2>
-        <p className="card-copy">
+      <Card className="mb-[var(--space-5)] p-[var(--space-6)]">
+        <CardTitle>Invite a user</CardTitle>
+        <CardDescription className="mt-[var(--space-2)]">
           Only invited email addresses can sign in. The invitation email points them to the sign-in
           page with this address.
-        </p>
+        </CardDescription>
         <InviteForm
           onInvited={async () => {
             setNotice("Invitation sent.");
@@ -163,27 +164,28 @@ export function AdminUsers() {
                 <span>
                   <strong>{user.name}</strong>
                   <span className="subtle"> {user.email}</span>
-                  {user.isAdmin ? <span className="badge">admin</span> : null}
+                  {user.isAdmin ? <Badge className="ml-[var(--space-2)]">admin</Badge> : null}
                 </span>
-                <button
-                  className="btn btn--ghost btn--sm"
+                <Button
                   onClick={() => void revokeInvite(user.id, user.email)}
+                  size="sm"
                   type="button"
+                  variant="ghost"
                 >
                   Revoke
-                </button>
+                </Button>
               </div>
             ))}
           </div>
         ) : null}
-      </section>
+      </Card>
 
-      <section className="card card--wide">
-        <h2 className="card-title">Placeholder users</h2>
-        <p className="card-copy">
+      <Card className="mb-[var(--space-5)] p-[var(--space-6)]">
+        <CardTitle>Placeholder users</CardTitle>
+        <CardDescription className="mt-[var(--space-2)]">
           Placeholders represent imported Atlassian authors. Merge one into an active account to
           repoint issues, pages, comments, versions, memberships, watchers, and notifications.
-        </p>
+        </CardDescription>
 
         {placeholders.length === 0 ? (
           <EmptyState
@@ -207,22 +209,22 @@ export function AdminUsers() {
             ))}
           </div>
         )}
-      </section>
+      </Card>
 
-      <section className="card card--wide">
-        <h2 className="card-title">Active users</h2>
-        <div className="stack">
+      <Card className="p-[var(--space-6)]">
+        <CardTitle>Active users</CardTitle>
+        <div className="stack mt-[var(--space-4)]">
           {realUsers.map((user) => (
             <div className="list-row" key={user.id}>
               <span>
                 <strong>{user.name}</strong>
                 <span className="subtle"> {user.email}</span>
               </span>
-              <span className="badge">{user.isAdmin ? "admin" : "member"}</span>
+              <Badge>{user.isAdmin ? "admin" : "member"}</Badge>
             </div>
           ))}
         </div>
-      </section>
+      </Card>
     </>
   );
 }

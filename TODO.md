@@ -61,10 +61,10 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
 
 ## Phase 4: Pages
 
-- [ ] 4a Lists and tables: projects, issue list, backlog, notifications, admin users, groups, audit
-  - Done: projects (toolbar toggles, search input, table primitive), notifications (toggles, badges, buttons), issue list controls (quick-filter toggle, selects, inputs, buttons, checkboxes, badges, bulk bar)
-  - Left in issue list: layout and row classes (`issue-table-row`, `sort-button`, `issue-key-button`, `chip`, `chip-action`, `type-chip`), kept for Phase 5 because E2E and layout depend on them
-  - Left: backlog, admin users, new-project dialog; the audit and groups pages already have no legacy classes
+- [x] 4a Lists and tables: projects, issue list, backlog, notifications, admin users, groups, audit
+  - Done: projects (toolbar toggles, search input, table primitive), notifications (toggles, badges, buttons), issue list controls, backlog (sprint controls, buttons, badges), admin users (cards moved to the `Card` primitive), invite form, new-project dialog (moved to the `Dialog` primitive; the built-in close button replaces the custom one)
+  - Groups and audit pages already had no legacy controls; checked by screenshot only
+  - Still legacy in these lists (Phase 5): layout and row classes such as `issue-table-row`, `sort-button`, `issue-key-button`, `backlog-title`, `list-row`, `stack`, `chip`, `chip-action`, `type-chip`, `card-title`, and `card-copy`. Kept because E2E selectors and the grid layout depend on them
 - [ ] 4b Board and timeline: board, timeline (Gantt), reports, time report, releases, trash
 - [ ] 4c Forms and settings: 12 project settings pages, space settings, admin imports
 - [ ] 4d Issue detail, full issue page, page editor, space home, space page view

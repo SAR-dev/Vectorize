@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, Checkbox, Input } from "@app/ui";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -38,9 +39,8 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
       <div className="row row--form">
         <label className="field field--grow" htmlFor="invite-email">
           <span className="label">Email</span>
-          <input
+          <Input
             autoComplete="email"
-            className="input"
             id="invite-email"
             onChange={(event) => setEmail(event.target.value)}
             placeholder="person@example.com"
@@ -51,8 +51,7 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
         </label>
         <label className="field field--grow" htmlFor="invite-name">
           <span className="label">Name (optional)</span>
-          <input
-            className="input"
+          <Input
             id="invite-name"
             onChange={(event) => setName(event.target.value)}
             type="text"
@@ -60,20 +59,22 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
           />
         </label>
         <label className="row row--check" htmlFor="invite-admin">
-          <input
+          <Checkbox
             checked={isAdmin}
             id="invite-admin"
             onChange={(event) => setIsAdmin(event.target.checked)}
-            type="checkbox"
           />
           <span>Instance admin</span>
         </label>
-        <button className="btn btn--primary" disabled={pending} type="submit">
+        <Button disabled={pending} type="submit" variant="primary">
           {pending ? "Sending…" : "Send invite"}
-        </button>
+        </Button>
       </div>
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mt-[var(--space-3)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}

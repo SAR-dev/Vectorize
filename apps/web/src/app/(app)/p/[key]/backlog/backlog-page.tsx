@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, PageHeader } from "@app/ui";
+import { Avatar, Badge, Button, Input, PageHeader, Select } from "@app/ui";
 import {
   AlertTriangle,
   Bug,
@@ -200,16 +200,16 @@ export function BacklogPage({
       <PageHeader
         actions={
           canEdit ? (
-            <button
-              className="btn btn--primary"
+            <Button
               onClick={() => {
                 setCreateSprintId(null);
               }}
               type="button"
+              variant="primary"
             >
               <Plus aria-hidden="true" className="nav-icon" />
               {t("createIssue")}
-            </button>
+            </Button>
           ) : undefined
         }
         eyebrow={`${project.key} · ${project.name}`}
@@ -217,14 +217,17 @@ export function BacklogPage({
       />
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
       {notice && !error ? (
-        <p className="badge badge--success" role="status">
+        <Badge className="mb-[var(--space-4)]" role="status" variant="success">
           {notice}
-        </p>
+        </Badge>
       ) : null}
 
       <div className="backlog-board">
@@ -259,14 +262,13 @@ export function BacklogPage({
                     className={`status-dot status-dot--${group.sprint?.state === "active" ? "in_progress" : "todo"}`}
                   />
                   <h2>{group.name}</h2>
-                  {group.sprint ? <span className="badge">{group.sprint.state}</span> : null}
-                  <span className="count-pill">{group.issues.length}</span>
+                  {group.sprint ? <Badge>{group.sprint.state}</Badge> : null}
+                  <Badge>{group.issues.length}</Badge>
                   {points > 0 ? <span className="subtle">{points} pts</span> : null}
                 </div>
                 <div className="row">
                   {group.sprint?.state === "planned" ? (
-                    <button
-                      className="btn btn--sm"
+                    <Button
                       disabled={saving}
                       onClick={() =>
                         void run(
@@ -274,26 +276,30 @@ export function BacklogPage({
                           t("sprintStarted"),
                         )
                       }
+                      size="sm"
                       type="button"
+                      variant="secondary"
                     >
                       {t("startSprint")}
-                    </button>
+                    </Button>
                   ) : null}
                   {group.sprint?.state === "active" ? (
                     <>
-                      <select
+                      <Select
                         aria-label={t("destination")}
-                        className="input"
+                        className="w-auto"
                         onChange={(event) => setDestination(event.target.value as Destination)}
                         value={destination}
                       >
                         <option value="backlog">{t("destinationBacklog")}</option>
                         <option value="next">{t("destinationNext")}</option>
                         <option value="new">{t("destinationNew")}</option>
-                      </select>
-                      <button
-                        className="btn btn--primary btn--sm"
+                      </Select>
+                      <Button
                         disabled={saving}
+                        size="sm"
+                        type="button"
+                        variant="primary"
                         onClick={() =>
                           void run(
                             () =>
@@ -304,15 +310,13 @@ export function BacklogPage({
                             t("sprintCompleted"),
                           )
                         }
-                        type="button"
                       >
                         {t("completeSprint")}
-                      </button>
+                      </Button>
                     </>
                   ) : null}
                   {group.sprint && group.sprint.state !== "active" ? (
-                    <button
-                      className="btn btn--ghost btn--sm"
+                    <Button
                       disabled={saving}
                       onClick={() => {
                         if (!window.confirm(t("confirmDeleteSprint"))) {
@@ -323,10 +327,12 @@ export function BacklogPage({
                           t("saved"),
                         );
                       }}
+                      size="sm"
                       type="button"
+                      variant="ghost"
                     >
                       <X aria-hidden="true" className="nav-icon" />
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </header>
@@ -382,10 +388,10 @@ export function BacklogPage({
                       <span className="mono subtle">{issue.key}</span>
                       <span>{issue.title}</span>
                       {blockedIds.has(issue.id) ? (
-                        <span className="badge badge--warning" title={t("blocked")}>
+                        <Badge title={t("blocked")} variant="warning">
                           <AlertTriangle aria-hidden="true" className="nav-icon" />
                           {t("blocked")}
-                        </span>
+                        </Badge>
                       ) : null}
                     </button>
                     <IssueStatusBadge status={issue.status} />
@@ -424,38 +430,42 @@ export function BacklogPage({
 
               {canEdit ? (
                 <div className="backlog-section-foot">
-                  <button
-                    className="btn btn--ghost btn--sm"
+                  <Button
                     onClick={() => setCreateSprintId(group.sprint?.id ?? "backlog")}
+                    size="sm"
                     type="button"
+                    variant="ghost"
                   >
                     <Plus aria-hidden="true" className="nav-icon" />
                     {t("createIssueHere")}
-                  </button>
+                  </Button>
                   {!group.sprint ? (
-                    <button
-                      className="btn btn--ghost btn--sm"
+                    <Button
                       onClick={() => setSprintFormOpen(true)}
+                      size="sm"
                       type="button"
+                      variant="ghost"
                     >
                       <Plus aria-hidden="true" className="nav-icon" />
                       {t("createSprint")}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               ) : null}
 
               {!group.sprint && sprintFormOpen ? (
                 <div className="backlog-sprint-form">
-                  <input
-                    className="input"
+                  <Input
+                    className="w-[min(100%,280px)] h-[var(--control-sm)] text-[length:var(--text-xs)]"
                     onChange={(event) => setSprintName(event.target.value)}
                     placeholder={t("sprintName")}
                     value={sprintName}
                   />
-                  <button
-                    className="btn btn--primary btn--sm"
+                  <Button
                     disabled={saving || !sprintName.trim()}
+                    size="sm"
+                    type="button"
+                    variant="primary"
                     onClick={() =>
                       void run(async () => {
                         await trpc.sprints.create.mutate({
@@ -466,17 +476,17 @@ export function BacklogPage({
                         setSprintFormOpen(false);
                       }, t("sprintCreated"))
                     }
-                    type="button"
                   >
                     {t("createSprint")}
-                  </button>
-                  <button
-                    className="btn btn--ghost btn--sm"
+                  </Button>
+                  <Button
                     onClick={() => setSprintFormOpen(false)}
+                    size="sm"
                     type="button"
+                    variant="ghost"
                   >
                     {common("cancel")}
-                  </button>
+                  </Button>
                 </div>
               ) : null}
             </section>
@@ -486,14 +496,15 @@ export function BacklogPage({
 
       {cursor ? (
         <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
-          <button
-            className="btn btn--sm"
+          <Button
             disabled={loadingMore}
             onClick={() => void loadMore()}
+            size="sm"
             type="button"
+            variant="secondary"
           >
             {t("loadMore")}
-          </button>
+          </Button>
         </div>
       ) : null}
 
