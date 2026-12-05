@@ -31,7 +31,7 @@ test("mock mode renders the workspace, authenticates, and streams SSE without Po
   await expect(page.getByRole("heading", { name: "Demo project" })).toBeVisible();
 
   await page.getByRole("link", { name: "List", exact: true }).click();
-  await expect(page.locator(".issue-table-row").first()).toBeVisible();
+  await expect(page.locator('[data-testid="issue-row"]').first()).toBeVisible();
 
   const mockIssueTitle = `Mock issue ${Date.now()}`;
   const quickAdd = page.getByLabel("Quick add an issue…");
@@ -129,7 +129,7 @@ test("global create keeps project context and returns to the originating list", 
   await page.keyboard.press("Escape");
 
   await page.goto("/p/DEMO/list");
-  const firstRow = page.locator(".issue-table-row").first();
+  const firstRow = page.locator('[data-testid="issue-row"]').first();
   await expect(firstRow.locator("select")).toHaveCount(0);
   await firstRow.getByLabel(/^Status /).click();
   await expect(page.getByRole("menu")).toBeVisible();
@@ -253,7 +253,7 @@ test("project automation rules apply to new issues", async ({ page }) => {
   const quickAdd = page.getByLabel("Quick add an issue…");
   await quickAdd.fill(issueTitle);
   await quickAdd.press("Enter");
-  const row = page.locator(".issue-table-row").filter({ hasText: issueTitle }).first();
+  const row = page.locator('[data-testid="issue-row"]').filter({ hasText: issueTitle }).first();
   await expect(row).toBeVisible();
   await expect(row.getByRole("button", { name: /^Priority DEMO-/ })).toContainText("High");
 
@@ -495,9 +495,9 @@ test("required custom fields appear in create and detail", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Fields" }).click();
   await page.getByRole("menuitemcheckbox", { name: fieldName }).click();
-  await expect(page.locator(".issue-table-head").getByText(fieldName)).toBeVisible();
+  await expect(page.locator('[data-testid="issue-table-head"]').getByText(fieldName)).toBeVisible();
   await expect(
-    page.locator(".issue-table-row").filter({ hasText: issueTitle }).getByText("High"),
+    page.locator('[data-testid="issue-row"]').filter({ hasText: issueTitle }).getByText("High"),
   ).toBeVisible();
 
   await page.goto("/p/DEMO/settings/custom-fields");

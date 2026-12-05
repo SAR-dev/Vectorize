@@ -269,12 +269,12 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await expect(page.getByRole("heading", { name: "E2E sprint" })).toBeVisible();
 
   await page.goto(`/p/${key}/list`);
-  await page.locator(".issue-table-row input[type=checkbox]").first().check();
+  await page.locator('[data-testid="issue-row"] input[type=checkbox]').first().check();
   await page.getByLabel("Set priority").selectOption("high");
   await page.locator(".bulk-bar").getByRole("button", { name: "Apply" }).nth(2).click();
   await expect(page.getByLabel(/^Priority /).first()).toContainText("High");
 
-  await page.locator(".issue-table-row input[type=checkbox]").first().check();
+  await page.locator('[data-testid="issue-row"] input[type=checkbox]').first().check();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete selected" }).click();
   await expect(page.getByText("E2E updated 請求書")).toHaveCount(0);

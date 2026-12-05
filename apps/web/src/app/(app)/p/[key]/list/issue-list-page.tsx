@@ -5,7 +5,6 @@ import {
   Badge,
   Button,
   Checkbox,
-  cn,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -595,8 +594,9 @@ export function IssueListPage({
   ) {
     return (
       <div
-        className="issue-table-row"
+        className="flex min-w-[860px] items-center border-t border-line-subtle bg-surface pl-[var(--space-5)] transition-colors hover:bg-subtle"
         data-index={virtual?.index}
+        data-testid="issue-row"
         key={issue.id}
         ref={virtual?.measure}
         style={style}
@@ -620,23 +620,23 @@ export function IssueListPage({
             />
           ) : null}
         </span>
-        <div className="issue-row-main">
+        <div className="flex min-h-[48px] w-full cursor-pointer items-center gap-[var(--space-3)] pr-[var(--space-5)] text-left text-inherit">
           <button
-            className="issue-key-button font-[family-name:var(--font-mono)] text-fg-subtle"
+            className="w-[76px] shrink-0 cursor-pointer border-0 bg-transparent p-0 text-left font-[family-name:var(--font-mono)] text-fg-subtle hover:text-accent"
             onClick={() => setSelectedIssueId(issue.id)}
             type="button"
           >
             {issue.key}
           </button>
-          <span>
+          <span className="w-20 shrink-0">
             <span className="type-chip" title={t(typeKey(issue.type))}>
               <TypeIcon type={issue.type} />
               {t(typeKey(issue.type))}
             </span>
           </span>
-          <span className="issue-title-cell">
+          <span className="min-w-[160px] flex-1 font-[number:var(--weight-medium)]">
             <button
-              className="issue-title-button"
+              className="cursor-pointer border-0 bg-transparent p-0 text-left text-inherit hover:text-accent"
               onClick={() => setSelectedIssueId(issue.id)}
               type="button"
             >
@@ -661,38 +661,56 @@ export function IssueListPage({
               </span>
             ) : null}
           </span>
-          <span>
+          <span className="w-[120px] shrink-0">
             <StatusMenu
               canEdit={canEdit}
               issue={issue}
               onChange={(statusId) => void inlineStatus(issue, statusId)}
             />
           </span>
-          <span>
-            <AssigneeMenu
-              canEdit={canEdit}
-              issue={issue}
-              members={members}
-              onChange={(assigneeId) => void inlineUpdate(issue, { assigneeId })}
-            />
-          </span>
-          <span>
-            <PriorityMenu
-              canEdit={canEdit}
-              issue={issue}
-              onChange={(priority) => void inlineUpdate(issue, { priority })}
-            />
-          </span>
-          <span className={isOverdue(issue.dueDate) ? "overdue" : "text-fg-subtle"}>
-            {issue.dueDate ? formatDay(issue.dueDate) : "—"}
-          </span>
-          <span className="text-fg-subtle">{formatDate(issue.updatedAt)}</span>
+          {fields.assignee ? (
+            <span className="w-[120px] shrink-0">
+              <AssigneeMenu
+                canEdit={canEdit}
+                issue={issue}
+                members={members}
+                onChange={(assigneeId) => void inlineUpdate(issue, { assigneeId })}
+              />
+            </span>
+          ) : null}
+          {fields.priority ? (
+            <span className="w-[76px] shrink-0">
+              <PriorityMenu
+                canEdit={canEdit}
+                issue={issue}
+                onChange={(priority) => void inlineUpdate(issue, { priority })}
+              />
+            </span>
+          ) : null}
+          {fields.due ? (
+            <span
+              className={
+                isOverdue(issue.dueDate)
+                  ? "w-[84px] shrink-0 font-[number:var(--weight-medium)] text-danger"
+                  : "w-[84px] shrink-0 text-fg-subtle"
+              }
+            >
+              {issue.dueDate ? formatDay(issue.dueDate) : "—"}
+            </span>
+          ) : null}
+          {fields.updated ? (
+            <span className="w-[76px] shrink-0 text-fg-subtle">{formatDate(issue.updatedAt)}</span>
+          ) : null}
           {visibleCustomFieldDefs.map((field) => {
             const value =
               issue.fieldValues.find((entry) => entry.field.id === field.id)?.value ?? null;
             const label = customFieldValueLabel(field, value, members);
             return (
-              <span className="issue-custom-cell" key={field.id} title={label}>
+              <span
+                className="w-[120px] shrink-0 overflow-hidden text-ellipsis whitespace-nowrap"
+                key={field.id}
+                title={label}
+              >
                 {label}
               </span>
             );
@@ -1234,17 +1252,14 @@ export function IssueListPage({
           </div>
 
           <div
-            className={cn(
-              "issue-table",
-              !fields.assignee && "hide-assignee",
-              !fields.priority && "hide-priority",
-              !fields.due && "hide-due",
-              !fields.updated && "hide-updated",
-            )}
+            className="overflow-x-auto rounded-xl border border-line-subtle bg-surface shadow-[var(--shadow-sm)]"
             ref={tableRef}
           >
-            <div className="issue-table-head">
-              <span className="flex items-center justify-center">
+            <div
+              className="flex min-h-[var(--control-md)] min-w-[860px] items-center gap-[var(--space-3)] border-b border-line-subtle bg-subtle px-[var(--space-5)] text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.04em] text-fg-subtle"
+              data-testid="issue-table-head"
+            >
+              <span className="flex w-6 shrink-0 items-center justify-center">
                 {canEdit ? (
                   <Checkbox
                     aria-label={t("selectAll")}
@@ -1257,26 +1272,32 @@ export function IssueListPage({
                   />
                 ) : null}
               </span>
-              <span>{sortHeader("key", t("key"))}</span>
-              <span>{t("type")}</span>
-              <span>{sortHeader("title", t("summary"))}</span>
-              <span>{sortHeader("status", t("status"))}</span>
-              <span>{t("assignee")}</span>
-              <span>{sortHeader("priority", t("priority"))}</span>
-              <span>{sortHeader("due", t("due"))}</span>
-              <span>{sortHeader("updated", t("updated"))}</span>
+              <span className="w-[76px] shrink-0">{sortHeader("key", t("key"))}</span>
+              <span className="w-20 shrink-0">{t("type")}</span>
+              <span className="min-w-[160px] flex-1">{sortHeader("title", t("summary"))}</span>
+              <span className="w-[120px] shrink-0">{sortHeader("status", t("status"))}</span>
+              {fields.assignee ? <span className="w-[120px] shrink-0">{t("assignee")}</span> : null}
+              {fields.priority ? (
+                <span className="w-[76px] shrink-0">{sortHeader("priority", t("priority"))}</span>
+              ) : null}
+              {fields.due ? (
+                <span className="w-[84px] shrink-0">{sortHeader("due", t("due"))}</span>
+              ) : null}
+              {fields.updated ? (
+                <span className="w-[76px] shrink-0">{sortHeader("updated", t("updated"))}</span>
+              ) : null}
               {visibleCustomFieldDefs.map((field) => (
-                <span className="issue-custom-cell" key={field.id}>
+                <span
+                  className="w-[120px] shrink-0 overflow-hidden text-ellipsis whitespace-nowrap"
+                  key={field.id}
+                >
                   {field.name}
                 </span>
               ))}
             </div>
 
             {groupBy === "none" ? (
-              <div
-                className="issue-table-body"
-                style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
-              >
+              <div className="relative" style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
                 {virtualRows.map((virtualRow) => {
                   const issue = items[virtualRow.index];
                   if (!issue) {
@@ -1303,7 +1324,7 @@ export function IssueListPage({
               <div>
                 {groups.map((group) => (
                   <section key={group.key}>
-                    <div className="issue-group-head">
+                    <div className="flex items-center gap-[var(--space-2)] border-t border-line-subtle bg-subtle px-[var(--space-5)] py-[var(--space-2)] text-[length:var(--text-xs)] text-fg-muted">
                       <strong>{group.label}</strong>
                       <Badge>{group.items.length}</Badge>
                     </div>
