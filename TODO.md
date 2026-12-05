@@ -42,7 +42,7 @@ Exit: the token contract and `/dev/ui` agree.
 
 ## Phase 2: Primitives
 
-- [ ] Button, input, select, textarea
+- [x] Button, input, select, textarea (gallery shows disabled and invalid states)
 - [ ] Badge, card, avatar, skeleton, empty state
 - [ ] Dialog, dropdown, tooltip, command, toast
 - [ ] Tabs, table, toggle group (replaces `segmented`)

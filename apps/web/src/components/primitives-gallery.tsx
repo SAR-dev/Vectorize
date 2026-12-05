@@ -68,6 +68,24 @@ export function PrimitivesGallery() {
               Required field
             </label>
           </Field>
+          <Field error="Name is required" style={{ gridColumn: "span 6" }}>
+            <FieldLabel htmlFor="gallery-invalid">Invalid input</FieldLabel>
+            <Input aria-invalid="true" defaultValue="" id="gallery-invalid" />
+          </Field>
+          <Field style={{ gridColumn: "span 6" }}>
+            <FieldLabel htmlFor="gallery-disabled">Disabled input</FieldLabel>
+            <Input defaultValue="PROJ" disabled id="gallery-disabled" />
+          </Field>
+          <Field style={{ gridColumn: "span 6" }}>
+            <FieldLabel htmlFor="gallery-disabled-select">Disabled select</FieldLabel>
+            <Select defaultValue="done" disabled id="gallery-disabled-select">
+              <option value="done">Done</option>
+            </Select>
+          </Field>
+          <Field style={{ gridColumn: "span 6" }}>
+            <FieldLabel htmlFor="gallery-disabled-textarea">Disabled textarea</FieldLabel>
+            <Textarea defaultValue="読み取り専用" disabled id="gallery-disabled-textarea" />
+          </Field>
         </div>
       </section>
 
