@@ -293,14 +293,14 @@ export default function DesignSystemPage() {
       <section className="gallery-section">
         <h2 className="h2">Lists and empty states</h2>
         <div className="list">
-          <div className="list-row">
+          <div className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row">
             <div className="flex flex-wrap items-center gap-[var(--space-3)]">
               <span className="badge badge--accent">PROJ-38</span>
               <span>請求書のエクスポートを追加する</span>
             </div>
             <span className="badge badge--success">Done</span>
           </div>
-          <div className="list-row">
+          <div className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row">
             <div className="flex flex-wrap items-center gap-[var(--space-3)]">
               <span className="badge">PROJ-39</span>
               <span>Make the sign-in link scanner-safe</span>

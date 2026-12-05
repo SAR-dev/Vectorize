@@ -50,7 +50,7 @@ function PlaceholderRow({
   }
 
   return (
-    <div className="list-row">
+    <div className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row">
       <div>
         <strong>{placeholder.name}</strong>
         <div className="text-fg-subtle">
@@ -160,7 +160,10 @@ export function AdminUsers() {
           <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
             <h3 className="card-title">Pending invitations</h3>
             {invited.map((user) => (
-              <div className="list-row" key={user.id}>
+              <div
+                className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+                key={user.id}
+              >
                 <span>
                   <strong>{user.name}</strong>
                   <span className="text-fg-subtle"> {user.email}</span>
@@ -215,7 +218,10 @@ export function AdminUsers() {
         <CardTitle>Active users</CardTitle>
         <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
           {realUsers.map((user) => (
-            <div className="list-row" key={user.id}>
+            <div
+              className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+              key={user.id}
+            >
               <span>
                 <strong>{user.name}</strong>
                 <span className="text-fg-subtle"> {user.email}</span>

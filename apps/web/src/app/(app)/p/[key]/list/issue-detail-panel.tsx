@@ -396,7 +396,10 @@ export function IssueDetailPanel({
 
               <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
                 {detail.links.map((link) => (
-                  <div className="list-row" key={link.id}>
+                  <div
+                    className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+                    key={link.id}
+                  >
                     <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                       {link.direction === "incoming" ? (
                         <ArrowDownLeft className="nav-icon" aria-hidden="true" />
@@ -658,7 +661,10 @@ export function IssueDetailPanel({
               {tab !== "comments" ? (
                 <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
                   {events.map((event) => (
-                    <div className="list-row" key={event.id}>
+                    <div
+                      className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+                      key={event.id}
+                    >
                       <span>
                         <strong>{event.type.replaceAll("_", " ")}</strong>
                         <span className="text-fg-subtle">

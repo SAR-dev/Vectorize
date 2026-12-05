@@ -152,7 +152,10 @@ export function SpaceSettings({
         <CardTitle>{t("members")}</CardTitle>
         <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
           {members.map((member) => (
-            <div className="list-row" key={member.id}>
+            <div
+              className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+              key={member.id}
+            >
               <span>
                 <strong>{member.name ?? member.email}</strong>
                 <span className="text-fg-subtle"> {member.email}</span>

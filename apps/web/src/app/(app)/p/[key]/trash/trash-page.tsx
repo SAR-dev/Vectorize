@@ -94,7 +94,10 @@ export function TrashPage({
       ) : (
         <div className="list">
           {issues.map((issue) => (
-            <div className="list-row" key={issue.id}>
+            <div
+              className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+              key={issue.id}
+            >
               <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                 <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
                   {project.key}-{issue.number}

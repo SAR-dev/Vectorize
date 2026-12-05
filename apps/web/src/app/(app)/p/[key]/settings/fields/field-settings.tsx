@@ -138,7 +138,10 @@ export function FieldSettings({
           ) : (
             <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
               {components.map((component) => (
-                <div className="list-row" key={component.id}>
+                <div
+                  className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+                  key={component.id}
+                >
                   <span>
                     <strong>{component.name}</strong>
                     {component.leadName ? (
@@ -198,7 +201,10 @@ export function FieldSettings({
           ) : (
             <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
               {versions.map((version) => (
-                <div className="list-row" key={version.id}>
+                <div
+                  className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+                  key={version.id}
+                >
                   <span>
                     <strong>{version.name}</strong>
                     <span className="text-fg-subtle">

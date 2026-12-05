@@ -130,7 +130,10 @@ export function GlobalCreateIssueDialog({
             <DialogTitle>{t("createTitle")}</DialogTitle>
             <DialogDescription>{t("createCopy")}</DialogDescription>
           </DialogHeader>
-          <p className="notice notice--danger mt-[var(--space-5)]" role="alert">
+          <p
+            className="mt-[var(--space-5)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+            role="alert"
+          >
             {error}
           </p>
           <div className="mt-[var(--space-5)] flex justify-end gap-[var(--space-3)]">

@@ -371,7 +371,10 @@ export function SpaceHome({
           <CardDescription className="mt-[var(--space-2)]">{t("trashCopy")}</CardDescription>
           <div className="flex flex-col gap-[var(--space-4)] space-trash-list">
             {deletedPages.map((page) => (
-              <div className="list-row" key={page.id}>
+              <div
+                className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+                key={page.id}
+              >
                 <span>
                   <strong>{page.title || t("untitled")}</strong>
                   <span className="text-fg-subtle">

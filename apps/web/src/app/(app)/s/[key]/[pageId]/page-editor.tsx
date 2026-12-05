@@ -721,7 +721,10 @@ export function PageEditor({
           <CardTitle>{t("versions")}</CardTitle>
           <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
             {versions.map((row) => (
-              <div className="list-row" key={row.id}>
+              <div
+                className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+                key={row.id}
+              >
                 <span>
                   v{row.version} · {row.title} · {new Date(row.createdAt).toLocaleString()}
                 </span>

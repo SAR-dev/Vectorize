@@ -68,7 +68,10 @@ export function NotificationPreferences({ initial }: { initial: Preferences }) {
 
       <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
         {EVENTS.map((event) => (
-          <div className="list-row" key={event.key}>
+          <div
+            className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+            key={event.key}
+          >
             <div>
               <strong>{t(event.label)}</strong>
               <p className="m-0 text-fg-subtle">{t(event.copy)}</p>

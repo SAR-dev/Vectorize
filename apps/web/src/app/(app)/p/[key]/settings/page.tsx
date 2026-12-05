@@ -98,7 +98,11 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
         {cards.map((card) => {
           const Icon = card.icon;
           return (
-            <Link className="list-row settings-index-row" href={card.href} key={card.href}>
+            <Link
+              className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row settings-index-row"
+              href={card.href}
+              key={card.href}
+            >
               <span className="settings-index-icon">
                 <Icon aria-hidden="true" className="nav-icon" />
               </span>

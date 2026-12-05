@@ -213,7 +213,10 @@ export function AttachmentItem({
               ) : loading ? (
                 <p className="text-fg-subtle">{t("previewLoading")}</p>
               ) : error ? (
-                <p className="notice notice--danger" role="alert">
+                <p
+                  className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+                  role="alert"
+                >
                   {error}
                 </p>
               ) : (

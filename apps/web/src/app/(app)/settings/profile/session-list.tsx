@@ -51,7 +51,10 @@ export function SessionList({ sessions }: { sessions: SessionRow[] }) {
     <div className="mt-[var(--space-5)]">
       <div className="list">
         {sessions.map((session) => (
-          <div className="list-row" key={session.id}>
+          <div
+            className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
+            key={session.id}
+          >
             <div className="flex flex-col gap-[var(--space-4)]" style={{ gap: "var(--space-1)" }}>
               <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                 <strong>{session.userAgent ?? "—"}</strong>
