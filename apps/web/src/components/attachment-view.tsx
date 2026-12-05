@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent, DialogTitle } from "@app/ui";
+import { buttonVariants, Dialog, DialogContent, DialogTitle } from "@app/ui";
 import {
   Download,
   ExternalLink,
@@ -155,12 +155,19 @@ export function AttachmentItem({
         </button>
         <div className="flex flex-wrap items-center gap-[var(--space-3)] attachment-actions">
           {previewable ? (
-            <button className="btn btn--ghost btn--sm" onClick={() => setOpen(true)} type="button">
+            <button
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+              onClick={() => setOpen(true)}
+              type="button"
+            >
               <Eye className="nav-icon" aria-hidden="true" />
               {t("preview")}
             </button>
           ) : null}
-          <a className="btn btn--ghost btn--sm" href={`/api/files/${attachment.id}`}>
+          <a
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+            href={`/api/files/${attachment.id}`}
+          >
             <Download className="nav-icon" aria-hidden="true" />
             {t("download")}
           </a>
@@ -214,7 +221,7 @@ export function AttachmentItem({
               )}
             </div>
             <div className="flex flex-wrap items-center gap-[var(--space-3)] attachment-dialog-actions">
-              <a className="btn btn--sm" href={`/api/files/${attachment.id}`}>
+              <a className={buttonVariants({ size: "sm" })} href={`/api/files/${attachment.id}`}>
                 <ExternalLink className="nav-icon" aria-hidden="true" />
                 {t("openInNewTab")}
               </a>

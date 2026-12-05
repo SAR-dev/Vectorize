@@ -443,80 +443,6 @@ body {
 
 /* Inline form row: fields share a baseline with the action button. */
 
-.btn {
-  display: inline-flex;
-  min-height: var(--control-md);
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  padding: 0 var(--space-5);
-  color: var(--fg-default);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  transition:
-    background var(--motion-fast) var(--ease),
-    border-color var(--motion-fast) var(--ease);
-}
-
-.btn:disabled,
-.btn[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.btn:not(:disabled):not([aria-disabled="true"]):hover {
-  border-color: var(--border-strong);
-  background: var(--bg-subtle);
-}
-
-.btn--primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.btn--primary:not(:disabled):not([aria-disabled="true"]):hover {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
-}
-
-.btn--ghost {
-  border-color: transparent;
-  background: transparent;
-}
-
-.btn--sm {
-  min-height: var(--control-sm);
-  padding: 0 var(--space-4);
-  font-size: var(--text-xs);
-}
-
-.input {
-  min-height: var(--control-md);
-  width: 100%;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  padding: 0 var(--space-4);
-  color: var(--fg-default);
-  font-size: var(--text-sm);
-}
-
-.input::placeholder {
-  color: var(--fg-subtle);
-}
-
-.input:disabled,
-select:disabled,
-textarea:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
 /* Controls sit at their natural width inside an inline row. */
 
 .badge {
@@ -748,10 +674,6 @@ textarea:disabled {
   left: var(--space-4);
   color: var(--fg-subtle);
   pointer-events: none;
-}
-
-.search-field .input {
-  padding-left: var(--space-8);
 }
 
 .space-grid {
@@ -1094,10 +1016,6 @@ textarea:disabled {
   pointer-events: none;
 }
 
-.filter-input .input {
-  padding-left: var(--space-8);
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1132,12 +1050,6 @@ textarea:disabled {
   margin-bottom: var(--space-4);
 }
 
-.saved-filters .input {
-  width: 180px;
-  min-height: var(--control-sm);
-  font-size: var(--text-xs);
-}
-
 .chip-action {
   border: 0;
   background: transparent;
@@ -1153,12 +1065,6 @@ textarea:disabled {
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
-}
-
-.table-toolbar .input {
-  width: 160px;
-  min-height: var(--control-sm);
-  font-size: var(--text-xs);
 }
 
 .sort-button {
@@ -1189,12 +1095,6 @@ textarea:disabled {
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   padding: var(--space-3);
-}
-
-.bulk-bar .input {
-  width: 160px;
-  min-height: var(--control-sm);
-  font-size: var(--text-xs);
 }
 
 .type-chip {
@@ -1428,13 +1328,6 @@ textarea:disabled {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
   margin-top: var(--space-5);
-}
-
-.textarea {
-  min-height: 120px;
-  resize: vertical;
-  padding: var(--space-3) var(--space-4);
-  line-height: var(--leading-ui);
 }
 
 .modal--wide {
@@ -2762,11 +2655,6 @@ button.page-tree-chevron:focus-visible {
 
 /* ---- backlog planning (UX-04) ------------------------------------------ */
 
-.backlog-sprint-form .input {
-  width: min(100%, 280px);
-  min-height: var(--control-sm);
-}
-
 /* ---- list quick filters (UX-08) ---------------------------------------- */
 .list-quick-filters {
   display: flex;
@@ -2774,12 +2662,6 @@ button.page-tree-chevron:focus-visible {
   align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
-}
-
-.list-quick-filters .input {
-  width: auto;
-  min-height: var(--control-sm);
-  font-size: var(--text-xs);
 }
 
 .advanced-filter {
@@ -2829,8 +2711,4 @@ button.page-tree-chevron:focus-visible {
   transform: translateY(-50%);
   color: var(--fg-subtle);
   pointer-events: none;
-}
-
-.search-input > .input {
-  padding-left: calc(var(--space-4) + 16px + var(--space-3));
 }

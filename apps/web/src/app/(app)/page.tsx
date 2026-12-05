@@ -1,5 +1,5 @@
 import { listIssues, listNotifications, listPages, listProjects, listSpaces } from "@app/core";
-import { PageHeader } from "@app/ui";
+import { buttonVariants, PageHeader } from "@app/ui";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -205,7 +205,7 @@ export default async function HomePage() {
     <>
       <PageHeader
         actions={
-          <Link className="btn btn--primary" href="/search">
+          <Link className={buttonVariants({ variant: "primary" })} href="/search">
             <Search aria-hidden="true" className="nav-icon" />
             {t("openSearch")}
           </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, FieldLabel } from "@app/ui";
+import { buttonVariants, Field, FieldLabel, Input, Select, Textarea } from "@app/ui";
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -238,7 +238,7 @@ export function NewIssueDialog({
           </div>
           <button
             aria-label={common("cancel")}
-            className="btn btn--ghost btn--sm"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
             onClick={onClose}
             type="button"
           >
@@ -252,8 +252,7 @@ export function NewIssueDialog({
         >
           <label className="field" htmlFor="new-issue-type" style={{ gridColumn: "span 3" }}>
             <span className="label">{t("type")}</span>
-            <select
-              className="input"
+            <Select
               id="new-issue-type"
               onChange={(event) => {
                 if (issueTypes && issueTypes.length > 0) {
@@ -283,13 +282,12 @@ export function NewIssueDialog({
                   <option value="subtask">{t("typeSubtask")}</option>
                 </>
               )}
-            </select>
+            </Select>
           </label>
 
           <label className="field" htmlFor="new-issue-title" style={{ gridColumn: "span 9" }}>
             <span className="label">{t("issueTitle")}</span>
-            <input
-              className="input"
+            <Input
               id="new-issue-title"
               onChange={(event) => setTitle(event.target.value)}
               onKeyDown={(event) => {
@@ -310,8 +308,7 @@ export function NewIssueDialog({
 
           <label className="field" htmlFor="new-issue-status" style={{ gridColumn: "span 4" }}>
             <span className="label">{t("status")}</span>
-            <select
-              className="input"
+            <Select
               id="new-issue-status"
               onChange={(event) => setStatusId(event.target.value)}
               value={statusId}
@@ -321,13 +318,12 @@ export function NewIssueDialog({
                   {status.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="field" htmlFor="new-issue-assignee" style={{ gridColumn: "span 4" }}>
             <span className="label">{t("assignee")}</span>
-            <select
-              className="input"
+            <Select
               id="new-issue-assignee"
               onChange={(event) => setAssigneeId(event.target.value)}
               value={assigneeId}
@@ -338,13 +334,12 @@ export function NewIssueDialog({
                   {member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="field" htmlFor="new-issue-priority" style={{ gridColumn: "span 4" }}>
             <span className="label">{t("priority")}</span>
-            <select
-              className="input"
+            <Select
               id="new-issue-priority"
               onChange={(event) => setPriority(event.target.value as IssuePriority)}
               value={priority}
@@ -354,7 +349,7 @@ export function NewIssueDialog({
               <option value="medium">{t("priorityMedium")}</option>
               <option value="high">{t("priorityHigh")}</option>
               <option value="highest">{t("priorityHighest")}</option>
-            </select>
+            </Select>
           </label>
         </div>
 
@@ -373,8 +368,7 @@ export function NewIssueDialog({
           style={{ marginTop: "var(--space-5)" }}
         >
           <span className="label">{t("description")}</span>
-          <textarea
-            className="input"
+          <Textarea
             id="new-issue-description"
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t("descriptionPlaceholder")}
@@ -384,7 +378,7 @@ export function NewIssueDialog({
         </label>
 
         <button
-          className="btn btn--ghost btn--sm"
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
           onClick={() => setShowMore((current) => !current)}
           type="button"
         >
@@ -398,8 +392,7 @@ export function NewIssueDialog({
           >
             <label className="field" htmlFor="new-issue-estimate" style={{ gridColumn: "span 4" }}>
               <span className="label">{t("estimate")}</span>
-              <input
-                className="input"
+              <Input
                 id="new-issue-estimate"
                 inputMode="decimal"
                 onChange={(event) => setEstimate(event.target.value)}
@@ -408,8 +401,7 @@ export function NewIssueDialog({
             </label>
             <label className="field" htmlFor="new-issue-due" style={{ gridColumn: "span 4" }}>
               <span className="label">{t("dueDate")}</span>
-              <input
-                className="input"
+              <Input
                 id="new-issue-due"
                 onChange={(event) => setDueDate(event.target.value)}
                 type="date"
@@ -418,8 +410,7 @@ export function NewIssueDialog({
             </label>
             <label className="field" htmlFor="new-issue-sprint" style={{ gridColumn: "span 4" }}>
               <span className="label">{t("sprint")}</span>
-              <select
-                className="input"
+              <Select
                 id="new-issue-sprint"
                 onChange={(event) => setSprintId(event.target.value)}
                 value={sprintId}
@@ -432,7 +423,7 @@ export function NewIssueDialog({
                       {sprint.name}
                     </option>
                   ))}
-              </select>
+              </Select>
             </label>
             {optionalFields.length > 0 ? (
               <div
@@ -467,11 +458,11 @@ export function NewIssueDialog({
             {t("createAnother")}
           </label>
           <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-            <button className="btn" onClick={onClose} type="button">
+            <button className={buttonVariants()} onClick={onClose} type="button">
               {common("cancel")}
             </button>
             <button
-              className="btn btn--primary"
+              className={buttonVariants({ variant: "primary" })}
               disabled={pending || !title.trim()}
               onClick={() => void create(false)}
               type="button"

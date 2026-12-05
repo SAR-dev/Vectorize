@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, FieldLabel } from "@app/ui";
+import { Field, FieldLabel, Input, Select } from "@app/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -76,8 +76,7 @@ export function IssueProperties({
     <>
       <label className="field" htmlFor={`${idPrefix}-assignee`}>
         <span className="label">{t("assignee")}</span>
-        <select
-          className="input"
+        <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-assignee`}
           onChange={(event) => void save({ assigneeId: event.target.value || null })}
@@ -89,7 +88,7 @@ export function IssueProperties({
               {member.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <div className="field">
@@ -99,8 +98,7 @@ export function IssueProperties({
 
       <label className="field" htmlFor={`${idPrefix}-priority`}>
         <span className="label">{t("priority")}</span>
-        <select
-          className="input"
+        <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-priority`}
           onChange={(event) => void save({ priority: event.target.value as IssuePriority })}
@@ -111,7 +109,7 @@ export function IssueProperties({
           <option value="medium">{t("priorityMedium")}</option>
           <option value="high">{t("priorityHigh")}</option>
           <option value="highest">{t("priorityHighest")}</option>
-        </select>
+        </Select>
       </label>
 
       <div className="field">
@@ -132,8 +130,7 @@ export function IssueProperties({
       {securityLevels.length > 0 ? (
         <label className="field" htmlFor={`${idPrefix}-security-level`}>
           <span className="label">{t("securityLevel")}</span>
-          <select
-            className="input"
+          <Select
             disabled={saving || !canEdit || !detail.canSetSecurity}
             id={`${idPrefix}-security-level`}
             onChange={(event) => void save({ securityLevelId: event.target.value || null })}
@@ -145,14 +142,13 @@ export function IssueProperties({
                 {level.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       ) : null}
 
       <label className="field" htmlFor={`${idPrefix}-estimate`}>
         <span className="label">{t("estimate")}</span>
-        <input
-          className="input"
+        <Input
           disabled={saving || !canEdit}
           id={`${idPrefix}-estimate`}
           inputMode="decimal"
@@ -169,8 +165,7 @@ export function IssueProperties({
 
       <label className="field" htmlFor={`${idPrefix}-remaining`}>
         <span className="label">{t("remainingEstimate")}</span>
-        <input
-          className="input"
+        <Input
           defaultValue={detail.remainingEstimate ?? ""}
           disabled={saving || !canEdit}
           id={`${idPrefix}-remaining`}
@@ -187,8 +182,7 @@ export function IssueProperties({
 
       <label className="field" htmlFor={`${idPrefix}-start`}>
         <span className="label">{t("startDate")}</span>
-        <input
-          className="input"
+        <Input
           disabled={saving || !canEdit}
           id={`${idPrefix}-start`}
           onChange={(event) => {
@@ -202,8 +196,7 @@ export function IssueProperties({
 
       <label className="field" htmlFor={`${idPrefix}-due`}>
         <span className="label">{t("dueDate")}</span>
-        <input
-          className="input"
+        <Input
           disabled={saving || !canEdit}
           id={`${idPrefix}-due`}
           onChange={(event) => {
@@ -217,8 +210,7 @@ export function IssueProperties({
 
       <label className="field" htmlFor={`${idPrefix}-sprint`}>
         <span className="label">{t("sprint")}</span>
-        <select
-          className="input"
+        <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-sprint`}
           onChange={(event) => void save({ sprintId: event.target.value || null })}
@@ -230,13 +222,12 @@ export function IssueProperties({
               {sprint.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="field" htmlFor={`${idPrefix}-component`}>
         <span className="label">{t("component")}</span>
-        <select
-          className="input"
+        <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-component`}
           onChange={(event) => void save({ componentId: event.target.value || null })}
@@ -248,13 +239,12 @@ export function IssueProperties({
               {component.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="field" htmlFor={`${idPrefix}-fix-version`}>
         <span className="label">{t("fixVersion")}</span>
-        <select
-          className="input"
+        <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-fix-version`}
           onChange={(event) => void save({ fixVersionId: event.target.value || null })}
@@ -266,13 +256,12 @@ export function IssueProperties({
               {version.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="field" htmlFor={`${idPrefix}-affects-version`}>
         <span className="label">{t("affectsVersion")}</span>
-        <select
-          className="input"
+        <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-affects-version`}
           onChange={(event) => void save({ affectsVersionId: event.target.value || null })}
@@ -284,7 +273,7 @@ export function IssueProperties({
               {version.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <div className="field">

@@ -1,6 +1,7 @@
 "use client";
 
 import { normalizeProjectKey, projectKeyError, suggestProjectKey } from "@app/core/project-key";
+import { buttonVariants, Input, Select } from "@app/ui";
 import { Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -66,7 +67,11 @@ export function NewSpaceDialog() {
 
   return (
     <>
-      <button className="btn btn--primary" onClick={() => setOpen(true)} type="button">
+      <button
+        className={buttonVariants({ variant: "primary" })}
+        onClick={() => setOpen(true)}
+        type="button"
+      >
         <Plus className="nav-icon" aria-hidden="true" />
         {t("newSpace")}
       </button>
@@ -83,7 +88,7 @@ export function NewSpaceDialog() {
               </h2>
               <button
                 aria-label={common("cancel")}
-                className="btn btn--ghost btn--sm"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
                 onClick={() => setOpen(false)}
                 type="button"
               >
@@ -94,8 +99,7 @@ export function NewSpaceDialog() {
             <div style={{ marginTop: "var(--space-5)" }}>
               <label className="field" htmlFor="space-name">
                 <span className="label">{t("name")}</span>
-                <input
-                  className="input"
+                <Input
                   id="space-name"
                   onChange={(event) => {
                     setName(event.target.value);
@@ -108,8 +112,8 @@ export function NewSpaceDialog() {
 
               <label className="field" htmlFor="space-key">
                 <span className="label">{t("key")}</span>
-                <input
-                  className="input font-[family-name:var(--font-mono)]"
+                <Input
+                  className="font-[family-name:var(--font-mono)]"
                   id="space-key"
                   maxLength={10}
                   onChange={(event) => {
@@ -123,8 +127,7 @@ export function NewSpaceDialog() {
 
               <label className="field" htmlFor="space-access">
                 <span className="label">{t("access")}</span>
-                <select
-                  className="input"
+                <Select
                   id="space-access"
                   onChange={(event) => setAccess(event.target.value as Access)}
                   value={access}
@@ -132,7 +135,7 @@ export function NewSpaceDialog() {
                   <option value="private">{t("private")}</option>
                   <option value="view">{t("view")}</option>
                   <option value="edit">{t("edit")}</option>
-                </select>
+                </Select>
               </label>
             </div>
 
@@ -146,11 +149,11 @@ export function NewSpaceDialog() {
               className="flex flex-wrap items-center gap-[var(--space-3)]"
               style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}
             >
-              <button className="btn" onClick={() => setOpen(false)} type="button">
+              <button className={buttonVariants()} onClick={() => setOpen(false)} type="button">
                 {common("cancel")}
               </button>
               <button
-                className="btn btn--primary"
+                className={buttonVariants({ variant: "primary" })}
                 disabled={pending || !name.trim() || Boolean(keyProblem)}
                 onClick={() => void create()}
                 type="button"

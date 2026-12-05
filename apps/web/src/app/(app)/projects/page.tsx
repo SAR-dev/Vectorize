@@ -1,5 +1,5 @@
 import { listProjects } from "@app/core";
-import { EmptyState, PageHeader } from "@app/ui";
+import { buttonVariants, EmptyState, PageHeader } from "@app/ui";
 import { FolderKanban } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -49,7 +49,7 @@ export default async function ProjectsPage() {
       {!auth ? (
         <EmptyState
           action={
-            <Link className="btn btn--primary" href="/login">
+            <Link className={buttonVariants({ variant: "primary" })} href="/login">
               {authT("signIn")}
             </Link>
           }

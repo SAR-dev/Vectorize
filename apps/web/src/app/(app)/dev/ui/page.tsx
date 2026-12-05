@@ -1,4 +1,4 @@
-import { Badge } from "@app/ui";
+import { Badge, buttonVariants, Input } from "@app/ui";
 import { FolderKanban } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -166,16 +166,16 @@ export default function DesignSystemPage() {
               className="flex flex-wrap items-center gap-[var(--space-3)]"
               style={{ marginTop: "var(--space-5)" }}
             >
-              <button className="btn btn--primary" type="button">
+              <button className={buttonVariants({ variant: "primary" })} type="button">
                 Primary
               </button>
-              <button className="btn" type="button">
+              <button className={buttonVariants()} type="button">
                 Secondary
               </button>
-              <button className="btn btn--ghost" type="button">
+              <button className={buttonVariants({ variant: "ghost" })} type="button">
                 Ghost
               </button>
-              <button className="btn" type="button" disabled>
+              <button className={buttonVariants()} type="button" disabled>
                 Disabled
               </button>
             </div>
@@ -205,12 +205,12 @@ export default function DesignSystemPage() {
             >
               <label className="field" style={{ gridColumn: "span 6" }} htmlFor="gallery-name">
                 <span className="label">Project name</span>
-                <input className="input" id="gallery-name" defaultValue="Product website" />
+                <Input id="gallery-name" defaultValue="Product website" />
               </label>
               <label className="field" style={{ gridColumn: "span 6" }} htmlFor="gallery-key">
                 <span className="label">Key</span>
-                <input
-                  className="input font-[family-name:var(--font-mono)]"
+                <Input
+                  className="font-[family-name:var(--font-mono)]"
                   id="gallery-key"
                   defaultValue="PROJ"
                 />

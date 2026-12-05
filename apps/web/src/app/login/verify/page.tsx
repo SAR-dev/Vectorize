@@ -1,4 +1,5 @@
 import { peekLoginToken } from "@app/core";
+import { buttonVariants } from "@app/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +47,11 @@ export default async function VerifyPage({ searchParams }: VerifyPageProps) {
         ) : (
           <>
             <p className="auth-copy">{t("incomplete")}</p>
-            <Link className="btn btn--primary" href="/login" style={{ width: "100%" }}>
+            <Link
+              className={buttonVariants({ variant: "primary" })}
+              href="/login"
+              style={{ width: "100%" }}
+            >
               {t("backToSignIn")}
             </Link>
           </>

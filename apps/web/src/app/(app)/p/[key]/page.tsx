@@ -9,7 +9,7 @@ import {
   listProjectStatuses,
   resolveProjectContext,
 } from "@app/core";
-import { Avatar, EmptyState, PageHeader } from "@app/ui";
+import { Avatar, buttonVariants, EmptyState, PageHeader } from "@app/ui";
 import {
   AlertTriangle,
   ArrowRight,
@@ -351,7 +351,10 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               </span>
               <h2 className="h2">{home("recentNotifications")}</h2>
             </div>
-            <Link className="btn btn--ghost btn--sm" href={`/p/${project.key}/list`}>
+            <Link
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+              href={`/p/${project.key}/list`}
+            >
               {home("viewAll")}
               <ArrowRight aria-hidden="true" className="nav-icon" />
             </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonVariants } from "@app/ui";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -22,7 +23,11 @@ export function SummaryCreate({
 
   return (
     <>
-      <button className="btn btn--primary" onClick={() => setOpen(true)} type="button">
+      <button
+        className={buttonVariants({ variant: "primary" })}
+        onClick={() => setOpen(true)}
+        type="button"
+      >
         <Plus aria-hidden="true" className="nav-icon" />
         {t("createIssue")}
       </button>

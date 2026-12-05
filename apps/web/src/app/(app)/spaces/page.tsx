@@ -1,5 +1,5 @@
 import { listSpaces } from "@app/core";
-import { EmptyState, PageHeader } from "@app/ui";
+import { buttonVariants, EmptyState, PageHeader } from "@app/ui";
 import { ArrowRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -30,7 +30,7 @@ export default async function SpacesPage() {
       {!auth ? (
         <EmptyState
           action={
-            <Link className="btn btn--primary" href="/login">
+            <Link className={buttonVariants({ variant: "primary" })} href="/login">
               {t("signIn")}
             </Link>
           }
