@@ -601,7 +601,7 @@ export function IssueListPage({
         ref={virtual?.measure}
         style={style}
       >
-        <span className="row-check">
+        <span className="flex items-center justify-center">
           {canEdit ? (
             <Checkbox
               aria-label={issue.key}
@@ -622,7 +622,7 @@ export function IssueListPage({
         </span>
         <div className="issue-row-main">
           <button
-            className="issue-key-button mono subtle"
+            className="issue-key-button font-[family-name:var(--font-mono)] text-fg-subtle"
             onClick={() => setSelectedIssueId(issue.id)}
             type="button"
           >
@@ -649,7 +649,10 @@ export function IssueListPage({
               </Badge>
             ) : null}
             {issue.labels.length > 0 ? (
-              <span className="row" style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}>
+              <span
+                className="flex flex-wrap items-center gap-[var(--space-3)]"
+                style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}
+              >
                 {issue.labels.slice(0, 3).map((label) => (
                   <Badge key={label.id} style={{ color: label.color ?? undefined }}>
                     {label.name}
@@ -680,10 +683,10 @@ export function IssueListPage({
               onChange={(priority) => void inlineUpdate(issue, { priority })}
             />
           </span>
-          <span className={isOverdue(issue.dueDate) ? "overdue" : "subtle"}>
+          <span className={isOverdue(issue.dueDate) ? "overdue" : "text-fg-subtle"}>
             {issue.dueDate ? formatDay(issue.dueDate) : "—"}
           </span>
-          <span className="subtle">{formatDate(issue.updatedAt)}</span>
+          <span className="text-fg-subtle">{formatDate(issue.updatedAt)}</span>
           {visibleCustomFieldDefs.map((field) => {
             const value =
               issue.fieldValues.find((entry) => entry.field.id === field.id)?.value ?? null;
@@ -703,7 +706,7 @@ export function IssueListPage({
     <>
       <PageHeader
         actions={
-          <div className="row">
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             <Button asChild size="sm" variant="secondary">
               <a href={`/api/projects/${project.key}/issues/export`}>{t("exportCsv")}</a>
             </Button>
@@ -1212,7 +1215,7 @@ export function IssueListPage({
       ) : (
         <>
           <div className="table-toolbar">
-            <label className="row" htmlFor="group-by">
+            <label className="flex flex-wrap items-center gap-[var(--space-3)]" htmlFor="group-by">
               <span className="label">{t("groupBy")}</span>
               <Select
                 className="w-[160px] h-[var(--control-sm)] text-[length:var(--text-xs)]"
@@ -1227,7 +1230,7 @@ export function IssueListPage({
                 <option value="sprint">{t("groupSprint")}</option>
               </Select>
             </label>
-            <span className="subtle">{t("issueCount", { count: items.length })}</span>
+            <span className="text-fg-subtle">{t("issueCount", { count: items.length })}</span>
           </div>
 
           <div
@@ -1241,7 +1244,7 @@ export function IssueListPage({
             ref={tableRef}
           >
             <div className="issue-table-head">
-              <span className="row-check">
+              <span className="flex items-center justify-center">
                 {canEdit ? (
                   <Checkbox
                     aria-label={t("selectAll")}
@@ -1346,7 +1349,10 @@ export function IssueListPage({
       ) : null}
 
       {cursor ? (
-        <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ justifyContent: "center", marginTop: "var(--space-5)" }}
+        >
           <Button
             disabled={loading}
             onClick={() => void load(appliedQuery, cursor, true)}

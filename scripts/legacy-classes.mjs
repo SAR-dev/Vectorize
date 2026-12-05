@@ -42,7 +42,16 @@ const sources = SOURCE_DIRS.flatMap((dir) => {
   }
 });
 
-const sourceText = new Map(sources.map((file) => [file, readFileSync(file, "utf8")]));
+const STRING_LITERAL = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
+
+/** Only class names inside string literals count; identifiers do not. */
+const sourceText = new Map(
+  sources.map((file) => {
+    const text = readFileSync(file, "utf8");
+    const literals = (text.match(STRING_LITERAL) ?? []).join("\n");
+    return [file, `${literals}\n${text.includes("className") ? "" : ""}`];
+  }),
+);
 
 function references(name) {
   const token = new RegExp(

@@ -87,8 +87,9 @@ export default function DesignSystemPage() {
         <div>
           <h1 className="h1">Design system</h1>
           <p className="sub">
-            Canonical tokens from <span className="mono">packages/ui/src/tokens.css</span>. This
-            gallery is the browsable contract for light and dark themes.
+            Canonical tokens from{" "}
+            <span className="font-[family-name:var(--font-mono)]">packages/ui/src/tokens.css</span>.
+            This gallery is the browsable contract for light and dark themes.
           </p>
         </div>
         <span className="badge badge--success">Token contract</span>
@@ -160,7 +161,10 @@ export default function DesignSystemPage() {
         <div className="grid">
           <div className="card">
             <h3 className="card-title">Buttons</h3>
-            <div className="row" style={{ marginTop: "var(--space-5)" }}>
+            <div
+              className="flex flex-wrap items-center gap-[var(--space-3)]"
+              style={{ marginTop: "var(--space-5)" }}
+            >
               <button className="btn btn--primary" type="button">
                 Primary
               </button>
@@ -178,7 +182,10 @@ export default function DesignSystemPage() {
 
           <div className="card">
             <h3 className="card-title">Badges</h3>
-            <div className="row" style={{ marginTop: "var(--space-5)" }}>
+            <div
+              className="flex flex-wrap items-center gap-[var(--space-3)]"
+              style={{ marginTop: "var(--space-5)" }}
+            >
               <span className="badge">Default</span>
               <span className="badge badge--accent">Accent</span>
               <span className="badge badge--success">
@@ -198,7 +205,11 @@ export default function DesignSystemPage() {
               </label>
               <label className="field" style={{ gridColumn: "span 6" }} htmlFor="gallery-key">
                 <span className="label">Key</span>
-                <input className="input mono" id="gallery-key" defaultValue="PROJ" />
+                <input
+                  className="input font-[family-name:var(--font-mono)]"
+                  id="gallery-key"
+                  defaultValue="PROJ"
+                />
               </label>
             </div>
           </div>
@@ -214,13 +225,20 @@ export default function DesignSystemPage() {
               A stable hue from the key keeps a project recognizable in the sidebar, tables, and
               cards.
             </p>
-            <div className="row" style={{ marginTop: "var(--space-5)" }}>
+            <div
+              className="flex flex-wrap items-center gap-[var(--space-3)]"
+              style={{ marginTop: "var(--space-5)" }}
+            >
               {["PROJ", "OPS", "DOCS", "WEB", "OPS2"].map((key) => (
-                <span className="row" key={key} style={{ gap: "var(--space-2)" }}>
+                <span
+                  className="flex flex-wrap items-center gap-[var(--space-3)]"
+                  key={key}
+                  style={{ gap: "var(--space-2)" }}
+                >
                   <span aria-hidden="true" className={`project-mark project-mark--${key.length}`}>
                     {key.charAt(0)}
                   </span>
-                  <span className="mono subtle">{key}</span>
+                  <span className="font-[family-name:var(--font-mono)] text-fg-subtle">{key}</span>
                 </span>
               ))}
             </div>
@@ -232,7 +250,9 @@ export default function DesignSystemPage() {
               <div className="board-card">
                 <div className="board-card-main">
                   <span className="board-card-top">
-                    <span className="mono subtle">PROJ-124</span>
+                    <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                      PROJ-124
+                    </span>
                     <span className="badge">Medium</span>
                     <span className="badge">3</span>
                   </span>
@@ -268,14 +288,14 @@ export default function DesignSystemPage() {
         <h2 className="h2">Lists and empty states</h2>
         <div className="list">
           <div className="list-row">
-            <div className="row">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)]">
               <span className="badge badge--accent">PROJ-38</span>
               <span>請求書のエクスポートを追加する</span>
             </div>
             <span className="badge badge--success">Done</span>
           </div>
           <div className="list-row">
-            <div className="row">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)]">
               <span className="badge">PROJ-39</span>
               <span>Make the sign-in link scanner-safe</span>
             </div>

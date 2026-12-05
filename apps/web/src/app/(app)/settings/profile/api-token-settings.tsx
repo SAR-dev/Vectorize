@@ -107,7 +107,9 @@ export function ApiTokenSettings() {
               {t("tokenCopy")}
             </p>
             <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-              <code className="mono break-all text-[length:var(--text-xs)]">{created}</code>
+              <code className="font-[family-name:var(--font-mono)] break-all text-[length:var(--text-xs)]">
+                {created}
+              </code>
               <Button
                 onClick={() => {
                   void navigator.clipboard?.writeText(created);

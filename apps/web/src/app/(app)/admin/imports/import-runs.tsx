@@ -162,18 +162,18 @@ pnpm --filter @app/worker cli import:confluence \\
   }
 
   return (
-    <div className="stack">
+    <div className="flex flex-col gap-[var(--space-4)]">
       {runs.map((run) => {
         const stats = run.stats as RunStats;
         return (
           <Card className="p-[var(--space-6)]" key={run.id}>
-            <div className="row row--between">
-              <div className="row">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                 <Badge variant={statusVariant(run.status)}>{run.status}</Badge>
                 <strong>{run.source.replaceAll("_", " ")}</strong>
                 <Badge>{run.dryRun ? "dry run" : "commit"}</Badge>
               </div>
-              <div className="row">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                 <Button
                   disabled={downloading === `${run.id}:csv`}
                   onClick={() => void downloadReport(run.id, "csv")}
@@ -203,24 +203,24 @@ pnpm --filter @app/worker cli import:confluence \\
                     {cancelling === run.id ? "Cancelling…" : "Cancel"}
                   </Button>
                 ) : null}
-                <span className="subtle">{new Date(run.createdAt).toLocaleString()}</span>
+                <span className="text-fg-subtle">{new Date(run.createdAt).toLocaleString()}</span>
               </div>
             </div>
 
-            <div className="row row--spaced">
-              <span className="subtle">Run {run.id}</span>
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
+              <span className="text-fg-subtle">Run {run.id}</span>
               {typeof stats.totalPages === "number" ? (
-                <span className="subtle">{stats.totalPages} source pages</span>
+                <span className="text-fg-subtle">{stats.totalPages} source pages</span>
               ) : null}
               {stats.spaces ? (
-                <span className="subtle">
+                <span className="text-fg-subtle">
                   {stats.spaces.map((space) => `${space.key} (${space.pageCount})`).join(", ")}
                 </span>
               ) : null}
             </div>
 
             {stats.warnings?.length ? (
-              <ul className="subtle list-flush">
+              <ul className="text-fg-subtle list-flush">
                 {stats.warnings.map((warning) => (
                   <li key={warning}>{warning}</li>
                 ))}

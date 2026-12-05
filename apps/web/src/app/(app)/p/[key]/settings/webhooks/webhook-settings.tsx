@@ -176,7 +176,7 @@ export function WebhookSettings({
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-[var(--space-4)]" onSubmit={create}>
-            <div className="grid gap-[var(--space-4)] md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="webhook-name">{t("name")}</FieldLabel>
                 <Input

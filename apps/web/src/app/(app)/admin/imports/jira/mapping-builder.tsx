@@ -43,7 +43,7 @@ export function JiraMappingBuilder() {
               value={baseUrl}
             />
           </Field>
-          <div className="grid gap-[var(--space-4)] md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="jira-project-key">Jira project key</FieldLabel>
               <Input

@@ -53,12 +53,12 @@ function PlaceholderRow({
     <div className="list-row">
       <div>
         <strong>{placeholder.name}</strong>
-        <div className="subtle">
+        <div className="text-fg-subtle">
           {placeholder.email} · {placeholder.externalSource}
         </div>
         {error ? <div className="field-error">{error}</div> : null}
       </div>
-      <div className="row">
+      <div className="flex flex-wrap items-center gap-[var(--space-3)]">
         <Select
           aria-label={`Merge ${placeholder.name} into`}
           className="w-auto"
@@ -157,13 +157,13 @@ export function AdminUsers() {
         />
 
         {invited.length > 0 ? (
-          <div className="stack stack--spaced">
+          <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
             <h3 className="card-title">Pending invitations</h3>
             {invited.map((user) => (
               <div className="list-row" key={user.id}>
                 <span>
                   <strong>{user.name}</strong>
-                  <span className="subtle"> {user.email}</span>
+                  <span className="text-fg-subtle"> {user.email}</span>
                   {user.isAdmin ? <Badge className="ml-[var(--space-2)]">admin</Badge> : null}
                 </span>
                 <Button
@@ -195,7 +195,7 @@ export function AdminUsers() {
             title="No placeholders"
           />
         ) : (
-          <div className="stack">
+          <div className="flex flex-col gap-[var(--space-4)]">
             {placeholders.map((placeholder) => (
               <PlaceholderRow
                 key={placeholder.id}
@@ -213,12 +213,12 @@ export function AdminUsers() {
 
       <Card className="p-[var(--space-6)]">
         <CardTitle>Active users</CardTitle>
-        <div className="stack mt-[var(--space-4)]">
+        <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
           {realUsers.map((user) => (
             <div className="list-row" key={user.id}>
               <span>
                 <strong>{user.name}</strong>
-                <span className="subtle"> {user.email}</span>
+                <span className="text-fg-subtle"> {user.email}</span>
               </span>
               <Badge>{user.isAdmin ? "admin" : "member"}</Badge>
             </div>

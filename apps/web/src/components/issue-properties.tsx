@@ -94,7 +94,7 @@ export function IssueProperties({
 
       <div className="field">
         <span className="label">{t("reporter")}</span>
-        <span className="subtle">{detail.reporter?.name ?? t("none")}</span>
+        <span className="text-fg-subtle">{detail.reporter?.name ?? t("none")}</span>
       </div>
 
       <label className="field" htmlFor={`${idPrefix}-priority`}>
@@ -118,14 +118,14 @@ export function IssueProperties({
         <span className="label">{t("parent")}</span>
         {detail.parent ? (
           <Link
-            className="mono subtle"
+            className="font-[family-name:var(--font-mono)] text-fg-subtle"
             href={`/browse/${detail.parent.key}`}
             title={detail.parent.title}
           >
             {detail.parent.key}
           </Link>
         ) : (
-          <span className="subtle">{t("none")}</span>
+          <span className="text-fg-subtle">{t("none")}</span>
         )}
       </div>
 
@@ -289,12 +289,12 @@ export function IssueProperties({
 
       <div className="field">
         <span className="label">{t("created")}</span>
-        <span className="subtle">{formatStamp(detail.createdAt, locale)}</span>
+        <span className="text-fg-subtle">{formatStamp(detail.createdAt, locale)}</span>
       </div>
 
       <div className="field">
         <span className="label">{t("updated")}</span>
-        <span className="subtle">{formatStamp(detail.updatedAt, locale)}</span>
+        <span className="text-fg-subtle">{formatStamp(detail.updatedAt, locale)}</span>
       </div>
 
       {detail.fieldValues.map(({ field, value }) => {
@@ -310,7 +310,7 @@ export function IssueProperties({
               </FieldLabel>
             )}
             {field.archivedAt || !canEdit ? (
-              <span className="subtle text-[length:var(--text-sm)]">
+              <span className="text-fg-subtle text-[length:var(--text-sm)]">
                 {customFieldValueLabel(field, value, members)}
               </span>
             ) : (

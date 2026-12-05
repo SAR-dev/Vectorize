@@ -134,15 +134,15 @@ export function FieldSettings({
             </div>
           </form>
           {components.length === 0 ? (
-            <p className="subtle">{t("noComponents")}</p>
+            <p className="text-fg-subtle">{t("noComponents")}</p>
           ) : (
-            <div className="stack stack--spaced">
+            <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
               {components.map((component) => (
                 <div className="list-row" key={component.id}>
                   <span>
                     <strong>{component.name}</strong>
                     {component.leadName ? (
-                      <span className="subtle"> · {component.leadName}</span>
+                      <span className="text-fg-subtle"> · {component.leadName}</span>
                     ) : null}
                   </span>
                   <Button
@@ -194,21 +194,21 @@ export function FieldSettings({
             </div>
           </form>
           {versions.length === 0 ? (
-            <p className="subtle">{t("noVersions")}</p>
+            <p className="text-fg-subtle">{t("noVersions")}</p>
           ) : (
-            <div className="stack stack--spaced">
+            <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
               {versions.map((version) => (
                 <div className="list-row" key={version.id}>
                   <span>
                     <strong>{version.name}</strong>
-                    <span className="subtle">
+                    <span className="text-fg-subtle">
                       {" "}
                       · {version.done}/{version.total} {t("done")}
                       {version.releaseDate ? ` · ${version.releaseDate}` : ""}
                       {version.releasedAt ? ` · ${t("released")}` : ""}
                     </span>
                   </span>
-                  <div className="row">
+                  <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                     {!version.releasedAt ? (
                       <Button
                         disabled={pending}

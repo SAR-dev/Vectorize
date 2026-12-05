@@ -164,7 +164,7 @@ export default function NotificationsPage() {
 
             return (
               <div className={unread ? "list-row notification-unread" : "list-row"} key={row.id}>
-                <div className="row notification-row">
+                <div className="flex flex-wrap items-center gap-[var(--space-3)] notification-row">
                   <span aria-hidden="true" className="notification-marker">
                     {unread ? <span className="dot notification-dot" /> : null}
                   </span>
@@ -175,19 +175,19 @@ export default function NotificationsPage() {
                   <Badge>{row.type.replaceAll("_", " ")}</Badge>
                   {row.projectKey && row.issueNumber ? (
                     <Link
-                      className="mono subtle"
+                      className="font-[family-name:var(--font-mono)] text-fg-subtle"
                       href={`/p/${row.projectKey}/list?issue=${row.issueId}`}
                     >
                       {row.projectKey}-{row.issueNumber}
                     </Link>
                   ) : null}
                   {row.pageId && row.spaceKey && row.pageTitle ? (
-                    <Link className="subtle" href={`/s/${row.spaceKey}/${row.pageId}`}>
+                    <Link className="text-fg-subtle" href={`/s/${row.spaceKey}/${row.pageId}`}>
                       {row.pageTitle}
                     </Link>
                   ) : null}
-                  {excerpt ? <span className="subtle">{excerpt}</span> : null}
-                  <span className="subtle notification-time">
+                  {excerpt ? <span className="text-fg-subtle">{excerpt}</span> : null}
+                  <span className="text-fg-subtle notification-time">
                     {relativeTime(row.createdAt, locale)}
                   </span>
                   {!unread ? null : (

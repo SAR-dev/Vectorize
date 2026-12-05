@@ -264,9 +264,9 @@ export function BacklogPage({
                   <h2>{group.name}</h2>
                   {group.sprint ? <Badge>{group.sprint.state}</Badge> : null}
                   <Badge>{group.issues.length}</Badge>
-                  {points > 0 ? <span className="subtle">{points} pts</span> : null}
+                  {points > 0 ? <span className="text-fg-subtle">{points} pts</span> : null}
                 </div>
-                <div className="row">
+                <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                   {group.sprint?.state === "planned" ? (
                     <Button
                       disabled={saving}
@@ -341,7 +341,7 @@ export function BacklogPage({
                 <div className="backlog-section-meta">
                   {group.sprint.goal ? <span>{group.sprint.goal}</span> : null}
                   {group.sprint.startDate || group.sprint.endDate ? (
-                    <span className="subtle">
+                    <span className="text-fg-subtle">
                       {group.sprint.startDate ?? "…"} → {group.sprint.endDate ?? "…"}
                     </span>
                   ) : null}
@@ -385,7 +385,9 @@ export function BacklogPage({
                       onClick={() => setSelectedIssueId(issue.id)}
                       type="button"
                     >
-                      <span className="mono subtle">{issue.key}</span>
+                      <span className="font-[family-name:var(--font-mono)] whitespace-nowrap text-fg-subtle">
+                        {issue.key}
+                      </span>
                       <span>{issue.title}</span>
                       {blockedIds.has(issue.id) ? (
                         <Badge title={t("blocked")} variant="warning">
@@ -400,14 +402,17 @@ export function BacklogPage({
                         {issue.assignee ? (
                           <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
                         ) : (
-                          <span className="subtle">—</span>
+                          <span className="truncate text-fg-subtle">—</span>
                         )}
                       </span>
                     ) : (
                       <span />
                     )}
                     {fields.estimate ? (
-                      <span className="subtle backlog-estimate" title={t("estimate")}>
+                      <span
+                        className="text-fg-subtle backlog-estimate max-[720px]:col-start-2"
+                        title={t("estimate")}
+                      >
                         {issue.estimate ?? "—"}
                       </span>
                     ) : (
@@ -495,7 +500,10 @@ export function BacklogPage({
       </div>
 
       {cursor ? (
-        <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ justifyContent: "center", marginTop: "var(--space-5)" }}
+        >
           <Button
             disabled={loadingMore}
             onClick={() => void loadMore()}

@@ -30,11 +30,11 @@ export function AuditList({ events }: { events: Event[] }) {
               key={event.id}
             >
               <Badge variant="neutral">{event.action}</Badge>
-              <span className="mono text-[length:var(--text-xs)] text-fg-subtle">
+              <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
                 {event.resourceType}
               </span>
               {event.resourceId ? (
-                <span className="mono text-[length:var(--text-xs)] text-fg-muted">
+                <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted">
                   {event.resourceId.slice(0, 8)}
                 </span>
               ) : null}

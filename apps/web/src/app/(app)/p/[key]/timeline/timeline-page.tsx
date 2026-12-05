@@ -613,7 +613,10 @@ export function TimelinePage({
       {narrow ? (
         <Card className="p-[var(--space-6)]" role="note">
           <p className="m-0 text-[length:var(--text-sm)] text-fg-muted">{t("timelineNarrow")}</p>
-          <div className="row" style={{ marginTop: "var(--space-4)" }}>
+          <div
+            className="flex flex-wrap items-center gap-[var(--space-3)]"
+            style={{ marginTop: "var(--space-4)" }}
+          >
             <Button asChild size="sm" variant="secondary">
               <Link href={`/p/${project.key}/list`}>{t("list")}</Link>
             </Button>
@@ -1014,7 +1017,7 @@ function GanttRowLabel({
           )}
         </span>
       )}
-      <span className="gantt-key mono">{keyLabel}</span>
+      <span className="gantt-key font-[family-name:var(--font-mono)]">{keyLabel}</span>
       <button
         className="gantt-title issue-title-button"
         onClick={onOpen}

@@ -150,10 +150,10 @@ export function AttachmentItem({
           <AttachmentThumb attachment={attachment} />
           <span className="attachment-name">
             <strong>{attachment.filename}</strong>
-            <span className="subtle">{formatBytes(attachment.size)}</span>
+            <span className="text-fg-subtle">{formatBytes(attachment.size)}</span>
           </span>
         </button>
-        <div className="row attachment-actions">
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] attachment-actions">
           {previewable ? (
             <button className="btn btn--ghost btn--sm" onClick={() => setOpen(true)} type="button">
               <Eye className="nav-icon" aria-hidden="true" />
@@ -204,7 +204,7 @@ export function AttachmentItem({
                   src={`/api/files/${attachment.id}`}
                 />
               ) : loading ? (
-                <p className="subtle">{t("previewLoading")}</p>
+                <p className="text-fg-subtle">{t("previewLoading")}</p>
               ) : error ? (
                 <p className="notice notice--danger" role="alert">
                   {error}
@@ -213,7 +213,7 @@ export function AttachmentItem({
                 <pre className="attachment-preview-text">{text}</pre>
               )}
             </div>
-            <div className="row attachment-dialog-actions">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] attachment-dialog-actions">
               <a className="btn btn--sm" href={`/api/files/${attachment.id}`}>
                 <ExternalLink className="nav-icon" aria-hidden="true" />
                 {t("openInNewTab")}

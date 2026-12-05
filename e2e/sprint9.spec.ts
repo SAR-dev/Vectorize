@@ -93,7 +93,7 @@ test("two-factor authentication is required at sign-in", async ({ page, request 
 
   await page.goto("/settings/profile");
   await page.getByRole("button", { name: "Set up authenticator" }).click();
-  const secret = (await page.locator("code.mono").first().textContent())?.trim();
+  const secret = (await page.locator("#totp-secret").textContent())?.trim();
   if (!secret) {
     throw new Error("TOTP secret missing");
   }

@@ -456,7 +456,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
             return (
               <div className="list-row search-result" key={`${result.type}-${result.id}`}>
                 <div className="search-result-main">
-                  <div className="row">
+                  <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                     {result.type === "issue" ? (
                       <TypeIcon type={result.issueType ?? "task"} />
                     ) : (
@@ -492,7 +492,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
       ) : null}
 
       {items.length > 0 || offset > 0 ? (
-        <div className="row mt-[var(--space-4)] justify-end">
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-4)] justify-end">
           <Button
             size="sm"
             variant="secondary"

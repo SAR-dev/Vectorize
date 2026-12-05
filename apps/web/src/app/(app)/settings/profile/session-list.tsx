@@ -52,8 +52,8 @@ export function SessionList({ sessions }: { sessions: SessionRow[] }) {
       <div className="list">
         {sessions.map((session) => (
           <div className="list-row" key={session.id}>
-            <div className="stack" style={{ gap: "var(--space-1)" }}>
-              <div className="row">
+            <div className="flex flex-col gap-[var(--space-4)]" style={{ gap: "var(--space-1)" }}>
+              <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                 <strong>{session.userAgent ?? "—"}</strong>
                 {session.current ? <Badge variant="success">{t("current")}</Badge> : null}
               </div>
@@ -81,7 +81,7 @@ export function SessionList({ sessions }: { sessions: SessionRow[] }) {
         </p>
       ) : null}
 
-      <div className="row mt-[var(--space-5)] justify-between">
+      <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)] justify-between">
         <Button
           disabled={pending !== null}
           onClick={() => void revokeAll()}

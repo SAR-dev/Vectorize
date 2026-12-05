@@ -352,7 +352,7 @@ export function AutomationSettings({
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-[var(--space-4)]" onSubmit={create}>
-            <div className="grid gap-[var(--space-4)] md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="automation-name">{t("name")}</FieldLabel>
                 <Input
@@ -562,7 +562,7 @@ export function AutomationSettings({
               <legend className="mb-[var(--space-2)] text-[length:var(--text-sm)] font-[number:var(--weight-semibold)]">
                 {t("actions")}
               </legend>
-              <div className="grid gap-[var(--space-4)] md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
                 <div className="flex flex-col gap-[var(--space-2)]">
                   <label
                     className="flex items-center gap-[var(--space-2)] text-[length:var(--text-sm)]"

@@ -148,11 +148,11 @@ export function IssueDetailPanel({
   return (
     <div className="panel-backdrop" role="presentation">
       <aside aria-modal="true" className="side-panel" role="dialog">
-        <div className="row justify-between">
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
           <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
             {detail?.key ?? "…"}
           </span>
-          <div className="row">
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             {detail && browseHref ? (
               <>
                 <Button asChild size="sm" variant="ghost">
@@ -319,11 +319,14 @@ export function IssueDetailPanel({
 
             <section className="mt-[var(--space-6)]">
               <CardTitle>{t("labels")}</CardTitle>
-              <div className="row mt-[var(--space-3)]">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
                 {labelOptions.map((label) => {
                   const selected = detail.labels.some((item) => item.id === label.id);
                   return (
-                    <span className="row" key={label.id}>
+                    <span
+                      className="flex flex-wrap items-center gap-[var(--space-3)]"
+                      key={label.id}
+                    >
                       <label className="chip" htmlFor={`detail-label-${label.id}`}>
                         <Checkbox
                           checked={selected}
@@ -364,7 +367,7 @@ export function IssueDetailPanel({
                   <span className="text-fg-subtle">{t("none")}</span>
                 ) : null}
               </div>
-              <div className="row mt-[var(--space-3)]">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
                 <Input
                   className="min-w-0 w-auto"
                   onChange={(event) => setNewLabel(event.target.value)}
@@ -391,10 +394,10 @@ export function IssueDetailPanel({
                 </p>
               ) : null}
 
-              <div className="stack mt-[var(--space-3)]">
+              <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
                 {detail.links.map((link) => (
                   <div className="list-row" key={link.id}>
-                    <div className="row">
+                    <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                       {link.direction === "incoming" ? (
                         <ArrowDownLeft className="nav-icon" aria-hidden="true" />
                       ) : (
@@ -419,7 +422,7 @@ export function IssueDetailPanel({
                 ))}
               </div>
 
-              <div className="row mt-[var(--space-3)]">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
                 <Input
                   className="min-w-0 w-auto font-[family-name:var(--font-mono)]"
                   onChange={(event) => setLinkKey(event.target.value.toUpperCase())}
@@ -450,7 +453,7 @@ export function IssueDetailPanel({
 
             <section className="mt-[var(--space-6)]">
               <CardTitle>{t("attachments")}</CardTitle>
-              <div className="stack mt-[var(--space-3)]">
+              <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
                 {attachments.map((attachment) => (
                   <AttachmentItem attachment={attachment} key={attachment.id} />
                 ))}
@@ -478,7 +481,7 @@ export function IssueDetailPanel({
             </section>
 
             <section className="mt-[var(--space-6)]">
-              <div className="row mb-[var(--space-3)]">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] mb-[var(--space-3)]">
                 {(["comments", "activity", "all"] as const).map((value) => (
                   <Button
                     aria-pressed={tab === value}
@@ -496,7 +499,7 @@ export function IssueDetailPanel({
               {tab !== "activity" ? (
                 <>
                   {replyTo ? (
-                    <div className="row mb-[var(--space-2)]">
+                    <div className="flex flex-wrap items-center gap-[var(--space-3)] mb-[var(--space-2)]">
                       <Badge>
                         {t("replyingTo", {
                           name:
@@ -529,7 +532,7 @@ export function IssueDetailPanel({
                         }}
                         placeholder={t("commentPlaceholder")}
                       />
-                      <div className="row mt-[var(--space-2)] justify-end">
+                      <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-2)] justify-end">
                         <Button
                           disabled={saving || !commentText.trim()}
                           onClick={() => void addComment()}
@@ -543,7 +546,7 @@ export function IssueDetailPanel({
                     </>
                   ) : null}
 
-                  <div className="stack mt-[var(--space-4)]">
+                  <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
                     {comments.map((comment) => (
                       <div
                         className={comment.parentCommentId ? "comment comment--reply" : "comment"}
@@ -576,7 +579,7 @@ export function IssueDetailPanel({
                               rows={3}
                               value={editingText}
                             />
-                            <div className="row mt-[var(--space-2)]">
+                            <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-2)]">
                               <Button
                                 disabled={saving || !editingText.trim()}
                                 onClick={() => void saveComment(comment.id)}
@@ -604,7 +607,7 @@ export function IssueDetailPanel({
                         )}
 
                         {!comment.deletedAt && editingComment !== comment.id ? (
-                          <div className="row">
+                          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                             {comment.canEdit ? (
                               <Button
                                 onClick={() => {
@@ -653,7 +656,7 @@ export function IssueDetailPanel({
               ) : null}
 
               {tab !== "comments" ? (
-                <div className="stack mt-[var(--space-4)]">
+                <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
                   {events.map((event) => (
                     <div className="list-row" key={event.id}>
                       <span>
@@ -671,7 +674,7 @@ export function IssueDetailPanel({
               ) : null}
             </section>
 
-            <div className="row mt-[var(--space-7)] justify-end">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-7)] justify-end">
               <Button
                 disabled={saving || !canEdit}
                 onClick={() => {

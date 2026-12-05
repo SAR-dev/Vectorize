@@ -1,0 +1,207 @@
+#!/usr/bin/env node
+/**
+ * Replaces legacy class tokens inside `className` literals with the equivalent
+ * Tailwind utilities. Only string content in a `className` attribute is
+ * touched, so identifiers such as `row.id` are never rewritten.
+ *
+ *   node scripts/convert-legacy-classes.mjs --map row,stack,subtle,mono
+ *   node scripts/convert-legacy-classes.mjs --map row --dry
+ */
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+
+const require = createRequire(import.meta.url);
+const ts = require("/root/.local/share/opencode/worktree/828bdb/refactor-full/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript");
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const DIRS = ["apps/web/src", "packages/ui/src"];
+
+export const MAPPINGS = {
+  row: "flex flex-wrap items-center gap-[var(--space-3)]",
+  "row--form": "items-end",
+  "row--between": "justify-between",
+  "row--check": "min-h-[var(--control-md)]",
+  "row--spaced": "mt-[var(--space-3)]",
+  "row--nowrap": "flex-nowrap",
+  "row--end": "justify-end",
+  stack: "grid gap-[var(--space-4)]",
+  "stack--spaced": "mt-[var(--space-4)]",
+  subtle: "text-fg-subtle",
+  mono: "font-[family-name:var(--font-mono)]",
+};
+
+function walk(dir, files = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = path.join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      walk(full, files);
+    } else if (/\.(ts|tsx)$/.test(entry)) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+/** Rewrites class tokens inside one quoted literal body. */
+function rewrite(body, mappings) {
+  const tokens = body.split(/\s+/).filter(Boolean);
+  let changed = false;
+  const out = [];
+  for (const token of tokens) {
+    const mapped = mappings[token];
+    if (mapped) {
+      changed = true;
+      out.push(...mapped.split(" "));
+    } else {
+      out.push(token);
+    }
+  }
+  if (!changed) {
+    return null;
+  }
+
+  // A modifier wins over the base utility it contradicts.
+  const drop = (when, target) => {
+    if (out.includes(when)) {
+      const index = out.indexOf(target);
+      if (index !== -1) {
+        out.splice(index, 1);
+      }
+    }
+  };
+  drop("items-end", "items-center");
+  drop("flex-nowrap", "flex-wrap");
+
+  return out.join(" ");
+}
+
+/** Rewrites string literals inside a `className` initializer, skipping `${}` code. */
+function rewriteInitializer(raw, mappings) {
+  let out = "";
+  let i = 0;
+  while (i < raw.length) {
+    const ch = raw[i];
+    if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < raw.length && raw[j] !== ch) {
+        j += raw[j] === "\\" ? 2 : 1;
+      }
+      const body = raw.slice(i + 1, j);
+      const replaced = rewrite(body, mappings);
+      out += ch + (replaced ?? body) + (raw[j] ?? "");
+      i = j + 1;
+      continue;
+    }
+    if (ch === "`") {
+      out += ch;
+      i += 1;
+      let segment = "";
+      while (i < raw.length) {
+        if (raw[i] === "`") {
+          break;
+        }
+        if (raw[i] === "$" && raw[i + 1] === "{") {
+          const replaced = rewrite(segment, mappings);
+          out += replaced ?? segment;
+          segment = "";
+          let depth = 0;
+          const start = i;
+          do {
+            if (raw[i] === "{") depth += 1;
+            else if (raw[i] === "}") depth -= 1;
+            i += 1;
+          } while (i < raw.length && depth > 0);
+          out += raw.slice(start, i);
+          continue;
+        }
+        segment += raw[i];
+        i += 1;
+      }
+      const replaced = rewrite(segment, mappings);
+      out += replaced ?? segment;
+      if (raw[i] === "`") {
+        out += "`";
+        i += 1;
+      }
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+const args = process.argv.slice(2);
+const mapArg = args[args.indexOf("--map") + 1] ?? "";
+const wanted = mapArg
+  .split(",")
+  .map((key) => key.trim())
+  .filter(Boolean);
+if (wanted.length === 0) {
+  throw new Error("Pass --map with a comma separated list, e.g. --map row,stack");
+}
+const mappings = Object.fromEntries(wanted.map((key) => [key, MAPPINGS[key]]));
+for (const [key, value] of Object.entries(mappings)) {
+  if (!value) {
+    throw new Error(`No mapping for ${key}`);
+  }
+}
+
+const dry = args.includes("--dry");
+let filesChanged = 0;
+let replacements = 0;
+
+for (const dir of DIRS) {
+  for (const file of walk(path.join(ROOT, dir))) {
+    const source = readFileSync(file, "utf8");
+    if (!source.includes("className")) {
+      continue;
+    }
+    const sourceFile = ts.createSourceFile(
+      file,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+    );
+
+    const edits = [];
+    const visit = (node) => {
+      if (
+        ts.isJsxAttribute(node) &&
+        node.name.getText(sourceFile) === "className" &&
+        node.initializer
+      ) {
+        const start = node.initializer.getStart(sourceFile);
+        const end = node.initializer.getEnd();
+        const raw = source.slice(start, end);
+        const next = rewriteInitializer(raw, mappings);
+        if (next !== raw) {
+          edits.push({ start, end, next });
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sourceFile);
+
+    if (edits.length === 0) {
+      continue;
+    }
+
+    let updated = source;
+    for (const edit of edits.sort((a, b) => b.start - a.start)) {
+      updated = updated.slice(0, edit.start) + edit.next + updated.slice(edit.end);
+    }
+    replacements += edits.length;
+    filesChanged += 1;
+    if (!dry) {
+      writeFileSync(file, updated);
+    }
+    console.log(`${path.relative(ROOT, file)} (${edits.length})`);
+  }
+}
+
+console.log(
+  `${dry ? "Would update" : "Updated"} ${filesChanged} files, ${replacements} className values`,
+);

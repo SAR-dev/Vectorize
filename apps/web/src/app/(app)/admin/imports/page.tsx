@@ -17,7 +17,7 @@ export default async function AdminImportsPage() {
     <>
       <PageHeader
         actions={
-          <div className="row">
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             <Button asChild size="sm" variant="secondary">
               <Link href="/admin/imports/jira">Jira config builder</Link>
             </Button>

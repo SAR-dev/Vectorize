@@ -66,7 +66,7 @@ export default async function ProfileSettingsPage() {
         <ApiTokenSettings />
 
         <Card className="card--wide p-[var(--space-6)]">
-          <div className="row justify-between">
+          <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
             <div>
               <CardTitle>{t("sessionsTitle")}</CardTitle>
               <CardDescription className="mb-[var(--space-4)]">{t("sessionsCopy")}</CardDescription>

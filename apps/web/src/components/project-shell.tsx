@@ -77,7 +77,9 @@ export function ProjectShell({
               </span>
               <span className="project-nav-brand-copy">
                 <strong>{project.name}</strong>
-                <span className="mono">{project.key}</span>
+                <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
+                  {project.key}
+                </span>
               </span>
             </Link>
             <button
@@ -103,7 +105,9 @@ export function ProjectShell({
                 {projects.map((item) => (
                   <DropdownMenuItem asChild key={item.id}>
                     <Link href={`/p/${item.key}`}>
-                      <span className="mono text-fg-subtle">{item.key}</span>
+                      <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                        {item.key}
+                      </span>
                       <span className="truncate">{item.name}</span>
                     </Link>
                   </DropdownMenuItem>

@@ -83,7 +83,7 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
 
   return (
     <Card className="card--wide p-[var(--space-6)]">
-      <div className="row justify-between">
+      <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
         <div>
           <CardTitle>{t("twoFactorTitle")}</CardTitle>
           <CardDescription className="mb-[var(--space-4)]">{t("twoFactorCopy")}</CardDescription>
@@ -107,7 +107,10 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
           <CardDescription className="mb-[var(--space-4)]">
             {t("twoFactorDisableCopy")}
           </CardDescription>
-          <div className="row" style={{ alignItems: "flex-end" }}>
+          <div
+            className="flex flex-wrap items-center gap-[var(--space-3)]"
+            style={{ alignItems: "flex-end" }}
+          >
             <div className="field">
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 {t("twoFactorCode")}
@@ -139,12 +142,14 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
           <CardDescription className="mb-[var(--space-4)]">
             {t("twoFactorSetupCopy")}
           </CardDescription>
-          <div className="stack">
+          <div className="flex flex-col gap-[var(--space-4)]">
             <div>
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 {t("twoFactorSecret")}
               </span>
-              <code className="font-[family-name:var(--font-mono)] break-all">{setup.secret}</code>
+              <code className="break-all font-[family-name:var(--font-mono)]" id="totp-secret">
+                {setup.secret}
+              </code>
             </div>
             <div>
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
@@ -168,7 +173,7 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
               value={code}
             />
           </div>
-          <div className="row">
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             <Button disabled={pending || code.length !== 6} type="submit" variant="primary">
               {t("twoFactorEnable")}
             </Button>

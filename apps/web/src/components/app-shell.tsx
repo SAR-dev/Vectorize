@@ -508,7 +508,7 @@ export function AppShell({
                 {projectKey ? (
                   <>
                     <Link
-                      className="mono shrink-0 text-[length:var(--text-xs)] text-fg-subtle hover:text-fg"
+                      className="font-[family-name:var(--font-mono)] shrink-0 text-[length:var(--text-xs)] text-fg-subtle hover:text-fg"
                       href={`/p/${projectKey}`}
                     >
                       {projectKey}

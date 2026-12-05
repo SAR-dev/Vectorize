@@ -226,7 +226,10 @@ export function NewIssueDialog({
   return (
     <div className="modal-backdrop" role="presentation">
       <div aria-modal="true" className="modal modal--wide" role="dialog">
-        <div className="row" style={{ justifyContent: "space-between" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ justifyContent: "space-between" }}
+        >
           <div>
             <h2 className="h2" style={{ margin: 0 }}>
               {t("createTitle")}
@@ -443,10 +446,13 @@ export function NewIssueDialog({
         ) : null}
 
         <div
-          className="row"
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
           style={{ justifyContent: "space-between", marginTop: "var(--space-5)" }}
         >
-          <label className="row" style={{ gap: "var(--space-2)", fontSize: "var(--text-sm)" }}>
+          <label
+            className="flex flex-wrap items-center gap-[var(--space-3)]"
+            style={{ gap: "var(--space-2)", fontSize: "var(--text-sm)" }}
+          >
             <input
               checked={createAnother}
               onChange={(event) => setCreateAnother(event.target.checked)}
@@ -454,7 +460,7 @@ export function NewIssueDialog({
             />
             {t("createAnother")}
           </label>
-          <div className="row">
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             <button className="btn" onClick={onClose} type="button">
               {common("cancel")}
             </button>

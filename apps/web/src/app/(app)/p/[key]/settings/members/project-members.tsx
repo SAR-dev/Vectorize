@@ -150,15 +150,15 @@ export function ProjectMembers({
         {members.length === 0 ? (
           <CardDescription className="mt-[var(--space-3)]">{t("empty")}</CardDescription>
         ) : (
-          <div className="stack mt-[var(--space-4)]">
+          <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
             {members.map((member) => (
               <div className="list-row" key={member.id}>
                 <span>
                   <strong>{member.name}</strong>
-                  <span className="subtle"> {member.email}</span>
+                  <span className="text-fg-subtle"> {member.email}</span>
                   {member.id === currentUserId ? <Badge> {t("you")}</Badge> : null}
                 </span>
-                <div className="row">
+                <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                   <Select
                     aria-label={t("roleFor", { name: member.name })}
                     className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"

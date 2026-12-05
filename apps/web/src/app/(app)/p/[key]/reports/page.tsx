@@ -87,7 +87,9 @@ export default async function ProjectReportsPage({ params }: PageProps) {
           </div>
           {recentCreatedResolved.map((point) => (
             <div className="flow-chart__row" key={point.day}>
-              <span className="mono flow-chart__day">{point.day}</span>
+              <span className="font-[family-name:var(--font-mono)] flow-chart__day">
+                {point.day}
+              </span>
               <span className="flow-chart__cell">
                 <span className="flow-chart__track">
                   <span
@@ -165,7 +167,7 @@ export default async function ProjectReportsPage({ params }: PageProps) {
                 <div className="flex flex-col gap-[var(--space-2)]">
                   {reports.burndown.map((point) => (
                     <div className="flex items-center gap-[var(--space-3)]" key={point.day}>
-                      <span className="mono w-[7rem] shrink-0 text-[length:var(--text-xs)] text-fg-subtle">
+                      <span className="font-[family-name:var(--font-mono)] w-[7rem] shrink-0 text-[length:var(--text-xs)] text-fg-subtle">
                         {point.day}
                       </span>
                       <span className="h-[var(--space-3)] flex-1 overflow-hidden rounded-full bg-subtle">

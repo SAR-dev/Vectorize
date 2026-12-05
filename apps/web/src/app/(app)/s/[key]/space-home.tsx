@@ -312,7 +312,7 @@ export function SpaceHome({
     <>
       <PageHeader
         actions={
-          <div className="row row--nowrap">
+          <div className="flex items-center gap-[var(--space-3)] flex-nowrap">
             <Button asChild size="sm" variant="secondary">
               <a href={`/api/spaces/${space.key}/export`}>{t("exportSpace")}</a>
             </Button>
@@ -352,7 +352,7 @@ export function SpaceHome({
       />
 
       {canManage && deletedPages.length > 0 ? (
-        <div className="row row--end space-trash-bar">
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-end space-trash-bar">
           <Button
             onClick={() => setShowTrash((value) => !value)}
             size="sm"
@@ -369,7 +369,7 @@ export function SpaceHome({
         <Card className="space-trash-card p-[var(--space-6)]">
           <CardTitle>{t("trash")}</CardTitle>
           <CardDescription className="mt-[var(--space-2)]">{t("trashCopy")}</CardDescription>
-          <div className="stack space-trash-list">
+          <div className="flex flex-col gap-[var(--space-4)] space-trash-list">
             {deletedPages.map((page) => (
               <div className="list-row" key={page.id}>
                 <span>
@@ -379,7 +379,7 @@ export function SpaceHome({
                     · {page.deletedAt ? new Date(page.deletedAt).toLocaleDateString() : ""}
                   </span>
                 </span>
-                <div className="row">
+                <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                   <Button
                     disabled={pending}
                     onClick={() => void restoreDeleted(page.id)}

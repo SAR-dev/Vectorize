@@ -112,7 +112,10 @@ export function PrimitivesGallery() {
 
       <section className="card">
         <h3 className="card-title">Badges</h3>
-        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <Badge>Neutral</Badge>
           <Badge variant="accent">Accent</Badge>
           <Badge variant="success">Done</Badge>
@@ -133,7 +136,10 @@ export function PrimitivesGallery() {
 
       <section className="card">
         <h3 className="card-title">Buttons</h3>
-        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <Button variant="primary">Primary</Button>
           <Button>Secondary</Button>
           <Button variant="ghost">Ghost</Button>
@@ -141,7 +147,10 @@ export function PrimitivesGallery() {
           <Button disabled>Disabled</Button>
           <Button loading>Loading</Button>
         </div>
-        <div className="row" style={{ marginTop: "var(--space-4)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ marginTop: "var(--space-4)" }}
+        >
           <Button size="sm" variant="primary">
             <Plus aria-hidden="true" />
             Small
@@ -168,14 +177,17 @@ export function PrimitivesGallery() {
 
       <section className="card">
         <h3 className="card-title">Shortcuts and tooltips</h3>
-        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <Kbd>⌘K</Kbd>
           <Kbd>esc</Kbd>
           <Tooltip label="Tooltips are keyboard and touch aware" side="top">
             <Button variant="ghost">Hover or focus me</Button>
           </Tooltip>
         </div>
-        <div className="stack" style={{ marginTop: "var(--space-5)" }}>
+        <div className="flex flex-col gap-[var(--space-4)]" style={{ marginTop: "var(--space-5)" }}>
           <Skeleton className="h-[var(--space-4)] w-[75%]" />
           <Skeleton className="h-[var(--space-4)] w-[50%]" />
           <Skeleton className="h-[var(--space-4)] w-[66%]" />
@@ -184,7 +196,10 @@ export function PrimitivesGallery() {
 
       <section className="card">
         <h3 className="card-title">Dialog</h3>
-        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <Dialog onOpenChange={setDialogOpen} open={dialogOpen}>
             <DialogTrigger asChild>
               <Button>Open dialog</Button>
@@ -195,7 +210,7 @@ export function PrimitivesGallery() {
                 The name is visible to everyone with access. The project key never changes.
               </DialogDescription>
               <div
-                className="row"
+                className="flex flex-wrap items-center gap-[var(--space-3)]"
                 style={{ marginTop: "var(--space-6)", justifyContent: "flex-end" }}
               >
                 <DialogClose asChild>
@@ -212,7 +227,10 @@ export function PrimitivesGallery() {
 
       <section className="card">
         <h3 className="card-title">Menu</h3>
-        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button>
@@ -239,7 +257,10 @@ export function PrimitivesGallery() {
 
       <section className="card">
         <h3 className="card-title">Avatar and empty state</h3>
-        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <Avatar name="Ken Sato" userId="user-ken" />
           <Avatar name="Aiko Ito" size="sm" userId="user-aiko" />
         </div>

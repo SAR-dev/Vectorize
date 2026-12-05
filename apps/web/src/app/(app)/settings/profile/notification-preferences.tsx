@@ -66,15 +66,18 @@ export function NotificationPreferences({ initial }: { initial: Preferences }) {
         </p>
       ) : null}
 
-      <div className="stack mt-[var(--space-4)]">
+      <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
         {EVENTS.map((event) => (
           <div className="list-row" key={event.key}>
             <div>
               <strong>{t(event.label)}</strong>
               <p className="m-0 text-fg-subtle">{t(event.copy)}</p>
             </div>
-            <div className="row">
-              <label className="row" htmlFor={`in-app-${event.key}`}>
+            <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+              <label
+                className="flex flex-wrap items-center gap-[var(--space-3)]"
+                htmlFor={`in-app-${event.key}`}
+              >
                 <Checkbox
                   aria-label={`${t("prefInApp")}: ${t(event.label)}`}
                   checked={preferences[event.key].inApp}

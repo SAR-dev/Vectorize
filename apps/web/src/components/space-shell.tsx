@@ -53,7 +53,9 @@ export function SpaceShell({
               </span>
               <span className="project-nav-brand-copy">
                 <strong>{space.name}</strong>
-                <span className="mono">{space.key}</span>
+                <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
+                  {space.key}
+                </span>
               </span>
             </Link>
             <DropdownMenu>
@@ -67,7 +69,9 @@ export function SpaceShell({
                 {spaces.map((item) => (
                   <DropdownMenuItem asChild key={item.id}>
                     <Link href={`/s/${item.key}`}>
-                      <span className="mono text-fg-subtle">{item.key}</span>
+                      <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                        {item.key}
+                      </span>
                       <span className="truncate">{item.name}</span>
                     </Link>
                   </DropdownMenuItem>

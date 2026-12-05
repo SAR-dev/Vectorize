@@ -123,7 +123,7 @@ function IssueList({
           key={issue.id}
         >
           <TypeIcon type={issue.type} />
-          <span className="home-issue-key mono">{issue.key}</span>
+          <span className="home-issue-key font-[family-name:var(--font-mono)]">{issue.key}</span>
           <span className="home-title">{issue.title}</span>
           <span className="home-meta">
             <IssueStatusBadge status={{ category: issue.statusCategory, name: issue.status }} />

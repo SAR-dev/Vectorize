@@ -158,7 +158,7 @@ export function GroupSettings({
           )}
 
           {detail ? (
-            <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-[var(--space-4)] lg:grid-cols-2">
               <div className="flex flex-col gap-[var(--space-3)] rounded-lg border border-line-subtle p-[var(--space-4)]">
                 <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                   {t("members")}

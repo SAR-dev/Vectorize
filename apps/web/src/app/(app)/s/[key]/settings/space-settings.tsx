@@ -150,14 +150,14 @@ export function SpaceSettings({
 
       <Card className="mb-[var(--space-5)] p-[var(--space-6)]">
         <CardTitle>{t("members")}</CardTitle>
-        <div className="stack mt-[var(--space-4)]">
+        <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
           {members.map((member) => (
             <div className="list-row" key={member.id}>
               <span>
                 <strong>{member.name ?? member.email}</strong>
-                <span className="subtle"> {member.email}</span>
+                <span className="text-fg-subtle"> {member.email}</span>
               </span>
-              <div className="row">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                 <Select
                   aria-label={`${t("role")}: ${member.email}`}
                   className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"

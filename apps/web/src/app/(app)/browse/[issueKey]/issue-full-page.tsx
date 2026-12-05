@@ -175,7 +175,7 @@ function DeletedIssueView({
       </header>
 
       <div className="issue-page">
-        <div className="stack">
+        <div className="flex flex-col gap-[var(--space-4)]">
           <p className="m-0 text-[length:var(--text-title)] font-[number:var(--weight-semibold)] leading-[var(--leading-tight)] tracking-[-0.01em]">
             {deleted.title}
           </p>
@@ -419,7 +419,7 @@ function IssueDocument({
           />
         </div>
 
-        <div className="row">
+        <div className="flex flex-wrap items-center gap-[var(--space-3)]">
           {canEdit && transitions.length > 0 ? (
             <DropdownMenu
               onOpenChange={(open) => setOpenMenu(open ? "status" : null)}
@@ -509,7 +509,7 @@ function IssueDocument({
       </header>
 
       <div className="issue-page">
-        <div className="stack">
+        <div className="flex flex-col gap-[var(--space-4)]">
           {conflict ? (
             <div
               className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
@@ -582,10 +582,10 @@ function IssueDocument({
           {live.children.length > 0 || live.type === "epic" ? (
             <section>
               <CardTitle>{t("subIssues")}</CardTitle>
-              <div className="stack mt-[var(--space-3)]">
+              <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
                 {live.children.map((child) => (
                   <Link className="list-row" key={child.id} href={`/browse/${child.key}`}>
-                    <div className="row">
+                    <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                       <TypeIcon type={child.type} />
                       <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
                         {child.key}
@@ -606,11 +606,11 @@ function IssueDocument({
 
           <section>
             <CardTitle>{t("labels")}</CardTitle>
-            <div className="row mt-[var(--space-3)]">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
               {labelOptions.map((label) => {
                 const selected = live.labels.some((item) => item.id === label.id);
                 return (
-                  <span className="row" key={label.id}>
+                  <span className="flex flex-wrap items-center gap-[var(--space-3)]" key={label.id}>
                     <label className="chip" htmlFor={`full-label-${label.id}`}>
                       <Checkbox
                         checked={selected}
@@ -646,7 +646,7 @@ function IssueDocument({
               ) : null}
             </div>
             {canEdit ? (
-              <div className="row mt-[var(--space-3)]">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
                 <Input
                   className="min-w-0 w-auto"
                   onChange={(event) => setNewLabel(event.target.value)}
@@ -674,10 +674,10 @@ function IssueDocument({
               </p>
             ) : null}
 
-            <div className="stack mt-[var(--space-3)]">
+            <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
               {live.links.map((link) => (
                 <div className="list-row" key={link.id}>
-                  <div className="row">
+                  <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                     {link.direction === "incoming" ? (
                       <ArrowDownLeft className="nav-icon" aria-hidden="true" />
                     ) : (
@@ -708,7 +708,7 @@ function IssueDocument({
             </div>
 
             {canEdit ? (
-              <div className="row mt-[var(--space-3)]">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]">
                 <Input
                   className="min-w-0 w-auto font-[family-name:var(--font-mono)]"
                   onChange={(event) => setLinkKey(event.target.value.toUpperCase())}
@@ -740,7 +740,7 @@ function IssueDocument({
 
           <section>
             <CardTitle>{t("attachments")}</CardTitle>
-            <div className="stack mt-[var(--space-3)]">
+            <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
               {attachments.map((attachment) => (
                 <AttachmentItem attachment={attachment} key={attachment.id} />
               ))}
@@ -770,7 +770,7 @@ function IssueDocument({
           </section>
 
           <section>
-            <div className="row mb-[var(--space-3)]">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] mb-[var(--space-3)]">
               {(["comments", "activity", "all"] as const).map((value) => (
                 <Button
                   aria-pressed={tab === value}
@@ -790,7 +790,7 @@ function IssueDocument({
                 {canEdit ? (
                   <>
                     {replyTo ? (
-                      <div className="row mb-[var(--space-2)]">
+                      <div className="flex flex-wrap items-center gap-[var(--space-3)] mb-[var(--space-2)]">
                         <Badge>
                           {t("replyingTo", {
                             name:
@@ -821,7 +821,7 @@ function IssueDocument({
                       }}
                       placeholder={t("commentPlaceholder")}
                     />
-                    <div className="row mt-[var(--space-2)] justify-end">
+                    <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-2)] justify-end">
                       <Button
                         disabled={saving || !commentText.trim()}
                         onClick={() => void addComment()}
@@ -835,7 +835,7 @@ function IssueDocument({
                   </>
                 ) : null}
 
-                <div className="stack mt-[var(--space-4)]">
+                <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
                   {comments.map((comment) => (
                     <div
                       className={comment.parentCommentId ? "comment comment--reply" : "comment"}
@@ -866,7 +866,7 @@ function IssueDocument({
                             rows={3}
                             value={editingText}
                           />
-                          <div className="row mt-[var(--space-2)]">
+                          <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-2)]">
                             <Button
                               disabled={saving || !editingText.trim()}
                               onClick={() => void saveComment(comment.id)}
@@ -894,7 +894,7 @@ function IssueDocument({
                       )}
 
                       {!comment.deletedAt && editingComment !== comment.id ? (
-                        <div className="row">
+                        <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                           {comment.canEdit ? (
                             <Button
                               onClick={() => {
@@ -943,7 +943,7 @@ function IssueDocument({
             ) : null}
 
             {tab !== "comments" ? (
-              <div className="stack mt-[var(--space-4)]">
+              <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
                 {events.map((event) => (
                   <div className="list-row" key={event.id}>
                     <span>

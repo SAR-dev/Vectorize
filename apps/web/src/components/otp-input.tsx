@@ -96,7 +96,7 @@ export function OtpInput({
         <input
           aria-label={t("otpDigit", { index: index + 1, length })}
           autoComplete={index === 0 ? "one-time-code" : "off"}
-          className="otp-input mono"
+          className="otp-input font-[family-name:var(--font-mono)]"
           disabled={disabled}
           id={`${idPrefix}-${index}`}
           inputMode="numeric"

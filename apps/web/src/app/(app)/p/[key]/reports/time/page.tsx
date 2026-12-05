@@ -97,7 +97,7 @@ export default async function TimeReportPage({ params }: PageProps) {
                 {report.issues.map((row) => (
                   <TableRow key={row.issueId}>
                     <TableCell>
-                      <span className="mono text-[length:var(--text-xs)] text-fg-subtle">
+                      <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
                         {row.key}
                       </span>{" "}
                       {row.title}

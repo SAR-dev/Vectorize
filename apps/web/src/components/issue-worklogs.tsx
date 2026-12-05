@@ -276,8 +276,8 @@ export function IssueWorklogs({ issueId, canLog }: { issueId: string; canLog: bo
                   <>
                     <div className="flex flex-wrap items-center gap-[var(--space-3)] text-[length:var(--text-sm)]">
                       <strong>{formatDuration(worklog.timeSpentSeconds, locale)}</strong>
-                      <span className="subtle">{worklog.startedAt.slice(0, 10)}</span>
-                      <span className="subtle">
+                      <span className="text-fg-subtle">{worklog.startedAt.slice(0, 10)}</span>
+                      <span className="text-fg-subtle">
                         {t("loggedBy", { name: worklog.author.name ?? worklog.author.email })}
                       </span>
                       {worklog.canEdit ? (

@@ -95,8 +95,8 @@ export function TrashPage({
         <div className="list">
           {issues.map((issue) => (
             <div className="list-row" key={issue.id}>
-              <div className="row">
-                <span className="mono subtle">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+                <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
                   {project.key}-{issue.number}
                 </span>
                 <strong>{issue.title}</strong>
@@ -112,8 +112,8 @@ export function TrashPage({
                   {issue.statusName}
                 </Badge>
               </div>
-              <div className="row">
-                <span className="subtle">{issue.deletedAt?.slice(0, 10)}</span>
+              <div className="flex flex-wrap items-center gap-[var(--space-3)]">
+                <span className="text-fg-subtle">{issue.deletedAt?.slice(0, 10)}</span>
                 <Button
                   disabled={pending !== null}
                   onClick={() => void restore(issue.id)}

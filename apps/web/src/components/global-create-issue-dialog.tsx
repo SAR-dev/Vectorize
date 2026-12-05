@@ -110,7 +110,9 @@ export function GlobalCreateIssueDialog({
                 type="button"
                 variant="secondary"
               >
-                <span className="mono text-fg-subtle">{project.key}</span>
+                <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                  {project.key}
+                </span>
                 <span className="truncate">{project.name}</span>
               </Button>
             ))}

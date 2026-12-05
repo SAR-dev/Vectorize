@@ -194,7 +194,10 @@ function CreateProjectForm({
         </p>
       ) : null}
 
-      <div className="row" style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}>
+      <div
+        className="flex flex-wrap items-center gap-[var(--space-3)]"
+        style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}
+      >
         <Button onClick={onCancel} type="button" variant="secondary">
           {common("cancel")}
         </Button>

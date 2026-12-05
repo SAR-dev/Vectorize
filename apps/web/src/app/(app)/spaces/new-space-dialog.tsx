@@ -74,7 +74,10 @@ export function NewSpaceDialog() {
       {open ? (
         <div className="modal-backdrop" role="presentation">
           <div aria-labelledby={titleId} aria-modal="true" className="modal" role="dialog">
-            <div className="row" style={{ justifyContent: "space-between" }}>
+            <div
+              className="flex flex-wrap items-center gap-[var(--space-3)]"
+              style={{ justifyContent: "space-between" }}
+            >
               <h2 className="h2" id={titleId} style={{ margin: 0 }}>
                 {t("newSpace")}
               </h2>
@@ -106,7 +109,7 @@ export function NewSpaceDialog() {
               <label className="field" htmlFor="space-key">
                 <span className="label">{t("key")}</span>
                 <input
-                  className="input mono"
+                  className="input font-[family-name:var(--font-mono)]"
                   id="space-key"
                   maxLength={10}
                   onChange={(event) => {
@@ -140,7 +143,7 @@ export function NewSpaceDialog() {
             ) : null}
 
             <div
-              className="row"
+              className="flex flex-wrap items-center gap-[var(--space-3)]"
               style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}
             >
               <button className="btn" onClick={() => setOpen(false)} type="button">

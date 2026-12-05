@@ -104,7 +104,7 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
               </span>
               <span className="settings-index-copy">
                 <strong>{card.title}</strong>
-                <span className="subtle">{card.copy}</span>
+                <span className="text-fg-subtle">{card.copy}</span>
               </span>
               <ArrowRight aria-hidden="true" className="nav-icon" />
             </Link>

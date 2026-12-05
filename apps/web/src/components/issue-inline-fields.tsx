@@ -167,7 +167,7 @@ export function AssigneeMenu({
               <span className="truncate">{issue.assignee.name}</span>
             </>
           ) : (
-            <span className="subtle">{t("unassigned")}</span>
+            <span className="text-fg-subtle">{t("unassigned")}</span>
           )}
         </Button>
       </DropdownMenuTrigger>

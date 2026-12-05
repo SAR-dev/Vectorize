@@ -203,7 +203,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <CircleDot aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("statusOverview")}</h2>
-              <span className="subtle">{t("allIssues")}</span>
+              <span className="text-fg-subtle">{t("allIssues")}</span>
             </div>
             <span className="count-pill">{issues.length}</span>
           </div>
@@ -229,7 +229,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
             <div className="summary-sprint">
               <div>
                 <strong>{activeSprint.name}</strong>
-                <span className="subtle">
+                <span className="text-fg-subtle">
                   {" "}
                   · {sprintDone}/{sprintIssues.length} {t("done")}
                 </span>
@@ -253,7 +253,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <ListChecks aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("priorityBreakdown")}</h2>
-              <span className="subtle">{t("summaryOpen")}</span>
+              <span className="text-fg-subtle">{t("summaryOpen")}</span>
             </div>
           </div>
           <div className="summary-bars">
@@ -285,7 +285,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <ListChecks aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("typesOfWork")}</h2>
-              <span className="subtle">{t("summaryOpen")}</span>
+              <span className="text-fg-subtle">{t("summaryOpen")}</span>
             </div>
           </div>
           <div className="summary-bars">
@@ -318,7 +318,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <Users aria-hidden="true" className="nav-icon" />
               </span>
               <h2 className="h2">{t("teamWorkload")}</h2>
-              <span className="subtle">{t("summaryOpen")}</span>
+              <span className="text-fg-subtle">{t("summaryOpen")}</span>
             </div>
           </div>
           <div className="summary-people">
@@ -337,7 +337,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                 <span className="summary-bar-value">{row.count}</span>
               </div>
             ))}
-            {workload.length === 0 ? <p className="subtle">{t("summaryNoWorkload")}</p> : null}
+            {workload.length === 0 ? (
+              <p className="text-fg-subtle">{t("summaryNoWorkload")}</p>
+            ) : null}
           </div>
         </section>
 

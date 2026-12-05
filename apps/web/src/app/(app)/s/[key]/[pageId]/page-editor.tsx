@@ -620,7 +620,7 @@ export function PageEditor({
     <>
       <div className="page-head">
         <div>
-          <div className="row">
+          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             <IconButton
               className="doc-tree-toggle"
               label={t("pages")}
@@ -643,7 +643,7 @@ export function PageEditor({
             </Link>
           </div>
         </div>
-        <div className="row">
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] print:hidden">
           <Button onClick={() => void toggleWatch()} size="sm" type="button" variant="secondary">
             {watching ? <BellOff aria-hidden="true" /> : <Bell aria-hidden="true" />}
             {watching ? t("unwatch") : t("watch")}
@@ -689,9 +689,12 @@ export function PageEditor({
           className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-warning-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-warning"
           role="alert"
         >
-          <div className="row justify-between" style={{ gap: "var(--space-4)" }}>
+          <div
+            className="flex flex-wrap items-center gap-[var(--space-3)] justify-between"
+            style={{ gap: "var(--space-4)" }}
+          >
             <span>{t("conflict")}</span>
-            <div className="row">
+            <div className="flex flex-wrap items-center gap-[var(--space-3)]">
               <Button onClick={() => void overwrite()} size="sm" type="button" variant="secondary">
                 {t("overwrite")}
               </Button>
@@ -716,13 +719,13 @@ export function PageEditor({
       {showVersions ? (
         <Card className="card--wide mb-[var(--space-5)] p-[var(--space-6)]">
           <CardTitle>{t("versions")}</CardTitle>
-          <div className="stack mt-[var(--space-3)]">
+          <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
             {versions.map((row) => (
               <div className="list-row" key={row.id}>
                 <span>
                   v{row.version} · {row.title} · {new Date(row.createdAt).toLocaleString()}
                 </span>
-                <div className="row">
+                <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                   <Button
                     onClick={() => setViewingVersion(row)}
                     size="sm"
@@ -749,7 +752,7 @@ export function PageEditor({
 
           {viewingVersion ? (
             <div className="version-preview">
-              <div className="row justify-between">
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
                 <CardTitle>
                   v{viewingVersion.version} · {viewingVersion.title}
                 </CardTitle>
@@ -855,7 +858,10 @@ export function PageEditor({
           </div>
 
           {page.tags.length > 0 ? (
-            <div className="row mt-[var(--space-3)]" style={{ gap: "var(--space-2)" }}>
+            <div
+              className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]"
+              style={{ gap: "var(--space-2)" }}
+            >
               {page.tags.map((tag) => (
                 <Badge key={tag}>{tag}</Badge>
               ))}
@@ -891,7 +897,7 @@ export function PageEditor({
             ) : null}
             {rootComments.length === 0 ? <p className="text-fg-subtle">{t("noComments")}</p> : null}
 
-            <div className="stack">
+            <div className="flex flex-col gap-[var(--space-4)]">
               {rootComments.map((comment) => (
                 <article
                   className={`comment${comment.resolvedAt ? " comment--resolved" : ""}`}
@@ -926,7 +932,7 @@ export function PageEditor({
                     <p className="text-fg-subtle">{t("commentDeleted")}</p>
                   )}
 
-                  <div className="row">
+                  <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                     {canComment && !comment.resolvedAt ? (
                       <Button
                         onClick={() => {
@@ -993,7 +999,7 @@ export function PageEditor({
                         rows={2}
                         value={replyText}
                       />
-                      <div className="row">
+                      <div className="flex flex-wrap items-center justify-end gap-[var(--space-3)]">
                         <Button
                           onClick={() => setReplyTo(null)}
                           size="sm"
@@ -1055,7 +1061,10 @@ export function PageEditor({
 
           {backlinks.length > 0 ? (
             <section className="rail-section">
-              <div className="row" style={{ gap: "var(--space-2)" }}>
+              <div
+                className="flex flex-wrap items-center gap-[var(--space-3)]"
+                style={{ gap: "var(--space-2)" }}
+              >
                 <CardTitle>{t("backlinks")}</CardTitle>
                 <Badge>{backlinks.length}</Badge>
               </div>
@@ -1073,7 +1082,10 @@ export function PageEditor({
 
           {rootComments.length > 0 ? (
             <section className="rail-section">
-              <div className="row" style={{ gap: "var(--space-2)" }}>
+              <div
+                className="flex flex-wrap items-center gap-[var(--space-3)]"
+                style={{ gap: "var(--space-2)" }}
+              >
                 <CardTitle>{t("comments")}</CardTitle>
                 <Badge>{rootComments.length}</Badge>
               </div>

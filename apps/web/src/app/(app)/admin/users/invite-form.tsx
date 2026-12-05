@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Checkbox, Input } from "@app/ui";
+import { Button, Checkbox, Field, FieldLabel, Input } from "@app/ui";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 
@@ -36,9 +36,9 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
 
   return (
     <form onSubmit={invite}>
-      <div className="row row--form">
-        <label className="field field--grow" htmlFor="invite-email">
-          <span className="label">Email</span>
+      <div className="flex flex-wrap gap-[var(--space-3)] items-end">
+        <Field className="min-w-[14rem] flex-1">
+          <FieldLabel htmlFor="invite-email">Email</FieldLabel>
           <Input
             autoComplete="email"
             id="invite-email"
@@ -48,17 +48,20 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
             type="email"
             value={email}
           />
-        </label>
-        <label className="field field--grow" htmlFor="invite-name">
-          <span className="label">Name (optional)</span>
+        </Field>
+        <Field className="min-w-[14rem] flex-1">
+          <FieldLabel htmlFor="invite-name">Name (optional)</FieldLabel>
           <Input
             id="invite-name"
             onChange={(event) => setName(event.target.value)}
             type="text"
             value={name}
           />
-        </label>
-        <label className="row row--check" htmlFor="invite-admin">
+        </Field>
+        <label
+          className="flex flex-wrap items-center gap-[var(--space-3)] min-h-[var(--control-md)]"
+          htmlFor="invite-admin"
+        >
           <Checkbox
             checked={isAdmin}
             id="invite-admin"

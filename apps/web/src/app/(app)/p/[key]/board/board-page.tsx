@@ -366,7 +366,7 @@ export function BoardPage({
         <div className="board-health-copy">
           <span className="eyebrow">{t("boardHealth")}</span>
           <h2>{activeSprint?.name ?? t("noActiveSprint")}</h2>
-          <p className="subtle">
+          <p className="text-fg-subtle">
             {activeSprint?.goal ??
               (activeSprint
                 ? `${activeSprint.startDate ?? "…"} → ${activeSprint.endDate ?? "…"}`
@@ -451,8 +451,12 @@ export function BoardPage({
           <option value="epic">{t("typeEpic")}</option>
           <option value="subtask">{t("typeSubtask")}</option>
         </Select>
-        <label className="row" htmlFor="board-view" style={{ gap: "var(--space-2)" }}>
-          <span className="subtle">{t("view")}</span>
+        <label
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          htmlFor="board-view"
+          style={{ gap: "var(--space-2)" }}
+        >
+          <span className="text-fg-subtle">{t("view")}</span>
           <Select
             id="board-view"
             aria-label={t("view")}
@@ -476,7 +480,7 @@ export function BoardPage({
             {t("saveView")}
           </Button>
           <label
-            className="row text-[length:var(--text-xs)]"
+            className="flex flex-wrap items-center gap-[var(--space-3)] text-[length:var(--text-xs)]"
             htmlFor="board-share-view"
             style={{ gap: "var(--space-1)" }}
           >
@@ -498,8 +502,12 @@ export function BoardPage({
             </Button>
           ) : null}
         </label>
-        <label className="row" htmlFor="board-swimlane" style={{ gap: "var(--space-2)" }}>
-          <span className="subtle">{t("swimlane")}</span>
+        <label
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          htmlFor="board-swimlane"
+          style={{ gap: "var(--space-2)" }}
+        >
+          <span className="text-fg-subtle">{t("swimlane")}</span>
           <Select
             id="board-swimlane"
             aria-label={t("swimlane")}
@@ -586,9 +594,14 @@ export function BoardPage({
           {activeIssue ? (
             <div className="board-card board-card--overlay">
               <div className="board-card-main">
-                <span className="row" style={{ gap: "var(--space-2)" }}>
+                <span
+                  className="flex flex-wrap items-center gap-[var(--space-3)]"
+                  style={{ gap: "var(--space-2)" }}
+                >
                   <TypeIcon type={activeIssue.type} />
-                  <span className="mono subtle">{activeIssue.key}</span>
+                  <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                    {activeIssue.key}
+                  </span>
                   <PriorityMark
                     label={t(priorityKey(activeIssue.priority))}
                     priority={activeIssue.priority}
@@ -602,7 +615,10 @@ export function BoardPage({
       </DndContext>
 
       {cursor ? (
-        <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
+        <div
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ justifyContent: "center", marginTop: "var(--space-5)" }}
+        >
           <Button
             disabled={loadingMore}
             onClick={() => void loadMore()}
@@ -765,7 +781,10 @@ function BoardColumn({
       ref={setNodeRef}
     >
       <header className="board-column-head">
-        <span className="row" style={{ gap: "var(--space-2)" }}>
+        <span
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ gap: "var(--space-2)" }}
+        >
           <span className={`dot dot--${status.category}`} />
           <strong>{status.name}</strong>
           <Badge>{cards.length}</Badge>
@@ -775,8 +794,11 @@ function BoardColumn({
             </Badge>
           ) : null}
         </span>
-        <span className="row" style={{ gap: "var(--space-2)" }}>
-          <span className="subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
+        <span
+          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          style={{ gap: "var(--space-2)" }}
+        >
+          <span className="text-fg-subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
           <button
             aria-label={t("createIssueHere")}
             className="board-column-add"
@@ -856,7 +878,9 @@ function BoardCard({
       <button className="board-card-main" onClick={() => onOpen(issue.id)} type="button">
         <span className="board-card-top">
           <TypeIcon type={issue.type} />
-          <span className="mono subtle">{issue.key}</span>
+          <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
+            {issue.key}
+          </span>
           {fields.priority ? (
             <PriorityMark label={t(priorityKey(issue.priority))} priority={issue.priority} />
           ) : null}

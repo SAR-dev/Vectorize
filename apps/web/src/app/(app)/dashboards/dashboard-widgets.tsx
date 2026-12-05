@@ -201,7 +201,7 @@ export function DashboardWidgets({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-[var(--space-4)] lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-[var(--space-4)] lg:grid-cols-2">
           {widgets.map((widget) => (
             <Card key={widget.id}>
               <CardHeader>

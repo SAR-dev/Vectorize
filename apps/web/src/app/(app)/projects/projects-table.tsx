@@ -177,9 +177,14 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
           <TableBody>
             {visible.map((row) => (
               <TableRow key={row.key}>
-                <TableCell className="mono subtle">{row.key}</TableCell>
+                <TableCell className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                  {row.key}
+                </TableCell>
                 <TableCell>
-                  <div className="row" style={{ gap: "var(--space-2)", flexWrap: "nowrap" }}>
+                  <div
+                    className="flex flex-wrap items-center gap-[var(--space-3)]"
+                    style={{ gap: "var(--space-2)", flexWrap: "nowrap" }}
+                  >
                     <Link className="table-project" href={`/p/${row.key}`}>
                       <span
                         aria-hidden="true"
@@ -210,8 +215,10 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                     {accessLabel(row.access)}
                   </Badge>
                 </TableCell>
-                <TableCell className="mono">{row.openIssueCount}</TableCell>
-                <TableCell className="subtle" suppressHydrationWarning>
+                <TableCell className="font-[family-name:var(--font-mono)]">
+                  {row.openIssueCount}
+                </TableCell>
+                <TableCell className="text-fg-subtle" suppressHydrationWarning>
                   {relativeTime(row.lastActivityAt, locale)}
                 </TableCell>
               </TableRow>
@@ -221,7 +228,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
               <TableRow>
                 <TableCell colSpan={5}>
                   <div
-                    className="row"
+                    className="flex flex-wrap items-center gap-[var(--space-3)]"
                     style={{
                       justifyContent: "center",
                       padding: "var(--space-7)",
