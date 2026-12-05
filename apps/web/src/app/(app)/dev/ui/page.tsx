@@ -1,3 +1,4 @@
+import { Badge } from "@app/ui";
 import { FolderKanban } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -247,19 +248,21 @@ export default function DesignSystemPage() {
           <div className="card">
             <h3 className="card-title">Board card</h3>
             <div style={{ marginTop: "var(--space-5)" }}>
-              <div className="board-card">
-                <div className="board-card-main">
-                  <span className="board-card-top">
-                    <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+              <div className="relative shrink-0 overflow-hidden rounded-lg border border-line-subtle bg-surface">
+                <div className="flex w-full flex-col gap-[var(--space-3)] border-0 bg-transparent pb-[var(--space-3)] pl-[var(--space-4)] pr-[var(--space-8)] pt-[var(--space-4)] text-left text-inherit">
+                  <span className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)]">
+                    <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
                       PROJ-124
                     </span>
-                    <span className="badge">Medium</span>
-                    <span className="badge">3</span>
+                    <Badge>Medium</Badge>
+                    <Badge>3</Badge>
                   </span>
-                  <strong className="board-card-title">システム設計書の更新</strong>
-                  <span className="board-card-meta">
-                    <span className="avatar-name">A. Ito</span>
-                    <span className="due">Dec 4</span>
+                  <strong className="line-clamp-2 overflow-hidden text-[length:var(--text-sm)] font-[number:var(--weight-medium)] leading-[1.45]">
+                    システム設計書の更新
+                  </strong>
+                  <span className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)] text-[length:var(--text-xs)] text-fg-subtle">
+                    <span className="max-w-[12ch] truncate">A. Ito</span>
+                    <span className="ml-auto tabular-nums">Dec 4</span>
                   </span>
                 </div>
               </div>

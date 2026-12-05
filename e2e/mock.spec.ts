@@ -41,7 +41,9 @@ test("mock mode renders the workspace, authenticates, and streams SSE without Po
   await expect(page.getByText(mockIssueTitle, { exact: true })).toBeVisible();
 
   await page.goto("/p/DEMO/board");
-  await expect(page.locator(".board-card").filter({ hasText: mockIssueTitle })).toBeVisible();
+  await expect(
+    page.locator('[data-testid="board-card"]').filter({ hasText: mockIssueTitle }),
+  ).toBeVisible();
 
   await page.goto("/p/DEMO/backlog");
   await expect(page.getByText(mockIssueTitle, { exact: true })).toBeVisible();
@@ -142,7 +144,9 @@ test("global create keeps project context and returns to the originating list", 
   await page.keyboard.press("Escape");
 
   await page.goto("/p/DEMO/board");
-  await expect(page.locator(".board-card").first().getByText("Unassigned")).toHaveCount(0);
+  await expect(
+    page.locator('[data-testid="board-card"]').first().getByText("Unassigned"),
+  ).toHaveCount(0);
   await page.goto("/p/DEMO/backlog");
   await expect(page.locator(".backlog-row select")).toHaveCount(0);
 });
@@ -179,7 +183,7 @@ test("worklogs, swimlanes, reports, and CSV work", async ({ page }) => {
 
   await page.goto("/p/DEMO/board");
   await page.getByLabel("Swimlanes").selectOption("priority");
-  await expect(page.locator(".board-swimlane-head").first()).toBeVisible();
+  await expect(page.locator('[data-testid="board-swimlane-head"]').first()).toBeVisible();
 
   await page.goto("/p/DEMO/reports");
   await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible();

@@ -47,7 +47,10 @@ const STRING_LITERAL = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
 /** Only class names inside string literals count; identifiers do not. */
 const sourceText = new Map(
   sources.map((file) => {
-    const text = readFileSync(file, "utf8");
+    const text = readFileSync(file, "utf8").replace(
+      /data-testid\s*=\s*["'][^"']*["']/g,
+      "data-testid",
+    );
     const literals = (text.match(STRING_LITERAL) ?? []).join("\n");
     return [file, `${literals}\n${text.includes("className") ? "" : ""}`];
   }),

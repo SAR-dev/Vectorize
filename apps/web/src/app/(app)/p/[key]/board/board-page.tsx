@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  cn,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -362,9 +363,12 @@ export function BoardPage({
         title={t("board")}
       />
 
-      <section className="board-health" aria-label={t("boardHealth")}>
-        <div className="board-health-copy">
-          <span className="eyebrow">{t("boardHealth")}</span>
+      <section
+        aria-label={t("boardHealth")}
+        className="mb-[var(--space-4)] grid grid-cols-[minmax(0,1fr)_auto] gap-x-[var(--space-5)] gap-y-[var(--space-3)] rounded-xl border border-line-subtle bg-surface px-[var(--space-5)] py-[var(--space-4)] shadow-[var(--shadow-sm)] max-[900px]:grid-cols-1"
+      >
+        <div className="[&_h2]:m-0 [&_h2]:text-[length:var(--text-md)] [&_h2]:font-[number:var(--weight-semibold)] [&_p]:m-0 [&_p]:mt-[var(--space-1)] [&_p]:text-[length:var(--text-xs)]">
+          <span className="eyebrow mb-[var(--space-1)]">{t("boardHealth")}</span>
           <h2>{activeSprint?.name ?? t("noActiveSprint")}</h2>
           <p className="text-fg-subtle">
             {activeSprint?.goal ??
@@ -373,23 +377,30 @@ export function BoardPage({
                 : t("createSprintHint"))}
           </p>
         </div>
-        <div className="board-health-stats">
-          <span>
-            <strong>
+        <div className="flex flex-wrap items-center justify-end gap-[var(--space-4)] text-[length:var(--text-xs)] text-fg-subtle max-[900px]:justify-start">
+          <span className="inline-flex items-baseline gap-[var(--space-1)]">
+            <strong className="text-[length:var(--text-sm)] tabular-nums text-fg">
               {sprintDone}/{sprintTotal}
             </strong>
             {t("done")}
           </span>
-          <span>
-            <strong>{sprintPoints}</strong>
+          <span className="inline-flex items-baseline gap-[var(--space-1)]">
+            <strong className="text-[length:var(--text-sm)] tabular-nums text-fg">
+              {sprintPoints}
+            </strong>
             pts
           </span>
-          <span>
-            <strong>{visibleIssues.length}</strong>
+          <span className="inline-flex items-baseline gap-[var(--space-1)]">
+            <strong className="text-[length:var(--text-sm)] tabular-nums text-fg">
+              {visibleIssues.length}
+            </strong>
             {t("issuesLabel")}
           </span>
         </div>
-        <span className="board-health-track" aria-hidden="true">
+        <span
+          className="col-span-full block h-[5px] overflow-hidden rounded-full bg-subtle"
+          aria-hidden="true"
+        >
           <span
             className="summary-bar-fill summary-bar-fill--done"
             style={{
@@ -399,7 +410,7 @@ export function BoardPage({
         </span>
       </section>
 
-      <div className="board-filters">
+      <div className="mb-[var(--space-4)] flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-3)] rounded-lg border border-line-subtle bg-surface px-[var(--space-5)] py-[var(--space-3)] text-fg-muted">
         <ToggleGroup
           aria-label={t("board")}
           onValueChange={(value) => {
@@ -417,7 +428,10 @@ export function BoardPage({
             {t("all")} · {issues.length}
           </ToggleGroupItem>
         </ToggleGroup>
-        <label className="board-filter-toggle" htmlFor="board-only-mine">
+        <label
+          className="flex items-center gap-[var(--space-2)] text-[length:var(--text-xs)] text-fg-muted"
+          htmlFor="board-only-mine"
+        >
           <Checkbox
             id="board-only-mine"
             checked={onlyMine}
@@ -564,7 +578,7 @@ export function BoardPage({
         onDragStart={onDragStart}
         sensors={sensors}
       >
-        <div className="board">
+        <div className="flex items-start gap-[var(--space-4)] overflow-x-auto px-[var(--space-1)] pb-[var(--space-5)] pt-[var(--space-1)] [scroll-snap-type:x_proximity] max-[720px]:flex-col max-[720px]:overflow-x-visible">
           {statuses
             .filter((status) => !status.boardHidden && !hiddenStatusIds.includes(status.id))
             .map((status) => (
@@ -592,12 +606,9 @@ export function BoardPage({
 
         <DragOverlay>
           {activeIssue ? (
-            <div className="board-card board-card--overlay">
-              <div className="board-card-main">
-                <span
-                  className="flex flex-wrap items-center gap-[var(--space-3)]"
-                  style={{ gap: "var(--space-2)" }}
-                >
+            <div className="relative w-[288px] shrink-0 overflow-hidden rounded-lg border border-line bg-surface opacity-95 shadow-[var(--shadow-lg)]">
+              <div className="flex w-full flex-col gap-[var(--space-3)] border-0 bg-transparent pb-[var(--space-3)] pl-[var(--space-4)] pr-[var(--space-8)] pt-[var(--space-4)] text-left text-inherit">
+                <span className="flex flex-wrap items-center gap-[var(--space-2)]">
                   <TypeIcon type={activeIssue.type} />
                   <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
                     {activeIssue.key}
@@ -607,7 +618,9 @@ export function BoardPage({
                     priority={activeIssue.priority}
                   />
                 </span>
-                <strong className="board-card-title">{activeIssue.title}</strong>
+                <strong className="line-clamp-2 overflow-hidden text-[length:var(--text-sm)] font-[number:var(--weight-medium)] leading-[1.45]">
+                  {activeIssue.title}
+                </strong>
               </div>
             </div>
           ) : null}
@@ -776,15 +789,21 @@ function BoardColumn({
 
   return (
     <section
-      className={isOver ? "board-column board-column--over" : "board-column"}
+      className={cn(
+        "flex max-h-[calc(100vh-248px)] w-[304px] min-w-[304px] flex-col gap-[var(--space-1)] rounded-xl border border-line-subtle bg-subtle p-[var(--space-2)] [scroll-snap-align:start] max-[720px]:max-h-none max-[720px]:w-full max-[720px]:min-w-0",
+        isOver && "border-accent bg-accent-subtle",
+        status.category === "done"
+          ? "shadow-[inset_0_2px_0_var(--status-done),var(--shadow-sm)]"
+          : status.category === "in_progress"
+            ? "shadow-[inset_0_2px_0_var(--status-in-progress),var(--shadow-sm)]"
+            : "shadow-[inset_0_2px_0_var(--status-todo),var(--shadow-sm)]",
+      )}
       data-category={status.category}
+      data-testid="board-column"
       ref={setNodeRef}
     >
-      <header className="board-column-head">
-        <span
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ gap: "var(--space-2)" }}
-        >
+      <header className="flex items-center justify-between gap-[var(--space-2)] px-[var(--space-2)] pb-[var(--space-2)] pt-[var(--space-3)] text-[length:var(--text-sm)]">
+        <span className="flex flex-wrap items-center gap-[var(--space-2)]">
           <span className={`dot dot--${status.category}`} />
           <strong>{status.name}</strong>
           <Badge>{cards.length}</Badge>
@@ -794,14 +813,11 @@ function BoardColumn({
             </Badge>
           ) : null}
         </span>
-        <span
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ gap: "var(--space-2)" }}
-        >
+        <span className="flex flex-wrap items-center gap-[var(--space-2)]">
           <span className="text-fg-subtle">{estimate > 0 ? `${estimate} pts` : ""}</span>
           <button
             aria-label={t("createIssueHere")}
-            className="board-column-add"
+            className="flex size-[var(--control-sm)] items-center justify-center rounded-sm border-0 bg-transparent text-fg-subtle hover:bg-subtle hover:text-fg"
             onClick={onCreate}
             type="button"
           >
@@ -811,12 +827,15 @@ function BoardColumn({
       </header>
 
       <SortableContext items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
-        <ul className="board-column-body">
+        <ul className="m-0 flex min-h-[96px] list-none flex-col gap-[var(--space-2)] overflow-y-auto p-[var(--space-1)] max-[720px]:max-h-none max-[720px]:overflow-y-visible">
           {swimlane === "none"
             ? cards.map(renderCard)
             : groups.map((group) => (
                 <Fragment key={group.key}>
-                  <li className="board-swimlane-head">
+                  <li
+                    className="flex items-center justify-between gap-[var(--space-2)] px-[var(--space-2)] pb-[var(--space-1)] pt-[var(--space-2)] text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.04em] text-fg-subtle"
+                    data-testid="board-swimlane-head"
+                  >
                     <span>{group.label}</span>
                     <Badge>{group.cards.length}</Badge>
                   </li>
@@ -825,7 +844,7 @@ function BoardColumn({
               ))}
 
           {cards.length === 0 ? (
-            <li className="board-empty">
+            <li className="flex min-h-[84px] items-center justify-center rounded-lg border border-dashed border-line px-[var(--space-3)] py-[var(--space-5)] text-center text-[length:var(--text-xs)]">
               <Button onClick={onCreate} size="sm" type="button" variant="ghost">
                 <Plus aria-hidden="true" className="nav-icon" />
                 {t("createIssueHere")}
@@ -871,12 +890,20 @@ function BoardCard({
 
   return (
     <li
-      className={isDragging ? "board-card board-card--dragging" : "board-card"}
+      className={cn(
+        "group relative shrink-0 overflow-hidden rounded-lg border border-line-subtle bg-surface transition-[border-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease)] hover:border-line hover:shadow-[var(--shadow-sm)]",
+        isDragging && "opacity-[0.35]",
+      )}
+      data-testid="board-card"
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
     >
-      <button className="board-card-main" onClick={() => onOpen(issue.id)} type="button">
-        <span className="board-card-top">
+      <button
+        className="flex w-full flex-col gap-[var(--space-3)] border-0 bg-transparent pb-[var(--space-3)] pl-[var(--space-4)] pr-[var(--space-8)] pt-[var(--space-4)] text-left text-inherit"
+        onClick={() => onOpen(issue.id)}
+        type="button"
+      >
+        <span className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)]">
           <TypeIcon type={issue.type} />
           <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
             {issue.key}
@@ -888,7 +915,9 @@ function BoardCard({
             <Badge title={t("estimate")}>{issue.estimate}</Badge>
           ) : null}
         </span>
-        <strong className="board-card-title">{issue.title}</strong>
+        <strong className="line-clamp-2 overflow-hidden text-[length:var(--text-sm)] font-[number:var(--weight-medium)] leading-[1.45]">
+          {issue.title}
+        </strong>
         {blocked ? (
           <Badge title={t("blocked")} variant="warning">
             <AlertTriangle className="nav-icon" aria-hidden="true" />
@@ -896,7 +925,7 @@ function BoardCard({
           </Badge>
         ) : null}
         {fields.assignee || (fields.due && issue.dueDate) ? (
-          <span className="board-card-meta">
+          <span className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)] text-[length:var(--text-xs)] text-fg-subtle">
             {fields.assignee && issue.assignee ? (
               <Avatar name={issue.assignee.name} size="sm" userId={issue.assignee.id} />
             ) : null}
@@ -908,7 +937,7 @@ function BoardCard({
           </span>
         ) : null}
         {fields.labels && issue.labels.length > 0 ? (
-          <span className="board-card-labels">
+          <span className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)]">
             {issue.labels.slice(0, 2).map((label) => (
               <Badge key={label.id}>{label.name}</Badge>
             ))}
@@ -918,7 +947,7 @@ function BoardCard({
 
       <button
         aria-label={`${t("moveTo")} ${issue.key}`}
-        className="drag-handle"
+        className="absolute right-[var(--space-3)] top-[var(--space-3)] flex size-6 cursor-grab items-center justify-center rounded-sm border-0 bg-transparent text-fg-subtle opacity-0 transition-[background-color,color,opacity] duration-[var(--motion-fast)] ease-[var(--ease)] hover:bg-subtle hover:text-fg focus-visible:bg-subtle focus-visible:text-fg group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
         type="button"
         {...attributes}
         {...listeners}
@@ -926,10 +955,14 @@ function BoardCard({
         <GripVertical className="nav-icon" aria-hidden="true" />
       </button>
 
-      <div className="board-card-actions">
+      <div className="flex justify-end px-[var(--space-2)] pb-[var(--space-2)]">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button aria-label={t("more")} className="board-card-menu" type="button">
+            <button
+              aria-label={t("more")}
+              className="flex size-[var(--control-sm)] items-center justify-center rounded-sm border-0 bg-transparent text-fg-subtle hover:bg-subtle hover:text-fg"
+              type="button"
+            >
               <MoreHorizontal aria-hidden="true" className="nav-icon" />
             </button>
           </DropdownMenuTrigger>

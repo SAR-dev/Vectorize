@@ -247,13 +247,15 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await expect(page.getByText("To Do", { exact: true }).first()).toBeVisible();
 
   await page.goto(`/p/${key}/board`);
-  const boardCard = page.locator(".board-card").filter({ hasText: "E2E updated 請求書" });
+  const boardCard = page
+    .locator('[data-testid="board-card"]')
+    .filter({ hasText: "E2E updated 請求書" });
   await expect(boardCard).toBeVisible();
   await boardCard.getByRole("button", { name: "More" }).click();
   await page.getByRole("menuitem", { name: "In Progress" }).click();
   await expect(
     page
-      .locator(".board-column")
+      .locator('[data-testid="board-column"]')
       .filter({ hasText: "In Progress" })
       .getByText("E2E updated 請求書"),
   ).toBeVisible();
@@ -362,14 +364,20 @@ test("the board receives live updates over SSE", async ({ page, request }) => {
   const board = await page.context().newPage();
   await board.goto(`/p/${key}/board`);
   await expect(
-    board.locator(".board-column").filter({ hasText: "To Do" }).getByText(issueTitle),
+    board
+      .locator('[data-testid="board-column"]')
+      .filter({ hasText: "To Do" })
+      .getByText(issueTitle),
   ).toBeVisible();
 
   await page.getByText(issueTitle).click();
   await page.locator(".side-panel select").first().selectOption({ label: "In Progress" });
 
   await expect(
-    board.locator(".board-column").filter({ hasText: "In Progress" }).getByText(issueTitle),
+    board
+      .locator('[data-testid="board-column"]')
+      .filter({ hasText: "In Progress" })
+      .getByText(issueTitle),
   ).toBeVisible({ timeout: 10_000 });
 
   await board.close();
