@@ -207,9 +207,9 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByRole("link", { name: "List", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === `/p/${key}/list`);
 
-  await page.locator("#main").getByRole("button", { name: "Create issue" }).click();
-  await page.getByLabel("Title").fill("E2E issue 請求書");
-  await page.getByLabel("Title").press("Enter");
+  await page.locator("#main").getByRole("button", { name: "Create issue" }).first().click();
+  await page.getByRole("textbox", { name: "Summary" }).fill("E2E issue 請求書");
+  await page.getByRole("textbox", { name: "Summary" }).press("Enter");
   await expect(page.getByText("E2E issue 請求書")).toBeVisible();
 
   await page.locator("details.advanced-filter summary").click();
@@ -218,8 +218,8 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await expect(page.getByText("E2E issue 請求書")).toBeVisible();
 
   await page.getByText("E2E issue 請求書").click();
-  await page.getByLabel("Title").fill("E2E updated 請求書");
-  await page.getByLabel("Title").press("Tab");
+  await page.getByRole("textbox", { name: "Summary" }).fill("E2E updated 請求書");
+  await page.getByRole("textbox", { name: "Summary" }).press("Tab");
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 
   const composer = page.getByLabel(/Write a comment/);
@@ -272,7 +272,7 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.locator(".issue-table-row input[type=checkbox]").first().check();
   await page.getByLabel("Set priority").selectOption("high");
   await page.locator(".bulk-bar").getByRole("button", { name: "Apply" }).nth(2).click();
-  await expect(page.getByLabel(/^Priority /).first()).toHaveValue("high");
+  await expect(page.getByLabel(/^Priority /).first()).toContainText("High");
 
   await page.locator(".issue-table-row input[type=checkbox]").first().check();
   page.once("dialog", (dialog) => dialog.accept());
@@ -307,30 +307,30 @@ test("a version conflict keeps the draft after refresh", async ({ page, request 
   await expect(page).toHaveURL((url) => url.pathname === `/p/${key}`);
   await page.getByRole("link", { name: "List", exact: true }).click();
 
-  await page.locator("#main").getByRole("button", { name: "Create issue" }).click();
-  await page.getByLabel("Title").fill(issueTitle);
-  await page.getByLabel("Title").press("Enter");
+  await page.locator("#main").getByRole("button", { name: "Create issue" }).first().click();
+  await page.getByRole("textbox", { name: "Summary" }).fill(issueTitle);
+  await page.getByRole("textbox", { name: "Summary" }).press("Enter");
   await page.getByText(issueTitle).click();
 
   const page2 = await page.context().newPage();
   await page2.goto(`/p/${key}/list`);
   await page2.getByText(issueTitle).click();
 
-  await page.getByLabel("Title").fill("First save");
-  await page.getByLabel("Title").press("Tab");
+  await page.getByRole("textbox", { name: "Summary" }).fill("First save");
+  await page.getByRole("textbox", { name: "Summary" }).press("Tab");
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 
-  await page2.getByLabel("Title").fill("My draft");
-  await page2.getByLabel("Title").press("Tab");
+  await page2.getByRole("textbox", { name: "Summary" }).fill("My draft");
+  await page2.getByRole("textbox", { name: "Summary" }).press("Tab");
   await expect(page2.getByText("Someone else changed this issue.")).toBeVisible();
-  await expect(page2.getByLabel("Title")).toHaveValue("My draft");
+  await expect(page2.getByRole("textbox", { name: "Summary" })).toHaveValue("My draft");
 
   await page2.getByRole("button", { name: "Refresh" }).click();
   await expect(page2.getByText("Someone else changed this issue.")).not.toBeVisible();
-  await expect(page2.getByLabel("Title")).toHaveValue("My draft");
+  await expect(page2.getByRole("textbox", { name: "Summary" })).toHaveValue("My draft");
 
-  await page2.getByLabel("Title").fill("My draft");
-  await page2.getByLabel("Title").press("Tab");
+  await page2.getByRole("textbox", { name: "Summary" }).fill("My draft");
+  await page2.getByRole("textbox", { name: "Summary" }).press("Tab");
   await expect(page2.getByText("Saved", { exact: true })).toBeVisible();
   await page2.close();
 });
@@ -354,9 +354,9 @@ test("the board receives live updates over SSE", async ({ page, request }) => {
   await expect(page).toHaveURL((url) => url.pathname === `/p/${key}`);
   await page.getByRole("link", { name: "List", exact: true }).click();
 
-  await page.locator("#main").getByRole("button", { name: "Create issue" }).click();
-  await page.getByLabel("Title").fill(issueTitle);
-  await page.getByLabel("Title").press("Enter");
+  await page.locator("#main").getByRole("button", { name: "Create issue" }).first().click();
+  await page.getByRole("textbox", { name: "Summary" }).fill(issueTitle);
+  await page.getByRole("textbox", { name: "Summary" }).press("Enter");
   await expect(page.getByText(issueTitle)).toBeVisible();
 
   const board = await page.context().newPage();
