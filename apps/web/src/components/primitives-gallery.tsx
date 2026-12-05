@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -8,6 +9,13 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
   Dialog,
   DialogClose,
   DialogContent,
@@ -20,6 +28,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  EmptyState,
   Field,
   FieldLabel,
   IconButton,
@@ -27,11 +36,23 @@ import {
   Kbd,
   Select,
   Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
   Toast,
+  ToggleGroup,
+  ToggleGroupItem,
   Tooltip,
 } from "@app/ui";
-import { LogOut, MoreHorizontal, Plus, Settings, Trash2 } from "lucide-react";
+import { FolderKanban, LogOut, MoreHorizontal, Plus, Settings, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 export function PrimitivesGallery() {
@@ -214,6 +235,104 @@ export function PrimitivesGallery() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      </section>
+
+      <section className="card">
+        <h3 className="card-title">Avatar and empty state</h3>
+        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+          <Avatar name="Ken Sato" userId="user-ken" />
+          <Avatar name="Aiko Ito" size="sm" userId="user-aiko" />
+        </div>
+        <div style={{ marginTop: "var(--space-5)" }}>
+          <EmptyState
+            action={<Button variant="primary">Create project</Button>}
+            compact
+            description="Create a project with a default workflow in one step."
+            icon={<FolderKanban aria-hidden="true" />}
+            title="No projects yet"
+          />
+        </div>
+      </section>
+
+      <section className="card">
+        <h3 className="card-title">Command</h3>
+        <Command className="mt-[var(--space-4)] rounded-md border border-line">
+          <CommandInput placeholder="Search issues and pages…" />
+          <CommandList>
+            <CommandEmpty>No results.</CommandEmpty>
+            <CommandGroup heading="Actions">
+              <CommandItem>
+                New issue
+                <CommandShortcut>C</CommandShortcut>
+              </CommandItem>
+              <CommandItem>Open board</CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </section>
+
+      <section className="card">
+        <h3 className="card-title">Tabs</h3>
+        <Tabs defaultValue="list">
+          <TabsList>
+            <TabsTrigger value="list">List</TabsTrigger>
+            <TabsTrigger value="board">Board</TabsTrigger>
+            <TabsTrigger disabled value="timeline">
+              Timeline
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="list">
+            <p className="card-copy" style={{ margin: 0 }}>
+              Issues in a dense list.
+            </p>
+          </TabsContent>
+          <TabsContent value="board">
+            <p className="card-copy" style={{ margin: 0 }}>
+              Issues grouped by status.
+            </p>
+          </TabsContent>
+        </Tabs>
+      </section>
+
+      <section className="card">
+        <h3 className="card-title">Toggle group</h3>
+        <ToggleGroup aria-label="Density" defaultValue="comfortable" type="single">
+          <ToggleGroupItem aria-label="Comfortable" value="comfortable">
+            Comfortable
+          </ToggleGroupItem>
+          <ToggleGroupItem aria-label="Compact" value="compact">
+            Compact
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </section>
+
+      <section className="card card--wide">
+        <h3 className="card-title">Table</h3>
+        <Table className="mt-[var(--space-4)]">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Key</TableHead>
+              <TableHead>Title</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell className="font-mono">PROJ-38</TableCell>
+              <TableCell>請求書のエクスポートを追加する</TableCell>
+              <TableCell>
+                <Badge variant="done">Done</Badge>
+              </TableCell>
+            </TableRow>
+            <TableRow data-state="selected">
+              <TableCell className="font-mono">PROJ-39</TableCell>
+              <TableCell>Make the sign-in link scanner-safe</TableCell>
+              <TableCell>
+                <Badge variant="in-progress">In progress</Badge>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       </section>
     </div>
   );

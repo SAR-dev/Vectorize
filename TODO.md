@@ -43,10 +43,10 @@ Exit: the token contract and `/dev/ui` agree.
 ## Phase 2: Primitives
 
 - [x] Button, input, select, textarea (gallery shows disabled and invalid states)
-- [ ] Badge, card, avatar, skeleton, empty state
-- [ ] Dialog, dropdown, tooltip, command, toast
-- [ ] Tabs, table, toggle group (replaces `segmented`)
-- [ ] Keep existing component APIs where possible so most call sites do not change
+- [x] Badge, card, avatar, skeleton, empty state
+- [x] Dialog, dropdown, tooltip, command, toast
+- [x] Tabs, table, toggle group (replaces `segmented`; `segmented` call sites are not migrated yet, see Phase 4)
+- [x] Keep existing component APIs where possible so most call sites do not change
 
 Exit: `/dev/ui` shows every primitive in every state.
 

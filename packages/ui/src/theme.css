@@ -15,7 +15,6 @@
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-subtle: var(--bg-subtle);
-  --color-muted: var(--bg-muted);
   --color-inverse: var(--bg-inverse);
 
   --color-fg: var(--fg-default);
