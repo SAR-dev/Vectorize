@@ -10,6 +10,7 @@ const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
 const EMAIL =
   process.env.SCREENSHOT_EMAIL ?? process.env.INITIAL_ADMIN_EMAIL ?? "admin@example.com";
 const THEME = process.env.SCREENSHOT_THEME === "dark" ? "dark" : "light";
+const MOCK = process.env.SCREENSHOT_MOCK === "1" || process.env.SCREENSHOT_MOCK === "true";
 const OUTPUT = path.join(ROOT, "screenshots", THEME === "dark" ? "responsive-dark" : "responsive");
 
 const VIEWPORTS = [
@@ -63,12 +64,21 @@ async function waitForLoginCode(email: string, since: number): Promise<string> {
 }
 
 async function signIn(page: Page): Promise<void> {
-  const since = Date.now();
   await page.goto(`${BASE_URL}/login`);
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByRole("button", { name: "Send sign-in link" }).click();
-  await page.getByText("If this address can sign in, we sent you an email.").waitFor();
 
+  if (MOCK) {
+    await page.getByText("Mock mode: use 000000 to sign in.").waitFor();
+    const group = page.getByRole("group", { name: "Six-digit code" }).first();
+    await group.locator("input").first().click();
+    await page.keyboard.type("000000");
+    await page.waitForURL((url) => url.pathname === "/");
+    return;
+  }
+
+  const since = Date.now();
+  await page.getByText("If this address can sign in, we sent you an email.").waitFor();
   const code = await waitForLoginCode(EMAIL, since);
   const group = page.getByRole("group", { name: "Six-digit code" }).first();
   await group.locator("input").first().click();
@@ -103,38 +113,88 @@ async function captureAll(
   }, THEME);
   const page = await context.newPage();
 
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await capture(page, viewport.name, "home");
+  const route = async (name: string, path: string) => {
+    await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
+    await capture(page, viewport.name, name);
+  };
 
-  await page.goto(`${BASE_URL}/projects`, { waitUntil: "networkidle" });
-  await capture(page, viewport.name, "projects");
+  await route("home", "/");
+  await route("dashboards", "/dashboards");
+  await route("projects", "/projects");
+
   const projectHref = await page.locator('a[href^="/p/"]').first().getAttribute("href");
   const key = projectKey(projectHref);
 
   if (key) {
-    await page.goto(`${BASE_URL}/p/${key}`, { waitUntil: "networkidle" });
-    await capture(page, viewport.name, "project-summary");
-    for (const view of ["list", "board", "backlog", "timeline"]) {
-      await page.goto(`${BASE_URL}/p/${key}/${view}`, { waitUntil: "networkidle" });
-      await capture(page, viewport.name, `project-${view}`);
+    await route("project-summary", `/p/${key}`);
+    await route("project-list", `/p/${key}/list`);
+    await route("project-board", `/p/${key}/board`);
+    await route("project-backlog", `/p/${key}/backlog`);
+    await route("project-timeline", `/p/${key}/timeline`);
+    await route("project-reports", `/p/${key}/reports`);
+    await route("project-time-report", `/p/${key}/reports/time`);
+    await route("project-releases", `/p/${key}/releases`);
+    await route("project-trash", `/p/${key}/trash`);
+
+    for (const [name, path] of [
+      ["settings", "settings"],
+      ["settings-workflow", "settings/workflow"],
+      ["settings-issue-types", "settings/issue-types"],
+      ["settings-custom-fields", "settings/custom-fields"],
+      ["settings-fields", "settings/fields"],
+      ["settings-members", "settings/members"],
+      ["settings-automation", "settings/automation"],
+      ["settings-security", "settings/security"],
+      ["settings-permissions", "settings/permissions"],
+      ["settings-roles", "settings/roles"],
+      ["settings-access", "settings/access"],
+      ["settings-webhooks", "settings/webhooks"],
+    ] as const) {
+      await route(name, `/p/${key}/${path}`);
+    }
+
+    await page.goto(`${BASE_URL}/p/${key}/list`, { waitUntil: "networkidle" });
+    const issueKeyButton = page.locator(".issue-key-button").first();
+    if ((await issueKeyButton.count()) > 0) {
+      await issueKeyButton.click();
+      await capture(page, viewport.name, "project-issue-detail");
+      const fullPage = page.getByRole("link", { name: "Open full page" }).first();
+      if ((await fullPage.count()) > 0) {
+        await Promise.all([
+          page.waitForURL((url) => url.pathname.startsWith("/browse/")),
+          fullPage.click(),
+        ]);
+        await capture(page, viewport.name, "issue-full-page");
+      }
     }
   }
 
-  await page.goto(`${BASE_URL}/spaces`, { waitUntil: "networkidle" });
-  await capture(page, viewport.name, "spaces");
+  await route("notifications", "/notifications");
+  await route("search", "/search?q=design");
+  await route("profile", "/settings/profile");
+  await route("dev-ui", "/dev/ui");
+
+  await route("admin-imports", "/admin/imports");
+  await route("admin-confluence", "/admin/imports/confluence");
+  await route("admin-jira", "/admin/imports/jira");
+  await route("admin-users", "/admin/users");
+  await route("admin-groups", "/admin/groups");
+  await route("admin-audit", "/admin/audit");
+
+  await route("spaces", "/spaces");
   const spaceHref = await page.locator('a[href^="/s/"]').first().getAttribute("href");
   if (spaceHref) {
     await page.goto(`${BASE_URL}${spaceHref}`, { waitUntil: "networkidle" });
     await capture(page, viewport.name, "space");
-  }
-
-  for (const [name, route] of [
-    ["search", "/search"],
-    ["profile", "/settings/profile"],
-    ["admin-imports", "/admin/imports"],
-  ] as const) {
-    await page.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" });
-    await capture(page, viewport.name, name);
+    const pageHref = await page
+      .locator('a[href^="/s/"]')
+      .filter({ hasNot: page.locator("nav") })
+      .nth(1)
+      .getAttribute("href");
+    if (pageHref && pageHref !== spaceHref) {
+      await page.goto(`${BASE_URL}${pageHref}`, { waitUntil: "networkidle" });
+      await capture(page, viewport.name, "space-page");
+    }
   }
 
   await context.close();
@@ -149,13 +209,15 @@ async function captureAll(
   const publicPage = await publicContext.newPage();
   await publicPage.goto(`${BASE_URL}/landing`, { waitUntil: "networkidle" });
   await capture(publicPage, viewport.name, "landing");
+  await publicPage.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+  await capture(publicPage, viewport.name, "login");
   await publicContext.close();
 }
 
 async function main(): Promise<void> {
   await mkdir(OUTPUT, { recursive: true });
 
-  if (process.env.SCREENSHOT_SKIP_SEED !== "1") {
+  if (!MOCK && process.env.SCREENSHOT_SKIP_SEED !== "1") {
     console.log("Seeding demo data…");
     execFileSync("pnpm", ["db:seed"], { cwd: ROOT, stdio: "inherit" });
   }
@@ -163,15 +225,22 @@ async function main(): Promise<void> {
   let server: ChildProcess | null = null;
   if (!(await isUp(`${BASE_URL}/login`))) {
     const port = new URL(BASE_URL).port || "3000";
-    server = spawn("pnpm", ["--filter", "@app/web", "exec", "next", "dev", "-p", port], {
-      cwd: ROOT,
-      detached: true,
-      env: {
-        ...process.env,
-        MAIL_DEV_LOG: process.env.SCREENSHOT_MAIL_DEV_LOG ?? "false",
-      },
-      stdio: "ignore",
-    });
+    server = MOCK
+      ? spawn("node", ["scripts/mock-server.mjs"], {
+          cwd: ROOT,
+          detached: true,
+          env: { ...process.env, PORT: port },
+          stdio: "ignore",
+        })
+      : spawn("pnpm", ["--filter", "@app/web", "exec", "next", "dev", "-p", port], {
+          cwd: ROOT,
+          detached: true,
+          env: {
+            ...process.env,
+            MAIL_DEV_LOG: process.env.SCREENSHOT_MAIL_DEV_LOG ?? "false",
+          },
+          stdio: "ignore",
+        });
     await waitForServer(`${BASE_URL}/login`);
   }
 
