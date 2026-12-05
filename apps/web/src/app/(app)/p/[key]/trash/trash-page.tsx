@@ -1,6 +1,6 @@
 "use client";
 
-import { EmptyState, PageHeader } from "@app/ui";
+import { Badge, Button, EmptyState, PageHeader } from "@app/ui";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -65,10 +65,12 @@ export function TrashPage({
     <>
       <PageHeader
         actions={
-          <Link className="btn" href={`/p/${project.key}/list`}>
-            <ArrowLeft aria-hidden="true" className="nav-icon" />
-            {t("list")}
-          </Link>
+          <Button asChild size="sm" variant="secondary">
+            <Link href={`/p/${project.key}/list`}>
+              <ArrowLeft aria-hidden="true" className="nav-icon" />
+              {t("list")}
+            </Link>
+          </Button>
         }
         description={project.name}
         eyebrow={project.key}
@@ -76,7 +78,10 @@ export function TrashPage({
       />
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
@@ -95,36 +100,49 @@ export function TrashPage({
                   {project.key}-{issue.number}
                 </span>
                 <strong>{issue.title}</strong>
-                <span className={`badge badge--${issue.statusCategory}`}>{issue.statusName}</span>
+                <Badge
+                  variant={
+                    issue.statusCategory === "done"
+                      ? "done"
+                      : issue.statusCategory === "in_progress"
+                        ? "in-progress"
+                        : "todo"
+                  }
+                >
+                  {issue.statusName}
+                </Badge>
               </div>
               <div className="row">
                 <span className="subtle">{issue.deletedAt?.slice(0, 10)}</span>
-                <button
-                  className="btn btn--sm"
+                <Button
                   disabled={pending !== null}
                   onClick={() => void restore(issue.id)}
+                  size="sm"
                   type="button"
+                  variant="secondary"
                 >
                   {t("restore")}
-                </button>
+                </Button>
                 {confirming === issue.id ? (
-                  <button
-                    className="btn btn--sm"
+                  <Button
                     disabled={pending !== null}
                     onClick={() => void permanentlyDelete(issue.id)}
+                    size="sm"
                     type="button"
+                    variant="secondary"
                   >
                     {t("confirmPermanentDelete")}
-                  </button>
+                  </Button>
                 ) : (
-                  <button
-                    className="btn btn--ghost btn--sm"
+                  <Button
                     disabled={pending !== null}
                     onClick={() => setConfirming(issue.id)}
+                    size="sm"
                     type="button"
+                    variant="ghost"
                   >
                     {t("deletePermanently")}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

@@ -1,6 +1,20 @@
 "use client";
 
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Toast } from "@app/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Toast,
+} from "@app/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -49,39 +63,39 @@ export function ReleaseHub({ releases, canManage }: { releases: Release[]; canMa
             <p className="m-0 text-[length:var(--text-sm)] text-fg-muted">{t("empty")}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[length:var(--text-sm)]">
-                <thead className="text-[length:var(--text-xs)] uppercase tracking-[0.04em] text-fg-subtle">
-                  <tr>
-                    <th className="pb-[var(--space-2)]">{t("name")}</th>
-                    <th className="pb-[var(--space-2)]">{t("date")}</th>
-                    <th className="pb-[var(--space-2)]">{t("progress")}</th>
-                    <th className="pb-[var(--space-2)]">{t("status")}</th>
-                    <th className="pb-[var(--space-2)]" />
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("progress")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {releases.map((release) => (
-                    <tr className="border-t border-line-subtle" key={release.id}>
-                      <td className="py-[var(--space-2)]">
+                    <TableRow key={release.id}>
+                      <TableCell>
                         <div className="font-[number:var(--weight-medium)]">{release.name}</div>
                         {release.description ? (
                           <div className="text-[length:var(--text-xs)] text-fg-subtle">
                             {release.description}
                           </div>
                         ) : null}
-                      </td>
-                      <td className="py-[var(--space-2)] text-fg-muted">
+                      </TableCell>
+                      <TableCell className="text-fg-muted">
                         {release.releaseDate ?? t("none")}
-                      </td>
-                      <td className="py-[var(--space-2)] tabular-nums">
+                      </TableCell>
+                      <TableCell className="tabular-nums">
                         {release.done}/{release.total}
-                      </td>
-                      <td className="py-[var(--space-2)]">
+                      </TableCell>
+                      <TableCell>
                         <Badge variant={release.releasedAt ? "success" : "neutral"}>
                           {release.releasedAt ? t("released") : t("unreleased")}
                         </Badge>
-                      </td>
-                      <td className="py-[var(--space-2)] text-right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         {canManage ? (
                           <Button
                             disabled={pending === release.id}
@@ -93,11 +107,11 @@ export function ReleaseHub({ releases, canManage }: { releases: Release[]; canMa
                             {release.releasedAt ? t("unrelease") : t("release")}
                           </Button>
                         ) : null}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </CardContent>

@@ -1,5 +1,19 @@
 import { can, getProjectByKey, getProjectReports, resolveProjectContext } from "@app/core";
-import { Card, CardContent, CardHeader, CardTitle, EmptyState, PageHeader } from "@app/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  PageHeader,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@app/ui";
 import { BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -53,9 +67,9 @@ export default async function ProjectReportsPage({ params }: PageProps) {
     <>
       <PageHeader
         actions={
-          <Link className="btn btn--secondary" href={`/p/${project.key}/reports/time`}>
-            {t("timeReport")}
-          </Link>
+          <Button asChild size="sm" variant="secondary">
+            <Link href={`/p/${project.key}/reports/time`}>{t("timeReport")}</Link>
+          </Button>
         }
         description={t("subtitle", { project: project.name })}
         eyebrow={project.key}
@@ -110,32 +124,32 @@ export default async function ProjectReportsPage({ params }: PageProps) {
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[length:var(--text-sm)]">
-                  <thead className="text-[length:var(--text-xs)] uppercase tracking-[0.04em] text-fg-subtle">
-                    <tr>
-                      <th className="pb-[var(--space-2)]">{t("sprint")}</th>
-                      <th className="pb-[var(--space-2)]">{t("state")}</th>
-                      <th className="pb-[var(--space-2)]">{t("scope")}</th>
-                      <th className="pb-[var(--space-2)]">{t("completed")}</th>
-                      <th className="pb-[var(--space-2)]">{t("remaining")}</th>
-                      <th className="pb-[var(--space-2)]">{t("issues")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("sprint")}</TableHead>
+                      <TableHead>{t("state")}</TableHead>
+                      <TableHead>{t("scope")}</TableHead>
+                      <TableHead>{t("completed")}</TableHead>
+                      <TableHead>{t("remaining")}</TableHead>
+                      <TableHead>{t("issues")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {reports.summaries.map((sprint) => (
-                      <tr className="border-t border-line-subtle" key={sprint.id}>
-                        <td className="py-[var(--space-2)]">{sprint.name}</td>
-                        <td className="py-[var(--space-2)] text-fg-muted">{sprint.state}</td>
-                        <td className="py-[var(--space-2)] tabular-nums">{sprint.scope}</td>
-                        <td className="py-[var(--space-2)] tabular-nums">{sprint.completed}</td>
-                        <td className="py-[var(--space-2)] tabular-nums">{sprint.remaining}</td>
-                        <td className="py-[var(--space-2)] tabular-nums">
+                      <TableRow key={sprint.id}>
+                        <TableCell>{sprint.name}</TableCell>
+                        <TableCell className="text-fg-muted">{sprint.state}</TableCell>
+                        <TableCell className="tabular-nums">{sprint.scope}</TableCell>
+                        <TableCell className="tabular-nums">{sprint.completed}</TableCell>
+                        <TableCell className="tabular-nums">{sprint.remaining}</TableCell>
+                        <TableCell className="tabular-nums">
                           {sprint.completedCount}/{sprint.issueCount}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </CardContent>
           </Card>
