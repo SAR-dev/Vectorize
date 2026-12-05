@@ -1,25 +1,28 @@
 # Known limitations
 
 This document records current product, deployment, and importer limitations. It is deliberately
-explicit so operators do not discover them during a pilot.
+explicit so operators do not discover them during a pilot. The consolidated deferred backlog is
+[`deferred.md`](deferred.md).
 
 ## Product / v1 scope
 
-- The Jira Cloud importer is CLI-first with an admin config builder. Supported custom fields and
-  worklogs import; watchers/voters, issue history, comment edits, remote links, and unsupported field
-  types do not. Status mapping does not recreate Jira transitions. Mid-run resume starts a new
+- The Jira Cloud importer is CLI-first with an admin config builder. Supported custom fields,
+  worklogs, and watchers import; voters, issue history, comment edits, remote links, and unsupported
+  field types do not. Status mapping does not recreate Jira transitions. Mid-run resume starts a new
   idempotent pass; the 100k-issue proof remains a follow-up.
 - Worklogs do not adjust a remaining estimate automatically; estimate units can be points or hours.
-  Time reports by user/project are not shipped yet.
-- Board default swimlanes support assignee, priority, and epic. Per-user saved views store swimlane
-  and hidden columns but cannot be shared or reordered yet.
+  The project time report is available at `/p/[key]/reports/time`; cross-project time reports are
+  not.
+- Board default swimlanes support assignee, priority, and epic. Saved views store swimlane, hidden
+  columns, and an optional project-shared flag; views cannot be reordered yet.
 - Saved-filter subscriptions send a digest with up to 10 issues. Shared filters can be subscribed by
   project members; per-filter timezones are not implemented (UTC hour/weekday only).
-- CSV import is all-or-nothing and does not yet return a row-level error report. Unknown select or
-  user labels are skipped.
+- CSV import is all-or-nothing. Invalid rows abort with `CSV_ROWS_INVALID` and row-level details in
+  the API error payload, but there is no downloadable error-report UI or partial import mode. Unknown
+  select or user labels are skipped.
 - Custom fields and custom issue types work in project settings, issue create, issue detail, list
-  columns, text search, and `field:key=value` query filters. Jira custom-field import mapping and
-  seed fixtures are still pending. When a project has required fields, the List quick-add row is replaced
+  columns, text search, and `field:key=value` query filters. Jira custom-field import mapping is
+  supported for common field types; per-field override UI and seed fixtures remain deferred. When a project has required fields, the List quick-add row is replaced
   by the full create dialog. Spec:
   [`jira-parity/increment-2-custom-fields-and-issue-types.md`](jira-parity/increment-2-custom-fields-and-issue-types.md).
 - Email digests use a fixed 12-hour window on the worker tick, not per-event daily/weekly schedules.

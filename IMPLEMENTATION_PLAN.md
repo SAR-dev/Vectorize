@@ -261,12 +261,14 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
 - **Increment 23 — CSV/notification polish: partial.** Row-level CSV errors ship; per-event digest
   schedules remain deferred.
 - **Remaining:** enterprise SSO/SCIM, per-event digest schedules, per-field Jira mapping UI, issue
-  history/remote links, 100k-issue proof, roadmap/capacity, and operations hardening.
+  history/remote links, 100k-issue proof, roadmap/capacity, and operations hardening. The consolidated
+  list lives in `docs/deferred.md`.
 
 ## Contract documents
 
 - Shipped behavior and acceptance notes: `docs/features.md`
 - Known gaps and constraints: `docs/limitations.md`
+- Explicitly deferred work: `docs/deferred.md`
 - UI behavior, tokens, states, keyboard, EN/JA: `docs/ui-guide.md`
 - Canonical token values: `packages/ui/src/tokens.css` and `/dev/ui`
 - System design and package boundaries: `docs/architecture.md`

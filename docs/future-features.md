@@ -2,7 +2,8 @@
 
 Status: living backlog, not a commitment. Ordering is revisited at each release retrospective.
 
-This document lists features Vectorize could add after v1. It uses **Jira Cloud as the reference for
+This document lists features Vectorize could add after v1. The current shipped/deferred boundary is
+also summarized in [`deferred.md`](deferred.md). It uses **Jira Cloud as the reference for
 table-stakes issue tracking**: a small team switching from Jira should not lose the workflow pieces
 it depends on. Jira is the baseline, not the blueprint — Vectorize should not copy Jira's
 configuration depth, plugin marketplace, or engagement mechanics.

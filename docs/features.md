@@ -9,7 +9,9 @@ shipped build does not provide it.
 
 Jira parity: current gaps, program order, and testable slices are in
 [`jira-parity/gap-analysis.md`](jira-parity/gap-analysis.md) and
-[`jira-parity/acceptance-criteria.md`](jira-parity/acceptance-criteria.md).
+[`jira-parity/acceptance-criteria.md`](jira-parity/acceptance-criteria.md). Explicitly deferred
+enterprise, importer, platform, agile, query, CSV, knowledge, operations, and AI work is consolidated
+in [`deferred.md`](deferred.md).
 
 ## Product
 
