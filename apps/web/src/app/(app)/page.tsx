@@ -11,6 +11,7 @@ import {
   type HomeNotification,
   type HomePageItem,
 } from "./home-dashboard";
+import "./home.css";
 
 type ResolvedSession = NonNullable<Awaited<ReturnType<typeof getSessionAuth>>>;
 type IssueItem = Awaited<ReturnType<typeof listIssues>>["items"][number];

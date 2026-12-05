@@ -1,0 +1,84 @@
+/* Home dashboard styles, colocated with the home route. */
+
+.home-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+
+.home-meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-issue-key {
+  flex: 0 0 auto;
+  min-width: 7ch;
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 720px) {
+  .home-item--issue,
+  .home-item--page {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .home-item--issue .home-title,
+  .home-item--page .home-title {
+    grid-column: 2 / -1;
+    white-space: normal;
+  }
+}
+.home-tabs {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.home-tab {
+  display: flex;
+  min-height: var(--control-md);
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 0 var(--space-3);
+  color: var(--fg-muted);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.home-tab:hover {
+  color: var(--fg-default);
+}
+
+.home-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.home-feed {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width: 900px) {
+  .home-feed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

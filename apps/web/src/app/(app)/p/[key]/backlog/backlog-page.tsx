@@ -26,6 +26,7 @@ import type {
 import { trpc } from "@/lib/trpc";
 import { useCardFields } from "@/lib/use-card-fields";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
+import "./backlog.css";
 
 type Destination = "backlog" | "next" | "new";
 

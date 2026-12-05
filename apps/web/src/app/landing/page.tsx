@@ -22,6 +22,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getSessionAuth } from "@/server/session";
 import { LandingProductDemo } from "./landing-product-demo";
+import "./landing.css";
 
 export const dynamic = "force-dynamic";
 

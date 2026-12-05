@@ -1,0 +1,210 @@
+/* Backlog planning styles, colocated with the backlog route. */
+
+.backlog-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 140px 72px 160px;
+  align-items: center;
+  gap: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-2) 0;
+}
+
+.backlog-title {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  align-items: center;
+  gap: var(--space-3);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.backlog-title:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .backlog-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .backlog-title {
+    grid-column: 2;
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .backlog-row > .backlog-estimate {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .backlog-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+}
+.backlog-board {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.backlog-section {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.backlog-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--bg-subtle);
+  padding: var(--space-3) var(--space-4);
+}
+
+.backlog-section-title {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.backlog-section-title h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.backlog-section-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+.backlog-list {
+  display: grid;
+}
+
+.backlog-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto minmax(110px, 150px) 56px 132px;
+  align-items: center;
+  gap: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding: var(--space-2) var(--space-4);
+  transition: background var(--motion-fast) var(--ease);
+}
+
+.backlog-row:hover {
+  background: var(--bg-subtle);
+}
+
+.backlog-row--dragging {
+  opacity: 0.35;
+}
+
+.backlog-grip {
+  color: var(--fg-subtle);
+  cursor: grab;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: legacy cascade order kept as-is */
+.backlog-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.backlog-title > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backlog-title:hover {
+  color: var(--accent);
+}
+
+.backlog-assignee {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.backlog-estimate {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.backlog-empty {
+  border-top: 1px dashed var(--border-default);
+  padding: var(--space-5) var(--space-4);
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.backlog-section-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-2) var(--space-4);
+}
+
+.backlog-sprint-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  padding: var(--space-3) var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .backlog-row {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+
+  .backlog-assignee,
+  .backlog-estimate,
+  .backlog-move {
+    grid-column: 3 / -1;
+  }
+
+  .backlog-assignee {
+    grid-row: 2;
+  }
+
+  .backlog-estimate {
+    grid-row: 2;
+    text-align: left;
+  }
+}

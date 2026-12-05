@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
+import "./search.css";
 
 type SearchResult = Awaited<ReturnType<typeof trpc.search.run.query>>["items"][number];
 type ProjectOption = Awaited<ReturnType<typeof trpc.projects.list.query>>[number];

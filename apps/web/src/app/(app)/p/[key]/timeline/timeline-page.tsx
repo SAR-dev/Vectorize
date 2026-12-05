@@ -40,6 +40,7 @@ import type {
 import { trpc } from "@/lib/trpc";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
+import "./timeline.css";
 
 type Zoom = GanttZoom;
 
