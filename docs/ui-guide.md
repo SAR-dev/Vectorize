@@ -128,6 +128,14 @@ consistent everywhere:
 - Add an authorization test for every new tRPC procedure, and a Japanese sample to any new gallery
   entry.
 
+- Use `--text-title` (20px) for page titles, `--radius-xl` (8px) or smaller for surfaces, and
+  `--row-height` (32px) for table rows: the corporate density of tokens v1.3.
+- Cards are bordered, not shadowed. An empty state inside a `.card` is flattened by CSS; don't wrap
+  it in a second bordered box.
+- Column spans (`.card--wide` and friends) only apply inside `.grid`; elsewhere use the parent's
+  own layout. The legacy `.grid` class lives in the `components` layer so Tailwind `grid-cols-*`
+  utilities override it.
+
 **Don't**
 
 - Don't invent colors, spacing, radius, shadows, or z-index values.

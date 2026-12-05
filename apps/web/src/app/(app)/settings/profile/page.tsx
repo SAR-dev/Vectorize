@@ -55,7 +55,7 @@ export default async function ProfileSettingsPage() {
       />
 
       <div className="grid">
-        <section className="card">
+        <section className="card card--wide">
           <h2 className="card-title">{t("languageTitle")}</h2>
           <p className="card-copy">{t("languageCopy")}</p>
           <LocaleSelector />

@@ -21,17 +21,18 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
+      data-empty-state=""
       className={cn(
         "flex flex-col items-center justify-center gap-[var(--space-2)] rounded-xl border border-line-subtle bg-surface text-center",
         compact
           ? "px-[var(--space-5)] py-[var(--space-6)]"
-          : "px-[var(--space-7)] py-[var(--space-8)]",
+          : "px-[var(--space-7)] py-[var(--space-7)]",
         className,
       )}
       {...props}
     >
       {icon ? (
-        <span className="mb-[var(--space-2)] grid size-[var(--space-9)] place-items-center rounded-full border border-accent-subtle-hover bg-surface text-accent shadow-[var(--shadow-sm)]">
+        <span className="mb-[var(--space-2)] flex size-[var(--space-8)] shrink-0 items-center justify-center rounded-lg border border-line-subtle bg-subtle text-fg-subtle">
           {icon}
         </span>
       ) : null}

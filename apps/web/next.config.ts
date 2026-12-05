@@ -17,6 +17,7 @@ const rootPackage = JSON.parse(
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  devIndicators: false,
   env: { NEXT_PUBLIC_APP_VERSION: rootPackage.version },
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   serverExternalPackages: ["@electric-sql/pglite"],

@@ -370,9 +370,8 @@ textarea {
 }
 
 .topbar-search {
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
   transition:
     border-color var(--motion-fast) var(--ease),
     box-shadow var(--motion-fast) var(--ease),
@@ -412,9 +411,8 @@ textarea {
   justify-content: space-between;
   gap: var(--space-5);
   border-bottom: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--bg-canvas) 92%, transparent);
+  background: var(--bg-surface);
   padding: 0 var(--space-7);
-  backdrop-filter: blur(10px);
 }
 
 .searchbox {
@@ -451,7 +449,7 @@ textarea {
 .page {
   width: min(100%, var(--content-max-w));
   margin: 0 auto;
-  padding: var(--space-8) var(--space-7) var(--space-11);
+  padding: var(--space-7) var(--space-7) var(--space-10);
 }
 
 .page-head {
@@ -459,20 +457,20 @@ textarea {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-5);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-7);
 }
 
 .h1 {
   margin: 0;
-  font-size: var(--text-2xl);
+  font-size: var(--text-title);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   line-height: var(--leading-tight);
 }
 
 .h2 {
   margin: 0 0 var(--space-5);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
 }
 
@@ -482,34 +480,46 @@ textarea {
   font-size: var(--text-sm);
 }
 
-.grid {
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+/* Legacy 12-column grid. Kept in the components layer so Tailwind utilities
+   (grid-cols-*, gap-*) override it instead of being clobbered by it. */
+@layer components {
+  .grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 }
 
 .card {
-  grid-column: span 6;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
   padding: var(--space-6);
+}
+
+/* Column spans only mean something inside the 12-column grid; elsewhere they
+   created implicit columns and pushed sibling sections sideways. */
+.grid > .card {
+  grid-column: span 6;
 }
 
 .card--wide {
   grid-column: 1 / -1;
 }
 
-.card--third {
+.grid > .card--wide {
+  grid-column: 1 / -1;
+}
+
+.grid > .card--third {
   grid-column: span 4;
 }
 
-.card--primary {
+.grid > .card--primary {
   grid-column: span 7;
 }
 
-.card--secondary {
+.grid > .card--secondary {
   grid-column: span 5;
 }
 
@@ -548,12 +558,12 @@ textarea {
 
 .card-icon {
   display: grid;
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--space-7);
+  height: var(--space-7);
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--accent-subtle-hover);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--accent-subtle);
   color: var(--accent);
 }
@@ -1163,7 +1173,7 @@ textarea:disabled {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-surface);
-  padding: var(--space-8) var(--space-7);
+  padding: var(--space-7) var(--space-7);
   text-align: center;
 }
 
@@ -1178,21 +1188,24 @@ textarea:disabled {
 
 .empty-mark {
   display: grid;
-  width: var(--space-9);
-  height: var(--space-9);
+  width: var(--space-8);
+  height: var(--space-8);
   margin: 0 auto var(--space-3);
   place-items: center;
-  border: 1px solid var(--accent-subtle-hover);
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-  color: var(--accent);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  color: var(--fg-subtle);
 }
 
-.card .empty {
-  margin-top: var(--space-5);
-  background: var(--bg-subtle);
-  padding: var(--space-7) var(--space-6);
+/* An empty state inside a card is content, not a second card. */
+.card .empty,
+.card [data-empty-state] {
+  margin-top: var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-6) var(--space-6);
 }
 
 .auth {
@@ -1202,29 +1215,16 @@ textarea:disabled {
   place-items: center;
   overflow: hidden;
   padding: var(--space-7);
-  background:
-    radial-gradient(circle at 18% 12%, var(--accent-subtle), transparent 34%),
-    radial-gradient(circle at 82% 88%, var(--accent-subtle), transparent 42%), var(--bg-canvas);
-}
-
-.auth::before {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
-  background-size: 24px 24px;
-  content: "";
-  mask-image: radial-gradient(circle at 50% 50%, black, transparent 72%);
-  opacity: 0.55;
-  pointer-events: none;
+  background: var(--bg-canvas);
 }
 
 .auth-card {
   position: relative;
   width: min(100%, 420px);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-xl);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   padding: var(--space-8);
 }
 
@@ -1790,7 +1790,6 @@ textarea:disabled {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
   transition:
     border-color var(--motion-fast) var(--ease),
     box-shadow var(--motion-fast) var(--ease);
@@ -1798,7 +1797,7 @@ textarea:disabled {
 
 .board-card:hover {
   border-color: var(--border-default);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .board-card--dragging {
@@ -3374,7 +3373,7 @@ button.page-tree-chevron:focus-visible {
 
 .issue-page {
   display: grid;
-  grid-template-columns: minmax(0, 880px) 280px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: var(--space-7);
   align-items: start;
   margin-top: var(--space-6);
@@ -3389,7 +3388,7 @@ button.page-tree-chevron:focus-visible {
 
 @media (max-width: 1100px) {
   .issue-page {
-    grid-template-columns: minmax(0, 880px);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .issue-props {
@@ -3798,7 +3797,7 @@ button.page-tree-chevron:focus-visible {
 
 .landing-stats {
   display: grid;
-  max-width: var(--reading-wide-w);
+  width: min(calc(var(--reading-wide-w) - 2 * var(--space-6)), calc(100% - 2 * var(--space-6)));
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0 auto;
   border-top: 1px solid var(--border-subtle);
@@ -3814,6 +3813,7 @@ button.page-tree-chevron:focus-visible {
 
 .landing-stat:first-child {
   border-left: 0;
+  padding-left: 0;
 }
 
 .landing-stat strong {
@@ -4645,13 +4645,13 @@ button.page-tree-chevron:focus-visible {
 
 .landing-footer {
   display: flex;
-  max-width: var(--reading-wide-w);
+  width: min(calc(var(--reading-wide-w) - 2 * var(--space-6)), calc(100% - 2 * var(--space-6)));
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-5);
   margin: 0 auto;
   border-top: 1px solid var(--border-subtle);
-  padding: var(--space-7) var(--space-6);
+  padding: var(--space-7) 0;
   color: var(--fg-subtle);
   font-size: var(--text-sm);
 }
@@ -4980,18 +4980,17 @@ button.page-tree-chevron:focus-visible {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
   padding: var(--space-5);
 }
 
 .stat-card-icon {
   display: grid;
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--space-7);
+  height: var(--space-7);
   grid-row: span 2;
   place-items: center;
   border: 1px solid var(--accent-subtle-hover);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--accent-subtle);
   color: var(--accent);
 }
@@ -5336,6 +5335,10 @@ button.page-tree-chevron:focus-visible {
   gap: var(--space-5);
 }
 
+.home-feed > .card {
+  grid-column: auto;
+}
+
 .home-feed > .card--wide {
   grid-column: 1 / -1;
 }
@@ -5414,8 +5417,14 @@ button.page-tree-chevron:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-5);
   margin-bottom: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: var(--space-3) var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
 }
 
 .board-filter-toggle {
@@ -5707,4 +5716,23 @@ button.page-tree-chevron:focus-visible {
 
 .search-history .chips {
   margin-bottom: 0;
+}
+
+/* ---- search field with leading icon ------------------------------------ */
+.search-input {
+  position: relative;
+  display: block;
+}
+
+.search-input > .nav-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  transform: translateY(-50%);
+  color: var(--fg-subtle);
+  pointer-events: none;
+}
+
+.search-input > .input {
+  padding-left: calc(var(--space-4) + 16px + var(--space-3));
 }

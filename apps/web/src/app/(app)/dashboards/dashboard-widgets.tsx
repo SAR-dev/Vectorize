@@ -118,7 +118,7 @@ export function DashboardWidgets({
       <div className="grid grid-cols-2 gap-[var(--space-4)] md:grid-cols-3">
         <Card>
           <CardContent>
-            <div className="text-[length:var(--text-2xl)] font-[number:var(--weight-semibold)]">
+            <div className="text-[length:var(--text-xl)] font-[number:var(--weight-semibold)]">
               {projects.length}
             </div>
             <div className="text-[length:var(--text-sm)] text-fg-muted">{t("projects")}</div>
@@ -126,7 +126,7 @@ export function DashboardWidgets({
         </Card>
         <Card>
           <CardContent>
-            <div className="text-[length:var(--text-2xl)] font-[number:var(--weight-semibold)]">
+            <div className="text-[length:var(--text-xl)] font-[number:var(--weight-semibold)]">
               {totalOpen}
             </div>
             <div className="text-[length:var(--text-sm)] text-fg-muted">{t("openIssues")}</div>
@@ -134,7 +134,7 @@ export function DashboardWidgets({
         </Card>
         <Card>
           <CardContent>
-            <div className="text-[length:var(--text-2xl)] font-[number:var(--weight-semibold)]">
+            <div className="text-[length:var(--text-xl)] font-[number:var(--weight-semibold)]">
               {widgets.length}
             </div>
             <div className="text-[length:var(--text-sm)] text-fg-muted">{t("widgets")}</div>

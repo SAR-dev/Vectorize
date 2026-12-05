@@ -241,7 +241,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
       <section className="card card--wide">
         <label className="field" htmlFor="search-query">
           <span className="label">{t("query")}</span>
-          <div className="row">
+          <div className="search-input">
             <Search aria-hidden="true" className="nav-icon" />
             <input
               className="input"
