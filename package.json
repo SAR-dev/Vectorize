@@ -18,6 +18,7 @@
     "test:e2e:mock": "MOCK_MODE=true playwright test e2e/mock.spec.ts",
     "lint": "biome check .",
     "design:audit": "node scripts/design-audit.mjs",
+    "design:legacy": "node scripts/legacy-classes.mjs",
     "format": "biome check --write .",
     "boundaries": "depcruise --config dependency-cruiser.cjs apps packages",
     "db:generate": "pnpm --filter @app/db db:generate",

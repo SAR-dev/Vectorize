@@ -27,6 +27,7 @@ pnpm typecheck
 pnpm test
 pnpm lint
 pnpm design:audit
+pnpm design:legacy
 pnpm boundaries
 pnpm build
 ```
@@ -98,6 +99,7 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 - Design review skill: `.opencode/skills/design-system-review/SKILL.md`
 - Editor extension skill: `.opencode/skills/editor-extension/SKILL.md`
 - Design audit tool: `scripts/design-audit.mjs` (`pnpm design:audit`)
+- Legacy class report and pruner: `scripts/legacy-classes.mjs` (`pnpm design:legacy`, add `--prune`)
 - Graph report: `GRAPH_REPORT.md`; query with `graphify query "..."`
 
 ## Codebase graph (graphify)

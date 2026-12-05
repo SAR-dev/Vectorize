@@ -96,9 +96,13 @@ Each group is a separate commit with its own screenshot diff and E2E run.
 
 ## Phase 5: Remove legacy CSS
 
-- [ ] Delete unused classes from `globals.css` as each screen moves over
-- [ ] Add a script that reports legacy classes still referenced
+- [x] Delete unused classes from `globals.css` as each screen moves over
+  - Done: `scripts/legacy-classes.mjs` (`pnpm design:legacy`) reports every class as referenced or not, treating dynamic `` `prefix--${...}` `` patterns and E2E selectors as referenced; `--prune` removes rules whose classes are all dead
+  - Pruned 321 lines (41 classes) in this pass; 12 more names remain only inside selectors shared with live classes
+- [x] Add a script that reports legacy classes still referenced
 - [ ] Target: under 1,000 lines in `globals.css`
+  - Current: 5,602 lines, 521 referenced classes
+  - Not met. Every remaining long-lived class is page-specific layout kept out of Phase 4 on purpose (`landing-*`, `board-*`, `gantt-*`, `issue-table-*`, `page-tree-*`, `home-*`, `search-*`, `list-row`, `stack`, `row`, `chip`, `card-head*`, `otp-*`, ...). Reaching the target means rewriting those rules as utilities in the components that use them, page group by page group
 
 ## Phase 6: Code structure
 
