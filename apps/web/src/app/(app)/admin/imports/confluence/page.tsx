@@ -1,4 +1,4 @@
-import { PageHeader } from "@app/ui";
+import { Button, PageHeader } from "@app/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionAuth } from "@/server/session";
@@ -17,9 +17,9 @@ export default async function ConfluenceMappingPage() {
     <>
       <PageHeader
         actions={
-          <Link className="btn" href="/admin/imports">
-            Back to imports
-          </Link>
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/admin/imports">Back to imports</Link>
+          </Button>
         }
         description="Build a safe CLI config for discovery, dry run, and commit."
         eyebrow="Admin"

@@ -2,7 +2,9 @@
 
 import { type IssueQuery, parseQuery, QueryParseError, serializeQuery } from "@app/core/query";
 import {
+  Badge,
   Button,
+  Checkbox,
   cn,
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -11,8 +13,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   EmptyState,
+  IconButton,
+  Input,
   PageHeader,
+  Select,
   Toast,
+  ToggleGroup,
+  ToggleGroupItem,
 } from "@app/ui";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -596,7 +603,7 @@ export function IssueListPage({
       >
         <span className="row-check">
           {canEdit ? (
-            <input
+            <Checkbox
               aria-label={issue.key}
               checked={selectedIds.has(issue.id)}
               onChange={(event) => {
@@ -610,7 +617,6 @@ export function IssueListPage({
                   return next;
                 });
               }}
-              type="checkbox"
             />
           ) : null}
         </span>
@@ -637,25 +643,17 @@ export function IssueListPage({
               {issue.title}
             </button>
             {blockedIds.has(issue.id) ? (
-              <span
-                className="badge badge--warning"
-                style={{ marginTop: "var(--space-1)" }}
-                title={t("blocked")}
-              >
+              <Badge style={{ marginTop: "var(--space-1)" }} title={t("blocked")} variant="warning">
                 <AlertTriangle className="nav-icon" aria-hidden="true" />
                 {t("blocked")}
-              </span>
+              </Badge>
             ) : null}
             {issue.labels.length > 0 ? (
               <span className="row" style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}>
                 {issue.labels.slice(0, 3).map((label) => (
-                  <span
-                    className="badge"
-                    key={label.id}
-                    style={{ color: label.color ?? undefined }}
-                  >
+                  <Badge key={label.id} style={{ color: label.color ?? undefined }}>
                     {label.name}
-                  </span>
+                  </Badge>
                 ))}
               </span>
             ) : null}
@@ -740,25 +738,22 @@ export function IssueListPage({
       />
 
       <div className="list-quick-filters">
-        <fieldset aria-label={t("quickFilters")} className="segmented">
-          <button
-            aria-pressed={!onlyMine}
-            onClick={() => applyQuick({ onlyMine: false })}
-            type="button"
-          >
-            {t("allIssues")}
-          </button>
-          <button
-            aria-pressed={onlyMine}
-            onClick={() => applyQuick({ onlyMine: true })}
-            type="button"
-          >
-            {t("onlyMine")}
-          </button>
-        </fieldset>
-        <select
+        <ToggleGroup
+          aria-label={t("quickFilters")}
+          onValueChange={(value) => {
+            if (value) {
+              applyQuick({ onlyMine: value === "mine" });
+            }
+          }}
+          type="single"
+          value={onlyMine ? "mine" : "all"}
+        >
+          <ToggleGroupItem value="all">{t("allIssues")}</ToggleGroupItem>
+          <ToggleGroupItem value="mine">{t("onlyMine")}</ToggleGroupItem>
+        </ToggleGroup>
+        <Select
           aria-label={t("filterStatus")}
-          className="input"
+          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
           onChange={(event) => applyQuick({ status: event.target.value })}
           value={quickStatus}
         >
@@ -768,10 +763,10 @@ export function IssueListPage({
               {status.name}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           aria-label={t("filterPriority")}
-          className="input"
+          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
           onChange={(event) => applyQuick({ priority: event.target.value })}
           value={quickPriority}
         >
@@ -781,10 +776,10 @@ export function IssueListPage({
           <option value="medium">{t("priorityMedium")}</option>
           <option value="low">{t("priorityLow")}</option>
           <option value="lowest">{t("priorityLowest")}</option>
-        </select>
-        <select
+        </Select>
+        <Select
           aria-label={t("filterType")}
-          className="input"
+          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
           onChange={(event) => applyQuick({ type: event.target.value })}
           value={quickType}
         >
@@ -794,13 +789,13 @@ export function IssueListPage({
           <option value="bug">{t("typeBug")}</option>
           <option value="epic">{t("typeEpic")}</option>
           <option value="subtask">{t("typeSubtask")}</option>
-        </select>
+        </Select>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="btn btn--sm" type="button">
+            <Button size="sm" type="button" variant="secondary">
               <SlidersHorizontal aria-hidden="true" className="nav-icon" />
               {t("fields")}
-            </button>
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>{t("columns")}</DropdownMenuLabel>
@@ -869,9 +864,9 @@ export function IssueListPage({
         <div className="filter-bar">
           <label className="filter-input" htmlFor="issue-filter">
             <Search className="nav-icon" aria-hidden="true" />
-            <input
+            <Input
               aria-invalid={Boolean(parseError)}
-              className="input"
+              className="pl-[var(--space-8)]"
               id="issue-filter"
               list="issue-filter-suggestions"
               onChange={(event) => updateQuery(event.target.value)}
@@ -885,29 +880,34 @@ export function IssueListPage({
               value={queryText}
             />
           </label>
-          <button
-            className="btn btn--sm"
+          <Button
             disabled={loading || Boolean(parseError)}
             onClick={applyQuery}
+            size="sm"
             type="button"
+            variant="secondary"
           >
             {t("apply")}
-          </button>
-          <button
-            className="btn btn--ghost btn--sm"
+          </Button>
+          <Button
             onClick={() => {
               updateQuery("");
               void load("", null, false);
             }}
+            size="sm"
             type="button"
+            variant="ghost"
           >
             {t("clear")}
-          </button>
+          </Button>
         </div>
       </details>
 
       {parseError ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {parseError}
         </p>
       ) : null}
@@ -943,9 +943,9 @@ export function IssueListPage({
               {filter.name}
             </button>
             {filter.ownerId === currentUserId || filter.shared ? (
-              <select
+              <Select
                 aria-label={t("savedFilters")}
-                className="input"
+                className={"h-[var(--control-sm)] text-[length:var(--text-xs)]"}
                 onChange={async (event) => {
                   const cadence = event.target.value as "off" | "daily" | "weekly";
                   await trpc.filters.subscribe.mutate({
@@ -970,12 +970,12 @@ export function IssueListPage({
                 <option value="off">{t("subscribeOff")}</option>
                 <option value="daily">{t("subscribeDaily")}</option>
                 <option value="weekly">{t("subscribeWeekly")}</option>
-              </select>
+              </Select>
             ) : null}
             {filter.ownerId === currentUserId || filter.shared ? (
-              <select
+              <Select
                 aria-label={t("deliveryHour")}
-                className="input"
+                className="h-[var(--control-sm)] text-[length:var(--text-xs)]"
                 disabled={!subscriptions[filter.id] || subscriptions[filter.id] === "off"}
                 onChange={async (event) => {
                   const hour = Number(event.target.value);
@@ -995,13 +995,13 @@ export function IssueListPage({
                     {t("hourUtc", { hour })}
                   </option>
                 ))}
-              </select>
+              </Select>
             ) : null}
             {(filter.ownerId === currentUserId || filter.shared) &&
             subscriptions[filter.id] === "weekly" ? (
-              <select
+              <Select
                 aria-label={t("deliveryWeekday")}
-                className="input"
+                className="h-[var(--control-sm)] text-[length:var(--text-xs)]"
                 onChange={async (event) => {
                   const day = Number(event.target.value);
                   setScheduleWeekdays((current) => ({ ...current, [filter.id]: day }));
@@ -1020,7 +1020,7 @@ export function IssueListPage({
                     {t("dayUtc", { day })}
                   </option>
                 ))}
-              </select>
+              </Select>
             ) : null}
             {filter.ownerId === currentUserId ? (
               <button
@@ -1038,35 +1038,39 @@ export function IssueListPage({
               </button>
             ) : null}
             {filter.ownerId === currentUserId ? (
-              <button
-                aria-label={t("remove")}
-                className="chip-action"
+              <IconButton
+                label={t("remove")}
                 onClick={() => void removeSavedFilter(filter.id)}
-                type="button"
+                size="icon-sm"
+                variant="ghost"
               >
-                <X className="nav-icon" aria-hidden="true" />
-              </button>
+                <X aria-hidden="true" />
+              </IconButton>
             ) : null}
           </span>
         ))}
-        <input
-          className="input"
+        <Input
+          className="w-[180px] h-[var(--control-sm)] text-[length:var(--text-xs)]"
           onChange={(event) => setFilterName(event.target.value)}
           placeholder={t("filterName")}
           value={filterName}
         />
-        <button
-          className="btn btn--sm"
+        <Button
           disabled={!filterName.trim() || Boolean(parseError)}
           onClick={() => void saveCurrentFilter()}
+          size="sm"
           type="button"
+          variant="secondary"
         >
           {t("saveFilter")}
-        </button>
+        </Button>
       </div>
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
@@ -1080,9 +1084,8 @@ export function IssueListPage({
       {canEdit && selectedIds.size > 0 ? (
         <div className="bulk-bar">
           <strong>{t("bulkSelected", { count: selectedIds.size })}</strong>
-          <select
+          <Select
             aria-label={t("bulkStatus")}
-            className="input"
             onChange={(event) => setBulkStatus(event.target.value)}
             value={bulkStatus}
           >
@@ -1092,18 +1095,18 @@ export function IssueListPage({
                 {status.name}
               </option>
             ))}
-          </select>
-          <button
-            className="btn btn--sm"
+          </Select>
+          <Button
             disabled={loading || !bulkStatus}
             onClick={() => void runBulk({ statusId: bulkStatus })}
+            size="sm"
             type="button"
+            variant="secondary"
           >
             {t("bulkApply")}
-          </button>
-          <select
+          </Button>
+          <Select
             aria-label={t("bulkAssignee")}
-            className="input"
             onChange={(event) => setBulkAssignee(event.target.value)}
             value={bulkAssignee}
           >
@@ -1114,22 +1117,22 @@ export function IssueListPage({
                 {member.name}
               </option>
             ))}
-          </select>
-          <button
-            className="btn btn--sm"
+          </Select>
+          <Button
             disabled={loading || !bulkAssignee}
             onClick={() =>
               void runBulk({
                 assigneeId: bulkAssignee === "__none__" ? null : bulkAssignee,
               })
             }
+            size="sm"
             type="button"
+            variant="secondary"
           >
             {t("bulkApply")}
-          </button>
-          <select
+          </Button>
+          <Select
             aria-label={t("bulkPriority")}
-            className="input"
             onChange={(event) => setBulkPriority(event.target.value)}
             value={bulkPriority}
           >
@@ -1139,43 +1142,46 @@ export function IssueListPage({
             <option value="medium">{t("priorityMedium")}</option>
             <option value="high">{t("priorityHigh")}</option>
             <option value="highest">{t("priorityHighest")}</option>
-          </select>
-          <button
-            className="btn btn--sm"
+          </Select>
+          <Button
             disabled={loading || !bulkPriority}
             onClick={() =>
               void runBulk({
                 priority: bulkPriority as "lowest" | "low" | "medium" | "high" | "highest",
               })
             }
+            size="sm"
             type="button"
+            variant="secondary"
           >
             {t("bulkApply")}
-          </button>
-          <button
-            className="btn btn--ghost btn--sm"
+          </Button>
+          <Button
             disabled={loading}
             onClick={() => {
               if (window.confirm(t("confirmBulkDelete", { count: selectedIds.size }))) {
                 void runBulk({ delete: true });
               }
             }}
+            size="sm"
             type="button"
+            variant="ghost"
           >
             {t("bulkDelete")}
-          </button>
-          <button
-            className="btn btn--ghost btn--sm"
+          </Button>
+          <Button
             onClick={() => {
               setSelectedIds(new Set());
               setBulkStatus("");
               setBulkAssignee("");
               setBulkPriority("");
             }}
+            size="sm"
             type="button"
+            variant="ghost"
           >
             {t("bulkClear")}
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -1208,8 +1214,8 @@ export function IssueListPage({
           <div className="table-toolbar">
             <label className="row" htmlFor="group-by">
               <span className="label">{t("groupBy")}</span>
-              <select
-                className="input"
+              <Select
+                className="w-[160px] h-[var(--control-sm)] text-[length:var(--text-xs)]"
                 id="group-by"
                 onChange={(event) => setGroupBy(event.target.value as GroupKey)}
                 value={groupBy}
@@ -1219,7 +1225,7 @@ export function IssueListPage({
                 <option value="assignee">{t("groupAssignee")}</option>
                 <option value="priority">{t("groupPriority")}</option>
                 <option value="sprint">{t("groupSprint")}</option>
-              </select>
+              </Select>
             </label>
             <span className="subtle">{t("issueCount", { count: items.length })}</span>
           </div>
@@ -1237,7 +1243,7 @@ export function IssueListPage({
             <div className="issue-table-head">
               <span className="row-check">
                 {canEdit ? (
-                  <input
+                  <Checkbox
                     aria-label={t("selectAll")}
                     checked={items.length > 0 && items.every((issue) => selectedIds.has(issue.id))}
                     onChange={(event) => {
@@ -1245,7 +1251,6 @@ export function IssueListPage({
                         event.target.checked ? new Set(items.map((issue) => issue.id)) : new Set(),
                       );
                     }}
-                    type="checkbox"
                   />
                 ) : null}
               </span>
@@ -1297,7 +1302,7 @@ export function IssueListPage({
                   <section key={group.key}>
                     <div className="issue-group-head">
                       <strong>{group.label}</strong>
-                      <span className="badge">{group.items.length}</span>
+                      <Badge>{group.items.length}</Badge>
                     </div>
                     {group.items.map((issue) => renderRow(issue))}
                   </section>
@@ -1319,9 +1324,8 @@ export function IssueListPage({
         ) : (
           <div className="quick-create">
             <Plus className="nav-icon" aria-hidden="true" />
-            <input
+            <Input
               aria-label={t("quickCreatePlaceholder")}
-              className="input"
               disabled={quickPending}
               onChange={(event) => setQuickTitle(event.target.value)}
               onKeyDown={(event) => {
@@ -1343,14 +1347,14 @@ export function IssueListPage({
 
       {cursor ? (
         <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
-          <button
-            className="btn"
+          <Button
             disabled={loading}
             onClick={() => void load(appliedQuery, cursor, true)}
             type="button"
+            variant="secondary"
           >
             {t("loadMore")}
-          </button>
+          </Button>
         </div>
       ) : null}
 

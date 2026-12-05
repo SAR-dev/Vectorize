@@ -159,7 +159,9 @@ export function WebhookSettings({
           <p className="my-[var(--space-2)] text-[length:var(--text-xs)] text-fg-muted">
             {t("secretCopy")}
           </p>
-          <code className="mono break-all text-[length:var(--text-xs)]">{secret}</code>
+          <code className="font-[family-name:var(--font-mono)] break-all text-[length:var(--text-xs)]">
+            {secret}
+          </code>
         </div>
       ) : null}
 
@@ -255,7 +257,7 @@ export function WebhookSettings({
                       <Badge variant="warning">{t("failures", { count: hook.failureCount })}</Badge>
                     ) : null}
                   </div>
-                  <p className="mono mt-[var(--space-2)] mb-0 break-all text-[length:var(--text-xs)] text-fg-muted">
+                  <p className="font-[family-name:var(--font-mono)] mt-[var(--space-2)] mb-0 break-all text-[length:var(--text-xs)] text-fg-muted">
                     {hook.url}
                   </p>
                   <p className="mt-[var(--space-1)] mb-0 text-[length:var(--text-xs)] text-fg-subtle">
@@ -343,7 +345,9 @@ export function WebhookSettings({
                   {t(`status_${delivery.status}`)}
                 </Badge>
                 <span>{delivery.webhookName ?? t("deletedHook")}</span>
-                <span className="mono text-fg-muted">{delivery.eventType}</span>
+                <span className="font-[family-name:var(--font-mono)] text-fg-muted">
+                  {delivery.eventType}
+                </span>
                 <span className="text-fg-subtle">
                   {t("attempts", { count: delivery.attempts })}
                 </span>

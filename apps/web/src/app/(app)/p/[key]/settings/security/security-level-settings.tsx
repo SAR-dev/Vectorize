@@ -8,6 +8,7 @@ import {
   CardTitle,
   Field,
   FieldLabel,
+  IconButton,
   Input,
   Select,
   Toast,
@@ -249,9 +250,10 @@ export function SecurityLevelSettings({
                       key={member.id}
                     >
                       {member.name}
-                      <button
-                        aria-label={`${t("remove")} ${member.name}`}
-                        className="text-danger"
+                      <IconButton
+                        label={`${t("remove")} ${member.name}`}
+                        size="icon-sm"
+                        variant="danger-ghost"
                         onClick={() =>
                           void run(() =>
                             trpc.permissions.removeLevelMember.mutate({
@@ -264,7 +266,7 @@ export function SecurityLevelSettings({
                         type="button"
                       >
                         ×
-                      </button>
+                      </IconButton>
                     </span>
                   ))}
                 </div>

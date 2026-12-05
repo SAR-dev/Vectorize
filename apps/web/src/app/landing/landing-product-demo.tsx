@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@app/ui";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useRef, useState } from "react";
 
@@ -31,6 +32,18 @@ const tabs = [
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
+
+function statusVariant(status: string): "todo" | "in-progress" | "done" {
+  if (status === "done") {
+    return "done";
+  }
+
+  if (status === "in_progress") {
+    return "in-progress";
+  }
+
+  return "todo";
+}
 
 const issues = [
   {
@@ -134,9 +147,11 @@ export function LandingProductDemo() {
             <div className="landing-demo-rows">
               {issues.map((issue) => (
                 <div className="landing-demo-row" key={issue.key}>
-                  <span className="landing-demo-key mono">{issue.key}</span>
+                  <span className="landing-demo-key font-[family-name:var(--font-mono)]">
+                    {issue.key}
+                  </span>
                   <span>{t(issue.title)}</span>
-                  <span className={`badge badge--${issue.status}`}>{t(issue.statusLabel)}</span>
+                  <Badge variant={statusVariant(issue.status)}>{t(issue.statusLabel)}</Badge>
                 </div>
               ))}
             </div>
@@ -158,7 +173,9 @@ export function LandingProductDemo() {
                     .filter((issue) => issue.status === column)
                     .map((issue) => (
                       <div className="landing-demo-card" key={issue.key}>
-                        <span className="landing-demo-key mono">{issue.key}</span>
+                        <span className="landing-demo-key font-[family-name:var(--font-mono)]">
+                          {issue.key}
+                        </span>
                         <span>{t(issue.title)}</span>
                       </div>
                     ))}
@@ -171,27 +188,31 @@ export function LandingProductDemo() {
             <div className="landing-demo-backlog">
               <div className="landing-demo-group-head">
                 <strong>{t("demoSprint")}</strong>
-                <span className="badge badge--accent">{t("previewStatus")}</span>
+                <Badge variant="accent">{t("previewStatus")}</Badge>
               </div>
               <div className="landing-demo-rows">
                 {issues.slice(1, 3).map((issue) => (
                   <div className="landing-demo-row" key={issue.key}>
-                    <span className="landing-demo-key mono">{issue.key}</span>
+                    <span className="landing-demo-key font-[family-name:var(--font-mono)]">
+                      {issue.key}
+                    </span>
                     <span>{t(issue.title)}</span>
-                    <span className="badge">{t("previewTodo")}</span>
+                    <Badge>{t("previewTodo")}</Badge>
                   </div>
                 ))}
               </div>
               <div className="landing-demo-group-head">
                 <strong>{t("demoBacklog")}</strong>
-                <span className="badge">{t("demoIssueFour")}</span>
+                <Badge>{t("demoIssueFour")}</Badge>
               </div>
               <div className="landing-demo-rows">
                 {issues.slice(3).map((issue) => (
                   <div className="landing-demo-row" key={issue.key}>
-                    <span className="landing-demo-key mono">{issue.key}</span>
+                    <span className="landing-demo-key font-[family-name:var(--font-mono)]">
+                      {issue.key}
+                    </span>
                     <span>{t(issue.title)}</span>
-                    <span className="badge">{t("previewTodo")}</span>
+                    <Badge>{t("previewTodo")}</Badge>
                   </div>
                 ))}
               </div>
@@ -202,7 +223,9 @@ export function LandingProductDemo() {
             <div className="landing-demo-timeline">
               {issues.map((issue) => (
                 <div className="landing-demo-timeline-row" key={issue.key}>
-                  <span className="landing-demo-key mono">{issue.key}</span>
+                  <span className="landing-demo-key font-[family-name:var(--font-mono)]">
+                    {issue.key}
+                  </span>
                   <span className="landing-demo-track">
                     <span className={`landing-demo-bar ${issue.bar}`} />
                   </span>

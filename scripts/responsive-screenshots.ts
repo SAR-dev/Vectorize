@@ -157,6 +157,11 @@ async function captureAll(
     const issueKeyButton = page.locator(".issue-key-button").first();
     if ((await issueKeyButton.count()) > 0) {
       await issueKeyButton.click();
+      await page
+        .getByRole("textbox", { name: "Summary" })
+        .first()
+        .waitFor({ timeout: 15_000 })
+        .catch(() => undefined);
       await capture(page, viewport.name, "project-issue-detail");
       const fullPage = page.getByRole("link", { name: "Open full page" }).first();
       if ((await fullPage.count()) > 0) {
@@ -164,6 +169,10 @@ async function captureAll(
           page.waitForURL((url) => url.pathname.startsWith("/browse/")),
           fullPage.click(),
         ]);
+        await page
+          .locator(".issue-props")
+          .waitFor({ timeout: 15_000 })
+          .catch(() => undefined);
         await capture(page, viewport.name, "issue-full-page");
       }
     }

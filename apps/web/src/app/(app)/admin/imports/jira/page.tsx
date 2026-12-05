@@ -1,4 +1,4 @@
-import { PageHeader } from "@app/ui";
+import { Button, PageHeader } from "@app/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionAuth } from "@/server/session";
@@ -16,9 +16,9 @@ export default async function AdminJiraImportPage() {
     <>
       <PageHeader
         actions={
-          <Link className="btn" href="/admin/imports">
-            Back to imports
-          </Link>
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/admin/imports">Back to imports</Link>
+          </Button>
         }
         description="Build a Jira Cloud config for the CLI importer. Dry run first, then commit with the same file."
         eyebrow="Admin"

@@ -66,7 +66,17 @@ export {
 export { Kbd } from "./components/kbd";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Skeleton } from "./components/skeleton";
+export {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./components/table";
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/tabs";
 export { Toast, type ToastProps } from "./components/toast";
+export { ToggleGroup, ToggleGroupItem } from "./components/toggle-group";
 export {
   Tooltip,
   TooltipContent,

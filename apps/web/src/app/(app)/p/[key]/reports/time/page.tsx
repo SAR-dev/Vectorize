@@ -1,5 +1,17 @@
 import { can, getProjectByKey, getTimeReport, resolveProjectContext } from "@app/core";
-import { Card, CardContent, CardHeader, CardTitle, PageHeader } from "@app/ui";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  PageHeader,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@app/ui";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
@@ -47,24 +59,24 @@ export default async function TimeReportPage({ params }: PageProps) {
             <CardTitle>{t("total", { hours: hours(report.totalSeconds) })}</CardTitle>
           </CardHeader>
           <CardContent>
-            <table className="w-full text-left text-[length:var(--text-sm)]">
-              <thead className="text-[length:var(--text-xs)] uppercase tracking-[0.04em] text-fg-subtle">
-                <tr>
-                  <th className="pb-[var(--space-2)]">{t("person")}</th>
-                  <th className="pb-[var(--space-2)]">{t("hours")}</th>
-                  <th className="pb-[var(--space-2)]">{t("entries")}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("person")}</TableHead>
+                  <TableHead>{t("hours")}</TableHead>
+                  <TableHead>{t("entries")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {report.users.map((row) => (
-                  <tr className="border-t border-line-subtle" key={row.userId}>
-                    <td className="py-[var(--space-2)]">{row.name}</td>
-                    <td className="py-[var(--space-2)] tabular-nums">{hours(row.seconds)}</td>
-                    <td className="py-[var(--space-2)] tabular-nums">{row.entries}</td>
-                  </tr>
+                  <TableRow key={row.userId}>
+                    <TableCell>{row.name}</TableCell>
+                    <TableCell className="tabular-nums">{hours(row.seconds)}</TableCell>
+                    <TableCell className="tabular-nums">{row.entries}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
 
@@ -73,29 +85,29 @@ export default async function TimeReportPage({ params }: PageProps) {
             <CardTitle>{t("byIssue")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <table className="w-full text-left text-[length:var(--text-sm)]">
-              <thead className="text-[length:var(--text-xs)] uppercase tracking-[0.04em] text-fg-subtle">
-                <tr>
-                  <th className="pb-[var(--space-2)]">{t("issue")}</th>
-                  <th className="pb-[var(--space-2)]">{t("hours")}</th>
-                  <th className="pb-[var(--space-2)]">{t("entries")}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("issue")}</TableHead>
+                  <TableHead>{t("hours")}</TableHead>
+                  <TableHead>{t("entries")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {report.issues.map((row) => (
-                  <tr className="border-t border-line-subtle" key={row.issueId}>
-                    <td className="py-[var(--space-2)]">
+                  <TableRow key={row.issueId}>
+                    <TableCell>
                       <span className="mono text-[length:var(--text-xs)] text-fg-subtle">
                         {row.key}
                       </span>{" "}
                       {row.title}
-                    </td>
-                    <td className="py-[var(--space-2)] tabular-nums">{hours(row.seconds)}</td>
-                    <td className="py-[var(--space-2)] tabular-nums">{row.entries}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="tabular-nums">{hours(row.seconds)}</TableCell>
+                    <TableCell className="tabular-nums">{row.entries}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>

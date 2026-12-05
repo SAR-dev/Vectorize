@@ -1,6 +1,20 @@
 "use client";
 
-import { Button, Card, CardContent, CardHeader, CardTitle, Checkbox, Toast } from "@app/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Toast,
+} from "@app/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -128,38 +142,38 @@ export function PermissionSettings({
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[length:var(--text-sm)]">
-              <thead className="text-[length:var(--text-xs)] uppercase tracking-[0.04em] text-fg-subtle">
-                <tr>
-                  <th className="pb-[var(--space-2)]">{t("action")}</th>
-                  <th className="pb-[var(--space-2)]">{t("viewer")}</th>
-                  <th className="pb-[var(--space-2)]">{t("editor")}</th>
-                  <th className="pb-[var(--space-2)]">{t("admin")}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("action")}</TableHead>
+                  <TableHead>{t("viewer")}</TableHead>
+                  <TableHead>{t("editor")}</TableHead>
+                  <TableHead>{t("admin")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {actions.map((action) => (
-                  <tr className="border-t border-line-subtle" key={action}>
-                    <td className="py-[var(--space-2)]">{t(`action_${action}`)}</td>
-                    <td className="py-[var(--space-2)]">
+                  <TableRow key={action}>
+                    <TableCell>{t(`action_${action}`)}</TableCell>
+                    <TableCell>
                       <Checkbox
                         aria-label={`${t("viewer")} ${t(`action_${action}`)}`}
                         checked={allowed(action, "viewer")}
                         onChange={() => toggle(action, "viewer")}
                       />
-                    </td>
-                    <td className="py-[var(--space-2)]">
+                    </TableCell>
+                    <TableCell>
                       <Checkbox
                         aria-label={`${t("editor")} ${t(`action_${action}`)}`}
                         checked={allowed(action, "editor")}
                         onChange={() => toggle(action, "editor")}
                       />
-                    </td>
-                    <td className="py-[var(--space-2)] text-fg-subtle">{t("always")}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-fg-subtle">{t("always")}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <div className="mt-[var(--space-4)]">
             <Button disabled={pending} onClick={() => void save()} type="button" variant="primary">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, EmptyState } from "@app/ui";
+import { Avatar, Badge, Button, Card, EmptyState } from "@app/ui";
 import {
   ArrowRight,
   Bell,
@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { IssueStatusBadge } from "@/components/issue-inline-fields";
 import { useStarredProjects } from "@/lib/use-starred";
 
 export type HomeIssue = {
@@ -125,17 +126,14 @@ function IssueList({
           <span className="home-issue-key mono">{issue.key}</span>
           <span className="home-title">{issue.title}</span>
           <span className="home-meta">
-            <span className={`badge badge--${issue.statusCategory}`}>
-              <span className="dot" aria-hidden="true" />
-              {issue.status}
-            </span>
+            <IssueStatusBadge status={{ category: issue.statusCategory, name: issue.status }} />
             {issue.dueDate ? (
-              <span className="badge badge--warning" title={t("dueSoon")}>
-                <CalendarClock aria-hidden="true" className="nav-icon" />
+              <Badge title={t("dueSoon")} variant="warning">
+                <CalendarClock aria-hidden="true" />
                 {new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(
                   new Date(`${issue.dueDate}T00:00:00`),
                 )}
-              </span>
+              </Badge>
             ) : null}
           </span>
         </Link>
@@ -201,7 +199,7 @@ export function HomeDashboard({
 
       {tab === "forYou" ? (
         <div className="home-feed">
-          <section className="card card--wide">
+          <Card className="card--wide p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon">
@@ -210,23 +208,19 @@ export function HomeDashboard({
                 <h2 className="h2">{t("dueSoon")}</h2>
                 <span className="count-pill">{dueSoon.length}</span>
               </div>
-              <button
-                className="btn btn--ghost btn--sm"
-                onClick={() => setTab("due")}
-                type="button"
-              >
+              <Button size="sm" variant="ghost" onClick={() => setTab("due")} type="button">
                 {home("viewAll")}
                 <ArrowRight aria-hidden="true" className="nav-icon" />
-              </button>
+              </Button>
             </div>
             <IssueList
               empty={t("noDueSoon")}
               emptyCopy={t("noDueSoonCopy")}
               issues={dueSoon.slice(0, 4)}
             />
-          </section>
+          </Card>
 
-          <section className="card">
+          <Card className="p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
@@ -235,19 +229,15 @@ export function HomeDashboard({
                 <h2 className="h2">{t("mentions")}</h2>
                 <span className="count-pill">{mentions.length}</span>
               </div>
-              <button
-                className="btn btn--ghost btn--sm"
-                onClick={() => setTab("mentions")}
-                type="button"
-              >
+              <Button size="sm" variant="ghost" onClick={() => setTab("mentions")} type="button">
                 {home("viewAll")}
                 <ArrowRight aria-hidden="true" className="nav-icon" />
-              </button>
+              </Button>
             </div>
             <MentionsList mentions={mentions.slice(0, 3)} />
-          </section>
+          </Card>
 
-          <section className="card">
+          <Card className="p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
@@ -256,23 +246,19 @@ export function HomeDashboard({
                 <h2 className="h2">{t("assignedToMe")}</h2>
                 <span className="count-pill">{assigned.length}</span>
               </div>
-              <button
-                className="btn btn--ghost btn--sm"
-                onClick={() => setTab("assigned")}
-                type="button"
-              >
+              <Button size="sm" variant="ghost" onClick={() => setTab("assigned")} type="button">
                 {home("viewAll")}
                 <ArrowRight aria-hidden="true" className="nav-icon" />
-              </button>
+              </Button>
             </div>
             <IssueList
               empty={home("noIssuesTitle")}
               emptyCopy={home("noIssuesCopy")}
               issues={assigned.slice(0, 5)}
             />
-          </section>
+          </Card>
 
-          <section className="card card--wide">
+          <Card className="card--wide p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
@@ -280,13 +266,15 @@ export function HomeDashboard({
                 </span>
                 <h2 className="h2">{home("recentActivity")}</h2>
               </div>
-              <Link className="btn btn--ghost btn--sm" href="/notifications">
-                {home("viewAll")}
-                <ArrowRight aria-hidden="true" className="nav-icon" />
-              </Link>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/notifications">
+                  {home("viewAll")}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
             <ActivityList activity={activity.slice(0, 6)} locale={locale} />
-          </section>
+          </Card>
         </div>
       ) : null}
 
@@ -308,9 +296,9 @@ export function HomeDashboard({
         starredProjects.length === 0 ? (
           <EmptyState
             action={
-              <Link className="btn btn--primary btn--sm" href="/projects">
-                {t("openProject")}
-              </Link>
+              <Button asChild size="sm" variant="primary">
+                <Link href="/projects">{t("openProject")}</Link>
+              </Button>
             }
             description={t("noStarredCopy")}
             icon={<Star aria-hidden="true" className="nav-icon" />}
@@ -332,7 +320,7 @@ export function HomeDashboard({
                   ) : null}
                 </div>
                 <div className="space-card-foot">
-                  <span className="mono">{project.key}</span>
+                  <span className="font-[family-name:var(--font-mono)]">{project.key}</span>
                   <ArrowRight aria-hidden="true" className="nav-icon" />
                 </div>
               </Link>
@@ -343,7 +331,7 @@ export function HomeDashboard({
 
       {tab === "recent" ? (
         <div className="home-feed home-feed--two">
-          <section className="card">
+          <Card className="p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
@@ -353,8 +341,8 @@ export function HomeDashboard({
               </div>
             </div>
             <IssueList empty={t("noRecent")} emptyCopy={t("noRecentCopy")} issues={recent} />
-          </section>
-          <section className="card">
+          </Card>
+          <Card className="p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
@@ -364,7 +352,7 @@ export function HomeDashboard({
               </div>
             </div>
             <PageList pages={pages} />
-          </section>
+          </Card>
         </div>
       ) : null}
     </>
@@ -432,7 +420,7 @@ function ActivityList({ activity, locale }: { activity: HomeNotification[]; loca
         <div className="home-item" key={item.id}>
           <Avatar name={item.actorName} size="sm" userId={item.actorId} />
           <span className="home-actor">{item.actorName}</span>
-          <span className="badge">{item.type.replaceAll("_", " ")}</span>
+          <Badge>{item.type.replaceAll("_", " ")}</Badge>
           <span className="home-target">
             {item.projectKey && item.issueNumber
               ? `${item.projectKey}-${item.issueNumber}`

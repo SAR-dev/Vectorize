@@ -1,5 +1,16 @@
 "use client";
 
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Checkbox,
+  Field,
+  FieldLabel,
+  Input,
+  Textarea,
+} from "@app/ui";
 import { useMemo, useState } from "react";
 
 export function MappingBuilder() {
@@ -79,39 +90,38 @@ export function MappingBuilder() {
 
   return (
     <div className="grid">
-      <section className="card card--wide">
-        <h2 className="card-title">Mapping</h2>
-        <p className="card-copy">
+      <Card className="col-span-12 p-[var(--space-6)]">
+        <CardTitle>Mapping</CardTitle>
+        <CardDescription className="mt-[var(--space-2)]">
           Build the non-secret config for the CLI. Enter credentials only through environment
           variables; this file never contains the API token.
-        </p>
+        </CardDescription>
 
-        <label className="field" htmlFor="confluence-base-url">
-          <span className="label">Confluence base URL</span>
-          <input
-            className="input"
-            id="confluence-base-url"
-            onChange={(event) => setBaseUrl(event.target.value)}
-            value={baseUrl}
-          />
-        </label>
+        <div className="mt-[var(--space-5)] flex flex-col gap-[var(--space-4)]">
+          <Field>
+            <FieldLabel htmlFor="confluence-base-url">Confluence base URL</FieldLabel>
+            <Input
+              id="confluence-base-url"
+              onChange={(event) => setBaseUrl(event.target.value)}
+              value={baseUrl}
+            />
+          </Field>
 
-        <label className="field" htmlFor="confluence-space-keys">
-          <span className="label">Source space keys</span>
-          <input
-            className="input mono"
-            id="confluence-space-keys"
-            onChange={(event) => setSpaceKeys(event.target.value)}
-            value={spaceKeys}
-          />
-        </label>
+          <Field>
+            <FieldLabel htmlFor="confluence-space-keys">Source space keys</FieldLabel>
+            <Input
+              className="font-[family-name:var(--font-mono)]"
+              id="confluence-space-keys"
+              onChange={(event) => setSpaceKeys(event.target.value)}
+              value={spaceKeys}
+            />
+          </Field>
 
-        <div className="stack">
           {keys.map((key) => (
-            <label className="field" htmlFor={`target-${key}`} key={key}>
-              <span className="label">{key} target key</span>
-              <input
-                className="input mono"
+            <Field key={key}>
+              <FieldLabel htmlFor={`target-${key}`}>{key} target key</FieldLabel>
+              <Input
+                className="font-[family-name:var(--font-mono)]"
                 id={`target-${key}`}
                 maxLength={10}
                 onChange={(event) =>
@@ -119,60 +129,66 @@ export function MappingBuilder() {
                 }
                 value={targets[key] ?? key}
               />
-            </label>
+            </Field>
           ))}
+
+          <label
+            className="flex items-center gap-[var(--space-2)] text-[length:var(--text-sm)]"
+            htmlFor="include-version-history"
+          >
+            <Checkbox
+              checked={includeVersionHistory}
+              id="include-version-history"
+              onChange={(event) => setIncludeVersionHistory(event.target.checked)}
+            />
+            <span>Import up to 50 page versions per page</span>
+          </label>
+
+          <Field>
+            <FieldLabel htmlFor="user-overrides">
+              User overrides (JSON: account ID → email)
+            </FieldLabel>
+            <Textarea
+              className="font-[family-name:var(--font-mono)]"
+              id="user-overrides"
+              onChange={(event) => setUserOverrides(event.target.value)}
+              rows={5}
+              value={userOverrides}
+            />
+          </Field>
+
+          {error ? (
+            <p className="m-0 text-[length:var(--text-sm)] text-danger" role="alert">
+              {error}
+            </p>
+          ) : null}
         </div>
+      </Card>
 
-        <label className="row" htmlFor="include-version-history">
-          <input
-            checked={includeVersionHistory}
-            id="include-version-history"
-            onChange={(event) => setIncludeVersionHistory(event.target.checked)}
-            type="checkbox"
-          />
-          <span>Import up to 50 page versions per page</span>
-        </label>
-
-        <label className="field" htmlFor="user-overrides">
-          <span className="label">User overrides (JSON: account ID → email)</span>
-          <textarea
-            className="input mono"
-            id="user-overrides"
-            onChange={(event) => setUserOverrides(event.target.value)}
-            rows={5}
-            value={userOverrides}
-          />
-        </label>
-
-        {error ? (
-          <p className="notice notice--danger" role="alert">
-            {error}
-          </p>
-        ) : null}
-      </section>
-
-      <section className="card card--wide">
-        <div className="row row--between">
-          <h2 className="card-title">import-confluence.json</h2>
-          <div className="row">
-            <button className="btn btn--sm" onClick={() => void copy()} type="button">
+      <Card className="col-span-12 p-[var(--space-6)]">
+        <div className="flex items-center justify-between gap-[var(--space-4)]">
+          <CardTitle>import-confluence.json</CardTitle>
+          <div className="flex items-center gap-[var(--space-2)]">
+            <Button onClick={() => void copy()} size="sm" type="button" variant="secondary">
               {copied ? "Copied" : "Copy"}
-            </button>
-            <button className="btn btn--primary btn--sm" onClick={download} type="button">
+            </Button>
+            <Button onClick={download} size="sm" type="button" variant="primary">
               Download
-            </button>
+            </Button>
           </div>
         </div>
-        <pre className="code-block">{json}</pre>
-        <p className="card-copy">
+        <pre className="mt-[var(--space-4)] overflow-x-auto rounded-md border border-line-subtle bg-subtle p-[var(--space-4)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg">
+          {json}
+        </pre>
+        <CardDescription className="mt-[var(--space-4)]">
           Run a dry run first, then commit:
           <br />
-          <span className="mono">
+          <span className="font-[family-name:var(--font-mono)]">
             pnpm --filter @app/worker cli import:confluence --config import-confluence.json
             --dry-run
           </span>
-        </p>
-      </section>
+        </CardDescription>
+      </Card>
     </div>
   );
 }

@@ -1,7 +1,18 @@
 "use client";
 
 import type { JSONContent } from "@app/editor";
-import { Avatar } from "@app/ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  CardTitle,
+  Checkbox,
+  IconButton,
+  Input,
+  Select,
+  Textarea,
+} from "@app/ui";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -16,6 +27,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
+import { IssueStatusBadge } from "@/components/issue-inline-fields";
 import { IssueProperties } from "@/components/issue-properties";
 import { IssueWorklogs } from "@/components/issue-worklogs";
 import { LoadingOverlay } from "@/components/loading-overlay";
@@ -136,51 +148,46 @@ export function IssueDetailPanel({
   return (
     <div className="panel-backdrop" role="presentation">
       <aside aria-modal="true" className="side-panel" role="dialog">
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <span className="mono subtle">{detail?.key ?? "…"}</span>
+        <div className="row justify-between">
+          <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+            {detail?.key ?? "…"}
+          </span>
           <div className="row">
             {detail && browseHref ? (
               <>
-                <Link
-                  className="btn btn--ghost btn--sm"
-                  href={browseHref}
-                  title={t("openFullPage")}
-                >
-                  <ExternalLink aria-hidden="true" className="nav-icon" />
-                  {t("openFullPage")}
-                </Link>
-                <Link
-                  className="btn btn--ghost btn--sm"
-                  href={browseHref}
-                  target="_blank"
-                  title={t("openInNewTab")}
-                >
-                  <span className="visually-hidden">{t("openInNewTab")}</span>
-                  <ArrowUpRight aria-hidden="true" className="nav-icon" />
-                </Link>
+                <Button asChild size="sm" variant="ghost">
+                  <Link href={browseHref} title={t("openFullPage")}>
+                    <ExternalLink aria-hidden="true" />
+                    {t("openFullPage")}
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="ghost">
+                  <Link href={browseHref} target="_blank" title={t("openInNewTab")}>
+                    <span className="sr-only">{t("openInNewTab")}</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </Button>
               </>
             ) : null}
-            <button
-              className="btn btn--ghost btn--sm"
+            <Button
               disabled={saving || !canEdit}
               onClick={() => void toggleWatch()}
+              size="sm"
               type="button"
+              variant="ghost"
             >
-              {watchState ? (
-                <BellOff className="nav-icon" aria-hidden="true" />
-              ) : (
-                <Bell className="nav-icon" aria-hidden="true" />
-              )}
+              {watchState ? <BellOff aria-hidden="true" /> : <Bell aria-hidden="true" />}
               {watchState ? t("unwatch") : t("watch")}
-            </button>
-            <button
-              aria-label={common("cancel")}
-              className="btn btn--ghost btn--sm"
+            </Button>
+            <IconButton
+              label={common("cancel")}
               onClick={onClose}
+              size="icon-sm"
               type="button"
+              variant="ghost"
             >
-              <X className="nav-icon" aria-hidden="true" />
-            </button>
+              <X aria-hidden="true" />
+            </IconButton>
           </div>
         </div>
 
@@ -190,9 +197,9 @@ export function IssueDetailPanel({
           <>
             <div className="issue-head">
               <TypeIcon type={detail.type} />
-              <input
+              <Input
                 aria-label={t("summary")}
-                className="issue-title-input"
+                className="h-auto min-w-0 flex-1 border-0 bg-transparent px-0 text-[length:var(--text-lg)] font-[number:var(--weight-semibold)] leading-[1.3]"
                 disabled={saving || !canEdit}
                 onBlur={() => {
                   if (title.trim() && title !== detail.title) {
@@ -202,38 +209,45 @@ export function IssueDetailPanel({
                 onChange={(event) => setTitle(event.target.value)}
                 value={title}
               />
-              <span className={`badge badge--${detail.status.category}`}>
-                <span className="dot" aria-hidden="true" />
-                {detail.status.name}
-              </span>
+              <IssueStatusBadge status={detail.status} />
             </div>
 
             {conflict ? (
-              <div className="notice notice--danger" role="alert">
+              <div
+                className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+                role="alert"
+              >
                 <strong>{t("conflict")}</strong>
-                <p style={{ margin: "var(--space-2) 0" }}>{t("conflictCopy")}</p>
-                <button className="btn btn--sm" onClick={refreshWithDraftPreserved} type="button">
+                <p className="my-[var(--space-2)]">{t("conflictCopy")}</p>
+                <Button
+                  onClick={refreshWithDraftPreserved}
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                >
                   {t("refresh")}
-                </button>
+                </Button>
               </div>
             ) : null}
 
             {error ? (
-              <p className="notice notice--danger" role="alert">
+              <p
+                className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+                role="alert"
+              >
                 {error}
               </p>
             ) : null}
             {notice && !error ? (
-              <p className="badge badge--success" role="status">
+              <Badge role="status" variant="success">
                 {notice}
-              </p>
+              </Badge>
             ) : null}
 
             <div className="detail-grid">
               <label className="field" htmlFor="detail-status">
                 <span className="label">{t("status")}</span>
-                <select
-                  className="input"
+                <Select
                   disabled={saving || !canEdit}
                   id="detail-status"
                   onChange={(event) => void transition(event.target.value)}
@@ -244,7 +258,7 @@ export function IssueDetailPanel({
                       {status.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
 
               <IssueProperties
@@ -264,10 +278,8 @@ export function IssueDetailPanel({
               />
             </div>
 
-            <div className="card" style={{ marginTop: "var(--space-5)" }}>
-              <h3 className="card-title" style={{ marginBottom: "var(--space-3)" }}>
-                {t("description")}
-              </h3>
+            <Card className="mt-[var(--space-5)] p-[var(--space-6)]">
+              <CardTitle className="mb-[var(--space-3)]">{t("description")}</CardTitle>
               {canEdit ? (
                 <RichEditor
                   initialContent={descriptionDoc}
@@ -299,23 +311,24 @@ export function IssueDetailPanel({
               ) : (
                 <RichContent doc={detail.body as JSONContent | null} fallback={detail.bodyText} />
               )}
-            </div>
+            </Card>
 
-            <div style={{ marginTop: "var(--space-5)" }}>
+            <div className="mt-[var(--space-5)]">
               <IssueWorklogs canLog={canEdit} issueId={issueId} />
             </div>
 
-            <section style={{ marginTop: "var(--space-6)" }}>
-              <h3 className="card-title">{t("labels")}</h3>
-              <div className="row" style={{ marginTop: "var(--space-3)" }}>
+            <section className="mt-[var(--space-6)]">
+              <CardTitle>{t("labels")}</CardTitle>
+              <div className="row mt-[var(--space-3)]">
                 {labelOptions.map((label) => {
                   const selected = detail.labels.some((item) => item.id === label.id);
                   return (
                     <span className="row" key={label.id}>
-                      <label className="chip">
-                        <input
+                      <label className="chip" htmlFor={`detail-label-${label.id}`}>
+                        <Checkbox
                           checked={selected}
                           disabled={saving || !canEdit}
+                          id={`detail-label-${label.id}`}
                           onChange={() => {
                             const ids = selected
                               ? detail.labels
@@ -324,7 +337,6 @@ export function IssueDetailPanel({
                               : [...detail.labels.map((item) => item.id), label.id];
                             void save({ labelIds: ids });
                           }}
-                          type="checkbox"
                         />
                         {label.name}
                       </label>
@@ -348,35 +360,38 @@ export function IssueDetailPanel({
                     </span>
                   );
                 })}
-                {labelOptions.length === 0 ? <span className="subtle">{t("none")}</span> : null}
+                {labelOptions.length === 0 ? (
+                  <span className="text-fg-subtle">{t("none")}</span>
+                ) : null}
               </div>
-              <div className="row" style={{ marginTop: "var(--space-3)" }}>
-                <input
-                  className="input"
+              <div className="row mt-[var(--space-3)]">
+                <Input
+                  className="min-w-0 w-auto"
                   onChange={(event) => setNewLabel(event.target.value)}
                   placeholder={t("labels")}
                   value={newLabel}
                 />
-                <button
-                  className="btn btn--sm"
+                <Button
                   disabled={saving || !newLabel.trim()}
                   onClick={() => void addLabel()}
+                  size="sm"
                   type="button"
+                  variant="secondary"
                 >
                   {t("create")}
-                </button>
+                </Button>
               </div>
             </section>
 
-            <section style={{ marginTop: "var(--space-6)" }}>
-              <h3 className="card-title">{t("links")}</h3>
+            <section className="mt-[var(--space-6)]">
+              <CardTitle>{t("links")}</CardTitle>
               {blockedBy && blockedBy.length > 0 ? (
-                <p className="notice notice--danger" style={{ marginTop: "var(--space-3)" }}>
+                <p className="mt-[var(--space-3)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger">
                   Blocked by {blockedBy.map((link) => link.issue.key).join(", ")}
                 </p>
               ) : null}
 
-              <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+              <div className="stack mt-[var(--space-3)]">
                 {detail.links.map((link) => (
                   <div className="list-row" key={link.id}>
                     <div className="row">
@@ -385,108 +400,118 @@ export function IssueDetailPanel({
                       ) : (
                         <ArrowUpRight className="nav-icon" aria-hidden="true" />
                       )}
-                      <span className="mono subtle">{link.issue.key}</span>
+                      <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                        {link.issue.key}
+                      </span>
                       <span>{link.issue.title}</span>
-                      <span className="badge">{t(link.type)}</span>
+                      <Badge>{t(link.type)}</Badge>
                     </div>
-                    <button
-                      className="btn btn--ghost btn--sm"
+                    <Button
                       disabled={saving || !canEdit}
                       onClick={() => void removeLink(link.id)}
+                      size="sm"
                       type="button"
+                      variant="ghost"
                     >
                       {t("remove")}
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
 
-              <div className="row" style={{ marginTop: "var(--space-3)" }}>
-                <input
-                  className="input mono"
+              <div className="row mt-[var(--space-3)]">
+                <Input
+                  className="min-w-0 w-auto font-[family-name:var(--font-mono)]"
                   onChange={(event) => setLinkKey(event.target.value.toUpperCase())}
                   placeholder="PROJ-12"
                   value={linkKey}
                 />
-                <select
-                  className="input"
+                <Select
+                  className="w-auto"
                   onChange={(event) => setLinkType(event.target.value as LinkType)}
                   value={linkType}
                 >
                   <option value="relates">{t("relates")}</option>
                   <option value="blocks">{t("blocks")}</option>
                   <option value="duplicates">{t("duplicates")}</option>
-                </select>
-                <button
-                  className="btn btn--sm"
+                </Select>
+                <Button
                   disabled={saving || !linkKey.trim()}
                   onClick={() => void addLink()}
+                  size="sm"
                   type="button"
+                  variant="secondary"
                 >
-                  <Link2 className="nav-icon" aria-hidden="true" />
+                  <Link2 aria-hidden="true" />
                   {t("addLink")}
-                </button>
+                </Button>
               </div>
             </section>
 
-            <section style={{ marginTop: "var(--space-6)" }}>
-              <h3 className="card-title">{t("attachments")}</h3>
-              <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+            <section className="mt-[var(--space-6)]">
+              <CardTitle>{t("attachments")}</CardTitle>
+              <div className="stack mt-[var(--space-3)]">
                 {attachments.map((attachment) => (
                   <AttachmentItem attachment={attachment} key={attachment.id} />
                 ))}
-                {attachments.length === 0 ? <p className="subtle">{t("noAttachments")}</p> : null}
+                {attachments.length === 0 ? (
+                  <p className="text-fg-subtle">{t("noAttachments")}</p>
+                ) : null}
               </div>
-              <label className="btn btn--sm" style={{ marginTop: "var(--space-3)" }}>
-                <input
-                  className="visually-hidden"
-                  disabled={saving || !canEdit}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      void uploadFile(file);
-                    }
-                    event.target.value = "";
-                  }}
-                  type="file"
-                />
-                {saving ? t("uploading") : t("upload")}
-              </label>
+              <Button asChild size="sm" variant="secondary">
+                <label className="mt-[var(--space-3)] cursor-pointer">
+                  <input
+                    className="sr-only"
+                    disabled={saving || !canEdit}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) {
+                        void uploadFile(file);
+                      }
+                      event.target.value = "";
+                    }}
+                    type="file"
+                  />
+                  {saving ? t("uploading") : t("upload")}
+                </label>
+              </Button>
             </section>
 
-            <section style={{ marginTop: "var(--space-6)" }}>
-              <div className="row" style={{ marginBottom: "var(--space-3)" }}>
+            <section className="mt-[var(--space-6)]">
+              <div className="row mb-[var(--space-3)]">
                 {(["comments", "activity", "all"] as const).map((value) => (
-                  <button
+                  <Button
                     aria-pressed={tab === value}
-                    className={tab === value ? "btn btn--primary btn--sm" : "btn btn--sm"}
                     key={value}
                     onClick={() => setTab(value)}
+                    size="sm"
                     type="button"
+                    variant={tab === value ? "primary" : "secondary"}
                   >
                     {t(value)}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
               {tab !== "activity" ? (
                 <>
                   {replyTo ? (
-                    <div className="row" style={{ marginBottom: "var(--space-2)" }}>
-                      <span className="badge">
+                    <div className="row mb-[var(--space-2)]">
+                      <Badge>
                         {t("replyingTo", {
                           name:
                             comments.find((comment) => comment.id === replyTo)?.authorName ??
                             "comment",
                         })}
-                      </span>
-                      <button
-                        className="btn btn--ghost btn--sm"
+                      </Badge>
+                      <Button
                         onClick={() => setReplyTo(null)}
+                        size="sm"
                         type="button"
+                        variant="ghost"
                       >
                         {common("cancel")}
-                      </button>
+                      </Button>
                     </div>
                   ) : null}
                   {canComment ? (
@@ -504,23 +529,21 @@ export function IssueDetailPanel({
                         }}
                         placeholder={t("commentPlaceholder")}
                       />
-                      <div
-                        className="row"
-                        style={{ justifyContent: "flex-end", marginTop: "var(--space-2)" }}
-                      >
-                        <button
-                          className="btn btn--primary btn--sm"
+                      <div className="row mt-[var(--space-2)] justify-end">
+                        <Button
                           disabled={saving || !commentText.trim()}
                           onClick={() => void addComment()}
+                          size="sm"
                           type="button"
+                          variant="primary"
                         >
                           {t("addComment")}
-                        </button>
+                        </Button>
                       </div>
                     </>
                   ) : null}
 
-                  <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+                  <div className="stack mt-[var(--space-4)]">
                     {comments.map((comment) => (
                       <div
                         className={comment.parentCommentId ? "comment comment--reply" : "comment"}
@@ -534,37 +557,43 @@ export function IssueDetailPanel({
                           />
                           <strong>
                             {comment.authorName ?? comment.authorEmail ?? "Unknown"}
-                            {comment.edited ? <span className="subtle"> ({t("edit")})</span> : null}
+                            {comment.edited ? (
+                              <span className="text-fg-subtle"> ({t("edit")})</span>
+                            ) : null}
                           </strong>
-                          <span className="subtle">{formatDateTime(comment.createdAt)}</span>
+                          <span className="text-fg-subtle">
+                            {formatDateTime(comment.createdAt)}
+                          </span>
                         </div>
 
                         {comment.deletedAt ? (
-                          <p className="subtle">{t("commentDeleted")}</p>
+                          <p className="text-fg-subtle">{t("commentDeleted")}</p>
                         ) : editingComment === comment.id ? (
                           <>
-                            <textarea
-                              className="input textarea"
+                            <Textarea
+                              className="min-h-[120px] resize-y"
                               onChange={(event) => setEditingText(event.target.value)}
                               rows={3}
                               value={editingText}
                             />
-                            <div className="row" style={{ marginTop: "var(--space-2)" }}>
-                              <button
-                                className="btn btn--primary btn--sm"
+                            <div className="row mt-[var(--space-2)]">
+                              <Button
                                 disabled={saving || !editingText.trim()}
                                 onClick={() => void saveComment(comment.id)}
+                                size="sm"
                                 type="button"
+                                variant="primary"
                               >
                                 {t("save")}
-                              </button>
-                              <button
-                                className="btn btn--ghost btn--sm"
+                              </Button>
+                              <Button
                                 onClick={() => setEditingComment(null)}
+                                size="sm"
                                 type="button"
+                                variant="ghost"
                               >
                                 {common("cancel")}
-                              </button>
+                              </Button>
                             </div>
                           </>
                         ) : (
@@ -577,72 +606,73 @@ export function IssueDetailPanel({
                         {!comment.deletedAt && editingComment !== comment.id ? (
                           <div className="row">
                             {comment.canEdit ? (
-                              <button
-                                className="btn btn--ghost btn--sm"
+                              <Button
                                 onClick={() => {
                                   setEditingComment(comment.id);
                                   setEditingText(comment.bodyText);
                                 }}
+                                size="sm"
                                 type="button"
+                                variant="ghost"
                               >
                                 {t("edit")}
-                              </button>
+                              </Button>
                             ) : null}
                             {comment.canDelete ? (
-                              <button
-                                className="btn btn--ghost btn--sm"
+                              <Button
                                 onClick={() => void removeComment(comment.id)}
+                                size="sm"
                                 type="button"
+                                variant="ghost"
                               >
                                 {t("remove")}
-                              </button>
+                              </Button>
                             ) : null}
                             {!comment.parentCommentId ? (
-                              <button
-                                className="btn btn--ghost btn--sm"
+                              <Button
                                 onClick={() => {
                                   setReplyTo(comment.id);
                                   setComposerKey((key) => key + 1);
                                 }}
+                                size="sm"
                                 type="button"
+                                variant="ghost"
                               >
                                 {t("reply")}
-                              </button>
+                              </Button>
                             ) : null}
                           </div>
                         ) : null}
                       </div>
                     ))}
-                    {comments.length === 0 ? <p className="subtle">{t("noComments")}</p> : null}
+                    {comments.length === 0 ? (
+                      <p className="text-fg-subtle">{t("noComments")}</p>
+                    ) : null}
                   </div>
                 </>
               ) : null}
 
               {tab !== "comments" ? (
-                <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+                <div className="stack mt-[var(--space-4)]">
                   {events.map((event) => (
                     <div className="list-row" key={event.id}>
                       <span>
                         <strong>{event.type.replaceAll("_", " ")}</strong>
-                        <span className="subtle">
+                        <span className="text-fg-subtle">
                           {" "}
                           · {event.actorName ?? event.actorEmail ?? "system"}
                         </span>
                       </span>
-                      <span className="subtle">{formatDateTime(event.createdAt)}</span>
+                      <span className="text-fg-subtle">{formatDateTime(event.createdAt)}</span>
                     </div>
                   ))}
-                  {events.length === 0 ? <p className="subtle">{t("noActivity")}</p> : null}
+                  {events.length === 0 ? <p className="text-fg-subtle">{t("noActivity")}</p> : null}
                 </div>
               ) : null}
             </section>
 
-            <div
-              className="row"
-              style={{ marginTop: "var(--space-7)", justifyContent: "flex-end" }}
-            >
-              <button
-                className="btn btn--ghost"
+            <div className="row mt-[var(--space-7)] justify-end">
+              <Button
                 disabled={saving || !canEdit}
                 onClick={() => {
                   if (window.confirm(t("confirmDelete"))) {
@@ -650,10 +680,11 @@ export function IssueDetailPanel({
                   }
                 }}
                 type="button"
+                variant="ghost"
               >
-                <Trash2 className="nav-icon" aria-hidden="true" />
+                <Trash2 aria-hidden="true" />
                 {t("delete")}
-              </button>
+              </Button>
             </div>
           </>
         ) : null}

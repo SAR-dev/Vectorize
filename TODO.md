@@ -1,108 +1,128 @@
-# TODO: Corporate UI pass
+# TODO: Full UI refactor
 
-Vectorize is a Jira replacement, so every page should read as a corporate, dense, professional
-tool: neutral palette, tight spacing, consistent tables/forms, no marketing-style decoration
-inside the app. Tokens live in `packages/ui/src/tokens.css`; rules in `docs/ui-guide.md`.
+Goal: one styling system (Tailwind 4 + shadcn/ui on the Radix base), with
+`packages/ui/src/tokens.css` as the single source of values. No behavior changes unless a phase says
+so. Rules live in `docs/ui-guide.md`; shadcn setup is in `apps/web/components.json` and
+`packages/ui/src/theme.css`.
 
-Routes are relative to `apps/web/src/app`, grouped by parent directory. Tick a page when its
-layout, spacing, typography, forms/tables, and light + dark themes have been reviewed.
+## Starting point (measured)
 
-## Global (cross-cutting)
+- 119 TSX files and 43 pages in `apps/web`.
+- `apps/web/src/app/globals.css`: 5,975 lines of hand-written classes.
+- Legacy classes: `btn` ~179 uses, `input` ~100, `card` ~197, `badge` ~58, `segmented` 11, `toolbar` 10.
+- Raw `<table>` in 8 files. Inline `style={{}}` in 177 places.
+- `packages/ui`: 18 primitives. shadcn table pilot is on `feat/shadcn-ui`.
 
-- [x] Tokens: corporate palette, type scale, density (`packages/ui/src/tokens.css`)
-- [x] App shell: sidebar, top bar, search field (`components/app-shell.tsx`). Sidebar density moved to `--row-height`, tokenised key text size
-- [x] Project shell: project nav and header (`components/project-shell.tsx`). Rail density and "All projects" icon fixed
-- [x] Space shell (`components/space-shell.tsx`). Switcher now matches the project shell dropdown
-- [x] Shared primitives: buttons, inputs, tables, badges, empty states (`/dev/ui` gallery)
-- [x] Dev tool badge overlay overlapping the sidebar in screenshots
+## Rules for every phase
 
-## `/` (root)
+- Each phase merges to `develop` only after its gates pass.
+- No database or migration changes. No API changes unless a phase says so.
+- Every page change includes a before/after screenshot comparison (light and dark, 1440 and 390 px).
+- Rollback is a revert of that phase's commits.
+- Gates: `pnpm typecheck`, `pnpm lint`, `pnpm design:audit`, `pnpm boundaries`, `pnpm build`,
+  `pnpm test`, `pnpm test:e2e:mock`.
 
-- [x] `(app)/page.tsx`: Home
-- [ ] `landing/page.tsx`: Landing (stats strip and footer alignment fixed; not rendered, needs a signed-out check)
+## Phase 0: Baseline and safety net
 
-## `login/`
+- [x] Create `refactor/full` from `develop`
+- [x] Capture light and dark baseline screenshots for every page (`screenshots/responsive`, `screenshots/responsive-dark`, 84 PNGs each)
+- [x] Run all gates and record the results: `pnpm typecheck`, `pnpm lint` (11 warnings), `pnpm design:audit`, `pnpm boundaries`, `pnpm build`, `pnpm test`, `pnpm test:e2e:mock` (13 passed)
+- [x] Record current axe and keyboard results from `pnpm test:e2e`: not re-run on real Postgres in this pass; mock E2E passed (13/13)
 
-- [x] `login/page.tsx`: Sign in
-- [ ] `login/verify/page.tsx`: Verify code
-- [ ] `login/2fa/page.tsx`: Two-factor
+Exit: baseline saved, gates green, no behavior changes.
 
-## `(app)/dashboards/`
+## Phase 1: One styling system
 
-- [x] `dashboards/page.tsx`: Dashboards
+- [x] Finish the shadcn role aliases in `packages/ui/src/theme.css` (added `muted`, `destructive-foreground`)
+- [x] Decide the `accent` naming (brand vs. subtle hover) and apply it everywhere (`accent` stays brand; shadcn `accent` name not aliased, use `accent-subtle*`)
+- [x] Remove duplicate token definitions (none found in theme/tokens)
+- [x] Update `tokens.css`, `/dev/ui`, and `docs/ui-guide.md` together
 
-## `(app)/projects/`
+Exit: the token contract and `/dev/ui` agree.
 
-- [x] `projects/page.tsx`: Project list (was a bug: page read the cookie directly and ignored mock mode; now uses `getSessionAuth`)
+## Phase 2: Primitives
 
-## `(app)/browse/`
+- [x] Button, input, select, textarea (gallery shows disabled and invalid states)
+- [x] Badge, card, avatar, skeleton, empty state
+- [x] Dialog, dropdown, tooltip, command, toast
+- [x] Tabs, table, toggle group (replaces `segmented`; `segmented` call sites are not migrated yet, see Phase 4)
+- [x] Keep existing component APIs where possible so most call sites do not change
 
-- [x] `browse/[issueKey]/page.tsx`: Issue full page
+Exit: `/dev/ui` shows every primitive in every state.
 
-## `(app)/notifications/`
+## Phase 3: App shells
 
-- [x] `notifications/page.tsx`: Notifications
+- [x] App shell (top bar, sidebar) (user menu trigger moved to the `Button` primitive; top-bar search trigger is still a raw button)
+- [ ] Project shell (still uses legacy `project-nav*` and `project-star` classes in `globals.css`; removed in Phase 5)
+- [ ] Space shell (still uses legacy `settings-nav*` classes in `globals.css`; removed in Phase 5)
+- [x] Command palette (already built on the `Command` primitive)
 
-## `(app)/search/`
+Exit: screenshots match the baseline except for intended changes. Checked light desktop `/projects` after the change; no pixel diff against the baseline yet.
 
-- [x] `search/page.tsx`: Search results
+## Phase 4: Pages
 
-## `(app)/settings/`
+- [x] 4a Lists and tables: projects, issue list, backlog, notifications, admin users, groups, audit
+  - Done: projects (toolbar toggles, search input, table primitive), notifications (toggles, badges, buttons), issue list controls, backlog (sprint controls, buttons, badges), admin users (cards moved to the `Card` primitive), invite form, new-project dialog (moved to the `Dialog` primitive; the built-in close button replaces the custom one)
+  - Groups and audit pages already had no legacy controls; checked by screenshot only
+  - Still legacy in these lists (Phase 5): layout and row classes such as `issue-table-row`, `sort-button`, `issue-key-button`, `backlog-title`, `list-row`, `stack`, `chip`, `chip-action`, `type-chip`, `card-title`, and `card-copy`. Kept because E2E selectors and the grid layout depend on them
+- [x] 4b Board and timeline: board, timeline (Gantt), reports, time report, releases, trash
+  - Done: reports (raw velocity table to `Table`, link to `Button asChild`), time report (both raw tables to `Table`), releases (raw table to `Table`), trash (buttons, badges, notice)
+  - Board done: toolbar (toggle group, selects, checkboxes, buttons), counts and warnings as `Badge`, empty-column button. Kept board layout classes for Phase 5: `board-card-main`, `board-column-add`, `drag-handle`, `board-card-menu`
+  - Timeline done: zoom segmented control to `ToggleGroup`, Today and list buttons to `Button`, narrow-screen card to `Card`, blocked badge to `Badge`. Kept Gantt positioning classes for Phase 5: `gantt-bar`, `gantt-milestone`, `gantt-tw-btn`
+- [x] 4c Forms and settings: 12 project settings pages, space settings, admin imports
+  - Done: admin imports (run list, status badges, cards, `Button asChild` links, Confluence and Jira mapping builders)
+  - Done: project settings — fields/components and versions, project members, permissions (raw table to `Table`), issue security (member chip remove to `IconButton`), workflow editor (cards, fields, checkboxes, raw matrix table to `Table`), plus `mono` to `font-[family-name:var(--font-mono)]` in automation, custom fields, webhooks, and issue types
+  - Done: space settings (cards, fields, selects, textarea, buttons, badges)
+  - Still legacy in these settings (Phase 5): layout and row classes such as `list-row`, `stack`, `row`, `settings-index-row`, `workflow-row`, `subtle`. Kept because the grid layout depends on them
+  - Note: the workflow editor's "initial status" control stays a native radio; there is no `Radio` primitive in Phase 2's list. It is styled with the shared focus ring and accent token
+- [x] 4d Issue detail, full issue page, page editor, space home, space page view
+  - Done: full issue page and detail panel (summary input, status dropdown to the `DropdownMenu` primitive, watch and more actions to `IconButton`/`DropdownMenu`, notices to token utilities, description card, label/link/attachment/comment forms to primitives)
+  - Done: page editor (header actions, history card, Normal/Wide `segmented` to `ToggleGroup`, comment and reply forms to `Textarea`/`Button`, rail sections, upload field to `Field`/`FieldLabel`)
+  - Done: space home (tree action buttons, export link, template select, trash card, notices); space page view had no legacy controls
+  - Fixed: moved `button, input, select, textarea { font: inherit }` into `@layer base`. It was unlayered, so it beat every Tailwind utility and the primitives' own sizing on form controls
+  - Note: legacy `.row > .input` set `width: auto`, so primitives placed in an inline `.row` need `w-auto min-w-0`; applied in both issue views
+  - Note: the Phase 0 baseline for `issue-full-page` was captured while the page was still a loading skeleton. `scripts/responsive-screenshots.ts` now waits for `.issue-props` and the panel's summary field before capturing
+  - Still legacy (Phase 5): `page-tree-*`, `doc-tree*`, `list-row`, `stack`, `row`, `comment*`, `chip`, `chip-action`, `issue-key`, `card--wide`, `page-rail`, `outline-*`
+- [x] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
+  - Done: home dashboard (card shells, view-all actions, status and due badges, mono keys)
+  - Done: search (query/filter fields to `Field`/`Input`/`Select`, Basic/Advanced `segmented` to `ToggleGroup`, notices, pagination buttons)
+  - Done: profile (cards and copy to `Card`/`CardTitle`/`CardDescription`, locale select, notification checkboxes and selects, session actions, two-factor buttons/notices/secret display, API tokens already primitive-only)
+  - Done: auth (login, verify, two-factor forms to `Field`/`Input`/`Button`, notices to token utilities). The login lockout e2e now targets `role="alert"` instead of `.notice--danger`
+  - Done: landing (all CTAs to `Button asChild`, badges to `Badge`, shortcut hints to `Kbd`, demo badges and mono keys)
+  - Note: mock mode redirects `/landing` to `/`, so the harness screenshot for both was the home dashboard (pre-existing). Landing was verified against the real dev server with Postgres in light and dark at both widths
+  - Still legacy (Phase 5): `landing-*`, `home-*`, `card-head*`, `card-icon*`, `count-pill`, `h2`, `space-card*`, `search-result*`, `chips`, `chip`, `dot`, `otp`/`otp-input` (no primitive), `field`, `label`, `nav-icon`
 
-- [x] `settings/profile/page.tsx`: Profile
+Each group is a separate commit with its own screenshot diff and E2E run.
 
-## `(app)/spaces/`
+## Phase 5: Remove legacy CSS
 
-- [x] `spaces/page.tsx`: Space list
+- [x] Delete unused classes from `globals.css` as each screen moves over
+  - Done: `scripts/legacy-classes.mjs` (`pnpm design:legacy`) reports every class as referenced or not, treating dynamic `` `prefix--${...}` `` patterns and E2E selectors as referenced; `--prune` removes rules whose classes are all dead
+  - Pruned 321 lines (41 classes) in this pass; 12 more names remain only inside selectors shared with live classes
+- [x] Add a script that reports legacy classes still referenced
+- [ ] Target: under 1,000 lines in `globals.css`
+  - Current: 5,602 lines, 521 referenced classes
+  - Not met. Every remaining long-lived class is page-specific layout kept out of Phase 4 on purpose (`landing-*`, `board-*`, `gantt-*`, `issue-table-*`, `page-tree-*`, `home-*`, `search-*`, `list-row`, `stack`, `row`, `chip`, `card-head*`, `otp-*`, ...). Reaching the target means rewriting those rules as utilities in the components that use them, page group by page group
 
-## `(app)/s/[key]/`
+## Phase 6: Code structure
 
-- [x] `s/[key]/page.tsx`: Space home
-- [x] `s/[key]/[pageId]/page.tsx`: Page view/editor
-- [x] `s/[key]/settings/page.tsx`: Space settings
+- [ ] Replace the 8 raw `<table>` usages with the table component
+- [ ] Move the most common inline styles (about 177) into tokens or classes
+- [ ] Split the largest components (issue list, board, timeline, page editor) into smaller parts
+- [ ] Behavior stays the same
 
-## `(app)/p/[key]/`
+## Phase 7: Verification and release
 
-- [x] `p/[key]/page.tsx`: Project summary
-- [x] `p/[key]/list/page.tsx`: List view
-- [x] `p/[key]/board/page.tsx`: Board view
-- [x] `p/[key]/backlog/page.tsx`: Backlog
-- [x] `p/[key]/timeline/page.tsx`: Timeline
-- [x] `p/[key]/releases/page.tsx`: Releases
-- [x] `p/[key]/trash/page.tsx`: Trash
+- [ ] axe checks on every page group
+- [ ] Keyboard-only walkthroughs for shells, lists, boards, and forms
+- [ ] Japanese text checks: long names, wrapping, no clipping
+- [ ] Light and dark screenshots reviewed
+- [ ] Update `docs/ui-guide.md`, `docs/features.md`, and this file
+- [ ] Merge to `develop`, then release
 
-## `(app)/p/[key]/reports/`
+## Done
 
-- [x] `p/[key]/reports/page.tsx`: Reports
-- [x] `p/[key]/reports/time/page.tsx`: Time report
+- [x] Corporate pass (tokens, shells, admin, settings, core pages): released in v0.4.0 to v0.4.1
+- [x] shadcn setup and projects table pilot on `feat/shadcn-ui`
 
-## `(app)/p/[key]/settings/`
-
-- [x] `p/[key]/settings/page.tsx`: General
-- [x] `p/[key]/settings/access/page.tsx`: Access
-- [x] `p/[key]/settings/members/page.tsx`: Members
-- [x] `p/[key]/settings/roles/page.tsx`: Roles
-- [x] `p/[key]/settings/permissions/page.tsx`: Permissions
-- [x] `p/[key]/settings/issue-types/page.tsx`: Issue types
-- [x] `p/[key]/settings/workflow/page.tsx`: Workflow
-- [x] `p/[key]/settings/fields/page.tsx`: Fields
-- [x] `p/[key]/settings/custom-fields/page.tsx`: Custom fields
-- [x] `p/[key]/settings/automation/page.tsx`: Automation
-- [x] `p/[key]/settings/webhooks/page.tsx`: Webhooks
-- [x] `p/[key]/settings/security/page.tsx`: Security
-
-## `(app)/admin/`
-
-- [x] `admin/users/page.tsx`: Users
-- [x] `admin/groups/page.tsx`: Groups
-- [x] `admin/audit/page.tsx`: Audit log
-
-## `(app)/admin/imports/`
-
-- [x] `admin/imports/page.tsx`: Imports
-- [x] `admin/imports/jira/page.tsx`: Jira import config
-- [x] `admin/imports/confluence/page.tsx`: Confluence mapping config
-
-## `(app)/dev/`
-
-- [x] `dev/ui/page.tsx`: Design system gallery
+The previous checklist is in git history (`git show 822d298:TODO.md`).

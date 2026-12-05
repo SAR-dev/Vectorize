@@ -1,6 +1,17 @@
 "use client";
 
-import { PageHeader } from "@app/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Field,
+  FieldLabel,
+  Input,
+  PageHeader,
+  Select,
+} from "@app/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -82,26 +93,31 @@ export function ProjectMembers({
       />
 
       {notice ? (
-        <p className="notice" role="status">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
+          role="status"
+        >
           {notice}
         </p>
       ) : null}
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
 
-      <section className="card card--wide">
-        <h2 className="card-title">{t("addTitle")}</h2>
-        <p className="card-copy">{t("addCopy")}</p>
-        <form onSubmit={add}>
-          <div className="row row--form">
-            <label className="field field--grow" htmlFor="member-email">
-              <span className="label">{t("email")}</span>
-              <input
+      <Card className="mb-[var(--space-5)] p-[var(--space-6)]">
+        <CardTitle>{t("addTitle")}</CardTitle>
+        <CardDescription className="mt-[var(--space-2)]">{t("addCopy")}</CardDescription>
+        <form className="mt-[var(--space-5)]" onSubmit={add}>
+          <div className="flex items-end gap-[var(--space-3)]">
+            <Field className="flex-1">
+              <FieldLabel htmlFor="member-email">{t("email")}</FieldLabel>
+              <Input
                 autoComplete="email"
-                className="input"
                 id="member-email"
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="person@example.com"
@@ -109,11 +125,10 @@ export function ProjectMembers({
                 type="email"
                 value={email}
               />
-            </label>
-            <label className="field" htmlFor="member-role">
-              <span className="label">{t("role")}</span>
-              <select
-                className="input"
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="member-role">{t("role")}</FieldLabel>
+              <Select
                 id="member-role"
                 onChange={(event) => setRole(event.target.value as Role)}
                 value={role}
@@ -121,32 +136,32 @@ export function ProjectMembers({
                 <option value="viewer">{t("viewer")}</option>
                 <option value="editor">{t("editor")}</option>
                 <option value="admin">{t("admin")}</option>
-              </select>
-            </label>
-            <button className="btn btn--primary" disabled={pending} type="submit">
+              </Select>
+            </Field>
+            <Button disabled={pending} type="submit" variant="primary">
               {pending ? t("adding") : t("add")}
-            </button>
+            </Button>
           </div>
         </form>
-      </section>
+      </Card>
 
-      <section className="card card--wide">
-        <h2 className="card-title">{t("listTitle")}</h2>
+      <Card className="p-[var(--space-6)]">
+        <CardTitle>{t("listTitle")}</CardTitle>
         {members.length === 0 ? (
-          <p className="subtle">{t("empty")}</p>
+          <CardDescription className="mt-[var(--space-3)]">{t("empty")}</CardDescription>
         ) : (
-          <div className="stack">
+          <div className="stack mt-[var(--space-4)]">
             {members.map((member) => (
               <div className="list-row" key={member.id}>
                 <span>
                   <strong>{member.name}</strong>
                   <span className="subtle"> {member.email}</span>
-                  {member.id === currentUserId ? <span className="badge"> {t("you")}</span> : null}
+                  {member.id === currentUserId ? <Badge> {t("you")}</Badge> : null}
                 </span>
                 <div className="row">
-                  <select
+                  <Select
                     aria-label={t("roleFor", { name: member.name })}
-                    className="input"
+                    className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
                     disabled={pending || member.id === currentUserId}
                     onChange={(event) =>
                       void run(
@@ -164,21 +179,22 @@ export function ProjectMembers({
                     <option value="viewer">{t("viewer")}</option>
                     <option value="editor">{t("editor")}</option>
                     <option value="admin">{t("admin")}</option>
-                  </select>
-                  <button
-                    className="btn btn--ghost btn--sm"
+                  </Select>
+                  <Button
                     disabled={pending}
                     onClick={() => void remove(member)}
+                    size="sm"
                     type="button"
+                    variant="ghost"
                   >
                     {t("remove")}
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </section>
+      </Card>
     </>
   );
 }

@@ -2,6 +2,9 @@
 
 import {
   Avatar,
+  Badge,
+  Button,
+  Checkbox,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -10,6 +13,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   PageHeader,
+  Select,
+  ToggleGroup,
+  ToggleGroupItem,
 } from "@app/ui";
 import {
   closestCorners,
@@ -346,10 +352,10 @@ export function BoardPage({
       <PageHeader
         actions={
           canEdit ? (
-            <button className="btn btn--primary" onClick={() => setCreateOpen(true)} type="button">
+            <Button onClick={() => setCreateOpen(true)} type="button" variant="primary">
               <Plus className="nav-icon" aria-hidden="true" />
               {t("createIssue")}
-            </button>
+            </Button>
           ) : undefined
         }
         eyebrow={`${project.key} · ${project.name}`}
@@ -394,30 +400,34 @@ export function BoardPage({
       </section>
 
       <div className="board-filters">
-        <fieldset aria-label={t("board")} className="segmented">
-          <button
-            aria-pressed={scope === "active"}
-            disabled={!activeSprint}
-            onClick={() => setScope("active")}
-            type="button"
-          >
+        <ToggleGroup
+          aria-label={t("board")}
+          onValueChange={(value) => {
+            if (value) {
+              setScope(value as typeof scope);
+            }
+          }}
+          type="single"
+          value={scope}
+        >
+          <ToggleGroupItem disabled={!activeSprint} value="active">
             {activeSprint ? activeSprint.name : t("noActiveSprint")}
-          </button>
-          <button aria-pressed={scope === "all"} onClick={() => setScope("all")} type="button">
+          </ToggleGroupItem>
+          <ToggleGroupItem value="all">
             {t("all")} · {issues.length}
-          </button>
-        </fieldset>
-        <label className="board-filter-toggle">
-          <input
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <label className="board-filter-toggle" htmlFor="board-only-mine">
+          <Checkbox
+            id="board-only-mine"
             checked={onlyMine}
             onChange={(event) => setOnlyMine(event.target.checked)}
-            type="checkbox"
           />
           {t("onlyMine")}
         </label>
-        <select
+        <Select
           aria-label={t("filterPriority")}
-          className="input"
+          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
           onChange={(event) => setPriorityFilter(event.target.value)}
           value={priorityFilter}
         >
@@ -427,10 +437,10 @@ export function BoardPage({
           <option value="medium">{t("priorityMedium")}</option>
           <option value="low">{t("priorityLow")}</option>
           <option value="lowest">{t("priorityLowest")}</option>
-        </select>
-        <select
+        </Select>
+        <Select
           aria-label={t("filterType")}
-          className="input"
+          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
           onChange={(event) => setTypeFilter(event.target.value)}
           value={typeFilter}
         >
@@ -440,12 +450,13 @@ export function BoardPage({
           <option value="bug">{t("typeBug")}</option>
           <option value="epic">{t("typeEpic")}</option>
           <option value="subtask">{t("typeSubtask")}</option>
-        </select>
-        <label className="row" style={{ gap: "var(--space-2)" }}>
+        </Select>
+        <label className="row" htmlFor="board-view" style={{ gap: "var(--space-2)" }}>
           <span className="subtle">{t("view")}</span>
-          <select
+          <Select
+            id="board-view"
             aria-label={t("view")}
-            className="input"
+            className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
             onChange={(event) => applyView(event.target.value)}
             value={activeViewId}
           >
@@ -455,29 +466,44 @@ export function BoardPage({
                 {view.name}
               </option>
             ))}
-          </select>
-          <button className="btn btn--sm" onClick={() => void saveCurrentView()} type="button">
+          </Select>
+          <Button
+            onClick={() => void saveCurrentView()}
+            size="sm"
+            type="button"
+            variant="secondary"
+          >
             {t("saveView")}
-          </button>
-          <label className="row text-[length:var(--text-xs)]" style={{ gap: "var(--space-1)" }}>
-            <input
+          </Button>
+          <label
+            className="row text-[length:var(--text-xs)]"
+            htmlFor="board-share-view"
+            style={{ gap: "var(--space-1)" }}
+          >
+            <Checkbox
+              id="board-share-view"
               checked={shareView}
               onChange={(event) => setShareView(event.target.checked)}
-              type="checkbox"
             />
             {t("shareView")}
           </label>
           {activeViewId ? (
-            <button className="btn btn--sm" onClick={() => void deleteCurrentView()} type="button">
+            <Button
+              onClick={() => void deleteCurrentView()}
+              size="sm"
+              type="button"
+              variant="secondary"
+            >
               {t("deleteView")}
-            </button>
+            </Button>
           ) : null}
         </label>
-        <label className="row" style={{ gap: "var(--space-2)" }}>
+        <label className="row" htmlFor="board-swimlane" style={{ gap: "var(--space-2)" }}>
           <span className="subtle">{t("swimlane")}</span>
-          <select
+          <Select
+            id="board-swimlane"
             aria-label={t("swimlane")}
-            className="input"
+            className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
             disabled={!canManageBoard}
             onChange={(event) =>
               void changeSwimlane(event.target.value as "none" | "assignee" | "priority" | "epic")
@@ -488,14 +514,14 @@ export function BoardPage({
             <option value="assignee">{t("swimlaneAssignee")}</option>
             <option value="priority">{t("swimlanePriority")}</option>
             <option value="epic">{t("swimlaneEpic")}</option>
-          </select>
+          </Select>
         </label>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="btn btn--sm" type="button">
+            <Button size="sm" type="button" variant="secondary">
               <SlidersHorizontal aria-hidden="true" className="nav-icon" />
               {t("fields")}
-            </button>
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>{t("fields")}</DropdownMenuLabel>
@@ -514,7 +540,10 @@ export function BoardPage({
       </div>
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
@@ -574,14 +603,15 @@ export function BoardPage({
 
       {cursor ? (
         <div className="row" style={{ justifyContent: "center", marginTop: "var(--space-5)" }}>
-          <button
-            className="btn btn--sm"
+          <Button
             disabled={loadingMore}
             onClick={() => void loadMore()}
+            size="sm"
             type="button"
+            variant="secondary"
           >
             {t("loadMore")}
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -738,11 +768,11 @@ function BoardColumn({
         <span className="row" style={{ gap: "var(--space-2)" }}>
           <span className={`dot dot--${status.category}`} />
           <strong>{status.name}</strong>
-          <span className="count-pill">{cards.length}</span>
+          <Badge>{cards.length}</Badge>
           {status.wipLimit && cards.length > status.wipLimit ? (
-            <span className="badge badge--warning" title={t("wipExceeded")}>
+            <Badge title={t("wipExceeded")} variant="warning">
               {t("wipLimit", { count: status.wipLimit })}
-            </span>
+            </Badge>
           ) : null}
         </span>
         <span className="row" style={{ gap: "var(--space-2)" }}>
@@ -766,7 +796,7 @@ function BoardColumn({
                 <Fragment key={group.key}>
                   <li className="board-swimlane-head">
                     <span>{group.label}</span>
-                    <span className="count-pill">{group.cards.length}</span>
+                    <Badge>{group.cards.length}</Badge>
                   </li>
                   {group.cards.map(renderCard)}
                 </Fragment>
@@ -774,10 +804,10 @@ function BoardColumn({
 
           {cards.length === 0 ? (
             <li className="board-empty">
-              <button className="btn btn--ghost btn--sm" onClick={onCreate} type="button">
+              <Button onClick={onCreate} size="sm" type="button" variant="ghost">
                 <Plus aria-hidden="true" className="nav-icon" />
                 {t("createIssueHere")}
-              </button>
+              </Button>
             </li>
           ) : null}
         </ul>
@@ -831,17 +861,15 @@ function BoardCard({
             <PriorityMark label={t(priorityKey(issue.priority))} priority={issue.priority} />
           ) : null}
           {fields.estimate && issue.estimate ? (
-            <span className="badge" title={t("estimate")}>
-              {issue.estimate}
-            </span>
+            <Badge title={t("estimate")}>{issue.estimate}</Badge>
           ) : null}
         </span>
         <strong className="board-card-title">{issue.title}</strong>
         {blocked ? (
-          <span className="badge badge--warning" title={t("blocked")}>
+          <Badge title={t("blocked")} variant="warning">
             <AlertTriangle className="nav-icon" aria-hidden="true" />
             {t("blocked")}
-          </span>
+          </Badge>
         ) : null}
         {fields.assignee || (fields.due && issue.dueDate) ? (
           <span className="board-card-meta">
@@ -858,9 +886,7 @@ function BoardCard({
         {fields.labels && issue.labels.length > 0 ? (
           <span className="board-card-labels">
             {issue.labels.slice(0, 2).map((label) => (
-              <span className="badge" key={label.id}>
-                {label.name}
-              </span>
+              <Badge key={label.id}>{label.name}</Badge>
             ))}
           </span>
         ) : null}

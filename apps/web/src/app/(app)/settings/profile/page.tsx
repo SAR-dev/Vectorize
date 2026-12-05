@@ -1,5 +1,5 @@
 import { getNotificationPreferences, listSessions } from "@app/core";
-import { EmptyState, PageHeader } from "@app/ui";
+import { Badge, Button, Card, CardDescription, CardTitle, EmptyState, PageHeader } from "@app/ui";
 import { Settings } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -26,9 +26,9 @@ export default async function ProfileSettingsPage() {
         <PageHeader description={t("subtitle")} title={t("title")} />
         <EmptyState
           action={
-            <Link className="btn btn--primary" href="/login">
-              {authT("signIn")}
-            </Link>
+            <Button asChild variant="primary">
+              <Link href="/login">{authT("signIn")}</Link>
+            </Button>
           }
           icon={<Settings aria-hidden="true" className="nav-icon" />}
           title={t("signInPrompt")}
@@ -47,19 +47,17 @@ export default async function ProfileSettingsPage() {
   return (
     <>
       <PageHeader
-        actions={
-          <span className="badge badge--accent">{t("signedInAs", { email: auth.user.email })}</span>
-        }
+        actions={<Badge variant="accent">{t("signedInAs", { email: auth.user.email })}</Badge>}
         description={t("subtitle")}
         title={t("title")}
       />
 
       <div className="grid">
-        <section className="card card--wide">
-          <h2 className="card-title">{t("languageTitle")}</h2>
-          <p className="card-copy">{t("languageCopy")}</p>
+        <Card className="card--wide p-[var(--space-6)]">
+          <CardTitle>{t("languageTitle")}</CardTitle>
+          <CardDescription className="mb-[var(--space-4)]">{t("languageCopy")}</CardDescription>
           <LocaleSelector />
-        </section>
+        </Card>
 
         <NotificationPreferences initial={notificationPreferences} />
 
@@ -67,11 +65,11 @@ export default async function ProfileSettingsPage() {
 
         <ApiTokenSettings />
 
-        <section className="card card--wide">
-          <div className="row" style={{ justifyContent: "space-between" }}>
+        <Card className="card--wide p-[var(--space-6)]">
+          <div className="row justify-between">
             <div>
-              <h2 className="card-title">{t("sessionsTitle")}</h2>
-              <p className="card-copy">{t("sessionsCopy")}</p>
+              <CardTitle>{t("sessionsTitle")}</CardTitle>
+              <CardDescription className="mb-[var(--space-4)]">{t("sessionsCopy")}</CardDescription>
             </div>
           </div>
           <SessionList
@@ -84,7 +82,7 @@ export default async function ProfileSettingsPage() {
               createdAt: formatter.format(session.createdAt),
             }))}
           />
-        </section>
+        </Card>
       </div>
     </>
   );

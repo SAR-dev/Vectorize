@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@app/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -51,7 +52,9 @@ export function TotpLoginForm() {
   return (
     <form onSubmit={onSubmit}>
       <div className="field">
-        <span className="label">{t("code")}</span>
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("code")}
+        </span>
         <OtpInput
           disabled={pending}
           idPrefix="totp"
@@ -62,27 +65,30 @@ export function TotpLoginForm() {
         />
       </div>
 
-      <button
-        className="btn btn--primary"
+      <Button
+        className="w-full"
         disabled={pending || code.length !== 6}
-        style={{ width: "100%" }}
         type="submit"
+        variant="primary"
       >
         {pending ? t("verifying") : t("twoFactorVerify")}
-      </button>
+      </Button>
 
-      <button
-        className="btn btn--ghost"
+      <Button
+        className="mt-[var(--space-3)] w-full"
         disabled={pending}
         onClick={() => void cancel()}
-        style={{ marginTop: "var(--space-3)", width: "100%" }}
         type="button"
+        variant="ghost"
       >
         {t("twoFactorCancel")}
-      </button>
+      </Button>
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
