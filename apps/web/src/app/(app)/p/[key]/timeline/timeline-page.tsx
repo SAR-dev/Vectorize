@@ -689,7 +689,7 @@ export function TimelinePage({
               ) : null}
             </div>
 
-            <div className="gantt-chart" style={{ width: `${chartWidth}px` }}>
+            <div className="gantt-chart" style={{ width: `${chartWidth}px`, minWidth: "100%" }}>
               <div className="gantt-headrow gantt-headrow--chart" style={{ width: "100%" }}>
                 {units.map((unit) => (
                   <span

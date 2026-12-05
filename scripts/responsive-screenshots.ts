@@ -186,15 +186,11 @@ async function captureAll(
   if (spaceHref) {
     await page.goto(`${BASE_URL}${spaceHref}`, { waitUntil: "networkidle" });
     await capture(page, viewport.name, "space");
-    const pageHref = await page
-      .locator('a[href^="/s/"]')
-      .filter({ hasNot: page.locator("nav") })
-      .nth(1)
-      .getAttribute("href");
-    if (pageHref && pageHref !== spaceHref) {
-      await page.goto(`${BASE_URL}${pageHref}`, { waitUntil: "networkidle" });
-      await capture(page, viewport.name, "space-page");
+    const pageHref = await page.locator("a.page-tree-link").first().getAttribute("href");
+    if (pageHref) {
+      await route("space-page", pageHref);
     }
+    await route("space-settings", `${spaceHref}/settings`);
   }
 
   await context.close();

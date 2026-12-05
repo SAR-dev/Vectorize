@@ -58,23 +58,23 @@ layout, spacing, typography, forms/tables, and light + dark themes have been rev
 ## `(app)/s/[key]/`
 
 - [x] `s/[key]/page.tsx`: Space home
-- [ ] `s/[key]/[pageId]/page.tsx`: Page view/editor
-- [ ] `s/[key]/settings/page.tsx`: Space settings
+- [x] `s/[key]/[pageId]/page.tsx`: Page view/editor
+- [x] `s/[key]/settings/page.tsx`: Space settings
 
 ## `(app)/p/[key]/`
 
-- [ ] `p/[key]/page.tsx`: Project summary
-- [ ] `p/[key]/list/page.tsx`: List view
-- [ ] `p/[key]/board/page.tsx`: Board view
-- [ ] `p/[key]/backlog/page.tsx`: Backlog
-- [ ] `p/[key]/timeline/page.tsx`: Timeline
-- [ ] `p/[key]/releases/page.tsx`: Releases
-- [ ] `p/[key]/trash/page.tsx`: Trash
+- [x] `p/[key]/page.tsx`: Project summary
+- [x] `p/[key]/list/page.tsx`: List view
+- [x] `p/[key]/board/page.tsx`: Board view
+- [x] `p/[key]/backlog/page.tsx`: Backlog
+- [x] `p/[key]/timeline/page.tsx`: Timeline
+- [x] `p/[key]/releases/page.tsx`: Releases
+- [x] `p/[key]/trash/page.tsx`: Trash
 
 ## `(app)/p/[key]/reports/`
 
-- [ ] `p/[key]/reports/page.tsx`: Reports
-- [ ] `p/[key]/reports/time/page.tsx`: Time report
+- [x] `p/[key]/reports/page.tsx`: Reports
+- [x] `p/[key]/reports/time/page.tsx`: Time report
 
 ## `(app)/p/[key]/settings/`
 

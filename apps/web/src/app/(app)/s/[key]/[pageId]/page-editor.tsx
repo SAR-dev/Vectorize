@@ -1091,7 +1091,7 @@ export function PageEditor({
                   <span className="label">{t("uploadAttachment")}</span>
                   <input
                     aria-label={t("uploadAttachment")}
-                    className="input"
+                    className="file-input"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (file) {

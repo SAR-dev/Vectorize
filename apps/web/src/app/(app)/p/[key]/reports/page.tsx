@@ -65,38 +65,32 @@ export default async function ProjectReportsPage({ params }: PageProps) {
         <CardHeader>
           <CardTitle>{t("createdResolved")}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-[var(--space-2)]">
-          <div className="flex items-center gap-[var(--space-3)] text-[length:var(--text-xs)] text-fg-subtle">
-            <span className="w-[7rem] shrink-0" />
-            <span className="flex-1">{t("created")}</span>
-            <span className="flex-1">{t("resolved")}</span>
+        <CardContent className="flow-chart">
+          <div className="flow-chart__head">
+            <span />
+            <span>{t("created")}</span>
+            <span>{t("resolved")}</span>
           </div>
           {recentCreatedResolved.map((point) => (
-            <div className="flex items-center gap-[var(--space-3)]" key={point.day}>
-              <span className="mono w-[7rem] shrink-0 text-[length:var(--text-xs)] text-fg-subtle">
-                {point.day}
-              </span>
-              <span className="flex flex-1 items-center gap-[var(--space-2)]">
-                <span className="h-[var(--space-3)] flex-1 overflow-hidden rounded-full bg-subtle">
+            <div className="flow-chart__row" key={point.day}>
+              <span className="mono flow-chart__day">{point.day}</span>
+              <span className="flow-chart__cell">
+                <span className="flow-chart__track">
                   <span
-                    className="block h-full rounded-full bg-accent"
+                    className="flow-chart__fill flow-chart__fill--accent"
                     style={{ width: `${Math.round((point.created / maxFlow) * 100)}%` }}
                   />
                 </span>
-                <span className="w-[2rem] text-right text-[length:var(--text-xs)] tabular-nums text-fg-muted">
-                  {point.created}
-                </span>
+                <span className="flow-chart__value">{point.created}</span>
               </span>
-              <span className="flex flex-1 items-center gap-[var(--space-2)]">
-                <span className="h-[var(--space-3)] flex-1 overflow-hidden rounded-full bg-subtle">
+              <span className="flow-chart__cell">
+                <span className="flow-chart__track">
                   <span
-                    className="block h-full rounded-full bg-success"
+                    className="flow-chart__fill flow-chart__fill--success"
                     style={{ width: `${Math.round((point.resolved / maxFlow) * 100)}%` }}
                   />
                 </span>
-                <span className="w-[2rem] text-right text-[length:var(--text-xs)] tabular-nums text-fg-muted">
-                  {point.resolved}
-                </span>
+                <span className="flow-chart__value">{point.resolved}</span>
               </span>
             </div>
           ))}
