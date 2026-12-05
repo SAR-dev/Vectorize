@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge, Button, Card, CardDescription, CardTitle } from "@app/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { OtpInput } from "@/components/otp-input";
@@ -81,29 +82,36 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
   }
 
   return (
-    <section className="card card--wide">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+    <Card className="card--wide p-[var(--space-6)]">
+      <div className="row justify-between">
         <div>
-          <h2 className="card-title">{t("twoFactorTitle")}</h2>
-          <p className="card-copy">{t("twoFactorCopy")}</p>
+          <CardTitle>{t("twoFactorTitle")}</CardTitle>
+          <CardDescription className="mb-[var(--space-4)]">{t("twoFactorCopy")}</CardDescription>
         </div>
-        <span className={enabled ? "badge badge--success" : "badge"}>
+        <Badge variant={enabled ? "success" : "neutral"}>
           {enabled ? t("twoFactorEnabled") : t("twoFactorDisabled")}
-        </span>
+        </Badge>
       </div>
 
       {notice ? (
-        <p className="notice" role="status">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-accent-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-accent"
+          role="status"
+        >
           {notice}
         </p>
       ) : null}
 
       {enabled ? (
         <form onSubmit={disable}>
-          <p className="card-copy">{t("twoFactorDisableCopy")}</p>
+          <CardDescription className="mb-[var(--space-4)]">
+            {t("twoFactorDisableCopy")}
+          </CardDescription>
           <div className="row" style={{ alignItems: "flex-end" }}>
             <div className="field">
-              <span className="label">{t("twoFactorCode")}</span>
+              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                {t("twoFactorCode")}
+              </span>
               <OtpInput
                 disabled={pending}
                 idPrefix="totp-disable"
@@ -113,39 +121,44 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
                 value={code}
               />
             </div>
-            <button
-              className="btn btn--danger"
-              disabled={pending || code.length !== 6}
-              type="submit"
-            >
+            <Button disabled={pending || code.length !== 6} type="submit" variant="danger">
               {t("twoFactorDisable")}
-            </button>
+            </Button>
           </div>
           {error ? (
-            <p className="notice notice--danger" role="alert">
+            <p
+              className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
         </form>
       ) : setup ? (
         <form onSubmit={enable}>
-          <p className="card-copy">{t("twoFactorSetupCopy")}</p>
+          <CardDescription className="mb-[var(--space-4)]">
+            {t("twoFactorSetupCopy")}
+          </CardDescription>
           <div className="stack">
             <div>
-              <span className="label">{t("twoFactorSecret")}</span>
-              <code className="mono" style={{ wordBreak: "break-all" }}>
-                {setup.secret}
-              </code>
+              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                {t("twoFactorSecret")}
+              </span>
+              <code className="font-[family-name:var(--font-mono)] break-all">{setup.secret}</code>
             </div>
             <div>
-              <span className="label">{t("twoFactorUri")}</span>
-              <a className="subtle" href={setup.uri} style={{ wordBreak: "break-all" }}>
+              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                {t("twoFactorUri")}
+              </span>
+              <a className="break-all text-fg-subtle" href={setup.uri}>
                 {setup.uri}
               </a>
             </div>
           </div>
-          <div className="field" style={{ marginTop: "var(--space-4)" }}>
-            <span className="label">{t("twoFactorCode")}</span>
+          <div className="field mt-[var(--space-4)]">
+            <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              {t("twoFactorCode")}
+            </span>
             <OtpInput
               disabled={pending}
               idPrefix="totp-enable"
@@ -156,47 +169,49 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
             />
           </div>
           <div className="row">
-            <button
-              className="btn btn--primary"
-              disabled={pending || code.length !== 6}
-              type="submit"
-            >
+            <Button disabled={pending || code.length !== 6} type="submit" variant="primary">
               {t("twoFactorEnable")}
-            </button>
-            <button
-              className="btn btn--ghost"
+            </Button>
+            <Button
               disabled={pending}
               onClick={() => {
                 setSetup(null);
                 reset();
               }}
               type="button"
+              variant="ghost"
             >
               {t("twoFactorCancel")}
-            </button>
+            </Button>
           </div>
           {error ? (
-            <p className="notice notice--danger" role="alert">
+            <p
+              className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
         </form>
       ) : (
-        <button
-          className="btn btn--primary"
+        <Button
           disabled={pending}
           onClick={() => void startSetup()}
           type="button"
+          variant="primary"
         >
           {pending ? t("twoFactorStarting") : t("twoFactorSetup")}
-        </button>
+        </Button>
       )}
 
       {!setup && !enabled && error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, Field, FieldLabel, Input } from "@app/ui";
 import { TRPCClientError } from "@trpc/client";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -71,7 +72,9 @@ export function LoginForm() {
           <p className="auth-copy">{t("codeCopy", { email })}</p>
 
           <div className="field">
-            <span className="label">{t("code")}</span>
+            <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              {t("code")}
+            </span>
             <OtpInput
               disabled={pending}
               label={t("code")}
@@ -81,17 +84,17 @@ export function LoginForm() {
             />
           </div>
 
-          <button
-            className="btn btn--primary"
+          <Button
+            className="w-full"
             disabled={pending || code.length !== 6}
-            style={{ width: "100%" }}
             type="submit"
+            variant="primary"
           >
             {pending ? t("verifying") : t("verifyCode")}
-          </button>
+          </Button>
 
-          <button
-            className="btn btn--ghost"
+          <Button
+            className="mt-[var(--space-3)] w-full"
             disabled={pending}
             onClick={() => {
               setSent(false);
@@ -99,20 +102,26 @@ export function LoginForm() {
               setError(null);
               setMessage(null);
             }}
-            style={{ marginTop: "var(--space-3)", width: "100%" }}
             type="button"
+            variant="ghost"
           >
             {t("useDifferentEmail")}
-          </button>
+          </Button>
         </form>
 
         {message ? (
-          <p className="notice" role="status">
+          <p
+            className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-accent-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-accent"
+            role="status"
+          >
             {message}
           </p>
         ) : null}
         {error ? (
-          <p className="notice notice--danger" role="alert">
+          <p
+            className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
@@ -122,11 +131,10 @@ export function LoginForm() {
 
   return (
     <form onSubmit={requestLink}>
-      <label className="field" htmlFor="login-email">
-        <span className="label">{t("email")}</span>
-        <input
+      <Field className="mb-[var(--space-5)]">
+        <FieldLabel htmlFor="login-email">{t("email")}</FieldLabel>
+        <Input
           autoComplete="email"
-          className="input"
           id="login-email"
           inputMode="email"
           onChange={(event) => setEmail(event.target.value)}
@@ -135,24 +143,25 @@ export function LoginForm() {
           type="email"
           value={email}
         />
-      </label>
+      </Field>
 
-      <button
-        className="btn btn--primary"
-        disabled={pending}
-        style={{ width: "100%" }}
-        type="submit"
-      >
+      <Button className="w-full" disabled={pending} type="submit" variant="primary">
         {pending ? t("sending") : t("sendLink")}
-      </button>
+      </Button>
 
       {message ? (
-        <p className="notice" role="status">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-accent-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-accent"
+          role="status"
+        >
           {message}
         </p>
       ) : null}
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}

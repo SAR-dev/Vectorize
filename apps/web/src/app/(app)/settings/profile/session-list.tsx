@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge, Button } from "@app/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -47,49 +48,52 @@ export function SessionList({ sessions }: { sessions: SessionRow[] }) {
   }
 
   return (
-    <div style={{ marginTop: "var(--space-5)" }}>
+    <div className="mt-[var(--space-5)]">
       <div className="list">
         {sessions.map((session) => (
           <div className="list-row" key={session.id}>
             <div className="stack" style={{ gap: "var(--space-1)" }}>
               <div className="row">
                 <strong>{session.userAgent ?? "—"}</strong>
-                {session.current ? (
-                  <span className="badge badge--success">{t("current")}</span>
-                ) : null}
+                {session.current ? <Badge variant="success">{t("current")}</Badge> : null}
               </div>
-              <span className="subtle">
+              <span className="text-fg-subtle">
                 {t("lastSeen", { date: session.lastSeenAt })}
                 {session.ip ? ` · ${session.ip}` : ""}
               </span>
             </div>
-            <button
-              className="btn btn--sm"
+            <Button
               disabled={pending !== null}
               onClick={() => void revoke(session.id)}
+              size="sm"
               type="button"
+              variant="secondary"
             >
               {t("signOut")}
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      {sessions.length === 0 ? <p className="card-copy">{t("noSessions")}</p> : null}
+      {sessions.length === 0 ? (
+        <p className="m-0 mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted">
+          {t("noSessions")}
+        </p>
+      ) : null}
 
-      <div className="row" style={{ marginTop: "var(--space-5)", justifyContent: "space-between" }}>
-        <button
-          className="btn"
+      <div className="row mt-[var(--space-5)] justify-between">
+        <Button
           disabled={pending !== null}
           onClick={() => void revokeAll()}
           type="button"
+          variant="secondary"
         >
           {t("signOutAll")}
-        </button>
+        </Button>
         {message ? (
-          <span className="badge badge--success" role="status">
+          <Badge role="status" variant="success">
             {message}
-          </span>
+          </Badge>
         ) : null}
       </div>
     </div>

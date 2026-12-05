@@ -1,6 +1,17 @@
 "use client";
 
-import { EmptyState, PageHeader } from "@app/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  FieldLabel,
+  Input,
+  PageHeader,
+  Select,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@app/ui";
 import { Bug, CheckSquare, FileText, Layers, ListTree, Search } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -238,13 +249,13 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
     <>
       <PageHeader description={t("subtitle")} title={t("title")} />
 
-      <section className="card card--wide">
-        <label className="field" htmlFor="search-query">
-          <span className="label">{t("query")}</span>
+      <Card className="card--wide p-[var(--space-6)]">
+        <Field className="mb-[var(--space-5)]">
+          <FieldLabel htmlFor="search-query">{t("query")}</FieldLabel>
           <div className="search-input">
             <Search aria-hidden="true" className="nav-icon" />
-            <input
-              className="input"
+            <Input
+              className="pl-[calc(var(--space-4)+16px+var(--space-3))]"
               id="search-query"
               onBlur={() => remember(query)}
               onChange={(event) => updateQuery(event.target.value)}
@@ -258,31 +269,34 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
               value={query}
             />
           </div>
-        </label>
+        </Field>
 
         <div className="search-mode-row">
-          <fieldset aria-label={t("title")} className="segmented">
-            <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")} type="button">
-              {t("basicSearch")}
-            </button>
-            <button
-              aria-pressed={mode === "advanced"}
-              onClick={() => setMode("advanced")}
-              type="button"
-            >
-              {t("advancedSearch")}
-            </button>
-          </fieldset>
-          <button className="btn btn--sm" onClick={saveSearch} type="button">
+          <ToggleGroup
+            aria-label={t("title")}
+            onValueChange={(value) => {
+              if (value) {
+                setMode(value as "basic" | "advanced");
+              }
+            }}
+            type="single"
+            value={mode}
+          >
+            <ToggleGroupItem value="basic">{t("basicSearch")}</ToggleGroupItem>
+            <ToggleGroupItem value="advanced">{t("advancedSearch")}</ToggleGroupItem>
+          </ToggleGroup>
+          <Button onClick={saveSearch} size="sm" type="button" variant="secondary">
             {t("saveView")}
-          </button>
+          </Button>
         </div>
 
         {!query.trim() && (recent.length > 0 || saved.length > 0) ? (
           <div className="search-history">
             {recent.length > 0 ? (
               <div className="search-history-group">
-                <span className="label">{t("recentSearches")}</span>
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  {t("recentSearches")}
+                </span>
                 <div className="chips">
                   {recent.map((item) => (
                     <button
@@ -299,7 +313,9 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
             ) : null}
             {saved.length > 0 ? (
               <div className="search-history-group">
-                <span className="label">{t("savedSearches")}</span>
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  {t("savedSearches")}
+                </span>
                 <div className="chips">
                   {saved.map((item) => (
                     <button
@@ -318,10 +334,9 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
         ) : null}
 
         <div className="grid search-filters">
-          <label className="field" htmlFor="search-type">
-            <span className="label">{t("type")}</span>
-            <select
-              className="input"
+          <Field className="mb-0">
+            <FieldLabel htmlFor="search-type">{t("type")}</FieldLabel>
+            <Select
               id="search-type"
               onChange={(event) => {
                 setType(event.target.value as "all" | "issue" | "page");
@@ -332,13 +347,12 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
               <option value="all">{t("all")}</option>
               <option value="issue">{t("issues")}</option>
               <option value="page">{t("pages")}</option>
-            </select>
-          </label>
+            </Select>
+          </Field>
 
-          <label className="field" htmlFor="search-project">
-            <span className="label">{t("project")}</span>
-            <select
-              className="input"
+          <Field className="mb-0">
+            <FieldLabel htmlFor="search-project">{t("project")}</FieldLabel>
+            <Select
               id="search-project"
               onChange={(event) => {
                 setProjectId(event.target.value);
@@ -353,13 +367,12 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                   {project.key} · {project.name}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
 
-          <label className="field" htmlFor="search-space">
-            <span className="label">{t("space")}</span>
-            <select
-              className="input"
+          <Field className="mb-0">
+            <FieldLabel htmlFor="search-space">{t("space")}</FieldLabel>
+            <Select
               disabled={Boolean(projectId)}
               id="search-space"
               onChange={(event) => {
@@ -374,14 +387,13 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                   {space.key} · {space.name}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
 
           {mode === "advanced" ? (
-            <label className="field" htmlFor="search-assignee">
-              <span className="label">{t("assignee")}</span>
-              <select
-                className="input"
+            <Field className="mb-0">
+              <FieldLabel htmlFor="search-assignee">{t("assignee")}</FieldLabel>
+              <Select
                 disabled={!projectId}
                 id="search-assignee"
                 onChange={(event) => {
@@ -396,15 +408,14 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                     {member.name ?? member.email}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           ) : null}
 
           {mode === "advanced" ? (
-            <label className="field" htmlFor="search-updated">
-              <span className="label">{t("updatedAfter")}</span>
-              <input
-                className="input"
+            <Field className="mb-0">
+              <FieldLabel htmlFor="search-updated">{t("updatedAfter")}</FieldLabel>
+              <Input
                 id="search-updated"
                 onChange={(event) => {
                   setUpdatedAfter(event.target.value);
@@ -413,17 +424,24 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                 type="date"
                 value={updatedAfter}
               />
-            </label>
+            </Field>
           ) : null}
         </div>
 
-        {oneCharacterCjk ? <p className="notice">{t("oneCharacterHint")}</p> : null}
+        {oneCharacterCjk ? (
+          <p className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-accent-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-accent">
+            {t("oneCharacterHint")}
+          </p>
+        ) : null}
         {error ? (
-          <p className="notice notice--danger" role="alert">
+          <p
+            className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
-      </section>
+      </Card>
 
       {loading ? <LoadingOverlay label={t("searching")} /> : null}
 
@@ -445,7 +463,9 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                       <FileText className="nav-icon" aria-hidden="true" />
                     )}
                     {result.issueKey ? (
-                      <span className="mono subtle">{result.issueKey}</span>
+                      <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+                        {result.issueKey}
+                      </span>
                     ) : null}
                     {href ? (
                       <Link className="search-result-title" href={href}>
@@ -455,13 +475,15 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                       <strong>{result.title}</strong>
                     )}
                   </div>
-                  <p className="subtle search-snippet">
+                  <p className="text-fg-subtle search-snippet">
                     <Highlighted text={result.snippet} terms={highlightTerms} />
                   </p>
                 </div>
                 <div className="search-result-meta">
-                  <span className="subtle">{result.containerName}</span>
-                  <span className="subtle">{new Date(result.updatedAt).toLocaleDateString()}</span>
+                  <span className="text-fg-subtle">{result.containerName}</span>
+                  <span className="text-fg-subtle">
+                    {new Date(result.updatedAt).toLocaleDateString()}
+                  </span>
                 </div>
               </div>
             );
@@ -470,23 +492,25 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
       ) : null}
 
       {items.length > 0 || offset > 0 ? (
-        <div className="row" style={{ justifyContent: "flex-end", marginTop: "var(--space-4)" }}>
-          <button
-            className="btn btn--sm"
+        <div className="row mt-[var(--space-4)] justify-end">
+          <Button
+            size="sm"
+            variant="secondary"
             disabled={offset === 0 || loading}
             onClick={() => setOffset(Math.max(0, offset - 20))}
             type="button"
           >
             {t("previous")}
-          </button>
-          <button
-            className="btn btn--sm"
+          </Button>
+          <Button
             disabled={nextOffset === null || loading}
+            size="sm"
+            variant="secondary"
             onClick={() => setOffset(nextOffset ?? offset)}
             type="button"
           >
             {t("next")}
-          </button>
+          </Button>
         </div>
       ) : null}
     </>

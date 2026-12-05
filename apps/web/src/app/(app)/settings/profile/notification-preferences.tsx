@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge, Button, Card, CardDescription, CardTitle, Checkbox, Select } from "@app/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -47,46 +48,46 @@ export function NotificationPreferences({ initial }: { initial: Preferences }) {
   }
 
   return (
-    <section className="card card--wide">
-      <h2 className="card-title">{t("notificationsTitle")}</h2>
-      <p className="card-copy">{t("notificationsCopy")}</p>
+    <Card className="card--wide p-[var(--space-6)]">
+      <CardTitle>{t("notificationsTitle")}</CardTitle>
+      <CardDescription className="mb-[var(--space-4)]">{t("notificationsCopy")}</CardDescription>
 
       {notice ? (
-        <p className="badge badge--success" role="status">
+        <Badge role="status" variant="success">
           {notice}
-        </p>
+        </Badge>
       ) : null}
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
 
-      <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+      <div className="stack mt-[var(--space-4)]">
         {EVENTS.map((event) => (
           <div className="list-row" key={event.key}>
             <div>
               <strong>{t(event.label)}</strong>
-              <p className="subtle" style={{ margin: 0 }}>
-                {t(event.copy)}
-              </p>
+              <p className="m-0 text-fg-subtle">{t(event.copy)}</p>
             </div>
             <div className="row">
               <label className="row" htmlFor={`in-app-${event.key}`}>
-                <input
+                <Checkbox
                   aria-label={`${t("prefInApp")}: ${t(event.label)}`}
                   checked={preferences[event.key].inApp}
                   id={`in-app-${event.key}`}
                   onChange={(changeEvent) =>
                     update(event.key, { inApp: changeEvent.target.checked })
                   }
-                  type="checkbox"
                 />
                 <span>{t("prefInApp")}</span>
               </label>
-              <select
+              <Select
                 aria-label={`${t("prefEmail")}: ${t(event.label)}`}
-                className="input"
+                className="min-w-0 w-auto"
                 onChange={(changeEvent) =>
                   update(event.key, { email: changeEvent.target.value as EmailMode })
                 }
@@ -95,21 +96,21 @@ export function NotificationPreferences({ initial }: { initial: Preferences }) {
                 <option value="instant">{t("prefInstant")}</option>
                 <option value="digest">{t("prefDigest")}</option>
                 <option value="off">{t("prefOff")}</option>
-              </select>
+              </Select>
             </div>
           </div>
         ))}
       </div>
 
-      <button
-        className="btn btn--primary"
+      <Button
+        className="mt-[var(--space-4)]"
         disabled={pending}
         onClick={() => void save()}
-        style={{ marginTop: "var(--space-4)" }}
         type="button"
+        variant="primary"
       >
         {t("prefSave")}
-      </button>
-    </section>
+      </Button>
+    </Card>
   );
 }

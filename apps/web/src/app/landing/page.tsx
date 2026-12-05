@@ -1,3 +1,4 @@
+import { Badge, Button, Kbd } from "@app/ui";
 import {
   ArrowRight,
   BellOff,
@@ -106,28 +107,32 @@ export default async function LandingPage() {
             {t("migrationNav")}
           </a>
         </nav>
-        <Link className="btn btn--primary btn--sm" href="/login">
-          {t("signIn")}
-        </Link>
+        <Button asChild size="sm" variant="primary">
+          <Link href="/login">{t("signIn")}</Link>
+        </Button>
       </header>
 
       <section className="landing-hero">
         <div className="landing-hero-copy">
-          <span className="badge badge--accent">
-            <Sparkles className="nav-icon" aria-hidden="true" />
+          <Badge variant="accent">
+            <Sparkles aria-hidden="true" />
             {t("badge")}
-          </span>
+          </Badge>
           <h1 className="landing-title">{t("title")}</h1>
           <p className="landing-copy">{t("subtitle")}</p>
           <div className="landing-cta-row">
-            <Link className="btn btn--primary" href="/login">
-              {t("cta")}
-              <ArrowRight className="nav-icon" aria-hidden="true" />
-            </Link>
-            <a className="btn" href={repositoryUrl} rel="noreferrer" target="_blank">
-              <GitBranch className="nav-icon" aria-hidden="true" />
-              {t("githubCta")}
-            </a>
+            <Button asChild variant="primary">
+              <Link href="/login">
+                {t("cta")}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <a href={repositoryUrl} rel="noreferrer" target="_blank">
+                <GitBranch aria-hidden="true" />
+                {t("githubCta")}
+              </a>
+            </Button>
           </div>
           <ul className="landing-proof" aria-label={t("meta")}>
             <li>
@@ -157,7 +162,7 @@ export default async function LandingPage() {
               <div className="landing-stage-search">
                 <Search className="nav-icon" aria-hidden="true" />
                 <span>{t("stageSearch")}</span>
-                <kbd className="landing-kbd">⌘K</kbd>
+                <Kbd>⌘K</Kbd>
               </div>
             </div>
 
@@ -224,7 +229,7 @@ export default async function LandingPage() {
             <div className="landing-stage-card landing-stage-issue">
               <div className="landing-stage-issue-head">
                 <span className="landing-stage-item-key">DEMO-128</span>
-                <span className="badge badge--in_progress">{t("previewStatus")}</span>
+                <Badge variant="in-progress">{t("previewStatus")}</Badge>
               </div>
               <strong>{t("previewIssueOne")}</strong>
               <div className="landing-stage-meta">
@@ -382,15 +387,15 @@ export default async function LandingPage() {
               <span>
                 <mark className="landing-search-term">{t("searchPlaceholder")}</mark>
               </span>
-              <kbd className="landing-kbd">⌘K</kbd>
+              <Kbd>⌘K</Kbd>
             </div>
             <div className="landing-search-results">
               <div className="landing-search-result">
-                <span className="badge badge--accent">{t("searchResultIssue")}</span>
+                <Badge variant="accent">{t("searchResultIssue")}</Badge>
                 <strong>{t("searchResultOne")}</strong>
               </div>
               <div className="landing-search-result">
-                <span className="badge">{t("searchResultPage")}</span>
+                <Badge>{t("searchResultPage")}</Badge>
                 <strong>{t("searchResultTwo")}</strong>
               </div>
             </div>
@@ -405,10 +410,12 @@ export default async function LandingPage() {
             <span className="landing-kicker">{t("migrationEyebrow")}</span>
             <h2 className="landing-h2">{t("migrationTitle")}</h2>
             <p className="landing-copy">{t("migrationCopy")}</p>
-            <a className="btn btn--sm" href={migrationUrl} rel="noreferrer" target="_blank">
-              {t("migrationCta")}
-              <ArrowRight className="nav-icon" aria-hidden="true" />
-            </a>
+            <Button asChild size="sm" variant="secondary">
+              <a href={migrationUrl} rel="noreferrer" target="_blank">
+                {t("migrationCta")}
+                <ArrowRight aria-hidden="true" />
+              </a>
+            </Button>
           </div>
           <ol className="landing-steps">
             <li className="landing-step">
@@ -489,10 +496,12 @@ export default async function LandingPage() {
                 {t("ossPointFour")}
               </li>
             </ul>
-            <a className="btn btn--sm" href={dockerUrl} rel="noreferrer" target="_blank">
-              {t("ossCta")}
-              <ArrowRight className="nav-icon" aria-hidden="true" />
-            </a>
+            <Button asChild size="sm" variant="secondary">
+              <a href={dockerUrl} rel="noreferrer" target="_blank">
+                {t("ossCta")}
+                <ArrowRight aria-hidden="true" />
+              </a>
+            </Button>
           </div>
           <div className="landing-terminal">
             <div className="landing-terminal-head">
@@ -527,17 +536,23 @@ export default async function LandingPage() {
           <h2>{t("finalTitle")}</h2>
           <p>{t("finalCopy")}</p>
           <div className="landing-cta-row">
-            <Link className="btn btn--primary" href="/login">
-              {t("cta")}
-              <ArrowRight className="nav-icon" aria-hidden="true" />
-            </Link>
-            <a className="btn" href={repositoryUrl} rel="noreferrer" target="_blank">
-              <GitBranch className="nav-icon" aria-hidden="true" />
-              {t("finalGithub")}
-            </a>
-            <a className="btn btn--ghost" href={dockerUrl} rel="noreferrer" target="_blank">
-              {t("finalDocs")}
-            </a>
+            <Button asChild variant="primary">
+              <Link href="/login">
+                {t("cta")}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <a href={repositoryUrl} rel="noreferrer" target="_blank">
+                <GitBranch aria-hidden="true" />
+                {t("finalGithub")}
+              </a>
+            </Button>
+            <Button asChild variant="ghost">
+              <a href={dockerUrl} rel="noreferrer" target="_blank">
+                {t("finalDocs")}
+              </a>
+            </Button>
           </div>
           <span className="landing-final-note">{t("finalNote")}</span>
         </div>

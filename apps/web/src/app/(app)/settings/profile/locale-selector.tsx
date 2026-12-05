@@ -1,5 +1,6 @@
 "use client";
 
+import { Field, FieldLabel, Select } from "@app/ui";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -30,10 +31,9 @@ export function LocaleSelector() {
   }
 
   return (
-    <label className="field" htmlFor="locale-select" style={{ marginTop: "var(--space-5)" }}>
-      <span className="label">{t("language")}</span>
-      <select
-        className="input"
+    <Field className="mt-[var(--space-5)] mb-[var(--space-5)]">
+      <FieldLabel htmlFor="locale-select">{t("language")}</FieldLabel>
+      <Select
         disabled={pending}
         id="locale-select"
         onChange={(event) => void onChange(event.target.value as Locale)}
@@ -41,7 +41,7 @@ export function LocaleSelector() {
       >
         <option value="en">{t("english")}</option>
         <option value="ja">{t("japanese")}</option>
-      </select>
-    </label>
+      </Select>
+    </Field>
   );
 }

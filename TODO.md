@@ -83,7 +83,14 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
   - Note: legacy `.row > .input` set `width: auto`, so primitives placed in an inline `.row` need `w-auto min-w-0`; applied in both issue views
   - Note: the Phase 0 baseline for `issue-full-page` was captured while the page was still a loading skeleton. `scripts/responsive-screenshots.ts` now waits for `.issue-props` and the panel's summary field before capturing
   - Still legacy (Phase 5): `page-tree-*`, `doc-tree*`, `list-row`, `stack`, `row`, `comment*`, `chip`, `chip-action`, `issue-key`, `card--wide`, `page-rail`, `outline-*`
-- [ ] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
+- [x] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
+  - Done: home dashboard (card shells, view-all actions, status and due badges, mono keys)
+  - Done: search (query/filter fields to `Field`/`Input`/`Select`, Basic/Advanced `segmented` to `ToggleGroup`, notices, pagination buttons)
+  - Done: profile (cards and copy to `Card`/`CardTitle`/`CardDescription`, locale select, notification checkboxes and selects, session actions, two-factor buttons/notices/secret display, API tokens already primitive-only)
+  - Done: auth (login, verify, two-factor forms to `Field`/`Input`/`Button`, notices to token utilities). The login lockout e2e now targets `role="alert"` instead of `.notice--danger`
+  - Done: landing (all CTAs to `Button asChild`, badges to `Badge`, shortcut hints to `Kbd`, demo badges and mono keys)
+  - Note: mock mode redirects `/landing` to `/`, so the harness screenshot for both was the home dashboard (pre-existing). Landing was verified against the real dev server with Postgres in light and dark at both widths
+  - Still legacy (Phase 5): `landing-*`, `home-*`, `card-head*`, `card-icon*`, `count-pill`, `h2`, `space-card*`, `search-result*`, `chips`, `chip`, `dot`, `otp`/`otp-input` (no primitive), `field`, `label`, `nav-icon`
 
 Each group is a separate commit with its own screenshot diff and E2E run.
 

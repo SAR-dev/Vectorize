@@ -148,11 +148,11 @@ test("five wrong codes lock the token even when the sixth is correct", async ({
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     await fillOtp(page, "000000");
-    await expect(page.locator(".notice--danger")).toContainText(/invalid|無効/);
+    await expect(page.getByRole("alert")).toContainText(/invalid|無効/);
   }
 
   await fillOtp(page, login.code);
-  await expect(page.locator(".notice--danger")).toContainText(/invalid|無効/);
+  await expect(page.getByRole("alert")).toContainText(/invalid|無効/);
   await expect(page).not.toHaveURL((url) => url.pathname === "/");
 });
 

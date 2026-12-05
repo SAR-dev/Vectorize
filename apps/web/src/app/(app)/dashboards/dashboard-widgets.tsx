@@ -231,7 +231,7 @@ export function DashboardWidgets({
                         href={`/browse/${issue.key}`}
                         key={issue.id}
                       >
-                        <span className="mono text-[length:var(--text-xs)] text-fg-subtle">
+                        <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
                           {issue.key}
                         </span>
                         <span className="min-w-0 flex-1 truncate">{issue.title}</span>
@@ -291,7 +291,7 @@ export function DashboardWidgets({
                   <tr className="border-t border-line-subtle" key={project.id}>
                     <td className="py-[var(--space-2)]">
                       <Link className="hover:text-accent" href={`/p/${project.key}`}>
-                        <span className="mono text-[length:var(--text-xs)] text-fg-subtle">
+                        <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
                           {project.key}
                         </span>{" "}
                         {project.name}

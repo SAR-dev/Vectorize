@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@app/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -29,17 +30,15 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
 
   return (
     <form onSubmit={onSubmit}>
-      <button
-        className="btn btn--primary"
-        disabled={pending}
-        style={{ width: "100%" }}
-        type="submit"
-      >
+      <Button className="w-full" disabled={pending} type="submit" variant="primary">
         {pending ? t("confirming") : t("confirmAs", { email })}
-      </button>
+      </Button>
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-danger-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
