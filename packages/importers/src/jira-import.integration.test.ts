@@ -30,6 +30,15 @@ const fixture: JiraFixture = {
     { id: "12", name: "Sub-task", subtask: true, hierarchyLevel: -1 },
     { id: "13", name: "Bug", hierarchyLevel: 0 },
   ],
+  fields: [
+    {
+      id: "customfield_10030",
+      name: "Severity",
+      custom: true,
+      schema: { type: "string", custom: "select" },
+      allowedValues: [{ id: "sev-1", value: "High" }],
+    },
+  ],
   sprints: [
     {
       id: 1,
@@ -80,6 +89,7 @@ const fixture: JiraFixture = {
         reporter: { accountId: "acc-2", displayName: "Bob" },
         created: "2026-01-03T09:00:00.000Z",
         updated: "2026-01-04T09:00:00.000Z",
+        customfield_10030: { value: "High" },
         parent: { id: "1001", key: "JIRA-1" },
         customfield_10020: [{ id: 1, name: "Sprint 1" }],
         attachment: [
@@ -116,6 +126,17 @@ const fixture: JiraFixture = {
         body: adf("確認してください"),
         created: "2026-01-04T10:00:00.000Z",
         updated: "2026-01-04T10:00:00.000Z",
+      },
+    ],
+  },
+  worklogs: {
+    "JIRA-2": [
+      {
+        id: "worklog-1",
+        author: { accountId: "acc-1", displayName: "Alice" },
+        started: "2026-01-04T11:00:00.000Z",
+        timeSpentSeconds: 3600,
+        comment: adf("Imported work"),
       },
     ],
   },
@@ -200,6 +221,7 @@ describe("Jira importer", () => {
         failed: 0,
         comments: 1,
         attachments: 1,
+        worklogs: 1,
         links: 1,
       });
 
@@ -248,6 +270,20 @@ describe("Jira importer", () => {
         select external_id from attachments where external_id = 'att-1'
       `) as Array<{ external_id: string }>;
       expect(attachment?.external_id).toBe("att-1");
+
+      const [worklog] = (await sql`
+        select time_spent_seconds, comment from worklogs where external_id = 'worklog-1'
+      `) as Array<{ time_spent_seconds: number; comment: string | null }>;
+      expect(worklog?.time_spent_seconds).toBe(3600);
+      expect(worklog?.comment).toContain("Imported work");
+
+      const [fieldValue] = (await sql`
+        select v.value, f.name
+        from issue_field_values v
+        join project_fields f on f.id = v.field_id
+        where f.name = 'Severity'
+      `) as Array<{ value: unknown; name: string }>;
+      expect(JSON.stringify(fieldValue?.value)).toContain("sev-1");
 
       const [secrets] = await sql`select count(*)::int as count from import_secrets`;
       expect(secrets?.count).toBe(0);

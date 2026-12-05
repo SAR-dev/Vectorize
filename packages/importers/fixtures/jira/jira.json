@@ -100,9 +100,7 @@
         },
         "created": "2026-01-01T09:00:00.000Z",
         "updated": "2026-01-02T09:00:00.000Z",
-        "labels": [
-          "backend"
-        ],
+        "labels": ["backend"],
         "components": [
           {
             "name": "API"
@@ -194,7 +192,10 @@
             "size": 5,
             "content": "https://example.atlassian.net/secure/attachment/att-1/design.txt"
           }
-        ]
+        ],
+        "customfield_10030": {
+          "value": "High"
+        }
       }
     },
     {
@@ -275,5 +276,50 @@
       "base64": "aGVsbG8=",
       "contentType": "text/plain"
     }
+  },
+  "fields": [
+    {
+      "id": "customfield_10030",
+      "name": "Severity",
+      "custom": true,
+      "schema": {
+        "type": "string",
+        "custom": "select"
+      },
+      "allowedValues": [
+        {
+          "id": "sev-1",
+          "value": "High"
+        }
+      ]
+    }
+  ],
+  "worklogs": {
+    "JIRA-2": [
+      {
+        "id": "worklog-1",
+        "author": {
+          "accountId": "acc-1",
+          "displayName": "Alice"
+        },
+        "started": "2026-01-04T11:00:00.000Z",
+        "timeSpentSeconds": 3600,
+        "comment": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Imported work"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
   }
 }

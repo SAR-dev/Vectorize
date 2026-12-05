@@ -48,34 +48,66 @@ const attachmentSchema = z.object({
 const issueSchema = z.object({
   id: z.string(),
   key: z.string(),
-  fields: z.object({
-    summary: z.string(),
-    description: z.unknown().optional(),
-    status: statusSchema,
-    issuetype: issueTypeSchema,
-    priority: z.object({ name: z.string() }).optional(),
-    assignee: userSchema.nullable().optional(),
-    reporter: userSchema.nullable().optional(),
-    created: z.string().optional(),
-    updated: z.string().optional(),
-    labels: z.array(z.string()).optional(),
-    components: z.array(z.object({ name: z.string() })).optional(),
-    fixVersions: z.array(z.object({ name: z.string() })).optional(),
-    versions: z.array(z.object({ name: z.string() })).optional(),
-    duedate: z.string().nullable().optional(),
-    timeestimate: z.number().nullable().optional(),
-    timeoriginalestimate: z.number().nullable().optional(),
-    parent: z
-      .object({
-        id: z.string(),
-        key: z.string(),
-        fields: z.object({ summary: z.string().optional() }).optional(),
-      })
-      .optional(),
-    issuelinks: z.array(linkSchema).optional(),
-    attachment: z.array(attachmentSchema).optional(),
-    customfield_10020: z.unknown().optional(),
-  }),
+  fields: z
+    .object({
+      summary: z.string(),
+      description: z.unknown().optional(),
+      status: statusSchema,
+      issuetype: issueTypeSchema,
+      priority: z.object({ name: z.string() }).optional(),
+      assignee: userSchema.nullable().optional(),
+      reporter: userSchema.nullable().optional(),
+      created: z.string().optional(),
+      updated: z.string().optional(),
+      labels: z.array(z.string()).optional(),
+      components: z.array(z.object({ name: z.string() })).optional(),
+      fixVersions: z.array(z.object({ name: z.string() })).optional(),
+      versions: z.array(z.object({ name: z.string() })).optional(),
+      duedate: z.string().nullable().optional(),
+      timeestimate: z.number().nullable().optional(),
+      timeoriginalestimate: z.number().nullable().optional(),
+      parent: z
+        .object({
+          id: z.string(),
+          key: z.string(),
+          fields: z.object({ summary: z.string().optional() }).optional(),
+        })
+        .optional(),
+      issuelinks: z.array(linkSchema).optional(),
+      attachment: z.array(attachmentSchema).optional(),
+      customfield_10020: z.unknown().optional(),
+    })
+    .catchall(z.unknown()),
+});
+
+const fieldSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  custom: z.boolean().optional(),
+  schema: z
+    .object({
+      type: z.string(),
+      items: z.string().optional(),
+      custom: z.string().optional(),
+      system: z.string().optional(),
+    })
+    .optional(),
+  allowedValues: z.array(z.unknown()).optional(),
+});
+
+const worklogSchema = z.object({
+  id: z.string(),
+  author: userSchema.optional(),
+  started: z.string().optional(),
+  timeSpentSeconds: z.number(),
+  comment: z.unknown().optional(),
+});
+
+const worklogPageSchema = z.object({
+  worklogs: z.array(worklogSchema),
+  total: z.number().optional(),
+  startAt: z.number().optional(),
+  maxResults: z.number().optional(),
 });
 
 const commentSchema = z.object({
@@ -155,6 +187,8 @@ export type JiraUser = z.infer<typeof userSchema>;
 export type JiraAttachment = z.infer<typeof attachmentSchema>;
 export type JiraIssue = z.infer<typeof issueSchema>;
 export type JiraComment = z.infer<typeof commentSchema>;
+export type JiraField = z.infer<typeof fieldSchema>;
+export type JiraWorklog = z.infer<typeof worklogSchema>;
 export type JiraSprint = z.infer<typeof sprintSchema>;
 export type JiraProject = z.infer<typeof projectSchema>;
 
@@ -164,6 +198,8 @@ export type JiraSource = {
   issueTypes(projectKey: string, options?: { signal?: AbortSignal }): Promise<JiraIssueType[]>;
   issues(projectKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraIssue[]>;
   comments(issueKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraComment[]>;
+  worklogs(issueKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraWorklog[]>;
+  fields(options?: { signal?: AbortSignal }): Promise<JiraField[]>;
   sprints(projectKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraSprint>;
   downloadAttachment(
     attachment: JiraAttachment,
@@ -285,6 +321,25 @@ export class JiraClient implements JiraSource {
       if (page.comments.length === 0) return;
       yield page.comments;
       startAt += page.comments.length;
+      if (page.total !== undefined && startAt >= page.total) return;
+    }
+  }
+
+  fields(options: { signal?: AbortSignal } = {}) {
+    return this.client.request("/field", z.array(fieldSchema), { signal: options.signal });
+  }
+
+  async *worklogs(issueKey: string, options: { signal?: AbortSignal } = {}) {
+    let startAt = 0;
+    for (;;) {
+      const page = await this.client.request(
+        `/issue/${encodeURIComponent(issueKey)}/worklog`,
+        worklogPageSchema,
+        { query: { startAt, maxResults: 50 }, signal: options.signal },
+      );
+      if (page.worklogs.length === 0) return;
+      yield page.worklogs;
+      startAt += page.worklogs.length;
       if (page.total !== undefined && startAt >= page.total) return;
     }
   }

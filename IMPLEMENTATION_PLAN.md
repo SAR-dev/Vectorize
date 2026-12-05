@@ -149,9 +149,9 @@ Task detail:
 - [x] **S8-01** Discovery + project/status/user mapping + dry run. Target project/key and collision choices are config-driven.
 - [x] **S8-02** Issue import: hierarchy, links, sprints, labels, ranks, priority/estimate fields.
 - [x] **S8-04** Comments, attachments, `issue_key_aliases`, external links/URLs.
-- [ ] **S8-05** Import UI steps 1–4 with progress and report download (CLI and admin run history ship; step-through UI is outstanding).
+- [ ] **S8-05** CLI and admin config builder ship; step-through mapping UI is still outstanding.
 - [x] **S8-06** Idempotency double-run test on fixtures; unmapped custom-field report.
-- [ ] **S8-07** Rate-limit/retry and secret-safe errors ship; resume/cancel for Jira is outstanding.
+- [x] **S8-07** Rate-limit/retry, secret-safe errors, cancellation, and idempotent resume reruns ship.
 - [ ] **S8-08** Batch performance on the 100k-issue fixture; memory and progress checks are outstanding.
 - [ ] **S8-09** Demo, retro, security review (gitleaks on fixtures), graph refresh.
 
@@ -165,8 +165,8 @@ logs, fixtures, reports, or git; the 100k-issue fixture completes with bounded m
 
 **Estimated effort:** 10.5 dev-days for Jira-only tasks, outside the v1 total.
 
-CLI-first Jira import shipped in Increment 14. The remaining unchecked tasks are the admin
-step-through UI, resume/cancel, 100k-issue performance proof, and the final demo/security review.
+Jira import shipped in Increments 14–15. The remaining unchecked tasks are the admin step-through
+mapping UI, 100k-issue performance proof, and the final demo/security review.
 
 ### Later themes
 
@@ -242,8 +242,11 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
   key aliases, attachments, and double-run idempotency. Follow-ups: admin mapping UI, custom fields,
   worklogs, resume/cancel, and 100k-issue performance proof.
   Spec: `docs/jira-parity/increment-14-jira-cloud-importer.md`.
-- **Increment 15+:** admin import mapping UI, custom-field/worklog import, custom named roles and
-  space schemes, enterprise SSO, and operations hardening.
+- **Increment 15 — Jira import completion: complete.** Supported custom-field mapping, worklogs,
+  run cancellation, resumable CLI reruns, and the admin Jira config builder.
+  Spec: `docs/jira-parity/increment-15-jira-import-completion.md`.
+- **Increment 16+:** per-field import mapping UI, issue history/watchers, 100k-issue proof, custom
+  named roles and space schemes, enterprise SSO, and operations hardening.
 
 ## Contract documents
 

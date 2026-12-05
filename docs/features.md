@@ -171,7 +171,7 @@ and compiled to parameterized SQL.
 | Page labels → tags | Available | Confluence labels are stored in `pages.tags` and reconciled on rerun |
 | Import attachments | Available | Current file downloaded to storage with external-ID idempotency; inline image/file references rewritten |
 | Import reports | Available | Admin-only `imports.report`; CSV/JSON download from `/admin/imports` |
-| Jira Cloud import | Available (CLI) | Project/status/type/user mapping, issues, hierarchy, sprints, labels/components/versions, comments, links, aliases, attachments, dry run, and idempotent rerun. Admin mapping UI, custom fields, and worklogs are follow-ups. |
+| Jira Cloud import | Available (CLI + admin config builder) | Project/status/type/user mapping, issues, hierarchy, sprints, labels/components/versions, supported custom fields, worklogs, comments, links, aliases, attachments, dry run, cancellation, and idempotent rerun. Per-field mapping UI and issue history are follow-ups. |
 | Health endpoint | Available | `/api/healthz` |
 | Design-system gallery | Available | `/dev/ui` |
 | Screenshot script | Available | `pnpm screenshots` |

@@ -5,10 +5,10 @@ explicit so operators do not discover them during a pilot.
 
 ## Product / v1 scope
 
-- The Jira Cloud importer is CLI-first. Jira custom fields, worklogs, watchers/voters, issue history,
-  comment edits, and remote links are not imported yet. Status mapping does not recreate Jira
-  transitions, and Jira Server/Data Center is unsupported. Admin mapping UI, resume/cancel, and the
-  100k-issue proof remain follow-ups.
+- The Jira Cloud importer is CLI-first with an admin config builder. Supported custom fields and
+  worklogs import; watchers/voters, issue history, comment edits, remote links, and unsupported field
+  types do not. Status mapping does not recreate Jira transitions. Mid-run resume starts a new
+  idempotent pass; the 100k-issue proof remains a follow-up.
 - Worklogs do not adjust a remaining estimate automatically; estimate units can be points or hours.
   Time reports by user/project are not shipped yet.
 - Board default swimlanes support assignee, priority, and epic. Per-user saved views store swimlane

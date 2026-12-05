@@ -3,12 +3,14 @@ import path from "node:path";
 import type {
   JiraAttachment,
   JiraComment,
+  JiraField,
   JiraIssue,
   JiraIssueType,
   JiraProject,
   JiraSource,
   JiraSprint,
   JiraStatus,
+  JiraWorklog,
 } from "./jira";
 
 export type JiraFixture = {
@@ -18,6 +20,8 @@ export type JiraFixture = {
   issues: JiraIssue[];
   comments?: Record<string, JiraComment[]>;
   sprints?: JiraSprint[];
+  fields?: JiraField[];
+  worklogs?: Record<string, JiraWorklog[]>;
   attachments?: Record<string, { base64: string; contentType: string }>;
 };
 
@@ -46,6 +50,14 @@ export class FixtureJiraSource implements JiraSource {
 
   async *comments(issueKey: string) {
     yield this.fixture.comments?.[issueKey] ?? [];
+  }
+
+  async *worklogs(issueKey: string) {
+    yield this.fixture.worklogs?.[issueKey] ?? [];
+  }
+
+  async fields() {
+    return this.fixture.fields ?? [];
   }
 
   async *sprints() {

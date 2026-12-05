@@ -119,12 +119,15 @@ Priority key:
 
 **Why:** the single largest reason a Jira team will not switch.
 
-**Shipped in Increment 14 (CLI-first):** discovery/dry run, project/status/type/user mapping, issues,
-hierarchy, sprints, labels/components/versions, comments, links, aliases, attachments, external
-metadata, and idempotent reruns. See
-[`jira-parity/increment-14-jira-cloud-importer.md`](jira-parity/increment-14-jira-cloud-importer.md).
-Still outstanding: admin step-through mapping UI, custom fields, worklogs, issue history/watchers,
-resume/cancel, and the 100k-issue proof.
+**Shipped in Increments 14–15:** discovery/dry run, project/status/type/user mapping, issues,
+hierarchy, sprints, labels/components/versions, supported custom fields, worklogs, comments, links,
+aliases, attachments, external metadata, cancellation, idempotent reruns, and the admin config
+builder. See
+[`jira-parity/increment-14-jira-cloud-importer.md`](jira-parity/increment-14-jira-cloud-importer.md)
+and
+[`jira-parity/increment-15-jira-import-completion.md`](jira-parity/increment-15-jira-import-completion.md).
+Still outstanding: per-field mapping UI, issue history/watchers, mid-run resume, and the 100k-issue
+proof.
 
 **Scope**
 

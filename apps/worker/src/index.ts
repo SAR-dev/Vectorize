@@ -45,7 +45,7 @@ const COMMANDS = [
   "worker",
   "scheduler",
   "import:confluence [--config <file>] [--fixture <dir>] [--dry-run] [--resume <run-id>]",
-  "import:jira [--config <file>] [--fixture <dir>] [--dry-run]",
+  "import:jira [--config <file>] [--fixture <dir>] [--dry-run] [--resume <run-id>]",
   "help",
 ] as const;
 
@@ -379,13 +379,20 @@ async function importJira(
   configPath: string | null,
   dryRun: boolean,
   fixturePath: string | null,
+  resumeRunId: string | null,
 ): Promise<void> {
-  if (!configPath) {
-    throw new Error("import:jira requires --config");
+  if (!configPath && !resumeRunId) {
+    throw new Error("import:jira requires --config or --resume");
   }
   const { db, sql } = createDatabase(databaseUrl(), { max: 2 });
   try {
-    const raw = JSON.parse(await readFile(configPath, "utf8")) as JiraCliConfig;
+    const resumed = resumeRunId ? await getImportRun(db, resumeRunId) : null;
+    if (resumeRunId && !resumed) {
+      throw new Error("Import run not found");
+    }
+    const raw = configPath
+      ? (JSON.parse(await readFile(configPath, "utf8")) as JiraCliConfig)
+      : ((resumed?.config ?? {}) as JiraCliConfig);
     if (typeof raw.baseUrl !== "string" || !raw.baseUrl.startsWith("https://")) {
       throw new Error("config.baseUrl must be an HTTPS URL");
     }
@@ -425,7 +432,11 @@ async function importJira(
     const [owner] = await db
       .select({ id: users.id })
       .from(users)
-      .where(and(eq(users.status, "active"), eq(users.isAdmin, true)))
+      .where(
+        resumed?.startedBy
+          ? eq(users.id, resumed.startedBy)
+          : and(eq(users.status, "active"), eq(users.isAdmin, true)),
+      )
       .limit(1);
     if (!owner) {
       throw new Error("An active instance admin is required to own imported issues");
@@ -651,7 +662,9 @@ async function main(): Promise<void> {
       const configPath = configIndex >= 0 ? (args[configIndex + 1] ?? null) : null;
       const fixtureIndex = args.indexOf("--fixture");
       const fixturePath = fixtureIndex >= 0 ? (args[fixtureIndex + 1] ?? null) : null;
-      await importJira(configPath, args.includes("--dry-run"), fixturePath);
+      const resumeIndex = args.indexOf("--resume");
+      const resumeRunId = resumeIndex >= 0 ? (args[resumeIndex + 1] ?? null) : null;
+      await importJira(configPath, args.includes("--dry-run"), fixturePath, resumeRunId);
       break;
     }
     case "import:confluence": {

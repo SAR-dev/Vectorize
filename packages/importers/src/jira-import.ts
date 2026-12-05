@@ -1,17 +1,21 @@
 import {
   addIssueLink,
+  applyIssueFieldValues,
   createAttachment,
   createComponent,
   createImportRun,
   createIssue,
   createLabel,
   createProject,
+  createProjectField,
   createVersion,
   deleteImportSecret,
   ensurePlaceholderUser,
   getAttachmentByExternalId,
+  getImportRun,
   getProjectByKey,
   getUserByEmail,
+  listProjectFields,
   listProjectIssueTypes,
   listProjectLabels,
   listProjectStatuses,
@@ -22,21 +26,24 @@ import {
   transitionIssueInProject,
   updateImportRun,
   updateIssue,
+  validateIssueFieldValues,
 } from "@app/core";
 import {
   comments,
   components as componentsTable,
   type Database,
+  type FieldType,
   issueKeyAliases,
   issues,
   projects,
   projectVersions,
   sprints as sprintsTable,
+  worklogs as worklogsTable,
 } from "@app/db";
 import { adfToDoc, docFromText, toPlainText } from "@app/editor";
 import { type LocalStorage, sha256 } from "@app/storage";
 import { and, eq } from "drizzle-orm";
-import type { JiraIssue, JiraIssueType, JiraSource, JiraStatus } from "./jira";
+import type { JiraField, JiraIssue, JiraIssueType, JiraSource, JiraStatus } from "./jira";
 
 export type JiraImportInput = {
   source: JiraSource;
@@ -63,7 +70,9 @@ export type JiraImportResult = {
   failed: number;
   comments: number;
   attachments: number;
+  worklogs: number;
   links: number;
+  cancelled: boolean;
   warnings: string[];
 };
 
@@ -74,6 +83,7 @@ type Counters = {
   failed: number;
   comments: number;
   attachments: number;
+  worklogs: number;
   links: number;
   warnings: string[];
 };
@@ -174,6 +184,7 @@ export async function executeJiraImport(
     failed: 0,
     comments: 0,
     attachments: 0,
+    worklogs: 0,
     links: 0,
     warnings: [],
   };
@@ -230,8 +241,11 @@ export async function executeJiraImport(
     };
     allIssues.sort((left, right) => depth(left) - depth(right));
 
+    const fieldMap = await mapJiraFields(db, input, target.id, allIssues);
     let processed = 0;
+    let cancelled = (await getImportRun(db, run.id))?.status === "cancelled";
     for (const issue of allIssues) {
+      if (cancelled) break;
       processed += 1;
       try {
         const outcome = await importIssue(db, {
@@ -245,6 +259,7 @@ export async function executeJiraImport(
           sprintMap,
           issueMap,
           issueParents,
+          fieldMap,
           counters,
         });
         if (outcome === "created") counters.created += 1;
@@ -265,6 +280,13 @@ export async function executeJiraImport(
           }),
         );
       }
+      if (processed % 10 === 0) {
+        const state = await getImportRun(db, run.id);
+        if (state?.status === "cancelled") {
+          cancelled = true;
+          break;
+        }
+      }
       if (processed % 25 === 0) {
         await db.transaction((tx) =>
           publishImportEvent(tx, {
@@ -280,11 +302,14 @@ export async function executeJiraImport(
       }
     }
 
-    await applyParents(db, issueParents, issueMap);
-    await importComments(db, input, run.id, issueMap, counters);
-    await importLinks(db, input, issueMap, counters);
-    if (input.storage && input.includeAttachments !== false) {
-      await importAttachments(db, input, run.id, issueMap, counters);
+    if (!cancelled) {
+      await applyParents(db, issueParents, issueMap);
+      await importComments(db, input, run.id, issueMap, counters);
+      await importWorklogs(db, input, run.id, issueMap, counters);
+      await importLinks(db, input, issueMap, counters);
+      if (input.storage && input.includeAttachments !== false) {
+        await importAttachments(db, input, run.id, issueMap, counters);
+      }
     }
 
     const result: JiraImportResult = {
@@ -298,24 +323,27 @@ export async function executeJiraImport(
       failed: counters.failed,
       comments: counters.comments,
       attachments: counters.attachments,
+      worklogs: counters.worklogs,
       links: counters.links,
+      cancelled,
       warnings: counters.warnings,
     };
 
     await db.transaction(async (tx) => {
+      const status = cancelled ? "cancelled" : counters.failed > 0 ? "failed" : "succeeded";
       await updateImportRun(tx, {
         runId: run.id,
-        status: counters.failed > 0 ? "failed" : "succeeded",
+        status,
         stats: result,
         finishedAt: new Date(),
       });
       await publishImportEvent(tx, {
         type: "import",
         runId: run.id,
-        status: counters.failed > 0 ? "failed" : "succeeded",
-        phase: "complete",
+        status,
+        phase: cancelled ? "cancelled" : "complete",
         processed: issueMap.size,
-        total: issueMap.size,
+        total: allIssues.length,
         errors: counters.failed,
       });
     });
@@ -464,6 +492,7 @@ async function importIssue(
     sprintMap: Map<string, string>;
     issueMap: Map<string, { id: string; key: string }>;
     issueParents: Map<string, string>;
+    fieldMap: Map<string, { id: string; type: FieldType; config: unknown }>;
     counters: Counters;
   },
 ): Promise<"created" | "updated" | "skipped"> {
@@ -610,6 +639,7 @@ async function importIssue(
     );
     input.issueMap.set(issue.key, { id: row.id, key: `${input.target.key}-${row.number}` });
     if (issue.fields.parent?.key) input.issueParents.set(row.id, issue.fields.parent.key);
+    await applyJiraFieldValues(db, input.input, input.target.id, row.id, issue, input.fieldMap);
     await db.transaction((tx) =>
       recordImportItem(tx, {
         runId: input.runId,
@@ -674,6 +704,8 @@ async function importIssue(
       .values({ projectId: input.target.id, key: issue.key, issueId: created.id })
       .onConflictDoNothing();
   }
+
+  await applyJiraFieldValues(db, input.input, input.target.id, created.id, issue, input.fieldMap);
 
   await db.transaction((tx) =>
     recordImportItem(tx, {
@@ -831,6 +863,60 @@ async function importComments(
   }
 }
 
+async function importWorklogs(
+  db: Database,
+  input: JiraImportInput,
+  runId: string,
+  issueMap: Map<string, { id: string; key: string }>,
+  counters: Counters,
+) {
+  for (const [jiraKey, local] of issueMap) {
+    const existingRows = await db
+      .select({ externalId: worklogsTable.externalId })
+      .from(worklogsTable)
+      .where(and(eq(worklogsTable.issueId, local.id), eq(worklogsTable.externalSource, SOURCE)));
+    const existing = new Set(existingRows.map((row) => row.externalId));
+    try {
+      for await (const page of input.source.worklogs(jiraKey, { signal: input.signal })) {
+        for (const worklog of page) {
+          if (existing.has(worklog.id)) continue;
+          const author = await resolveJiraUser(db, worklog.author);
+          const [created] = await db
+            .insert(worklogsTable)
+            .values({
+              id: newId(),
+              issueId: local.id,
+              authorId: author?.id ?? input.ownerId,
+              startedAt: worklog.started ? new Date(worklog.started) : new Date(),
+              timeSpentSeconds: worklog.timeSpentSeconds,
+              comment: worklog.comment ? toPlainText(adfDoc(worklog.comment)) || null : null,
+              externalSource: SOURCE,
+              externalId: worklog.id,
+            })
+            .onConflictDoNothing()
+            .returning({ id: worklogsTable.id });
+          if (created) {
+            counters.worklogs += 1;
+            await db.transaction((tx) =>
+              recordImportItem(tx, {
+                runId,
+                kind: "worklog",
+                externalId: worklog.id,
+                internalId: created.id,
+                outcome: "created",
+              }),
+            );
+          }
+        }
+      }
+    } catch (error) {
+      counters.warnings.push(
+        `${jiraKey} worklogs: ${error instanceof Error ? error.message : "failed"}`,
+      );
+    }
+  }
+}
+
 async function importLinks(
   db: Database,
   input: JiraImportInput,
@@ -928,4 +1014,200 @@ async function importAttachments(
       }
     }
   }
+}
+
+async function mapJiraFields(
+  db: Database,
+  input: JiraImportInput,
+  projectId: string,
+  issues: JiraIssue[],
+): Promise<Map<string, { id: string; type: FieldType; config: unknown }>> {
+  const map = new Map<string, { id: string; type: FieldType; config: unknown }>();
+  let fields: JiraField[] = [];
+  try {
+    fields = await input.source.fields({ signal: input.signal });
+  } catch {
+    return map;
+  }
+  const used = new Set<string>();
+  for (const issue of issues) {
+    const fieldsByName = issue.fields as Record<string, unknown>;
+    for (const key of Object.keys(fieldsByName)) {
+      if (key.startsWith("customfield_") && fieldsByName[key] != null) {
+        used.add(key);
+      }
+    }
+  }
+  const existing = await listProjectFields(db, projectId);
+  for (const field of fields) {
+    if (!field.custom || !used.has(field.id)) continue;
+    const mapped = fieldType(field);
+    if (!mapped) continue;
+    const key = `jira_${field.id.replace(/[^a-zA-Z0-9_]/g, "_").slice(0, 32)}`;
+    const found =
+      existing.find((candidate) => candidate.name.toLowerCase() === field.name.toLowerCase()) ??
+      existing.find((candidate) => candidate.key === key);
+    if (found) {
+      map.set(field.id, { id: found.id, type: found.type, config: found.config });
+      continue;
+    }
+    try {
+      const created = await db.transaction((tx) =>
+        createProjectField(tx, {
+          projectId,
+          actorId: input.ownerId,
+          instanceAdmin: true,
+          key,
+          name: field.name.slice(0, 80),
+          type: mapped.type,
+          config: mapped.config,
+        }),
+      );
+      map.set(field.id, { id: created.id, type: created.type, config: created.config });
+      existing.push(created);
+    } catch {
+      // Unsupported or conflicting custom fields are skipped; the issue still imports.
+    }
+  }
+  return map;
+}
+
+function fieldType(field: JiraField): { type: FieldType; config?: Record<string, unknown> } | null {
+  const schema = field.schema;
+  if (!schema) return null;
+  if (schema.type === "string") {
+    if (field.allowedValues && field.allowedValues.length > 0) {
+      return {
+        type: "select",
+        config: { options: optionConfig(field.allowedValues) },
+      };
+    }
+    return { type: "text" };
+  }
+  if (schema.type === "number") return { type: "number" };
+  if (schema.type === "date" || schema.type === "datetime") return { type: "date" };
+  if (schema.type === "boolean") return { type: "checkbox" };
+  if (schema.type === "array" && schema.items === "string") {
+    return {
+      type: "multi_select",
+      config: { options: optionConfig(field.allowedValues ?? []) },
+    };
+  }
+  if (schema.type === "array" && schema.items === "option") {
+    return {
+      type: "multi_select",
+      config: { options: optionConfig(field.allowedValues ?? []) },
+    };
+  }
+  if (schema.type === "option") {
+    return {
+      type: "select",
+      config: { options: optionConfig(field.allowedValues ?? []) },
+    };
+  }
+  if (schema.type === "user") return { type: "user" };
+  return null;
+}
+
+function optionConfig(values: unknown[]): Array<{ id: string; label: string }> {
+  return values
+    .map((value) => {
+      if (typeof value === "object" && value !== null) {
+        const candidate = value as { id?: unknown; value?: unknown; name?: unknown };
+        const label = String(candidate.value ?? candidate.name ?? candidate.id ?? "").trim();
+        const id = String(candidate.id ?? label);
+        return label ? { id, label } : null;
+      }
+      const label = String(value).trim();
+      return label ? { id: label, label } : null;
+    })
+    .filter((value): value is { id: string; label: string } => value !== null);
+}
+
+async function applyJiraFieldValues(
+  db: Database,
+  input: JiraImportInput,
+  projectId: string,
+  issueId: string,
+  issue: JiraIssue,
+  fieldMap: Map<string, { id: string; type: FieldType; config: unknown }>,
+) {
+  const values: Array<{ fieldId: string; value: unknown }> = [];
+  const fieldsByName = issue.fields as Record<string, unknown>;
+  for (const [jiraFieldId, mapped] of fieldMap) {
+    const raw = fieldsByName[jiraFieldId];
+    if (raw === null || raw === undefined) continue;
+    const value = await jiraFieldValue(db, raw, mapped);
+    if (value !== undefined) values.push({ fieldId: mapped.id, value });
+  }
+  if (values.length === 0) return;
+  try {
+    await db.transaction(async (tx) => {
+      const validated = await validateIssueFieldValues(tx, {
+        projectId,
+        values,
+        mode: "update",
+      });
+      await applyIssueFieldValues(tx, {
+        issueId,
+        projectId,
+        actorId: input.ownerId,
+        values: validated,
+        writeEvents: false,
+      });
+    });
+  } catch {
+    // Partial custom-field mapping should not fail the issue import.
+  }
+}
+
+async function jiraFieldValue(
+  db: Database,
+  raw: unknown,
+  mapped: { id: string; type: FieldType; config: unknown },
+): Promise<unknown> {
+  if (mapped.type === "number") {
+    const value = typeof raw === "number" ? raw : Number(raw);
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (mapped.type === "checkbox") {
+    return raw === true || raw === "true";
+  }
+  if (mapped.type === "date") {
+    const text = String(raw);
+    return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : undefined;
+  }
+  if (mapped.type === "user") {
+    if (typeof raw === "object" && raw !== null && "accountId" in raw) {
+      const user = await resolveJiraUser(db, raw as { accountId?: string; displayName?: string });
+      return user?.id;
+    }
+    return undefined;
+  }
+  if (mapped.type === "select" || mapped.type === "multi_select") {
+    const config = mapped.config as { options?: Array<{ id: string; label: string }> } | null;
+    const options = config?.options ?? [];
+    const labels = (Array.isArray(raw) ? raw : [raw])
+      .map((entry) => {
+        if (typeof entry === "object" && entry !== null) {
+          const candidate = entry as { value?: unknown; name?: unknown; id?: unknown };
+          return String(candidate.value ?? candidate.name ?? candidate.id ?? "");
+        }
+        return String(entry);
+      })
+      .filter(Boolean);
+    const ids = labels
+      .map(
+        (label) => options.find((option) => option.label.toLowerCase() === label.toLowerCase())?.id,
+      )
+      .filter((id): id is string => Boolean(id));
+    if (ids.length === 0) return undefined;
+    return mapped.type === "multi_select" ? ids : ids[0];
+  }
+  if (typeof raw === "object" && raw !== null) {
+    const candidate = raw as { value?: unknown; name?: unknown };
+    const value = candidate.value ?? candidate.name;
+    return value === undefined || value === null ? undefined : String(value);
+  }
+  return String(raw);
 }

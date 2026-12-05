@@ -426,6 +426,19 @@ test("dashboard widgets and saved board views", async ({ page }) => {
   await expect(page.getByRole("option", { name: "E2E board view" })).toHaveCount(0);
 });
 
+test("admin jira config builder generates a runnable config", async ({ page }) => {
+  await page.goto("/admin/imports");
+  await expect(page.getByRole("link", { name: "Jira config builder" })).toBeVisible();
+  await page.getByRole("link", { name: "Jira config builder" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Jira import" })).toBeVisible();
+  await page.locator("#jira-project-key").fill("eng");
+  await page.locator("#jira-target-key").fill("demo");
+  await expect(page.getByText('"projectKey": "ENG"', { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("import:jira --config jira.json --dry-run", { exact: false }),
+  ).toBeVisible();
+});
+
 test("required custom fields appear in create and detail", async ({ page }) => {
   const suffix = Date.now().toString(36);
   const fieldName = `Severity ${suffix}`;

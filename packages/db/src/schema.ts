@@ -767,6 +767,8 @@ export const worklogs = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     timeSpentSeconds: integer("time_spent_seconds").notNull(),
     comment: text("comment"),
+    externalSource: text("external_source"),
+    externalId: text("external_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -774,6 +776,9 @@ export const worklogs = pgTable(
     check("worklogs_time_spent_check", sql`${table.timeSpentSeconds} > 0`),
     index("worklogs_issue_started_idx").on(table.issueId, table.startedAt),
     index("worklogs_author_started_idx").on(table.authorId, table.startedAt),
+    uniqueIndex("worklogs_external_unique")
+      .on(table.externalSource, table.externalId)
+      .where(sql`${table.externalId} is not null`),
   ],
 );
 
