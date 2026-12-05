@@ -1,108 +1,99 @@
-# TODO: Corporate UI pass
+# TODO: Full UI refactor
 
-Vectorize is a Jira replacement, so every page should read as a corporate, dense, professional
-tool: neutral palette, tight spacing, consistent tables/forms, no marketing-style decoration
-inside the app. Tokens live in `packages/ui/src/tokens.css`; rules in `docs/ui-guide.md`.
+Goal: one styling system (Tailwind 4 + shadcn/ui on the Radix base), with
+`packages/ui/src/tokens.css` as the single source of values. No behavior changes unless a phase says
+so. Rules live in `docs/ui-guide.md`; shadcn setup is in `apps/web/components.json` and
+`packages/ui/src/theme.css`.
 
-Routes are relative to `apps/web/src/app`, grouped by parent directory. Tick a page when its
-layout, spacing, typography, forms/tables, and light + dark themes have been reviewed.
+## Starting point (measured)
 
-## Global (cross-cutting)
+- 119 TSX files and 43 pages in `apps/web`.
+- `apps/web/src/app/globals.css`: 5,975 lines of hand-written classes.
+- Legacy classes: `btn` ~179 uses, `input` ~100, `card` ~197, `badge` ~58, `segmented` 11, `toolbar` 10.
+- Raw `<table>` in 8 files. Inline `style={{}}` in 177 places.
+- `packages/ui`: 18 primitives. shadcn table pilot is on `feat/shadcn-ui`.
 
-- [x] Tokens: corporate palette, type scale, density (`packages/ui/src/tokens.css`)
-- [x] App shell: sidebar, top bar, search field (`components/app-shell.tsx`). Sidebar density moved to `--row-height`, tokenised key text size
-- [x] Project shell: project nav and header (`components/project-shell.tsx`). Rail density and "All projects" icon fixed
-- [x] Space shell (`components/space-shell.tsx`). Switcher now matches the project shell dropdown
-- [x] Shared primitives: buttons, inputs, tables, badges, empty states (`/dev/ui` gallery)
-- [x] Dev tool badge overlay overlapping the sidebar in screenshots
+## Rules for every phase
 
-## `/` (root)
+- Each phase merges to `develop` only after its gates pass.
+- No database or migration changes. No API changes unless a phase says so.
+- Every page change includes a before/after screenshot comparison (light and dark, 1440 and 390 px).
+- Rollback is a revert of that phase's commits.
+- Gates: `pnpm typecheck`, `pnpm lint`, `pnpm design:audit`, `pnpm boundaries`, `pnpm build`,
+  `pnpm test`, `pnpm test:e2e:mock`.
 
-- [x] `(app)/page.tsx`: Home
-- [ ] `landing/page.tsx`: Landing (stats strip and footer alignment fixed; not rendered, needs a signed-out check)
+## Phase 0: Baseline and safety net
 
-## `login/`
+- [ ] Create `refactor/full` from `develop`
+- [ ] Capture light and dark baseline screenshots for every page
+- [ ] Run all gates and record the results
+- [ ] Record current axe and keyboard results from `pnpm test:e2e`
 
-- [x] `login/page.tsx`: Sign in
-- [ ] `login/verify/page.tsx`: Verify code
-- [ ] `login/2fa/page.tsx`: Two-factor
+Exit: baseline saved, gates green, no behavior changes.
 
-## `(app)/dashboards/`
+## Phase 1: One styling system
 
-- [x] `dashboards/page.tsx`: Dashboards
+- [ ] Finish the shadcn role aliases in `packages/ui/src/theme.css`
+- [ ] Decide the `accent` naming (brand vs. subtle hover) and apply it everywhere
+- [ ] Remove duplicate token definitions
+- [ ] Update `tokens.css`, `/dev/ui`, and `docs/ui-guide.md` together
 
-## `(app)/projects/`
+Exit: the token contract and `/dev/ui` agree.
 
-- [x] `projects/page.tsx`: Project list (was a bug: page read the cookie directly and ignored mock mode; now uses `getSessionAuth`)
+## Phase 2: Primitives
 
-## `(app)/browse/`
+- [ ] Button, input, select, textarea
+- [ ] Badge, card, avatar, skeleton, empty state
+- [ ] Dialog, dropdown, tooltip, command, toast
+- [ ] Tabs, table, toggle group (replaces `segmented`)
+- [ ] Keep existing component APIs where possible so most call sites do not change
 
-- [x] `browse/[issueKey]/page.tsx`: Issue full page
+Exit: `/dev/ui` shows every primitive in every state.
 
-## `(app)/notifications/`
+## Phase 3: App shells
 
-- [x] `notifications/page.tsx`: Notifications
+- [ ] App shell (top bar, sidebar)
+- [ ] Project shell
+- [ ] Space shell
+- [ ] Command palette
 
-## `(app)/search/`
+Exit: screenshots match the baseline except for intended changes.
 
-- [x] `search/page.tsx`: Search results
+## Phase 4: Pages
 
-## `(app)/settings/`
+- [ ] 4a Lists and tables: projects, issue list, backlog, notifications, admin users, groups, audit
+- [ ] 4b Board and timeline: board, timeline (Gantt), reports, time report, releases, trash
+- [ ] 4c Forms and settings: 12 project settings pages, space settings, admin imports
+- [ ] 4d Issue detail, full issue page, page editor, space home, space page view
+- [ ] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
 
-- [x] `settings/profile/page.tsx`: Profile
+Each group is a separate commit with its own screenshot diff and E2E run.
 
-## `(app)/spaces/`
+## Phase 5: Remove legacy CSS
 
-- [x] `spaces/page.tsx`: Space list
+- [ ] Delete unused classes from `globals.css` as each screen moves over
+- [ ] Add a script that reports legacy classes still referenced
+- [ ] Target: under 1,000 lines in `globals.css`
 
-## `(app)/s/[key]/`
+## Phase 6: Code structure
 
-- [x] `s/[key]/page.tsx`: Space home
-- [x] `s/[key]/[pageId]/page.tsx`: Page view/editor
-- [x] `s/[key]/settings/page.tsx`: Space settings
+- [ ] Replace the 8 raw `<table>` usages with the table component
+- [ ] Move the most common inline styles (about 177) into tokens or classes
+- [ ] Split the largest components (issue list, board, timeline, page editor) into smaller parts
+- [ ] Behavior stays the same
 
-## `(app)/p/[key]/`
+## Phase 7: Verification and release
 
-- [x] `p/[key]/page.tsx`: Project summary
-- [x] `p/[key]/list/page.tsx`: List view
-- [x] `p/[key]/board/page.tsx`: Board view
-- [x] `p/[key]/backlog/page.tsx`: Backlog
-- [x] `p/[key]/timeline/page.tsx`: Timeline
-- [x] `p/[key]/releases/page.tsx`: Releases
-- [x] `p/[key]/trash/page.tsx`: Trash
+- [ ] axe checks on every page group
+- [ ] Keyboard-only walkthroughs for shells, lists, boards, and forms
+- [ ] Japanese text checks: long names, wrapping, no clipping
+- [ ] Light and dark screenshots reviewed
+- [ ] Update `docs/ui-guide.md`, `docs/features.md`, and this file
+- [ ] Merge to `develop`, then release
 
-## `(app)/p/[key]/reports/`
+## Done
 
-- [x] `p/[key]/reports/page.tsx`: Reports
-- [x] `p/[key]/reports/time/page.tsx`: Time report
+- [x] Corporate pass (tokens, shells, admin, settings, core pages): released in v0.4.0 to v0.4.1
+- [x] shadcn setup and projects table pilot on `feat/shadcn-ui`
 
-## `(app)/p/[key]/settings/`
-
-- [x] `p/[key]/settings/page.tsx`: General
-- [x] `p/[key]/settings/access/page.tsx`: Access
-- [x] `p/[key]/settings/members/page.tsx`: Members
-- [x] `p/[key]/settings/roles/page.tsx`: Roles
-- [x] `p/[key]/settings/permissions/page.tsx`: Permissions
-- [x] `p/[key]/settings/issue-types/page.tsx`: Issue types
-- [x] `p/[key]/settings/workflow/page.tsx`: Workflow
-- [x] `p/[key]/settings/fields/page.tsx`: Fields
-- [x] `p/[key]/settings/custom-fields/page.tsx`: Custom fields
-- [x] `p/[key]/settings/automation/page.tsx`: Automation
-- [x] `p/[key]/settings/webhooks/page.tsx`: Webhooks
-- [x] `p/[key]/settings/security/page.tsx`: Security
-
-## `(app)/admin/`
-
-- [x] `admin/users/page.tsx`: Users
-- [x] `admin/groups/page.tsx`: Groups
-- [x] `admin/audit/page.tsx`: Audit log
-
-## `(app)/admin/imports/`
-
-- [x] `admin/imports/page.tsx`: Imports
-- [x] `admin/imports/jira/page.tsx`: Jira import config
-- [x] `admin/imports/confluence/page.tsx`: Confluence mapping config
-
-## `(app)/dev/`
-
-- [x] `dev/ui/page.tsx`: Design system gallery
+The previous checklist is in git history (`git show 822d298:TODO.md`).
