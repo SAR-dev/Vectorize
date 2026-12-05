@@ -38,6 +38,7 @@ import {
   projects,
   projectVersions,
   sprints as sprintsTable,
+  watchers as watchersTable,
   worklogs as worklogsTable,
 } from "@app/db";
 import { adfToDoc, docFromText, toPlainText } from "@app/editor";
@@ -306,6 +307,7 @@ export async function executeJiraImport(
       await applyParents(db, issueParents, issueMap);
       await importComments(db, input, run.id, issueMap, counters);
       await importWorklogs(db, input, run.id, issueMap, counters);
+      await importWatchers(db, input, issueMap);
       await importLinks(db, input, issueMap, counters);
       if (input.storage && input.includeAttachments !== false) {
         await importAttachments(db, input, run.id, issueMap, counters);
@@ -913,6 +915,28 @@ async function importWorklogs(
       counters.warnings.push(
         `${jiraKey} worklogs: ${error instanceof Error ? error.message : "failed"}`,
       );
+    }
+  }
+}
+
+async function importWatchers(
+  db: Database,
+  input: JiraImportInput,
+  issueMap: Map<string, { id: string; key: string }>,
+) {
+  for (const [jiraKey, local] of issueMap) {
+    try {
+      const users = await input.source.watchers(jiraKey, { signal: input.signal });
+      for (const watcher of users) {
+        const user = await resolveJiraUser(db, watcher);
+        if (!user) continue;
+        await db
+          .insert(watchersTable)
+          .values({ id: newId(), issueId: local.id, userId: user.id })
+          .onConflictDoNothing();
+      }
+    } catch {
+      // Watcher visibility may be disabled on the Jira site.
     }
   }
 }

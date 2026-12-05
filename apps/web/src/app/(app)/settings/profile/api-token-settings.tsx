@@ -9,6 +9,7 @@ import {
   Field,
   FieldLabel,
   Input,
+  Select,
 } from "@app/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -20,6 +21,7 @@ export function ApiTokenSettings() {
   const t = useTranslations("apiTokens");
   const [tokens, setTokens] = useState<Token[]>([]);
   const [name, setName] = useState("");
+  const [scope, setScope] = useState<"read" | "read_write">("read_write");
   const [created, setCreated] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -39,7 +41,7 @@ export function ApiTokenSettings() {
     event.preventDefault();
     setError(null);
     try {
-      const result = await trpc.apiTokens.create.mutate({ name: name.trim() });
+      const result = await trpc.apiTokens.create.mutate({ name: name.trim(), scope });
       setCreated(result.token);
       setName("");
       await reload();
@@ -81,6 +83,17 @@ export function ApiTokenSettings() {
               required
               value={name}
             />
+          </Field>
+          <Field className="min-w-[10rem]">
+            <FieldLabel htmlFor="api-token-scope">{t("scope")}</FieldLabel>
+            <Select
+              id="api-token-scope"
+              onChange={(event) => setScope(event.target.value as "read" | "read_write")}
+              value={scope}
+            >
+              <option value="read_write">{t("scopeWrite")}</option>
+              <option value="read">{t("scopeRead")}</option>
+            </Select>
           </Field>
           <Button type="submit" variant="primary">
             {t("create")}
@@ -125,7 +138,9 @@ export function ApiTokenSettings() {
                 className="flex flex-wrap items-center justify-between gap-[var(--space-2)] py-[var(--space-3)]"
                 key={token.id}
               >
-                <span className="text-[length:var(--text-sm)]">{token.name}</span>
+                <span className="text-[length:var(--text-sm)]">
+                  {token.name} · {token.scope === "read" ? t("scopeRead") : t("scopeWrite")}
+                </span>
                 <span className="text-[length:var(--text-xs)] text-fg-subtle">
                   {token.revokedAt
                     ? t("revoked")

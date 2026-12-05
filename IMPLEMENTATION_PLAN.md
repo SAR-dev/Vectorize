@@ -245,8 +245,23 @@ slice order live in `docs/jira-parity/gap-analysis.md`.
 - **Increment 15 — Jira import completion: complete.** Supported custom-field mapping, worklogs,
   run cancellation, resumable CLI reruns, and the admin Jira config builder.
   Spec: `docs/jira-parity/increment-15-jira-import-completion.md`.
-- **Increment 16+:** per-field import mapping UI, issue history/watchers, 100k-issue proof, custom
-  named roles and space schemes, enterprise SSO, and operations hardening.
+- **Increment 16 — custom roles and access defaults: complete.** Custom project roles with extra
+  permissions, space permission-scheme enforcement, and default issue security.
+  Spec: `docs/jira-parity/increment-16-23-enterprise-and-polish.md`.
+- **Increment 17 — audit log: complete.** Recorded security/admin events with an admin page and
+  365-day retention. SSO/SCIM remain deferred.
+- **Increment 18 — Jira import polish: complete.** Jira watchers import; per-field UI and 100k proof
+  remain deferred.
+- **Increment 19 — platform hardening: complete.** Scoped API tokens, webhook SSRF checks, delivery
+  replay, attachment deletion. OAuth/SDK/virus scanning remain deferred.
+- **Increment 20 — agile/release surfaces: complete.** Shared board views and the release hub.
+  Roadmap/capacity remain deferred.
+- **Increment 21 — time/reporting: complete.** Remaining estimate and the project time report.
+- **Increment 22 — query depth: complete.** `ORDER BY` support on top of custom-field filters.
+- **Increment 23 — CSV/notification polish: partial.** Row-level CSV errors ship; per-event digest
+  schedules remain deferred.
+- **Remaining:** enterprise SSO/SCIM, per-event digest schedules, per-field Jira mapping UI, issue
+  history/remote links, 100k-issue proof, roadmap/capacity, and operations hardening.
 
 ## Contract documents
 

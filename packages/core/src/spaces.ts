@@ -80,6 +80,7 @@ export async function resolveSpaceContext(
       exists: true,
       archived: space.archivedAt !== null,
       defaultRole: space.defaultRole,
+      permissionScheme: space.permissionScheme,
       membershipRole: membership?.role ?? null,
       groupRoles: groupRoles.map((row) => row.role),
       instanceAdmin: input.instanceAdmin,

@@ -10,6 +10,7 @@ import type {
   JiraSource,
   JiraSprint,
   JiraStatus,
+  JiraUser,
   JiraWorklog,
 } from "./jira";
 
@@ -22,6 +23,7 @@ export type JiraFixture = {
   sprints?: JiraSprint[];
   fields?: JiraField[];
   worklogs?: Record<string, JiraWorklog[]>;
+  watchers?: Record<string, JiraUser[]>;
   attachments?: Record<string, { base64: string; contentType: string }>;
 };
 
@@ -50,6 +52,10 @@ export class FixtureJiraSource implements JiraSource {
 
   async *comments(issueKey: string) {
     yield this.fixture.comments?.[issueKey] ?? [];
+  }
+
+  async watchers(issueKey: string) {
+    return this.fixture.watchers?.[issueKey] ?? [];
   }
 
   async *worklogs(issueKey: string) {

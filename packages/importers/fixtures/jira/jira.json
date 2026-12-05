@@ -321,5 +321,13 @@
         }
       }
     ]
+  },
+  "watchers": {
+    "JIRA-2": [
+      {
+        "accountId": "acc-1",
+        "displayName": "Alice"
+      }
+    ]
   }
 }

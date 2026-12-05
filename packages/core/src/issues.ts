@@ -320,6 +320,7 @@ export type CreateIssueInput = {
   assigneeId?: string | null;
   priority?: IssuePriority;
   estimate?: string | number | null;
+  remainingEstimate?: string | number | null;
   startDate?: string | null;
   dueDate?: string | null;
   parentId?: string | null;
@@ -327,6 +328,7 @@ export type CreateIssueInput = {
   componentId?: string | null;
   fixVersionId?: string | null;
   affectsVersionId?: string | null;
+  securityLevelId?: string | null;
   labelIds?: string[];
 };
 
@@ -381,6 +383,31 @@ export async function createIssue(
     mode: "create",
   });
 
+  const securityLevelId =
+    input.securityLevelId === undefined
+      ? (context.project.defaultSecurityLevelId ?? null)
+      : input.securityLevelId;
+  if (securityLevelId) {
+    const [level] = await tx
+      .select({ id: issueSecurityLevels.id })
+      .from(issueSecurityLevels)
+      .where(
+        and(
+          eq(issueSecurityLevels.id, securityLevelId),
+          eq(issueSecurityLevels.projectId, input.projectId),
+        ),
+      )
+      .limit(1);
+    if (!level) {
+      throw new AppError("BAD_REQUEST", "Security level not found", {
+        reason: "SECURITY_LEVEL_NOT_FOUND",
+      });
+    }
+    if (input.securityLevelId !== undefined && !can(context.access, "set_issue_security")) {
+      throw new AppError("FORBIDDEN", "You cannot set issue security");
+    }
+  }
+
   const automation = await planCreationAutomation(tx, {
     projectId: input.projectId,
     actorId: input.actorId,
@@ -429,6 +456,10 @@ export async function createIssue(
     priority: automation.priority,
     estimate:
       input.estimate === null || input.estimate === undefined ? null : String(input.estimate),
+    remainingEstimate:
+      input.remainingEstimate === null || input.remainingEstimate === undefined
+        ? null
+        : String(input.remainingEstimate),
     startDate: input.startDate ?? null,
     dueDate: input.dueDate ?? null,
     parentId: parent?.id ?? null,
@@ -437,6 +468,7 @@ export async function createIssue(
     fixVersionId: fixVersion?.id ?? null,
     affectsVersionId: affectsVersion?.id ?? null,
     resolvedAt: automation.resolvedAt,
+    securityLevelId,
     rank,
   });
 
@@ -525,6 +557,7 @@ export type UpdateIssueInput = {
   assigneeId?: string | null;
   priority?: IssuePriority;
   estimate?: string | number | null;
+  remainingEstimate?: string | number | null;
   startDate?: string | null;
   dueDate?: string | null;
   parentId?: string | null;
@@ -699,6 +732,15 @@ export async function updateIssue(
       : input.estimate === null
         ? null
         : String(input.estimate),
+  );
+  assign(
+    "remainingEstimate",
+    "remainingEstimate",
+    input.remainingEstimate === undefined
+      ? undefined
+      : input.remainingEstimate === null
+        ? null
+        : String(input.remainingEstimate),
   );
   assign("startDate", "startDate", input.startDate);
   assign("dueDate", "dueDate", input.dueDate);
@@ -1157,8 +1199,8 @@ export async function listIssues(
   if (filter) {
     conditions.push(filter);
   }
-  const sort = input.sort ?? "updated";
-  const direction = input.direction ?? "desc";
+  const sort = parsed.orderBy?.field ?? input.sort ?? "updated";
+  const direction = parsed.orderBy?.direction ?? input.direction ?? "desc";
   const byRank = input.order === "rank";
   const rankCursor = byRank && input.cursor?.kind === "rank" ? input.cursor : null;
   const updatedCursor =
@@ -1439,6 +1481,7 @@ export type IssueDetail = {
   reporter: { id: string; name: string; email: string } | null;
   priority: IssuePriority;
   estimate: string | null;
+  remainingEstimate: string | null;
   startDate: string | null;
   dueDate: string | null;
   parent: { id: string; key: string; title: string } | null;
@@ -1680,6 +1723,7 @@ export async function getIssueDetail(
     reporter: reporterRow ?? null,
     priority: issue.priority,
     estimate: issue.estimate,
+    remainingEstimate: issue.remainingEstimate,
     startDate: issue.startDate,
     dueDate: issue.dueDate,
     parent,

@@ -34,8 +34,14 @@ export type QueryTerm =
       negated: boolean;
     };
 
+export type IssueSort = {
+  field: "updated" | "created" | "priority" | "due" | "key" | "status" | "title";
+  direction: "asc" | "desc";
+};
+
 export type IssueQuery = {
   terms: QueryTerm[];
+  orderBy?: IssueSort;
 };
 
 export type QueryParseErrorCode =
@@ -222,7 +228,7 @@ function quoteValue(value: string): string {
 }
 
 export function serializeQuery(query: IssueQuery): string {
-  return query.terms
+  const base = query.terms
     .map((term) => {
       const prefix = term.negated ? "-" : "";
 
@@ -238,14 +244,26 @@ export function serializeQuery(query: IssueQuery): string {
       return `${prefix}${term.field}${term.operator}${values}`;
     })
     .join(" ");
+  return query.orderBy
+    ? `${base} ORDER BY ${query.orderBy.field} ${query.orderBy.direction.toUpperCase()}`
+    : base;
 }
 
 export function parseQuery(input: string): IssueQuery {
+  const orderMatch =
+    /\border\s+by\s+(updated|created|priority|due|key|status|title)\s*(asc|desc)?\s*$/i.exec(input);
+  const orderBy: IssueSort | undefined = orderMatch
+    ? {
+        field: orderMatch[1]?.toLowerCase() as IssueSort["field"],
+        direction: (orderMatch[2]?.toLowerCase() as "asc" | "desc" | undefined) ?? "desc",
+      }
+    : undefined;
+  const source = orderMatch && orderMatch.index >= 0 ? input.slice(0, orderMatch.index) : input;
   const terms: QueryTerm[] = [];
   let index = 0;
 
-  while (index < input.length) {
-    if (isWhitespace(input[index] ?? "")) {
+  while (index < source.length) {
+    if (isWhitespace(source[index] ?? "")) {
       index += 1;
       continue;
     }
@@ -253,46 +271,46 @@ export function parseQuery(input: string): IssueQuery {
     const termStart = index;
     let negated = false;
 
-    if (input[index] === "-") {
+    if (source[index] === "-") {
       negated = true;
       index += 1;
     }
 
-    if (index >= input.length || isWhitespace(input[index] ?? "")) {
+    if (index >= source.length || isWhitespace(source[index] ?? "")) {
       throw new QueryParseError("EMPTY_TERM", "A filter needs a value after -", termStart, 1);
     }
 
-    if (input[index] === '"') {
-      const quoted = readQuoted(input, index);
+    if (source[index] === '"') {
+      const quoted = readQuoted(source, index);
       terms.push({ kind: "text", value: quoted.value, negated });
       index = quoted.end;
       continue;
     }
 
-    const identifier = readIdentifier(input, index);
-    const operatorCharacter = input[identifier.end] ?? "";
+    const identifier = readIdentifier(source, index);
+    const operatorCharacter = source[identifier.end] ?? "";
     let operator: QueryOperator | null = null;
     let operatorLength = 1;
 
     if (operatorCharacter === ":" || operatorCharacter === ">") {
       operator = operatorCharacter;
-      if (input[identifier.end + 1] === "=") {
+      if (source[identifier.end + 1] === "=") {
         operator = `${operatorCharacter}=` as QueryOperator;
         operatorLength = 2;
       }
     } else if (operatorCharacter === "<") {
       operator = "<";
-      if (input[identifier.end + 1] === "=") {
+      if (source[identifier.end + 1] === "=") {
         operator = "<=";
         operatorLength = 2;
       }
-    } else if (operatorCharacter === "!" && input[identifier.end + 1] === "=") {
+    } else if (operatorCharacter === "!" && source[identifier.end + 1] === "=") {
       operator = "!=";
       operatorLength = 2;
     }
 
     if (!operator) {
-      const word = readWord(input, index);
+      const word = readWord(source, index);
       terms.push({ kind: "text", value: word.value, negated });
       index = word.end;
       continue;
@@ -313,7 +331,7 @@ export function parseQuery(input: string): IssueQuery {
 
     const valueStart = identifier.end + operatorLength;
 
-    if (valueStart >= input.length || isWhitespace(input[valueStart] ?? "")) {
+    if (valueStart >= source.length || isWhitespace(source[valueStart] ?? "")) {
       throw new QueryParseError(
         "MISSING_VALUE",
         `Add a value for ${field}`,
@@ -322,7 +340,7 @@ export function parseQuery(input: string): IssueQuery {
       );
     }
 
-    const values = readValues(input, valueStart);
+    const values = readValues(source, valueStart);
     terms.push({
       kind: "field",
       field,
@@ -333,5 +351,5 @@ export function parseQuery(input: string): IssueQuery {
     index = values.end;
   }
 
-  return { terms };
+  return { terms, orderBy };
 }

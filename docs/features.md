@@ -28,6 +28,8 @@ dark themes.
 | Invited/active/deactivated users | Available | Instance admin invites by email; first successful sign-in activates the account. No self-registration. |
 | Project and space roles | Available | Viewer, editor, admin; project admins manage members at `/p/[key]/settings/members` |
 | Group access grants | Available | Instance admins create groups at `/admin/groups`; project admins grant project roles at `/p/[key]/settings/access` |
+| Custom roles | Available | Project roles combine a base role with extra action permissions and member assignment at `/p/[key]/settings/roles` |
+| Audit log | Available | `/admin/audit` records role, permission, security, webhook, and API-token changes with 365-day retention |
 | Permission schemes | Available | Project admins configure viewer/editor actions at `/p/[key]/settings/permissions`; admins retain all admin actions |
 | Issue security levels | Available | Per-project levels with user/group membership; enforced across lists, detail, search, comments, worklogs, notifications, and the API |
 | Components and versions | Available | Project components, fix/affects versions, release progress at `/p/[key]/settings/fields` |
@@ -58,7 +60,9 @@ dark themes.
 | Comments | Available | One-level replies, edit, soft delete, activity feed |
 | Watchers and notifications | Available | Auto-watch on create/assign/comment; manual watch/unwatch |
 | Saved filters | Available | Personal saved queries; opt-in project sharing |
-| Worklogs / time tracking | Available | Per-issue entries, totals, add/edit/delete, author/admin rights |
+| Worklogs / time tracking | Available | Per-issue entries, totals, add/edit/delete, author/admin rights; remaining estimate field and project time report |
+| Releases | Available | `/p/[key]/releases` shows version progress and release/unrelease actions |
+| Shared board views | Available | Saved views can be shared with the project alongside personal views |
 | Board swimlanes | Available | Project default for assignee, priority, or epic swimlanes; per-user saved views can override swimlane and column visibility |
 | Sprint reports | Available | Velocity, burndown, and 30-day created-versus-resolved flow at `/p/[key]/reports` |
 | Filter subscriptions | Available | Daily or weekly email digest of a saved filter; project members can subscribe to shared filters; UTC hour/weekday scheduling |
@@ -171,7 +175,7 @@ and compiled to parameterized SQL.
 | Page labels → tags | Available | Confluence labels are stored in `pages.tags` and reconciled on rerun |
 | Import attachments | Available | Current file downloaded to storage with external-ID idempotency; inline image/file references rewritten |
 | Import reports | Available | Admin-only `imports.report`; CSV/JSON download from `/admin/imports` |
-| Jira Cloud import | Available (CLI + admin config builder) | Project/status/type/user mapping, issues, hierarchy, sprints, labels/components/versions, supported custom fields, worklogs, comments, links, aliases, attachments, dry run, cancellation, and idempotent rerun. Per-field mapping UI and issue history are follow-ups. |
+| Jira Cloud import | Available (CLI + admin config builder) | Project/status/type/user mapping, issues, hierarchy, sprints, labels/components/versions, supported custom fields, worklogs, watchers, comments, links, aliases, attachments, dry run, cancellation, and idempotent rerun. Per-field mapping UI, issue history, and the 100k proof are follow-ups. |
 | Health endpoint | Available | `/api/healthz` |
 | Design-system gallery | Available | `/dev/ui` |
 | Screenshot script | Available | `pnpm screenshots` |
@@ -182,7 +186,7 @@ and compiled to parameterized SQL.
 |---|---|---|
 | Cross-project dashboard | Available | `/dashboards` lists visible projects, open-issue totals, last activity, and persisted per-user widgets (assigned, recent, project open, sprint progress) |
 | Groups | Available | Instance-admin groups with membership and project/space role grants at `/admin/groups` |
-| Personal API tokens | Available | Create/revoke `vz_…` tokens at `/settings/profile`; only hashes are stored |
+| Personal API tokens | Available | Create/revoke scoped `vz_…` tokens at `/settings/profile`; read-only tokens cannot write |
 | REST API | Available | Bearer-token project/issue reads, issue create/update, comments, transitions, project metadata, attachments, bulk operations, idempotency keys, DB-backed rate limits, stable errors, and `/api/v1/openapi` |
 | Webhooks | Available | Signed project-event delivery with retries, delivery log, rotation, and automatic failure disabling |
 | Automation rules | Available | Project admins define creation, status-change, or comment rules with all/any conditions, assign/priority/status/notify actions, preview, and run history |

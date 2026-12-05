@@ -2,6 +2,7 @@ import { publicProcedure, router } from "../trpc";
 import { adminRouter } from "./admin";
 import { apiTokensRouter } from "./api-tokens";
 import { attachmentsRouter } from "./attachments";
+import { auditRouter } from "./audit";
 import { authRouter } from "./auth";
 import { automationRouter } from "./automation";
 import { boardViewsRouter } from "./board-views";
@@ -15,6 +16,7 @@ import { notificationsRouter } from "./notifications";
 import { pagesRouter } from "./pages";
 import { permissionsRouter } from "./permissions";
 import { projectsRouter } from "./projects";
+import { rolesRouter } from "./roles";
 import { searchRouter } from "./search";
 import { spacesRouter } from "./spaces";
 import { sprintsRouter } from "./sprints";
@@ -24,6 +26,7 @@ import { worklogsRouter } from "./worklogs";
 
 export const appRouter = router({
   attachments: attachmentsRouter,
+  audit: auditRouter,
   auth: authRouter,
   automation: automationRouter,
   boardViews: boardViewsRouter,
@@ -39,6 +42,7 @@ export const appRouter = router({
   pages: pagesRouter,
   permissions: permissionsRouter,
   projects: projectsRouter,
+  roles: rolesRouter,
   search: searchRouter,
   spaces: spacesRouter,
   sprints: sprintsRouter,

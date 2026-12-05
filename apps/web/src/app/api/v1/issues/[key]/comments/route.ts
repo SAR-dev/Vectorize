@@ -55,7 +55,7 @@ export async function GET(request: Request, context: { params: Promise<{ key: st
 }
 
 export async function POST(request: Request, context: { params: Promise<{ key: string }> }) {
-  const auth = await authenticateApi(request, { limit: 60 });
+  const auth = await authenticateApi(request, { limit: 60, write: true });
   if ("response" in auth) {
     return auth.response;
   }

@@ -225,6 +225,7 @@ export const apiTokens = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     tokenHash: text("token_hash").notNull(),
+    scope: text("scope").notNull().default("read_write"),
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -404,6 +405,7 @@ export const boardViews = pgTable(
     name: text("name").notNull(),
     swimlane: text("swimlane").notNull().default("none"),
     hiddenStatusIds: jsonb("hidden_status_ids").$type<string[]>().notNull().default([]),
+    shared: boolean("shared").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -413,6 +415,57 @@ export const boardViews = pgTable(
       sql`lower(${table.name})`,
     ),
     index("board_views_user_project_idx").on(table.userId, table.projectId),
+  ],
+);
+
+export const projectRoles = pgTable(
+  "project_roles",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    baseRole: memberRole("base_role").notNull().default("viewer"),
+    extraPermissions: jsonb("extra_permissions").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("project_roles_name_unique").on(table.projectId, sql`lower(${table.name})`),
+  ],
+);
+
+export const projectRoleMembers = pgTable(
+  "project_role_members",
+  {
+    roleId: uuid("role_id")
+      .notNull()
+      .references(() => projectRoles.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.roleId, table.userId] }),
+    index("project_role_members_user_idx").on(table.userId),
+  ],
+);
+
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    id: uuid("id").primaryKey(),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("audit_events_created_idx").on(table.createdAt),
+    index("audit_events_resource_idx").on(table.resourceType, table.resourceId),
+    index("audit_events_actor_idx").on(table.actorId),
   ],
 );
 
@@ -492,6 +545,7 @@ export const projects = pgTable(
     name: text("name").notNull(),
     description: text("description"),
     defaultRole: memberRole("default_role"),
+    defaultSecurityLevelId: uuid("default_security_level_id"),
     estimateUnit: text("estimate_unit").notNull().default("points"),
     boardSwimlane: text("board_swimlane").notNull().default("none"),
     permissionScheme: jsonb("permission_scheme")
@@ -691,6 +745,7 @@ export const issues = pgTable(
     reporterId: uuid("reporter_id").references(() => users.id),
     priority: issuePriority("priority").notNull().default("medium"),
     estimate: numeric("estimate", { precision: 8, scale: 2 }),
+    remainingEstimate: numeric("remaining_estimate", { precision: 8, scale: 2 }),
     startDate: date("start_date"),
     dueDate: date("due_date"),
     parentId: uuid("parent_id").references((): AnyPgColumn => issues.id, { onDelete: "cascade" }),
@@ -938,6 +993,10 @@ export const spaces = pgTable(
     name: text("name").notNull(),
     description: text("description"),
     defaultRole: memberRole("default_role"),
+    permissionScheme: jsonb("permission_scheme")
+      .$type<Record<string, Array<"viewer" | "editor" | "admin">>>()
+      .notNull()
+      .default({}),
     homePageId: uuid("home_page_id"),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     externalSource: text("external_source"),
@@ -1223,6 +1282,9 @@ export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
 export type ApiIdempotencyKey = typeof apiIdempotencyKeys.$inferSelect;
 export type DashboardWidget = typeof dashboardWidgets.$inferSelect;
 export type BoardView = typeof boardViews.$inferSelect;
+export type ProjectRole = typeof projectRoles.$inferSelect;
+export type ProjectRoleMember = typeof projectRoleMembers.$inferSelect;
+export type AuditEvent = typeof auditEvents.$inferSelect;
 export type FilterSubscription = typeof filterSubscriptions.$inferSelect;
 export type Status = typeof statuses.$inferSelect;
 export type Transition = typeof transitions.$inferSelect;

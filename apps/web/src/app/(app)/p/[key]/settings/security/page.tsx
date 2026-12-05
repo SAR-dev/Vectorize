@@ -59,6 +59,7 @@ export default async function SecuritySettingsPage({ params }: PageProps) {
         title={t("title")}
       />
       <SecurityLevelSettings
+        defaultLevelId={project.defaultSecurityLevelId}
         groups={groups}
         initialLevels={levels.map((level) => ({
           ...level,

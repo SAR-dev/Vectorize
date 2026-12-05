@@ -22,6 +22,7 @@ export const boardViewsRouter = router({
         name: z.string().trim().min(1).max(60),
         swimlane,
         hiddenStatusIds: z.array(z.string().uuid()).max(100),
+        shared: z.boolean().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>

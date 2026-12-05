@@ -290,7 +290,7 @@ test("permission and issue security settings persist", async ({ page }) => {
   const levelName = `E2E restricted ${Date.now().toString(36)}`;
   await page.locator("#security-level-name").fill(levelName);
   await page.getByRole("button", { name: "Create level" }).click();
-  await expect(page.getByText(levelName, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: levelName })).toBeVisible();
 
   await page.goto("/p/DEMO/settings/access");
   await expect(page.getByRole("heading", { level: 1, name: "Access review" })).toBeVisible();
@@ -424,6 +424,24 @@ test("dashboard widgets and saved board views", async ({ page }) => {
   await expect(page.getByRole("option", { name: "E2E board view" })).toHaveCount(1);
   await page.getByRole("button", { name: "Delete view" }).click();
   await expect(page.getByRole("option", { name: "E2E board view" })).toHaveCount(0);
+});
+
+test("admin audit, roles, releases, and time report surfaces", async ({ page }) => {
+  await page.goto("/admin/audit");
+  await expect(page.getByRole("heading", { level: 1, name: "Audit log" })).toBeVisible();
+
+  await page.goto("/p/DEMO/settings/roles");
+  await expect(page.getByRole("heading", { level: 1, name: "Custom roles" })).toBeVisible();
+  const roleName = `E2E role ${Date.now().toString(36)}`;
+  await page.locator("#role-name").fill(roleName);
+  await page.getByRole("button", { name: "Create role" }).click();
+  await expect(page.getByRole("heading", { name: roleName })).toBeVisible();
+
+  await page.goto("/p/DEMO/releases");
+  await expect(page.getByRole("heading", { level: 1, name: "Releases" })).toBeVisible();
+
+  await page.goto("/p/DEMO/reports/time");
+  await expect(page.getByRole("heading", { level: 1, name: "Time report" })).toBeVisible();
 });
 
 test("admin jira config builder generates a runnable config", async ({ page }) => {

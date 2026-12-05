@@ -16,6 +16,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { can } from "./authz";
 import {
   addGroupMember,
+  addProjectRoleMember,
   addSecurityLevelMember,
   assignGroupRole,
   assignProjectGroupRole,
@@ -23,6 +24,7 @@ import {
   createAutomationRule,
   createComment,
   createGroup,
+  createProjectRole,
   createSavedFilter,
   createSecurityLevel,
   createSprint,
@@ -40,6 +42,7 @@ import {
   importIssuesCsv,
   isAppError,
   listApiTokens,
+  listAuditEvents,
   listAutomationConditionOptions,
   listAutomationRules,
   listAutomationRuns,
@@ -60,6 +63,7 @@ import {
   revokeApiToken,
   saveBoardView,
   search,
+  setDefaultSecurityLevel,
   setFilterSubscription,
   transitionIssueInProject,
   updateAutomationRule,
@@ -984,5 +988,79 @@ describe("shared filter subscriptions", () => {
     );
     expect(subscription?.deliveryHour).toBe(0);
     expect(subscription?.deliveryWeekday).toBe(0);
+  });
+});
+
+describe("custom roles and defaults", () => {
+  it("grants extra permissions, audits role changes, and applies default security", async () => {
+    const data = await fixture();
+    const viewer = await createUser("viewer2@example.com");
+    await db.transaction((tx) =>
+      addProjectMember(tx, {
+        projectId: data.project.id,
+        userId: viewer.id,
+        role: "viewer",
+        actorId: data.admin.id,
+        instanceAdmin: false,
+      }),
+    );
+
+    const role = await db.transaction((tx) =>
+      createProjectRole(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        name: "Board viewer",
+        baseRole: "viewer",
+        extraPermissions: ["manage_board"],
+      }),
+    );
+    await db.transaction((tx) =>
+      addProjectRoleMember(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        roleId: role.id,
+        email: viewer.email,
+      }),
+    );
+
+    const context = await resolveProjectContext(db, {
+      projectId: data.project.id,
+      userId: viewer.id,
+      instanceAdmin: false,
+    });
+    expect(context ? can(context.access, "manage_board") : false).toBe(true);
+
+    const audit = await listAuditEvents(db, { limit: 20 });
+    expect(audit.some((event) => event.action === "role.created")).toBe(true);
+
+    const level = await db.transaction((tx) =>
+      createSecurityLevel(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        name: "Default restricted",
+      }),
+    );
+    await db.transaction((tx) =>
+      setDefaultSecurityLevel(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        levelId: level.id,
+      }),
+    );
+    const created = await db.transaction((tx) =>
+      createIssue(tx, {
+        projectId: data.project.id,
+        actorId: data.admin.id,
+        instanceAdmin: false,
+        title: "Default secured",
+        type: "task",
+      }),
+    );
+    const [row] = await db.select().from(issues).where(eq(issues.id, created.id));
+    expect(row?.securityLevelId).toBe(level.id);
   });
 });

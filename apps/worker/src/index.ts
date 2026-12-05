@@ -3,6 +3,7 @@ import { parseEnv } from "@app/config";
 import {
   deleteImportSecret,
   getImportRun,
+  purgeAuditEvents,
   purgeDeletedIssues,
   readImportSecret,
   rebalanceRanks,
@@ -551,6 +552,10 @@ async function startScheduler(): Promise<void> {
     await runStep("rank rebalance", () => rebalanceProjectRanks());
     await runStep("search reindex", () => reindexAllSearch(1_000));
     await runStep("orphan files", () => purgeOrphanStorage(24));
+    await runStep("audit retention", async () => {
+      const removed = await purgeAuditEvents(db, new Date(Date.now() - 365 * 86_400_000));
+      if (removed > 0) console.log(`[scheduler] purged ${removed} audit event(s)`);
+    });
     await touchHeartbeat();
     console.log("[scheduler] daily maintenance finished");
   };

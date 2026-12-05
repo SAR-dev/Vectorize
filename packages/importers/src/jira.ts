@@ -103,6 +103,11 @@ const worklogSchema = z.object({
   comment: z.unknown().optional(),
 });
 
+const watcherPageSchema = z.object({
+  watchers: z.array(userSchema),
+  isWatching: z.boolean().optional(),
+});
+
 const worklogPageSchema = z.object({
   worklogs: z.array(worklogSchema),
   total: z.number().optional(),
@@ -199,6 +204,7 @@ export type JiraSource = {
   issues(projectKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraIssue[]>;
   comments(issueKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraComment[]>;
   worklogs(issueKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraWorklog[]>;
+  watchers(issueKey: string, options?: { signal?: AbortSignal }): Promise<JiraUser[]>;
   fields(options?: { signal?: AbortSignal }): Promise<JiraField[]>;
   sprints(projectKey: string, options?: { signal?: AbortSignal }): AsyncIterable<JiraSprint>;
   downloadAttachment(
@@ -327,6 +333,15 @@ export class JiraClient implements JiraSource {
 
   fields(options: { signal?: AbortSignal } = {}) {
     return this.client.request("/field", z.array(fieldSchema), { signal: options.signal });
+  }
+
+  async watchers(issueKey: string, options: { signal?: AbortSignal } = {}) {
+    const page = await this.client.request(
+      `/issue/${encodeURIComponent(issueKey)}/watchers`,
+      watcherPageSchema,
+      { signal: options.signal },
+    );
+    return page.watchers;
   }
 
   async *worklogs(issueKey: string, options: { signal?: AbortSignal } = {}) {

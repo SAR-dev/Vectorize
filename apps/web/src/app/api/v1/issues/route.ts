@@ -88,7 +88,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await authenticateApi(request, { limit: 60 });
+  const auth = await authenticateApi(request, { limit: 60, write: true });
   if ("response" in auth) {
     return auth.response;
   }

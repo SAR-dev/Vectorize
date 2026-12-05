@@ -12,6 +12,8 @@ import {
   deleteComponent,
   deleteLabel,
   deleteVersion,
+  getReleaseHub,
+  getTimeReport,
   getUserByEmail,
   listProjectComponents,
   listProjectFields,
@@ -216,6 +218,39 @@ export const projectsRouter = router({
         }),
       );
     }),
+
+  timeReport: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) =>
+      getTimeReport(ctx.db, {
+        projectId: input.projectId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      }),
+    ),
+
+  releaseHub: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid() }))
+    .query(async ({ ctx, input }) =>
+      getReleaseHub(ctx.db, {
+        projectId: input.projectId,
+        actorId: ctx.auth.user.id,
+        instanceAdmin: ctx.auth.user.isAdmin,
+      }),
+    ),
+
+  release: protectedProcedure
+    .input(z.object({ versionId: z.string().uuid(), released: z.boolean() }))
+    .mutation(async ({ ctx, input }) =>
+      ctx.db.transaction((tx) =>
+        releaseVersion(tx, {
+          versionId: input.versionId,
+          released: input.released,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      ),
+    ),
 
   versions: protectedProcedure
     .input(z.object({ projectId: z.string().uuid() }))

@@ -6,7 +6,12 @@ export const apiTokensRouter = router({
   list: protectedProcedure.query(async ({ ctx }) => listApiTokens(ctx.db, ctx.auth.user.id)),
 
   create: protectedProcedure
-    .input(z.object({ name: z.string().trim().min(1).max(80) }))
+    .input(
+      z.object({
+        name: z.string().trim().min(1).max(80),
+        scope: z.enum(["read", "read_write"]).optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) =>
       ctx.db.transaction((tx) =>
         createApiToken(tx, { userId: ctx.auth.user.id, name: input.name }),

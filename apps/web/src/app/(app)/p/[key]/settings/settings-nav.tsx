@@ -8,6 +8,7 @@ import {
   LockKeyhole,
   Shapes,
   SlidersHorizontal,
+  UserCog,
   Users,
   UsersRound,
   Webhook,
@@ -26,6 +27,7 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
   const customFields = useTranslations("customFields");
   const automation = useTranslations("automation");
   const permissions = useTranslations("permissions");
+  const roles = useTranslations("roles");
   const securityLevels = useTranslations("securityLevels");
   const accessReview = useTranslations("accessReview");
   const webhooks = useTranslations("webhooks");
@@ -60,6 +62,7 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
       label: permissions("title"),
       icon: KeyRound,
     },
+    { href: `/p/${projectKey}/settings/roles`, label: roles("title"), icon: UserCog },
     { href: `/p/${projectKey}/settings/access`, label: accessReview("title"), icon: UsersRound },
     { href: `/p/${projectKey}/settings/webhooks`, label: webhooks("title"), icon: Webhook },
     { href: `/p/${projectKey}/settings/members`, label: members("title"), icon: Users },

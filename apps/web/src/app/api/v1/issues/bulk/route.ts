@@ -33,7 +33,7 @@ const bulkSchema = z
   );
 
 export async function POST(request: Request) {
-  const auth = await authenticateApi(request, { limit: 30 });
+  const auth = await authenticateApi(request, { limit: 30, write: true });
   if ("response" in auth) return auth.response;
 
   try {

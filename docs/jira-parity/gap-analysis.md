@@ -77,21 +77,21 @@ matrix wording.
 | JP-C01 | Custom fields and field schemes | Project fields, values, settings, required validation, list columns, and text search are shipped; no global schemes or field-level security | Remaining: custom-field query filters and Jira import mapping | **P0** |
 | JP-C02 | Issue types and schemes | Project issue types with a stable base type, settings, create picker, and hierarchy rules | Remaining: global type schemes and per-type screens | **P0** |
 | JP-C03 | Jira Cloud importer | CLI/admin-config Jira import: discovery, mapping, issues, hierarchy, sprints, labels/components/versions, supported custom fields, worklogs, comments, links, aliases, attachments, dry run, cancellation, idempotent rerun | Per-field mapping UI, issue history/watchers, 100k-issue proof, Jira Server/DC | **P0** |
-| JP-C04 | Components, versions, releases | Components and versions have routers, settings, and issue fields; version release toggle exists | Release hub, version assignment at scale, release progress views | **P1** |
-| JP-C05 | Worklogs and time tracking | Worklogs, totals, add/edit/delete, issue events, and authz are shipped; remaining estimate is not auto-adjusted | Manual remaining estimate and time reports | **P1** |
+| JP-C04 | Components, versions, releases | Components/versions, issue fields, release toggle, and the `/releases` hub with progress | Cross-project releases, capacity, baselines | **P1** |
+| JP-C05 | Worklogs and time tracking | Worklogs, totals, remaining estimate, and the project time report | Auto-adjust remaining estimate and cross-project time reports | **P1** |
 | JP-C06 | Board configuration | Epic/assignee/priority swimlanes, WIP limits, quick filters, per-column create, and per-user saved views with column visibility | Shared/reorderable views, column-to-status mapping, per-view card fields | **P1** |
 | JP-C07 | Agile reports | Sprint velocity, burndown, and 30-day created-versus-resolved flow | Richer charts, reopen-aware reports, cross-project reporting | **P1** |
 | JP-C08 | Shared filters and subscriptions | Shared filters can be subscribed by project members with UTC hour/weekday scheduling | Timezone-aware schedules, sidebar pinning, schedule UI beyond the list row | **P1** |
-| JP-C09 | Query language parity | Query DSL with parser, whitelist SQL, custom-field `field:key=value`, and JQL-like fields | `ORDER BY`, richer operators, clearer discoverability | **P1** |
+| JP-C09 | Query language parity | Query DSL with `ORDER BY`, custom-field `field:key=value`, and JQL-like fields | Richer operators, timezone schedules, clearer discoverability | **P1** |
 | JP-C10 | Automation | Creation, status-change, and comment triggers; all/any conditions for type, priority, label, component, sprint, status, and custom fields; preview and run history | Scheduled/field triggers, nested groups, comment/webhook actions, retention | **P1** |
-| JP-C11 | Groups, roles, issue security | Viewer/editor permission matrix, per-project issue security levels, access review, and project-admin group grants | Custom roles, space schemes, default security schemes, field-level security | **P1** |
-| JP-C12 | Public API and webhooks | Bearer-token reads/writes, attachments, bulk operations, idempotency keys, DB rate limits, OpenAPI 3.0, and signed webhooks | OAuth apps, scoped keys, webhook replay/retention, generated SDKs | **P1** |
-| JP-C13 | Dashboards | Persisted per-user assigned/recent/project/sprint widgets plus the project rollup | Reordering, shared dashboards, gadget filters, charts | **P1** |
+| JP-C11 | Groups, roles, issue security | Permission matrix, custom roles with extra actions, issue security levels, default level, access review, project group grants | Space scheme UI, role hierarchy, field-level security | **P1** |
+| JP-C12 | Public API and webhooks | Scoped bearer tokens, attachments/delete, bulk/idempotency, DB rate limits, OpenAPI, signed webhooks, SSRF checks, replay | OAuth apps, SDKs, distributed queue/lease, virus scanning | **P1** |
+| JP-C13 | Dashboards | Persisted per-user widgets plus the project rollup | Reordering, shared dashboards, gadget filters, charts | **P1** |
 | JP-C14 | Notification completion | Coalesced instant email, 12-hour digest, signed unsubscribe, and mention preferences | Per-event digest schedules | **P2** |
-| JP-C15 | CSV import/export | Project issue CSV export/import with core and custom fields | Row-level error reports and partial import | **P2** |
+| JP-C15 | CSV import/export | Project CSV export/import; invalid rows abort with row-level error details | Downloadable error report UI and partial import | **P2** |
 | JP-C16 | Roadmap capacity and baselines | Timeline links, drag/resize, unscheduled section | Capacity, baselines, cross-project roadmap | **P2** |
 | JP-C17 | Documentation parity | Pages, versions, templates, comments, export | Page diff, inline comments, per-space templates | **P2** |
-| JP-C18 | Enterprise | Local accounts plus TOTP | OIDC/SAML, SCIM, audit log, data residency | **P3** |
+| JP-C18 | Enterprise | Local accounts, TOTP, and admin audit log | OIDC/SAML, SCIM, data residency | **P3** |
 | JP-C19 | AI assistance | None | Opt-in summaries/search after a privacy ADR | **Later** |
 
 ## 5. UI foundation gaps
@@ -368,3 +368,16 @@ Tests: `e2e/{sprint1,sprint5,sprint9,mock,attachments}.spec.ts`; no dedicated Ji
 - Admin Jira config builder at `/admin/imports/jira`.
 - Migration `0025` adds worklog external identity.
 - See `docs/jira-parity/increment-15-jira-import-completion.md`.
+
+### 2026-12-05 — Increments 16–23 shipped surface
+
+- Custom project roles with extra permissions, default issue security, and space permission-scheme
+  enforcement.
+- Admin audit log with 365-day retention.
+- Jira watcher import.
+- Scoped API tokens, webhook SSRF checks/replay, attachment deletion.
+- Shared board views and a project release hub.
+- Remaining estimate and project time report.
+- `ORDER BY` query support.
+- Row-level CSV error details.
+- See `docs/jira-parity/increment-16-23-enterprise-and-polish.md` for deferred depth.

@@ -4,6 +4,7 @@ import {
   enqueueTestWebhookDelivery,
   listWebhookDeliveries,
   listWebhooks,
+  replayWebhookDelivery,
   updateWebhook,
   WEBHOOK_EVENTS,
 } from "@app/core";
@@ -82,6 +83,18 @@ export const webhooksRouter = router({
     .mutation(async ({ ctx, input }) =>
       ctx.db.transaction((tx) =>
         deleteWebhook(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      ),
+    ),
+
+  replay: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid(), deliveryId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) =>
+      ctx.db.transaction((tx) =>
+        replayWebhookDelivery(tx, {
           ...input,
           actorId: ctx.auth.user.id,
           instanceAdmin: ctx.auth.user.isAdmin,

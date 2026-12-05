@@ -81,6 +81,7 @@ export default async function ProjectBoardPage({ params, searchParams }: PagePro
       boardViews={views.map((view) => ({
         ...view,
         swimlane: view.swimlane as "none" | "assignee" | "priority" | "epic",
+        shared: view.shared,
         createdAt: view.createdAt.toISOString(),
       }))}
       labels={labels}

@@ -18,6 +18,7 @@ import {
   LayoutDashboard,
   List,
   ListChecks,
+  Rocket,
   Settings,
   Star,
   Trash2,
@@ -48,6 +49,7 @@ export function ProjectShell({
   const t = useTranslations("issues");
   const nav = useTranslations("nav");
   const reports = useTranslations("reports");
+  const releases = useTranslations("releases");
   const pathname = usePathname();
   const { isStarred, toggle } = useStarredProjects();
   const starred = isStarred(project.key);
@@ -59,6 +61,7 @@ export function ProjectShell({
     { href: `/p/${project.key}/backlog`, label: t("backlog"), icon: Layers },
     { href: `/p/${project.key}/timeline`, label: t("timeline"), icon: GanttChartSquare },
     { href: `/p/${project.key}/reports`, label: reports("title"), icon: ListChecks },
+    { href: `/p/${project.key}/releases`, label: releases("title"), icon: Rocket },
     { href: `/p/${project.key}/settings`, label: nav("settings"), icon: Settings },
     ...(canRestore ? [{ href: `/p/${project.key}/trash`, label: t("trash"), icon: Trash2 }] : []),
   ];

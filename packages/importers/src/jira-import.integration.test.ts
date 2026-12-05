@@ -129,6 +129,9 @@ const fixture: JiraFixture = {
       },
     ],
   },
+  watchers: {
+    "JIRA-2": [{ accountId: "acc-1", displayName: "Alice" }],
+  },
   worklogs: {
     "JIRA-2": [
       {
@@ -276,6 +279,11 @@ describe("Jira importer", () => {
       `) as Array<{ time_spent_seconds: number; comment: string | null }>;
       expect(worklog?.time_spent_seconds).toBe(3600);
       expect(worklog?.comment).toContain("Imported work");
+
+      const [watcher] = (await sql`
+        select count(*)::int as count from watchers
+      `) as Array<{ count: number }>;
+      expect(watcher?.count).toBeGreaterThan(0);
 
       const [fieldValue] = (await sql`
         select v.value, f.name

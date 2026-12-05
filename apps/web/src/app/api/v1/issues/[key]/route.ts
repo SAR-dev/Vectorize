@@ -23,6 +23,7 @@ const patchSchema = z.object({
   priority: priority.optional(),
   assignee: z.string().email().nullable().optional(),
   estimate: z.union([z.string(), z.number()]).nullable().optional(),
+  remainingEstimate: z.union([z.string(), z.number()]).nullable().optional(),
   startDate: isoDate.nullable().optional(),
   dueDate: isoDate.nullable().optional(),
   labels: z.array(z.string().min(1).max(40)).max(20).optional(),
@@ -52,7 +53,7 @@ export async function GET(request: Request, context: { params: Promise<{ key: st
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ key: string }> }) {
-  const auth = await authenticateApi(request, { limit: 90 });
+  const auth = await authenticateApi(request, { limit: 90, write: true });
   if ("response" in auth) {
     return auth.response;
   }
@@ -111,6 +112,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ key: 
         priority: body.priority,
         assigneeId,
         estimate: body.estimate,
+        remainingEstimate: body.remainingEstimate,
         startDate: body.startDate,
         dueDate: body.dueDate,
         labelIds,

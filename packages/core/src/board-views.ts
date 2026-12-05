@@ -1,5 +1,5 @@
 import { boardViews, type Database } from "@app/db";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, or } from "drizzle-orm";
 import { assertCan } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
@@ -29,7 +29,12 @@ export async function listBoardViews(
   return db
     .select()
     .from(boardViews)
-    .where(and(eq(boardViews.projectId, input.projectId), eq(boardViews.userId, input.userId)))
+    .where(
+      and(
+        eq(boardViews.projectId, input.projectId),
+        or(eq(boardViews.userId, input.userId), eq(boardViews.shared, true)),
+      ),
+    )
     .orderBy(asc(boardViews.name));
 }
 
@@ -42,6 +47,7 @@ export async function saveBoardView(
     name: string;
     swimlane: BoardSwimlane;
     hiddenStatusIds: string[];
+    shared?: boolean;
   },
 ) {
   await requireView(tx, input);
@@ -74,6 +80,7 @@ export async function saveBoardView(
       .set({
         swimlane: input.swimlane,
         hiddenStatusIds: [...new Set(input.hiddenStatusIds)],
+        shared: input.shared ?? existing.shared,
       })
       .where(eq(boardViews.id, existing.id))
       .returning();
@@ -89,6 +96,7 @@ export async function saveBoardView(
       name,
       swimlane: input.swimlane,
       hiddenStatusIds: [...new Set(input.hiddenStatusIds)],
+      shared: input.shared ?? false,
     })
     .returning();
   if (!created) {

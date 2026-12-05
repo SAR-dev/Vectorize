@@ -13,7 +13,7 @@ export type ApiAuthResult =
 
 export async function authenticateApi(
   request: Request,
-  options: { limit?: number; windowMs?: number } = {},
+  options: { limit?: number; windowMs?: number; write?: boolean } = {},
 ): Promise<ApiAuthResult> {
   const header = request.headers.get("authorization") ?? "";
   if (!header.toLowerCase().startsWith("bearer ")) {
@@ -31,6 +31,15 @@ export async function authenticateApi(
       response: NextResponse.json(
         { error: { code: "UNAUTHORIZED", message: "Invalid or revoked token" } },
         { status: 401, headers: { "www-authenticate": "Bearer" } },
+      ),
+    };
+  }
+
+  if (options.write && user.scope !== "read_write") {
+    return {
+      response: NextResponse.json(
+        { error: { code: "FORBIDDEN", message: "This token is read-only" } },
+        { status: 403 },
       ),
     };
   }

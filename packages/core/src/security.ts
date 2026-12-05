@@ -7,13 +7,16 @@ import {
   issueSecurityMembers,
   issues,
   projects,
+  spaces,
   users,
 } from "@app/db";
 import { and, asc, eq, or, type SQL, sql } from "drizzle-orm";
+import { writeAuditEvent } from "./audit";
 import { assertCan, can, effectiveRole, type ResourceContext, type Role } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
 import { resolveProjectContext } from "./projects";
+import { resolveSpaceContext } from "./spaces";
 import type { Transaction } from "./transaction";
 
 export const PERMISSION_ACTIONS = [
@@ -102,6 +105,13 @@ export async function updatePermissionScheme(
     .update(projects)
     .set({ permissionScheme: scheme })
     .where(eq(projects.id, input.projectId));
+  await writeAuditEvent(tx, {
+    actorId: input.actorId,
+    action: "permissions.updated",
+    resourceType: "project",
+    resourceId: input.projectId,
+    metadata: { scheme },
+  });
   return scheme;
 }
 
@@ -209,6 +219,13 @@ export async function createSecurityLevel(
       })
       .returning();
     if (!level) throw new AppError("INTERNAL", "Could not create the security level");
+    await writeAuditEvent(tx, {
+      actorId: input.actorId,
+      action: "security_level.created",
+      resourceType: "project",
+      resourceId: input.projectId,
+      metadata: { levelId: level.id, name: level.name },
+    });
     return level;
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
@@ -273,6 +290,13 @@ export async function deleteSecurityLevel(
   if (!removed) {
     throw new AppError("NOT_FOUND", "Security level not found");
   }
+  await writeAuditEvent(tx, {
+    actorId: input.actorId,
+    action: "security_level.deleted",
+    resourceType: "project",
+    resourceId: input.projectId,
+    metadata: { levelId: input.levelId },
+  });
   return { ok: true as const };
 }
 
@@ -451,4 +475,65 @@ export function issueSecurityCondition(access: ResourceContext, actorId: string)
         and (ism.user_id = ${actorId} or gm.user_id is not null)
     )
   )`;
+}
+
+export async function getSpacePermissionScheme(
+  db: Pick<Database, "select">,
+  input: { spaceId: string; actorId: string; instanceAdmin: boolean },
+): Promise<PermissionScheme> {
+  const context = await resolveSpaceContext(db, {
+    spaceId: input.spaceId,
+    userId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+  if (!context) throw new AppError("NOT_FOUND", "Space not found");
+  assertCan(context.access, "manage_access");
+  return context.space.permissionScheme;
+}
+
+export async function updateSpacePermissionScheme(
+  tx: Transaction,
+  input: {
+    spaceId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    scheme: PermissionScheme;
+  },
+): Promise<PermissionScheme> {
+  const context = await resolveSpaceContext(tx, {
+    spaceId: input.spaceId,
+    userId: input.actorId,
+    instanceAdmin: input.instanceAdmin,
+  });
+  if (!context) throw new AppError("NOT_FOUND", "Space not found");
+  assertCan(context.access, "manage_access");
+  const scheme = normalizeScheme(input.scheme);
+  await tx.update(spaces).set({ permissionScheme: scheme }).where(eq(spaces.id, input.spaceId));
+  return scheme;
+}
+
+export async function setDefaultSecurityLevel(
+  tx: Transaction,
+  input: {
+    projectId: string;
+    actorId: string;
+    instanceAdmin: boolean;
+    levelId: string | null;
+  },
+): Promise<void> {
+  await requireSecurityAdmin(tx, input);
+  if (input.levelId) {
+    await requireSecurityLevel(tx, input.projectId, input.levelId);
+  }
+  await tx
+    .update(projects)
+    .set({ defaultSecurityLevelId: input.levelId })
+    .where(eq(projects.id, input.projectId));
+  await writeAuditEvent(tx, {
+    actorId: input.actorId,
+    action: "security_level.default_changed",
+    resourceType: "project",
+    resourceId: input.projectId,
+    metadata: { levelId: input.levelId },
+  });
 }

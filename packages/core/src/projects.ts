@@ -7,6 +7,8 @@ import {
   memberships,
   type Project,
   type ProjectIssueType,
+  projectRoleMembers,
+  projectRoles,
   projects,
   type Status,
   seedProjectIssueTypes,
@@ -116,6 +118,14 @@ export async function resolveProjectContext(
       ),
     );
 
+  const customRoles = await executor
+    .select({ extraPermissions: projectRoles.extraPermissions })
+    .from(projectRoleMembers)
+    .innerJoin(projectRoles, eq(projectRoles.id, projectRoleMembers.roleId))
+    .where(
+      and(eq(projectRoleMembers.userId, input.userId), eq(projectRoles.projectId, project.id)),
+    );
+
   return {
     project,
     access: {
@@ -126,6 +136,7 @@ export async function resolveProjectContext(
       membershipRole: membership?.role ?? null,
       groupRoles: groupRoles.map((row) => row.role),
       permissionScheme: project.permissionScheme,
+      extraPermissions: [...new Set(customRoles.flatMap((role) => role.extraPermissions))],
       instanceAdmin: input.instanceAdmin,
     },
   };

@@ -38,6 +38,7 @@ export type ResourceContext = {
   membershipRole?: Role | null;
   groupRoles?: Array<Role | null>;
   permissionScheme?: Record<string, Role[]>;
+  extraPermissions?: string[];
   instanceAdmin?: boolean;
 };
 
@@ -139,6 +140,10 @@ export function can(resource: ResourceContext, action: Action): boolean {
   const override = resource.permissionScheme?.[action];
   if (override) {
     return override.includes(role);
+  }
+
+  if (resource.extraPermissions?.includes(action)) {
+    return true;
   }
 
   if (role === "editor") {

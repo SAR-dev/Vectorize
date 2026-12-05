@@ -34,6 +34,7 @@ export function serializeIssueDetail(detail: IssueDetail, origin: string) {
     reporter: detail.reporter,
     priority: detail.priority,
     estimate: detail.estimate,
+    remainingEstimate: detail.remainingEstimate,
     startDate: detail.startDate,
     dueDate: detail.dueDate,
     parent: detail.parent,

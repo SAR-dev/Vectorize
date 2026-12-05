@@ -124,7 +124,9 @@ explicit so operators do not discover them during a pilot.
 - Notification history and unread counts are filtered against current project/space access on each
   read.
 - Email preferences marked `digest` are delivered by the 12-hour digest pass rather than a true
-  per-event daily window.
+  per-event daily window. Per-event digest scheduling remains a follow-up.
+- CSV import aborts on invalid rows and returns row-level details in the error payload; a downloadable
+  CSV error report UI is still a follow-up.
 - Two-factor authentication is TOTP-only; there are no recovery codes or admin reset flow yet.
   Losing the authenticator device requires a database-level `totp_secret` reset.
 - User onboarding is invite-only with manual revoke; there is no bulk invite, resend action, or
@@ -137,8 +139,8 @@ explicit so operators do not discover them during a pilot.
 - Components and versions are single-value per issue; Jira-style multi-component and multi-version
   selection is not implemented.
 - Board configuration covers WIP limits, hidden columns, epic/assignee/priority swimlanes, and
-  per-user saved views. Column-to-status mapping, shared/reorderable views, and card-field selection
-  per view are not implemented.
+  personal/shared saved views. Reordering views, column-to-status mapping, and card-field selection
+  per view are not implemented. The release hub is project-scoped; roadmap/capacity are not.
 - Saved filters can be shared within a project and subscribed by project members. Sidebar pinning,
   `ORDER BY` parsing, and timezone-aware schedules are not implemented.
 - Group access is instance-admin created, has no nested groups or bulk membership editing, and grants
@@ -148,6 +150,8 @@ explicit so operators do not discover them during a pilot.
   metadata, attachments, bulk operations, and idempotency keys for issue/comment creates. There are
   no attachment deletion, OAuth apps, scoped API keys, or generated client SDKs.
 - API rate limits are DB-backed per user (120 reads / 60 writes per minute), not per token scope.
+- Webhook delivery is not leased across multiple workers, so duplicate delivery is possible; OAuth
+  apps, generated SDKs, and virus scanning are not implemented.
 - Webhooks have no SSRF egress restrictions beyond http/https validation, no retention policy, and
   no replay UI. Multi-worker delivery is not leased, so delivery can duplicate if multiple workers
   run concurrently.

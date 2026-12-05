@@ -28,14 +28,17 @@ export function SecurityLevelSettings({
   initialLevels,
   members,
   groups,
+  defaultLevelId,
 }: {
   projectId: string;
   initialLevels: Level[];
+  defaultLevelId: string | null;
   members: Array<{ id: string; name: string }>;
   groups: Array<{ id: string; name: string }>;
 }) {
   const t = useTranslations("securityLevels");
   const [levels, setLevels] = useState(initialLevels);
+  const [defaultLevel, setDefaultLevel] = useState(defaultLevelId ?? "");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [pending, setPending] = useState(false);
@@ -102,6 +105,36 @@ export function SecurityLevelSettings({
           {notice.text}
         </Toast>
       ) : null}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("defaultTitle")}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-end gap-[var(--space-3)]">
+          <Field className="min-w-[16rem] flex-1">
+            <FieldLabel htmlFor="security-default-level">{t("defaultLevel")}</FieldLabel>
+            <Select
+              id="security-default-level"
+              onChange={(event) => {
+                const levelId = event.target.value || null;
+                setDefaultLevel(levelId ?? "");
+                void run(() => trpc.permissions.setDefaultLevel.mutate({ projectId, levelId }));
+              }}
+              value={defaultLevel}
+            >
+              <option value="">{t("none")}</option>
+              {levels.map((level) => (
+                <option key={level.id} value={level.id}>
+                  {level.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <p className="m-0 max-w-[32rem] text-[length:var(--text-sm)] text-fg-muted">
+            {t("defaultCopy")}
+          </p>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

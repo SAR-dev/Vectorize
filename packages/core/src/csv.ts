@@ -183,7 +183,7 @@ function normalizeHeader(value: string): string {
 export async function importIssuesCsv(
   tx: Transaction,
   input: { projectId: string; actorId: string; instanceAdmin: boolean; csv: string },
-): Promise<{ imported: number }> {
+): Promise<{ imported: number; errors: Array<{ row: number; message: string }> }> {
   const context = await resolveProjectContext(tx, {
     projectId: input.projectId,
     userId: input.actorId,
@@ -247,10 +247,13 @@ export async function importIssuesCsv(
     .from(users);
 
   let imported = 0;
+  const errors: Array<{ row: number; message: string }> = [];
 
-  for (const line of parsed.slice(1)) {
+  for (const [offset, line] of parsed.slice(1).entries()) {
+    const row = offset + 2;
     const summary = line[summaryIndex]?.trim() ?? "";
     if (!summary) {
+      errors.push({ row, message: "Summary is required" });
       continue;
     }
 
@@ -267,13 +270,16 @@ export async function importIssuesCsv(
       issueTypes.find((type) => type.baseType === "task" && !type.archivedAt);
 
     if (!selectedType) {
-      throw new AppError("BAD_REQUEST", "No issue type is available", {
-        reason: "ISSUE_TYPE_NOT_FOUND",
-      });
+      errors.push({ row, message: `Unknown issue type: ${typeValue || "(default)"}` });
+      continue;
     }
 
     const statusValue = statusIndex >= 0 ? (line[statusIndex]?.trim() ?? "") : "";
     const statusId = statusValue ? statusByName.get(statusValue.toLowerCase()) : undefined;
+    if (statusValue && !statusId) {
+      errors.push({ row, message: `Unknown status: ${statusValue}` });
+      continue;
+    }
 
     const assigneeValue = assigneeIndex >= 0 ? (line[assigneeIndex]?.trim() ?? "") : "";
     const assignee =
@@ -282,6 +288,10 @@ export async function importIssuesCsv(
           member.email.toLowerCase() === assigneeValue.toLowerCase() ||
           (member.name ?? "").toLowerCase() === assigneeValue.toLowerCase(),
       ) ?? null;
+    if (assigneeValue && !assignee) {
+      errors.push({ row, message: `Unknown assignee: ${assigneeValue}` });
+      continue;
+    }
 
     const priorityValue = priorityIndex >= 0 ? (line[priorityIndex]?.trim() ?? "") : "";
     const priority = ["lowest", "low", "medium", "high", "highest"].includes(priorityValue)
@@ -351,25 +361,39 @@ export async function importIssuesCsv(
       }
     }
 
-    await createIssue(tx, {
-      projectId: input.projectId,
-      actorId: input.actorId,
-      instanceAdmin: input.instanceAdmin,
-      type: selectedType.baseType as IssueType,
-      issueTypeId: selectedType.id,
-      title: summary,
-      bodyText: descriptionIndex >= 0 ? (line[descriptionIndex]?.trim() ?? "") : "",
-      body: null,
-      statusId,
-      assigneeId: assignee?.id ?? null,
-      priority,
-      estimate: estimateIndex >= 0 ? line[estimateIndex]?.trim() || null : null,
-      startDate: startIndex >= 0 ? line[startIndex]?.trim() || null : null,
-      dueDate: dueIndex >= 0 ? line[dueIndex]?.trim() || null : null,
-      fieldValues: customValues,
-    });
-    imported += 1;
+    try {
+      await createIssue(tx, {
+        projectId: input.projectId,
+        actorId: input.actorId,
+        instanceAdmin: input.instanceAdmin,
+        type: selectedType.baseType as IssueType,
+        issueTypeId: selectedType.id,
+        title: summary,
+        bodyText: descriptionIndex >= 0 ? (line[descriptionIndex]?.trim() ?? "") : "",
+        body: null,
+        statusId,
+        assigneeId: assignee?.id ?? null,
+        priority,
+        estimate: estimateIndex >= 0 ? line[estimateIndex]?.trim() || null : null,
+        startDate: startIndex >= 0 ? line[startIndex]?.trim() || null : null,
+        dueDate: dueIndex >= 0 ? line[dueIndex]?.trim() || null : null,
+        fieldValues: customValues,
+      });
+      imported += 1;
+    } catch (error) {
+      errors.push({
+        row,
+        message: error instanceof Error ? error.message : "Could not create the issue",
+      });
+    }
   }
 
-  return { imported };
+  if (errors.length > 0) {
+    throw new AppError("BAD_REQUEST", "CSV contains invalid rows", {
+      reason: "CSV_ROWS_INVALID",
+      details: { errors },
+    });
+  }
+
+  return { imported, errors };
 }

@@ -36,6 +36,14 @@ describe("parseQuery", () => {
     });
   });
 
+  it("parses ORDER BY", () => {
+    const query = parseQuery("is:open ORDER BY priority ASC");
+    expect(query.orderBy).toEqual({ field: "priority", direction: "asc" });
+    expect(query.terms).toEqual([
+      { kind: "field", field: "is", operator: ":", values: ["open"], negated: false },
+    ]);
+  });
+
   it("parses custom-field filters", () => {
     expect(parseQuery("field:team=platform field:severity=high").terms).toEqual([
       {

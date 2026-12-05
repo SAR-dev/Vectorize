@@ -14,6 +14,12 @@ export {
   softDeleteAttachment,
 } from "./attachments";
 export {
+  type AuditInput,
+  listAuditEvents,
+  purgeAuditEvents,
+  writeAuditEvent,
+} from "./audit";
+export {
   type AuthSettings,
   emailDomain,
   invalidLoginError,
@@ -327,6 +333,16 @@ export {
   type PlaceholderSource,
 } from "./placeholder-users";
 export {
+  addProjectRoleMember,
+  CUSTOM_ROLE_PERMISSIONS,
+  createProjectRole,
+  deleteProjectRole,
+  listProjectRoles,
+  type ProjectRoleView,
+  removeProjectRoleMember,
+  updateProjectRole,
+} from "./project-roles";
+export {
   addProjectMember,
   type BoardSwimlane,
   type CreatedProject,
@@ -380,6 +396,7 @@ export {
   type RateLimitInput,
   type RateLimitResult,
 } from "./rate-limit";
+export { getReleaseHub, type ReleaseRow } from "./releases";
 export {
   type CreatedResolvedPoint,
   getCreatedResolvedReport,
@@ -407,6 +424,7 @@ export {
   createSecurityLevel,
   deleteSecurityLevel,
   getPermissionScheme,
+  getSpacePermissionScheme,
   issueSecurityCondition,
   listSecurityLevels,
   PERMISSION_ACTIONS,
@@ -414,8 +432,10 @@ export {
   type PermissionScheme,
   removeSecurityLevelMember,
   type SecurityLevelWithMembers,
+  setDefaultSecurityLevel,
   updatePermissionScheme,
   updateSecurityLevel,
+  updateSpacePermissionScheme,
 } from "./security";
 export {
   addSpaceMember,
@@ -450,6 +470,7 @@ export {
   markFilterSubscriptionSent,
   setFilterSubscription,
 } from "./subscriptions";
+export { getTimeReport, type TimeReport } from "./time-report";
 export { type Transaction, withTransaction } from "./transaction";
 export {
   createUnsubscribeToken,
@@ -463,8 +484,10 @@ export {
   deleteWebhook,
   enqueueTestWebhookDelivery,
   enqueueWebhookDeliveries,
+  isPublicWebhookHost,
   listWebhookDeliveries,
   listWebhooks,
+  replayWebhookDelivery,
   updateWebhook,
   WEBHOOK_EVENTS,
   type WebhookActor,

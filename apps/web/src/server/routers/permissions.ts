@@ -5,6 +5,7 @@ import {
   getPermissionScheme,
   listSecurityLevels,
   removeSecurityLevelMember,
+  setDefaultSecurityLevel,
   updatePermissionScheme,
   updateSecurityLevel,
 } from "@app/core";
@@ -108,6 +109,18 @@ export const permissionsRouter = router({
     .mutation(async ({ ctx, input }) =>
       ctx.db.transaction((tx) =>
         addSecurityLevelMember(tx, {
+          ...input,
+          actorId: ctx.auth.user.id,
+          instanceAdmin: ctx.auth.user.isAdmin,
+        }),
+      ),
+    ),
+
+  setDefaultLevel: protectedProcedure
+    .input(z.object({ projectId: z.string().uuid(), levelId: z.string().uuid().nullable() }))
+    .mutation(async ({ ctx, input }) =>
+      ctx.db.transaction((tx) =>
+        setDefaultSecurityLevel(tx, {
           ...input,
           actorId: ctx.auth.user.id,
           instanceAdmin: ctx.auth.user.isAdmin,

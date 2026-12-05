@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import type { Env } from "@app/config";
-import { decryptWebhookSecret } from "@app/core";
+import { decryptWebhookSecret, isPublicWebhookHost } from "@app/core";
 import { type Database, webhookDeliveries, webhooks } from "@app/db";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
 
@@ -46,6 +46,24 @@ export async function sendWebhookDeliveries(
       await db
         .update(webhookDeliveries)
         .set({ status: "dead", error: "Webhook is disabled" })
+        .where(eq(webhookDeliveries.id, delivery.id));
+      continue;
+    }
+
+    let hostname: string;
+    try {
+      hostname = new URL(webhook.url).hostname;
+    } catch {
+      await db
+        .update(webhookDeliveries)
+        .set({ status: "dead", error: "Webhook URL is invalid" })
+        .where(eq(webhookDeliveries.id, delivery.id));
+      continue;
+    }
+    if (!isPublicWebhookHost(hostname)) {
+      await db
+        .update(webhookDeliveries)
+        .set({ status: "dead", error: "Webhook URL points to a private host" })
         .where(eq(webhookDeliveries.id, delivery.id));
       continue;
     }

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { type Database, webhookDeliveries, webhooks } from "@app/db";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { writeAuditEvent } from "./audit";
 import { assertCan } from "./authz";
 import { AppError } from "./errors";
 import { newId } from "./ids";
@@ -67,7 +68,46 @@ function normalizeUrl(url: string): string {
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     throw new AppError("BAD_REQUEST", "Webhook URL must use http or https");
   }
+  if (!isPublicWebhookHost(parsed.hostname)) {
+    throw new AppError("BAD_REQUEST", "Webhook URL must use a public host", {
+      reason: "URL_PRIVATE",
+    });
+  }
   return parsed.toString();
+}
+
+export function isPublicWebhookHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  ) {
+    return false;
+  }
+  if (host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80")) {
+    return false;
+  }
+  const parts = host.split(".").map((part) => Number(part));
+  if (
+    parts.length === 4 &&
+    parts.every((part) => Number.isInteger(part) && part >= 0 && part <= 255)
+  ) {
+    const a = parts[0] ?? 0;
+    const b = parts[1] ?? 0;
+    if (
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a === 0
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function generateSecret(): string {
@@ -134,6 +174,13 @@ export async function createWebhook(
   if (!webhook) {
     throw new AppError("INTERNAL", "Could not create the webhook");
   }
+  await writeAuditEvent(tx, {
+    actorId: input.actorId,
+    action: "webhook.created",
+    resourceType: "webhook",
+    resourceId: webhook.id,
+    metadata: { projectId: input.projectId, url: webhook.url, events: webhook.events },
+  });
   return { webhook, secret };
 }
 
@@ -190,6 +237,13 @@ export async function deleteWebhook(tx: Transaction, input: WebhookActor & { web
   if (!removed) {
     throw new AppError("NOT_FOUND", "Webhook not found");
   }
+  await writeAuditEvent(tx, {
+    actorId: input.actorId,
+    action: "webhook.deleted",
+    resourceType: "webhook",
+    resourceId: input.webhookId,
+    metadata: { projectId: input.projectId },
+  });
   return { ok: true as const };
 }
 
@@ -243,6 +297,39 @@ export async function enqueueTestWebhookDelivery(
       webhookId: webhook.id,
       occurredAt: new Date().toISOString(),
     },
+  });
+  return { ok: true as const };
+}
+
+export async function replayWebhookDelivery(
+  tx: Transaction,
+  input: WebhookActor & { deliveryId: string },
+) {
+  await requireWebhookAdmin(tx, input);
+  const [updated] = await tx
+    .update(webhookDeliveries)
+    .set({
+      status: "pending",
+      attempts: 0,
+      nextAttemptAt: new Date(),
+      responseStatus: null,
+      error: null,
+      deliveredAt: null,
+    })
+    .where(
+      and(
+        eq(webhookDeliveries.id, input.deliveryId),
+        eq(webhookDeliveries.projectId, input.projectId),
+      ),
+    )
+    .returning({ id: webhookDeliveries.id });
+  if (!updated) throw new AppError("NOT_FOUND", "Webhook delivery not found");
+  await writeAuditEvent(tx, {
+    actorId: input.actorId,
+    action: "webhook.replayed",
+    resourceType: "webhook_delivery",
+    resourceId: input.deliveryId,
+    metadata: { projectId: input.projectId },
   });
   return { ok: true as const };
 }

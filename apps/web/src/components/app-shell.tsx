@@ -11,6 +11,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  ScrollText,
   Search,
   Shield,
   Users,
@@ -445,6 +446,15 @@ export function AppShell({
                     href="/admin/groups"
                     icon={Users}
                     label={t("groups")}
+                    labelClass={labelClass}
+                    showLabels={showLabels}
+                  />
+                  <NavItem
+                    active={pathname.startsWith("/admin/audit")}
+                    className={navItemClass}
+                    href="/admin/audit"
+                    icon={ScrollText}
+                    label={t("audit")}
                     labelClass={labelClass}
                     showLabels={showLabels}
                   />

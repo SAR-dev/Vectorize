@@ -51,6 +51,7 @@ const createInput = z.object({
   assigneeId: nullableId.optional(),
   priority: issuePriority.default("medium"),
   estimate: estimateValue.nullable().optional(),
+  remainingEstimate: estimateValue.nullable().optional(),
   startDate: isoDate.nullable().optional(),
   dueDate: isoDate.nullable().optional(),
   parentId: nullableId.optional(),

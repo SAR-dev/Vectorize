@@ -1,6 +1,7 @@
 import { can, getProjectByKey, getProjectReports, resolveProjectContext } from "@app/core";
 import { Card, CardContent, CardHeader, CardTitle, EmptyState, PageHeader } from "@app/ui";
 import { BarChart3 } from "lucide-react";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
@@ -51,6 +52,11 @@ export default async function ProjectReportsPage({ params }: PageProps) {
   return (
     <>
       <PageHeader
+        actions={
+          <Link className="btn btn--secondary" href={`/p/${project.key}/reports/time`}>
+            {t("timeReport")}
+          </Link>
+        }
         description={t("subtitle", { project: project.name })}
         eyebrow={project.key}
         title={t("title")}

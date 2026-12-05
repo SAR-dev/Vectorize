@@ -95,6 +95,7 @@ export function BoardPage({
     name: string;
     swimlane: "none" | "assignee" | "priority" | "epic";
     hiddenStatusIds: string[];
+    shared: boolean;
   }>;
 }) {
   const t = useTranslations("issues");
@@ -110,6 +111,7 @@ export function BoardPage({
   const [views, setViews] = useState(boardViews);
   const [activeViewId, setActiveViewId] = useState<string>("");
   const [hiddenStatusIds, setHiddenStatusIds] = useState<string[]>([]);
+  const [shareView, setShareView] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -153,6 +155,7 @@ export function BoardPage({
         name: name.trim(),
         swimlane,
         hiddenStatusIds,
+        shared: shareView,
       });
       if (!saved) return;
       setViews((current) => {
@@ -164,6 +167,7 @@ export function BoardPage({
             name: saved.name,
             swimlane: saved.swimlane as "none" | "assignee" | "priority" | "epic",
             hiddenStatusIds: saved.hiddenStatusIds,
+            shared: saved.shared,
           },
         ];
       });
@@ -455,6 +459,14 @@ export function BoardPage({
           <button className="btn btn--sm" onClick={() => void saveCurrentView()} type="button">
             {t("saveView")}
           </button>
+          <label className="row text-[length:var(--text-xs)]" style={{ gap: "var(--space-1)" }}>
+            <input
+              checked={shareView}
+              onChange={(event) => setShareView(event.target.checked)}
+              type="checkbox"
+            />
+            {t("shareView")}
+          </label>
           {activeViewId ? (
             <button className="btn btn--sm" onClick={() => void deleteCurrentView()} type="button">
               {t("deleteView")}

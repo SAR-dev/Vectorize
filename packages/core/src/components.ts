@@ -260,7 +260,7 @@ export async function updateVersion(
 
 export async function releaseVersion(
   tx: Transaction,
-  input: { versionId: string; actorId: string; instanceAdmin: boolean },
+  input: { versionId: string; actorId: string; instanceAdmin: boolean; released?: boolean },
 ) {
   const [version] = await tx
     .select()
@@ -277,7 +277,7 @@ export async function releaseVersion(
   });
   const [updated] = await tx
     .update(projectVersions)
-    .set({ releasedAt: new Date() })
+    .set({ releasedAt: input.released === false ? null : new Date() })
     .where(eq(projectVersions.id, version.id))
     .returning();
   return updated;
@@ -285,7 +285,7 @@ export async function releaseVersion(
 
 export async function deleteVersion(
   tx: Transaction,
-  input: { versionId: string; actorId: string; instanceAdmin: boolean },
+  input: { versionId: string; actorId: string; instanceAdmin: boolean; released?: boolean },
 ) {
   const [version] = await tx
     .select()

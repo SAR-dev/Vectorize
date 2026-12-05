@@ -52,6 +52,7 @@ export type Patch = {
   assigneeId?: string | null;
   priority?: IssuePriority;
   estimate?: string | null;
+  remainingEstimate?: string | null;
   startDate?: string | null;
   dueDate?: string | null;
   sprintId?: string | null;

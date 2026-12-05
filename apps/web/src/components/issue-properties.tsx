@@ -167,6 +167,24 @@ export function IssueProperties({
         />
       </label>
 
+      <label className="field" htmlFor={`${idPrefix}-remaining`}>
+        <span className="label">{t("remainingEstimate")}</span>
+        <input
+          className="input"
+          defaultValue={detail.remainingEstimate ?? ""}
+          disabled={saving || !canEdit}
+          id={`${idPrefix}-remaining`}
+          inputMode="decimal"
+          key={detail.remainingEstimate ?? ""}
+          onBlur={(event) => {
+            const next = event.target.value.trim();
+            if (next !== (detail.remainingEstimate ?? "")) {
+              void save({ remainingEstimate: next || null });
+            }
+          }}
+        />
+      </label>
+
       <label className="field" htmlFor={`${idPrefix}-start`}>
         <span className="label">{t("startDate")}</span>
         <input
