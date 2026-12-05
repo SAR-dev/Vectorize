@@ -42,7 +42,7 @@ CI runs the same checks plus Docker builds and the secret scan. Do not tag if an
 
 ## 3. Review the release scope
 
-- Check `IMPLEMENTATION_PLAN.md` and `docs/retro/` for delivery status.
+- Check `docs/features.md`, `docs/deferred.md`, and `docs/retro/` for delivery status.
 - Confirm no "never cut" item is outstanding.
 - Review `docs/limitations.md` for known constraints.
 - Confirm migrations are forward-only and already merged.

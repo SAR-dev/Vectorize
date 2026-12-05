@@ -12,7 +12,7 @@ Related documents:
 
 - [Current feature inventory](features.md)
 - [Known limitations](limitations.md)
-- [Post-v1 and implementation plan](https://github.com/SAR-dev/Vectorize/blob/develop/IMPLEMENTATION_PLAN.md)
+- [Deferred backlog](./deferred) and [Jira parity status](./jira-parity/README)
 - [Architecture](architecture.md)
 - [UI guide](ui-guide.md)
 

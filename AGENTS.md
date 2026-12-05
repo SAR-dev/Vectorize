@@ -2,9 +2,10 @@
 
 Shipped behavior is documented in [`docs/features.md`](docs/features.md); the UI contract is
 [`docs/ui-guide.md`](docs/ui-guide.md) plus `packages/ui/src/tokens.css`; the system design is
-[`docs/architecture.md`](docs/architecture.md); remaining delivery work is
-[`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md). Read the relevant doc before changing behavior,
-and update it in the same change when behavior or scope changes.
+[`docs/architecture.md`](docs/architecture.md); explicitly deferred work is
+[`docs/deferred.md`](docs/deferred.md); the Jira parity status is
+[`docs/jira-parity/README.md`](docs/jira-parity/README.md). Read the relevant doc before changing
+behavior, and update it in the same change when behavior or scope changes.
 
 ## Product in one paragraph
 
@@ -85,7 +86,8 @@ The web app is <http://localhost:3000>; Mailpit is <http://localhost:8025>; the 
 
 ## Where to look
 
-- Remaining delivery phases: `IMPLEMENTATION_PLAN.md`
+- Explicitly deferred work: `docs/deferred.md`
+- Jira parity program status: `docs/jira-parity/README.md`
 - Shipped feature inventory and acceptance notes: `docs/features.md`
 - Known limitations: `docs/limitations.md`
 - UI behavior guide (how the UI should behave; tokens, states, keyboard, EN/JA, do's/don'ts): `docs/ui-guide.md`

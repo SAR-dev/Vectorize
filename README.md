@@ -1,16 +1,17 @@
 # Vectorize
 
-Calm, document-first issue tracking and knowledge base. See
-[`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) for the remaining delivery phases.
+Calm, document-first issue tracking and knowledge base. See [`docs/features.md`](docs/features.md)
+for shipped behavior, [`docs/deferred.md`](docs/deferred.md) for the explicit deferred backlog, and
+[`docs/jira-parity/README.md`](docs/jira-parity/README.md) for Jira parity status.
 
 ## Status
 
-Sprints 1 through 7 and Sprint 9 are complete. The app has four issue views (list, board, backlog,
-timeline/Gantt), spaces with page trees, passwordless sign-in, English/Japanese catalogs, the token
-gallery, search, notifications, invite-only onboarding, TOTP two-factor authentication, and the Confluence Cloud importer
-(discovery/mapping, dry run, version history, comments, attachments, labels → page tags, placeholder
-merge, and CSV/JSON run reports). Sprint 8 is the post-v1 Jira importer; Sprints 10–11 (hardening,
-pilot, and v1 release) remain and are tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+The product surface is shipped through Jira parity Increments 1–23. That includes four issue views,
+spaces and pages, passwordless auth and TOTP, English/Japanese catalogs, custom fields and issue
+types, worklogs, automation, issue security, groups and custom roles, write API and webhooks,
+dashboards, agile reports, releases, time reports, Confluence import, and CLI-first Jira Cloud import.
+See [`docs/features.md`](docs/features.md) for the inventory and
+[`docs/deferred.md`](docs/deferred.md) for the remaining enterprise and release-hardening work.
 
 ## Prerequisites
 
@@ -113,17 +114,17 @@ packages/config Zod-validated environment configuration
 packages/core   Domain logic: errors, permissions, auth tokens, transactions
 packages/db     Drizzle schema, client, migrations, seed
 packages/editor Tiptap schema and pure content conversions
-packages/importers Atlassian client and Confluence Cloud importer
+packages/importers Atlassian client and Confluence/Jira importers
 packages/storage Local file storage and storage-key helpers
 packages/ui     Shared tokens and UI primitives
-IMPLEMENTATION_PLAN.md Remaining delivery phases and post-v1 work
-docs            Architecture, feature, page, deploy, and retro docs
+docs            Architecture, feature, deferred, page, deploy, and retro docs
 ```
 
-## Delivery plan
+## Scope
 
-Remaining phases (Sprints 10–11: hardening, pilot, and v1.0 release) and the post-v1 backlog are in
-[`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+Explicitly deferred work and release-hardening items are in [`docs/deferred.md`](docs/deferred.md).
+The Jira parity program status and increment index are in
+[`docs/jira-parity/README.md`](docs/jira-parity/README.md).
 
 Current implementation docs: [architecture](docs/architecture.md), [features](docs/features.md),
 [pages](docs/pages.md), the [release guide](docs/release.md),

@@ -17,7 +17,8 @@ wording. Work in vertical slices: domain rule → data → UI → i18n → tests
 - `docs/future-features.md` — Jira capability matrix and P0–P3 backlog.
 - `docs/features.md` and `docs/limitations.md` — shipped state and known gaps.
 - `docs/ui-guide.md` and `packages/ui/src/tokens.css` — the UI contract.
-- `IMPLEMENTATION_PLAN.md` — delivery constraints and the never-cut list.
+- `docs/deferred.md` — explicitly deferred work and release-hardening items.
+- `docs/jira-parity/README.md` — increment status and spec index.
 
 ## Use the graph first
 

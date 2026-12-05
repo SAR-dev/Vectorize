@@ -181,4 +181,4 @@ Every slice must pass:
 - Custom fields and issue-type schemes (Increment 2).
 - Worklogs, board configuration, agile reports, filter subscriptions, CSV (Increment 3).
 - Automation, groups/issue security, public API, dashboards, notification digest (Increment 4).
-- Jira Cloud importer (post-v1, tracked in `IMPLEMENTATION_PLAN.md`).
+- Jira Cloud importer (tracked in [`README.md`](README.md) and [`../deferred.md`](../deferred.md)).

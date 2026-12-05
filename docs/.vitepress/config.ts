@@ -33,7 +33,8 @@ export default defineConfig({
         items: [
           { text: "Home", link: "/" },
           { text: "Features", link: "/features" },
-          { text: "Feature roadmap (gaps)", link: "/roadmap" },
+          { text: "Deferred work", link: "/deferred" },
+          { text: "Jira parity status", link: "/jira-parity/README" },
           { text: "Architecture", link: "/architecture" },
           { text: "Mock server", link: "/mock-server" },
           { text: "Pages", link: "/pages" },

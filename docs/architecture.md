@@ -1,7 +1,8 @@
 # Architecture
 
-This document describes the implemented system. Shipped behavior is documented in [`features.md`](features.md); the remaining delivery work is in
-the repository-root [`IMPLEMENTATION_PLAN.md`](https://github.com/SAR-dev/Vectorize/blob/develop/IMPLEMENTATION_PLAN.md).
+This document describes the implemented system. Shipped behavior is documented in
+[`features.md`](features.md); intentionally deferred work is in [`deferred.md`](deferred.md), and the
+Jira parity program status is in [`jira-parity/README.md`](jira-parity/README.md).
 
 ## Runtime shape
 

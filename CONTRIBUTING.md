@@ -5,8 +5,9 @@ changes small, tested, and consistent with the existing docs.
 
 ## Before you start
 
-- Read [`docs/features.md`](docs/features.md) for shipped behavior and
-  [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) for remaining delivery work.
+- Read [`docs/features.md`](docs/features.md) for shipped behavior,
+  [`docs/deferred.md`](docs/deferred.md) for explicitly deferred work, and
+  [`docs/jira-parity/README.md`](docs/jira-parity/README.md) for the Jira parity program status.
 - Read [`docs/architecture.md`](docs/architecture.md) for package boundaries.
 - Read [`docs/ui-guide.md`](docs/ui-guide.md) before changing UI behavior.
 - Use Node 22 and pnpm 10. The repository declares both in `package.json`.
@@ -28,6 +29,17 @@ Local services:
 - Mailpit: <http://localhost:8025>
 - Token gallery: <http://localhost:3000/dev/ui>
 - Docs: `pnpm docs:dev` (VitePress)
+
+## Delivery gates
+
+Every change is expected to be a small, complete vertical slice. Write acceptance criteria before
+implementation when the work is security-, IME-, permission-, or importer-related. Each sprint/phase
+gate ends with a demo, retro, authorization/security review, CI green, and `graphify update .`.
+
+**Never cut:** permissions tests, importer idempotency, backup/restore, security review.
+
+Prefer cutting scope over cutting quality. If a schedule slips, cut a feature before cutting tests,
+migration safety, or authorization coverage.
 
 ## Rules of the codebase
 

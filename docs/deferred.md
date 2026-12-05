@@ -4,6 +4,24 @@ This is the consolidated list of work that is intentionally not shipped. It is t
 for scope boundaries after Increments 1–23. `docs/limitations.md` describes current behavior;
 `docs/future-features.md` and `docs/jira-parity/gap-analysis.md` describe the longer backlog.
 
+## Release hardening and pilot
+
+The product surface is shipped, but the following release-engineering work is still outstanding:
+
+- Complete the i18n audit: no hard-coded UI strings, ICU plurals, catalog parity in CI.
+- Finish the responsive/axe WCAG 2.2 AA pass and reduced-motion check on key pages.
+- Run k6 and `EXPLAIN` checks against the list/board/detail/search/move budgets.
+- Profile the 50k-word editor and 100k-row list; fix p95 regressions.
+- Run the full Japanese E2E pass: search, editor/IME, email subjects, filenames.
+- Finish en/ja user and admin documentation.
+- Rehearse backup/restore and migrations on a copy of the large seed.
+- Run the final security baseline: authz everywhere, CSRF/origin, CSP/referrer, file headers, rate
+  limits, secret scan.
+- Create the release-check workflow and run the demo/retro/graph refresh.
+- Run a 2–3 team pilot with bug-fix buffers.
+- Publish multi-arch images, changelog, SBOM/image scan, and the v1.0 release artifact.
+- Rehearse upgrade/rollback on the release image and finalize README/CONTRIBUTING/SECURITY/templates.
+
 ## Enterprise identity and governance
 
 - OIDC and SAML single sign-on.

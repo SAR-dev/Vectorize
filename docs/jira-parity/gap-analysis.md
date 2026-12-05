@@ -11,7 +11,7 @@ Sources:
 - `docs/ui-audit-jira-flow.md` — earlier UI audit.
 - `docs/audit/2026-12-04-ui-progress.md` — UX-01–UX-19 tracker.
 - `docs/future-features.md` — Jira capability matrix and P0–P3 backlog.
-- `docs/features.md`, `docs/limitations.md`, `IMPLEMENTATION_PLAN.md`.
+- `docs/features.md`, `docs/limitations.md`, `docs/deferred.md`, `docs/jira-parity/README.md`.
 - Code inspection guided by `graphify query`, plus the route, router, and core-service inventory.
 
 ## 1. Verdict
@@ -142,7 +142,7 @@ notification completion (JP-C14).
 
 Roadmap capacity (JP-C16), documentation parity (JP-C17), enterprise (JP-C18), and AI (JP-C19).
 
-The Jira Cloud importer (JP-C03) stays post-v1 per `IMPLEMENTATION_PLAN.md`; it is not a
+The Jira Cloud importer (JP-C03) is CLI-first; deferred depth is in `docs/deferred.md`; it is not a
 prerequisite for flow parity.
 
 ## 7. Decisions needed before implementation
