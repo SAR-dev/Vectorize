@@ -65,10 +65,10 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
   - Done: projects (toolbar toggles, search input, table primitive), notifications (toggles, badges, buttons), issue list controls, backlog (sprint controls, buttons, badges), admin users (cards moved to the `Card` primitive), invite form, new-project dialog (moved to the `Dialog` primitive; the built-in close button replaces the custom one)
   - Groups and audit pages already had no legacy controls; checked by screenshot only
   - Still legacy in these lists (Phase 5): layout and row classes such as `issue-table-row`, `sort-button`, `issue-key-button`, `backlog-title`, `list-row`, `stack`, `chip`, `chip-action`, `type-chip`, `card-title`, and `card-copy`. Kept because E2E selectors and the grid layout depend on them
-- [ ] 4b Board and timeline: board, timeline (Gantt), reports, time report, releases, trash
+- [x] 4b Board and timeline: board, timeline (Gantt), reports, time report, releases, trash
   - Done: reports (raw velocity table to `Table`, link to `Button asChild`), time report (both raw tables to `Table`), releases (raw table to `Table`), trash (buttons, badges, notice)
   - Board done: toolbar (toggle group, selects, checkboxes, buttons), counts and warnings as `Badge`, empty-column button. Kept board layout classes for Phase 5: `board-card-main`, `board-column-add`, `drag-handle`, `board-card-menu`
-  - Left: timeline (1,042 lines, 3 legacy buttons, segmented controls)
+  - Timeline done: zoom segmented control to `ToggleGroup`, Today and list buttons to `Button`, narrow-screen card to `Card`, blocked badge to `Badge`. Kept Gantt positioning classes for Phase 5: `gantt-bar`, `gantt-milestone`, `gantt-tw-btn`
 - [ ] 4c Forms and settings: 12 project settings pages, space settings, admin imports
 - [ ] 4d Issue detail, full issue page, page editor, space home, space page view
 - [ ] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing

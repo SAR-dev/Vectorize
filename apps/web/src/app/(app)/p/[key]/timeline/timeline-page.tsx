@@ -9,7 +9,7 @@ import {
   parseUtcDay,
   utcDateForDay,
 } from "@app/core/gantt";
-import { Button, EmptyState, PageHeader } from "@app/ui";
+import { Badge, Button, Card, EmptyState, PageHeader, ToggleGroup, ToggleGroupItem } from "@app/ui";
 import { TRPCClientError } from "@trpc/client";
 import {
   AlertTriangle,
@@ -611,16 +611,14 @@ export function TimelinePage({
       <PageHeader eyebrow={`${project.key} · ${project.name}`} title={t("timeline")} />
 
       {narrow ? (
-        <div className="card" role="note">
-          <p className="card-copy" style={{ margin: 0 }}>
-            {t("timelineNarrow")}
-          </p>
+        <Card className="p-[var(--space-6)]" role="note">
+          <p className="m-0 text-[length:var(--text-sm)] text-fg-muted">{t("timelineNarrow")}</p>
           <div className="row" style={{ marginTop: "var(--space-4)" }}>
-            <Link className="btn btn--sm" href={`/p/${project.key}/list`}>
-              {t("list")}
-            </Link>
+            <Button asChild size="sm" variant="secondary">
+              <Link href={`/p/${project.key}/list`}>{t("list")}</Link>
+            </Button>
           </div>
-        </div>
+        </Card>
       ) : issues.length === 0 ? (
         <EmptyState
           action={
@@ -634,28 +632,34 @@ export function TimelinePage({
       ) : (
         <>
           <div className="timeline-toolbar">
-            <div className="segmented">
+            <ToggleGroup
+              aria-label={t("timeline")}
+              onValueChange={(value) => {
+                if (value) {
+                  setZoom(value as typeof zoom);
+                }
+              }}
+              type="single"
+              value={zoom}
+            >
               {ZOOM_LABELS.map(({ zoom: value, messageKey }) => (
-                <button
-                  aria-pressed={zoom === value}
-                  className="segmented-option"
-                  key={value}
-                  onClick={() => setZoom(value)}
-                  type="button"
-                >
+                <ToggleGroupItem key={value} value={value}>
                   {t(messageKey)}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
-            <button className="btn btn--sm" onClick={centerOnToday} type="button">
+            </ToggleGroup>
+            <Button onClick={centerOnToday} size="sm" type="button" variant="secondary">
               {t("today")}
-            </button>
+            </Button>
           </div>
 
           {dragError ? (
-            <div className="notice notice--danger" role="alert">
+            <p
+              className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+              role="alert"
+            >
               {dragError}
-            </div>
+            </p>
           ) : null}
 
           <div className="gantt" ref={scrollRef}>
@@ -1019,9 +1023,9 @@ function GanttRowLabel({
       >
         {title}
         {blocked ? (
-          <span className="badge badge--warning gantt-blocked" title={blockedLabel ?? "Blocked"}>
+          <Badge className="gantt-blocked" title={blockedLabel ?? "Blocked"} variant="warning">
             <AlertTriangle className="nav-icon" aria-hidden="true" />
-          </span>
+          </Badge>
         ) : null}
       </button>
     </div>
