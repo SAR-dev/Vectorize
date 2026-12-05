@@ -62,6 +62,8 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
 ## Phase 4: Pages
 
 - [ ] 4a Lists and tables: projects, issue list, backlog, notifications, admin users, groups, audit
+  - Done: projects (toolbar toggles, search input, table primitive), notifications (toggles, badges, buttons)
+  - Left: issue list (1,427 lines, 10 legacy buttons, 14 inputs, 19 raw buttons), backlog, admin users, groups, audit; the audit and groups pages already have no legacy classes
 - [ ] 4b Board and timeline: board, timeline (Gantt), reports, time report, releases, trash
 - [ ] 4c Forms and settings: 12 project settings pages, space settings, admin imports
 - [ ] 4d Issue detail, full issue page, page editor, space home, space page view

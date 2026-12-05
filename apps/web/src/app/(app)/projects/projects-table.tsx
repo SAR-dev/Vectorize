@@ -1,5 +1,19 @@
 "use client";
 
+import {
+  Badge,
+  Button,
+  IconButton,
+  Input,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@app/ui";
 import { Search, Star } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -101,48 +115,48 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
     <>
       <div className="toolbar">
         <div className="toolbar-start">
-          <fieldset aria-label={t("title")} className="segmented">
-            <button aria-pressed={view === "all"} onClick={() => setView("all")} type="button">
-              {t("filterAll")}
-            </button>
-            <button
-              aria-pressed={view === "starred"}
-              onClick={() => setView("starred")}
-              type="button"
-            >
-              {issuesT("starred")}
-            </button>
-            <button
-              aria-pressed={view === "recent"}
-              onClick={() => setView("recent")}
-              type="button"
-            >
-              {issuesT("recentlyUpdated")}
-            </button>
-          </fieldset>
-          <label className="search-field">
+          <ToggleGroup
+            aria-label={t("title")}
+            onValueChange={(value) => {
+              if (value) {
+                setView(value as typeof view);
+              }
+            }}
+            type="single"
+            value={view}
+          >
+            <ToggleGroupItem value="all">{t("filterAll")}</ToggleGroupItem>
+            <ToggleGroupItem value="starred">{issuesT("starred")}</ToggleGroupItem>
+            <ToggleGroupItem value="recent">{issuesT("recentlyUpdated")}</ToggleGroupItem>
+          </ToggleGroup>
+          <label className="search-field" htmlFor="projects-search">
             <span className="visually-hidden">{t("searchPlaceholder")}</span>
             <Search aria-hidden="true" className="nav-icon" />
-            <input
-              className="input"
+            <Input
+              className="pl-[var(--space-8)]"
+              id="projects-search"
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("searchPlaceholder")}
               type="search"
               value={query}
             />
           </label>
-          <fieldset aria-label={t("title")} className="segmented">
+          <ToggleGroup
+            aria-label={t("title")}
+            onValueChange={(value) => {
+              if (value) {
+                setFilter(value as Filter);
+              }
+            }}
+            type="single"
+            value={filter}
+          >
             {filters.map((item) => (
-              <button
-                aria-pressed={filter === item.id}
-                key={item.id}
-                onClick={() => setFilter(item.id)}
-                type="button"
-              >
+              <ToggleGroupItem key={item.id} value={item.id}>
                 {item.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </fieldset>
+          </ToggleGroup>
         </div>
         <span className="toolbar-summary">
           {visible.length} / {rows.length}
@@ -150,21 +164,21 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
       </div>
 
       <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">{t("colKey")}</th>
-              <th scope="col">{t("colName")}</th>
-              <th scope="col">{t("colAccess")}</th>
-              <th scope="col">{t("colOpen")}</th>
-              <th scope="col">{t("colUpdated")}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t("colKey")}</TableHead>
+              <TableHead scope="col">{t("colName")}</TableHead>
+              <TableHead scope="col">{t("colAccess")}</TableHead>
+              <TableHead scope="col">{t("colOpen")}</TableHead>
+              <TableHead scope="col">{t("colUpdated")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {visible.map((row) => (
-              <tr key={row.key}>
-                <td className="mono subtle">{row.key}</td>
-                <td>
+              <TableRow key={row.key}>
+                <TableCell className="mono subtle">{row.key}</TableCell>
+                <TableCell>
                   <div className="row" style={{ gap: "var(--space-2)", flexWrap: "nowrap" }}>
                     <Link className="table-project" href={`/p/${row.key}`}>
                       <span
@@ -177,39 +191,35 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                         <strong>{row.name}</strong>
                       </span>
                     </Link>
-                    <button
-                      aria-label={
-                        isStarred(row.key) ? issuesT("unstarProject") : issuesT("starProject")
-                      }
-                      className={
-                        isStarred(row.key) ? "project-star project-star--active" : "project-star"
-                      }
+                    <IconButton
+                      label={isStarred(row.key) ? issuesT("unstarProject") : issuesT("starProject")}
                       onClick={() => toggle(row.key)}
-                      type="button"
+                      size="icon-sm"
+                      variant="ghost"
                     >
                       <Star
                         aria-hidden="true"
-                        className="nav-icon"
+                        className={isStarred(row.key) ? "text-warning" : undefined}
                         fill={isStarred(row.key) ? "currentColor" : "none"}
                       />
-                    </button>
+                    </IconButton>
                   </div>
-                </td>
-                <td>
-                  <span className={`badge ${row.access === "edit" ? "badge--accent" : ""}`}>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={row.access === "edit" ? "accent" : "neutral"}>
                     {accessLabel(row.access)}
-                  </span>
-                </td>
-                <td className="mono">{row.openIssueCount}</td>
-                <td className="subtle" suppressHydrationWarning>
+                  </Badge>
+                </TableCell>
+                <TableCell className="mono">{row.openIssueCount}</TableCell>
+                <TableCell className="subtle" suppressHydrationWarning>
                   {relativeTime(row.lastActivityAt, locale)}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
 
             {visible.length === 0 ? (
-              <tr>
-                <td colSpan={5}>
+              <TableRow>
+                <TableCell colSpan={5}>
                   <div
                     className="row"
                     style={{
@@ -219,15 +229,15 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                     }}
                   >
                     <strong>{t("noResults")}</strong>
-                    <button className="btn btn--sm" onClick={clear} type="button">
+                    <Button onClick={clear} size="sm" variant="secondary">
                       {t("clearSearch")}
-                    </button>
+                    </Button>
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : null}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </>
   );

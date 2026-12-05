@@ -33,7 +33,7 @@ export const TableBody = forwardRef<ElementRef<"tbody">, ComponentPropsWithoutRe
   function TableBody({ className, ...props }, ref) {
     return (
       <tbody
-        className={cn("[&_tr:last-child]:border-0", className)}
+        className={cn("[&_tr:last-child>td]:border-b-0", className)}
         data-slot="table-body"
         ref={ref}
         {...props}
@@ -47,7 +47,7 @@ export const TableRow = forwardRef<ElementRef<"tr">, ComponentPropsWithoutRef<"t
     return (
       <tr
         className={cn(
-          "border-b border-line-subtle transition-colors duration-[var(--motion-fast)] ease-[var(--ease)] hover:bg-subtle data-[state=selected]:bg-accent-subtle",
+          "bg-surface transition-colors duration-[var(--motion-fast)] ease-[var(--ease)] hover:bg-subtle data-[state=selected]:bg-accent-subtle",
           className,
         )}
         data-slot="table-row"
@@ -63,8 +63,8 @@ export const TableHead = forwardRef<ElementRef<"th">, ComponentPropsWithoutRef<"
     return (
       <th
         className={cn(
-          "h-[var(--control-md)] px-[var(--space-4)] text-left align-middle whitespace-nowrap",
-          "font-[number:var(--weight-semibold)] text-[length:var(--text-xs)] text-fg-subtle",
+          "border-b border-line-subtle bg-subtle px-[var(--space-5)] py-[var(--space-2)] text-left align-middle whitespace-nowrap",
+          "font-[number:var(--weight-semibold)] text-[length:var(--text-xs)] text-fg-subtle uppercase tracking-[0.04em]",
           className,
         )}
         data-slot="table-head"

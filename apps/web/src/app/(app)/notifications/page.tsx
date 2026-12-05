@@ -1,6 +1,14 @@
 "use client";
 
-import { Avatar, Button, EmptyState, PageHeader } from "@app/ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  EmptyState,
+  PageHeader,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@app/ui";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -86,37 +94,39 @@ export default function NotificationsPage() {
     <>
       <PageHeader
         actions={
-          <button
-            className="btn btn--sm"
-            disabled={unreadCount === 0}
-            onClick={() => void markAllRead()}
-            type="button"
-          >
+          <Button disabled={unreadCount === 0} onClick={() => void markAllRead()} size="sm">
             {t("markAllRead")}
-          </button>
+          </Button>
         }
         description={unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : t("subtitle")}
         title={t("title")}
       />
 
-      <fieldset aria-label={t("title")} className="segmented segmented--spaced">
-        <button aria-pressed={tab === "all"} onClick={() => setTab("all")} type="button">
-          {t("filterAll")}
-        </button>
-        <button aria-pressed={tab === "unread"} onClick={() => setTab("unread")} type="button">
+      <ToggleGroup
+        aria-label={t("title")}
+        className="mb-[var(--space-5)]"
+        onValueChange={(value) => {
+          if (value) {
+            setTab(value as typeof tab);
+          }
+        }}
+        type="single"
+        value={tab}
+      >
+        <ToggleGroupItem value="all">{t("filterAll")}</ToggleGroupItem>
+        <ToggleGroupItem value="unread">
           {t("unread")}
-          {unreadCount > 0 ? <span className="count-pill">{unreadCount}</span> : null}
-        </button>
-        <button aria-pressed={tab === "mentions"} onClick={() => setTab("mentions")} type="button">
-          {t("mentions")}
-        </button>
-        <button aria-pressed={tab === "assigned"} onClick={() => setTab("assigned")} type="button">
-          {t("assigned")}
-        </button>
-      </fieldset>
+          {unreadCount > 0 ? <Badge variant="accent">{unreadCount}</Badge> : null}
+        </ToggleGroupItem>
+        <ToggleGroupItem value="mentions">{t("mentions")}</ToggleGroupItem>
+        <ToggleGroupItem value="assigned">{t("assigned")}</ToggleGroupItem>
+      </ToggleGroup>
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
@@ -162,7 +172,7 @@ export default function NotificationsPage() {
                     <Avatar name={row.actorName ?? ""} size="sm" userId={row.actorId} />
                   ) : null}
                   {row.actorName ? <strong>{row.actorName}</strong> : null}
-                  <span className="badge">{row.type.replaceAll("_", " ")}</span>
+                  <Badge>{row.type.replaceAll("_", " ")}</Badge>
                   {row.projectKey && row.issueNumber ? (
                     <Link
                       className="mono subtle"
@@ -181,13 +191,9 @@ export default function NotificationsPage() {
                     {relativeTime(row.createdAt, locale)}
                   </span>
                   {!unread ? null : (
-                    <button
-                      className="btn btn--ghost btn--sm"
-                      onClick={() => void markRead(row.id)}
-                      type="button"
-                    >
+                    <Button onClick={() => void markRead(row.id)} size="sm" variant="ghost">
                       {t("markRead")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
