@@ -1,6 +1,18 @@
 "use client";
 
-import { PageHeader } from "@app/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Field,
+  FieldLabel,
+  Input,
+  PageHeader,
+  Select,
+  Textarea,
+} from "@app/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -65,19 +77,23 @@ export function SpaceSettings({
       <PageHeader description={t("settingsCopy")} eyebrow={space.key} title={t("settings")} />
 
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
       {notice && !error ? (
-        <p className="badge badge--success" role="status">
+        <Badge className="mb-[var(--space-4)]" role="status" variant="success">
           {notice}
-        </p>
+        </Badge>
       ) : null}
 
-      <section className="card card--wide">
-        <h2 className="card-title">{t("general")}</h2>
+      <Card className="mb-[var(--space-5)] p-[var(--space-6)]">
+        <CardTitle>{t("general")}</CardTitle>
         <form
+          className="mt-[var(--space-5)] flex flex-col gap-[var(--space-4)]"
           onSubmit={(event) => {
             event.preventDefault();
             void run(
@@ -92,31 +108,28 @@ export function SpaceSettings({
             );
           }}
         >
-          <label className="field" htmlFor="space-name">
-            <span className="label">{t("name")}</span>
-            <input
-              className="input"
+          <Field>
+            <FieldLabel htmlFor="space-name">{t("name")}</FieldLabel>
+            <Input
               disabled={space.archived}
               id="space-name"
               onChange={(event) => setName(event.target.value)}
               value={name}
             />
-          </label>
-          <label className="field" htmlFor="space-description">
-            <span className="label">{t("description")}</span>
-            <textarea
-              className="input"
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="space-description">{t("description")}</FieldLabel>
+            <Textarea
               disabled={space.archived}
               id="space-description"
               onChange={(event) => setDescription(event.target.value)}
               rows={3}
               value={description}
             />
-          </label>
-          <label className="field" htmlFor="space-access">
-            <span className="label">{t("access")}</span>
-            <select
-              className="input"
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="space-access">{t("access")}</FieldLabel>
+            <Select
               disabled={space.archived}
               id="space-access"
               onChange={(event) => setAccess(event.target.value as Access)}
@@ -125,17 +138,19 @@ export function SpaceSettings({
               <option value="private">{t("private")}</option>
               <option value="view">{t("view")}</option>
               <option value="edit">{t("edit")}</option>
-            </select>
-          </label>
-          <button className="btn btn--primary" disabled={pending || space.archived} type="submit">
-            {t("save")}
-          </button>
+            </Select>
+          </Field>
+          <div>
+            <Button disabled={pending || space.archived} type="submit" variant="primary">
+              {t("save")}
+            </Button>
+          </div>
         </form>
-      </section>
+      </Card>
 
-      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
-        <h2 className="card-title">{t("members")}</h2>
-        <div className="stack">
+      <Card className="mb-[var(--space-5)] p-[var(--space-6)]">
+        <CardTitle>{t("members")}</CardTitle>
+        <div className="stack mt-[var(--space-4)]">
           {members.map((member) => (
             <div className="list-row" key={member.id}>
               <span>
@@ -143,9 +158,9 @@ export function SpaceSettings({
                 <span className="subtle"> {member.email}</span>
               </span>
               <div className="row">
-                <select
+                <Select
                   aria-label={`${t("role")}: ${member.email}`}
-                  className="input"
+                  className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
                   disabled={pending || space.archived}
                   onChange={(event) => {
                     const role = event.target.value as Member["role"];
@@ -164,9 +179,8 @@ export function SpaceSettings({
                   <option value="viewer">{t("viewer")}</option>
                   <option value="editor">{t("editor")}</option>
                   <option value="admin">{t("admin")}</option>
-                </select>
-                <button
-                  className="btn btn--ghost btn--sm"
+                </Select>
+                <Button
                   disabled={pending || space.archived}
                   onClick={() =>
                     void run(
@@ -178,37 +192,43 @@ export function SpaceSettings({
                       t("saved"),
                     )
                   }
+                  size="sm"
                   type="button"
+                  variant="ghost"
                 >
                   {t("remove")}
-                </button>
+                </Button>
               </div>
             </div>
           ))}
         </div>
-      </section>
+      </Card>
 
-      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
-        <h2 className="card-title">{t("dangerZone")}</h2>
-        <p className="subtle">{space.archived ? t("archivedCopy") : t("archiveCopy")}</p>
-        <button
-          className="btn"
-          disabled={pending}
-          onClick={() =>
-            void run(
-              () =>
-                trpc.spaces.archive.mutate({
-                  spaceId: space.id,
-                  archived: !space.archived,
-                }),
-              t("saved"),
-            )
-          }
-          type="button"
-        >
-          {space.archived ? t("unarchive") : t("archive")}
-        </button>
-      </section>
+      <Card className="p-[var(--space-6)]">
+        <CardTitle>{t("dangerZone")}</CardTitle>
+        <CardDescription className="mt-[var(--space-2)]">
+          {space.archived ? t("archivedCopy") : t("archiveCopy")}
+        </CardDescription>
+        <div className="mt-[var(--space-4)]">
+          <Button
+            disabled={pending}
+            onClick={() =>
+              void run(
+                () =>
+                  trpc.spaces.archive.mutate({
+                    spaceId: space.id,
+                    archived: !space.archived,
+                  }),
+                t("saved"),
+              )
+            }
+            type="button"
+            variant="secondary"
+          >
+            {space.archived ? t("unarchive") : t("archive")}
+          </Button>
+        </div>
+      </Card>
     </>
   );
 }

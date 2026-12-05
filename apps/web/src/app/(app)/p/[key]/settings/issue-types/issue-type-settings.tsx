@@ -235,7 +235,7 @@ export function IssueTypeSettings({
                         value={names[type.id] ?? type.name}
                       />
                     </div>
-                    <div className="mono text-[length:var(--text-xs)] text-fg-subtle">
+                    <div className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
                       {type.key}
                     </div>
                     <Badge>{issues(baseTypeLabelKey(type.baseType))}</Badge>

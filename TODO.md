@@ -69,9 +69,12 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
   - Done: reports (raw velocity table to `Table`, link to `Button asChild`), time report (both raw tables to `Table`), releases (raw table to `Table`), trash (buttons, badges, notice)
   - Board done: toolbar (toggle group, selects, checkboxes, buttons), counts and warnings as `Badge`, empty-column button. Kept board layout classes for Phase 5: `board-card-main`, `board-column-add`, `drag-handle`, `board-card-menu`
   - Timeline done: zoom segmented control to `ToggleGroup`, Today and list buttons to `Button`, narrow-screen card to `Card`, blocked badge to `Badge`. Kept Gantt positioning classes for Phase 5: `gantt-bar`, `gantt-milestone`, `gantt-tw-btn`
-- [ ] 4c Forms and settings: 12 project settings pages, space settings, admin imports
+- [x] 4c Forms and settings: 12 project settings pages, space settings, admin imports
   - Done: admin imports (run list, status badges, cards, `Button asChild` links, Confluence and Jira mapping builders)
-  - Left: project settings (fields, members, permissions, security, workflow, and the other settings pages), space settings
+  - Done: project settings — fields/components and versions, project members, permissions (raw table to `Table`), issue security (member chip remove to `IconButton`), workflow editor (cards, fields, checkboxes, raw matrix table to `Table`), plus `mono` to `font-[family-name:var(--font-mono)]` in automation, custom fields, webhooks, and issue types
+  - Done: space settings (cards, fields, selects, textarea, buttons, badges)
+  - Still legacy in these settings (Phase 5): layout and row classes such as `list-row`, `stack`, `row`, `settings-index-row`, `workflow-row`, `subtle`. Kept because the grid layout depends on them
+  - Note: the workflow editor's "initial status" control stays a native radio; there is no `Radio` primitive in Phase 2's list. It is styled with the shared focus ring and accent token
 - [ ] 4d Issue detail, full issue page, page editor, space home, space page view
 - [ ] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
 

@@ -1,6 +1,15 @@
 "use client";
 
-import { PageHeader } from "@app/ui";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Field,
+  FieldLabel,
+  Input,
+  PageHeader,
+} from "@app/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -88,35 +97,40 @@ export function FieldSettings({
       />
 
       {notice ? (
-        <p className="notice" role="status">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
+          role="status"
+        >
           {notice}
         </p>
       ) : null}
       {error ? (
-        <p className="notice notice--danger" role="alert">
+        <p
+          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
 
       <div className="grid">
-        <section className="card card--wide">
-          <h2 className="card-title">{t("componentsTitle")}</h2>
-          <p className="card-copy">{t("componentsCopy")}</p>
-          <form onSubmit={addComponent}>
-            <div className="row row--form">
-              <label className="field field--grow" htmlFor="component-name">
-                <span className="label">{t("name")}</span>
-                <input
-                  className="input"
+        <Card className="col-span-12 p-[var(--space-6)]">
+          <CardTitle>{t("componentsTitle")}</CardTitle>
+          <CardDescription className="mt-[var(--space-2)]">{t("componentsCopy")}</CardDescription>
+          <form className="mt-[var(--space-5)]" onSubmit={addComponent}>
+            <div className="flex items-end gap-[var(--space-3)]">
+              <Field className="flex-1">
+                <FieldLabel htmlFor="component-name">{t("name")}</FieldLabel>
+                <Input
                   id="component-name"
                   onChange={(event) => setComponentName(event.target.value)}
                   required
                   value={componentName}
                 />
-              </label>
-              <button className="btn btn--primary" disabled={pending} type="submit">
+              </Field>
+              <Button disabled={pending} type="submit" variant="primary">
                 {t("addComponent")}
-              </button>
+              </Button>
             </div>
           </form>
           {components.length === 0 ? (
@@ -131,8 +145,7 @@ export function FieldSettings({
                       <span className="subtle"> · {component.leadName}</span>
                     ) : null}
                   </span>
-                  <button
-                    className="btn btn--ghost btn--sm"
+                  <Button
                     disabled={pending}
                     onClick={() =>
                       void run(
@@ -140,44 +153,44 @@ export function FieldSettings({
                         t("deleted"),
                       )
                     }
+                    size="sm"
                     type="button"
+                    variant="ghost"
                   >
                     {t("delete")}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
           )}
-        </section>
+        </Card>
 
-        <section className="card card--wide">
-          <h2 className="card-title">{t("versionsTitle")}</h2>
-          <p className="card-copy">{t("versionsCopy")}</p>
-          <form onSubmit={addVersion}>
-            <div className="row row--form">
-              <label className="field field--grow" htmlFor="version-name">
-                <span className="label">{t("name")}</span>
-                <input
-                  className="input"
+        <Card className="col-span-12 p-[var(--space-6)]">
+          <CardTitle>{t("versionsTitle")}</CardTitle>
+          <CardDescription className="mt-[var(--space-2)]">{t("versionsCopy")}</CardDescription>
+          <form className="mt-[var(--space-5)]" onSubmit={addVersion}>
+            <div className="flex items-end gap-[var(--space-3)]">
+              <Field className="flex-1">
+                <FieldLabel htmlFor="version-name">{t("name")}</FieldLabel>
+                <Input
                   id="version-name"
                   onChange={(event) => setVersionName(event.target.value)}
                   required
                   value={versionName}
                 />
-              </label>
-              <label className="field" htmlFor="version-date">
-                <span className="label">{t("releaseDate")}</span>
-                <input
-                  className="input"
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="version-date">{t("releaseDate")}</FieldLabel>
+                <Input
                   id="version-date"
                   onChange={(event) => setReleaseDate(event.target.value)}
                   type="date"
                   value={releaseDate}
                 />
-              </label>
-              <button className="btn btn--primary" disabled={pending} type="submit">
+              </Field>
+              <Button disabled={pending} type="submit" variant="primary">
                 {t("addVersion")}
-              </button>
+              </Button>
             </div>
           </form>
           {versions.length === 0 ? (
@@ -197,8 +210,7 @@ export function FieldSettings({
                   </span>
                   <div className="row">
                     {!version.releasedAt ? (
-                      <button
-                        className="btn btn--ghost btn--sm"
+                      <Button
                         disabled={pending}
                         onClick={() =>
                           void run(
@@ -206,13 +218,14 @@ export function FieldSettings({
                             t("versionReleased"),
                           )
                         }
+                        size="sm"
                         type="button"
+                        variant="ghost"
                       >
                         {t("release")}
-                      </button>
+                      </Button>
                     ) : null}
-                    <button
-                      className="btn btn--ghost btn--sm"
+                    <Button
                       disabled={pending}
                       onClick={() =>
                         void run(
@@ -220,16 +233,18 @@ export function FieldSettings({
                           t("deleted"),
                         )
                       }
+                      size="sm"
                       type="button"
+                      variant="ghost"
                     >
                       {t("delete")}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </section>
+        </Card>
       </div>
     </>
   );

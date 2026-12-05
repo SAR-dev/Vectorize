@@ -804,7 +804,11 @@ export function AutomationSettings({
                   {run.status === "applied" ? t("runApplied") : t("runSkipped")}
                 </Badge>
                 <span>{run.ruleName ?? t("deletedRule")}</span>
-                {run.issue ? <span className="mono text-fg-muted">{run.issue.key}</span> : null}
+                {run.issue ? (
+                  <span className="font-[family-name:var(--font-mono)] text-fg-muted">
+                    {run.issue.key}
+                  </span>
+                ) : null}
                 <span className="text-fg-subtle">{triggerLabel(run.trigger as Trigger)}</span>
                 {run.reason ? <span className="text-fg-subtle">{run.reason}</span> : null}
               </div>

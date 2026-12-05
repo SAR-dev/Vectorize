@@ -319,7 +319,7 @@ export function CustomFieldSettings({
                           />
                         </Field>
                       </div>
-                      <div className="mono text-[length:var(--text-xs)] text-fg-subtle">
+                      <div className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
                         {field.key}
                       </div>
                       <Badge>{t(fieldTypeLabelKey(field.type))}</Badge>
