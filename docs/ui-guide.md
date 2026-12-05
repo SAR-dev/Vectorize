@@ -27,6 +27,11 @@ signaled with a small colored dot and a text label — never a flood of color.
 - Spacing is a 2 px base scale (`--space-1` … `--space-11`). Pick the nearest step; don't invent
   `14px`.
 - Z-index is a closed set: sticky 10, dropdown 100, overlay 200, modal 300, toast 400.
+- shadcn/ui components (`apps/web/src/components/ui/`, configured by `apps/web/components.json`) read
+  shadcn role names such as `bg-background`, `bg-card`, `text-muted-foreground`, `border-border`, and
+  `bg-primary`. [`packages/ui/src/theme.css`](../packages/ui/src/theme.css) aliases these to the tokens
+  above. `accent` is not aliased because shadcn uses it for subtle hover surfaces; use
+  `bg-accent-subtle` for that.
 - To change a token, edit `tokens.css` **and** the [`/dev/ui`](https://github.com/SAR-dev/Vectorize/tree/develop/apps/web/src/app/%28app%29/dev/ui)
   gallery in the same PR, and document the change in this guide.
 

@@ -83,6 +83,9 @@ importers:
       '@trpc/server':
         specifier: 11.35.2
         version: 11.35.2(@types/ws@8.18.2)(next@16.4.6(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
       dotenv:
         specifier: 18.0.10
         version: 18.0.10
@@ -116,6 +119,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      tailwind-merge:
+        specifier: ^3.7.3
+        version: 3.7.3
       zod:
         specifier: 4.6.7
         version: 4.6.7

@@ -58,4 +58,22 @@
   --color-status-todo: var(--status-todo);
   --color-status-in-progress: var(--status-in-progress);
   --color-status-done: var(--status-done);
+
+  /* shadcn/ui role names, aliased to the tokens above. `accent` is intentionally
+   * not aliased: shadcn uses it for subtle hover surfaces, this app for the brand. */
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--fg-default);
+  --color-card: var(--bg-surface);
+  --color-card-foreground: var(--fg-default);
+  --color-popover: var(--bg-surface);
+  --color-popover-foreground: var(--fg-default);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-fg);
+  --color-secondary: var(--bg-subtle);
+  --color-secondary-foreground: var(--fg-default);
+  --color-muted-foreground: var(--fg-muted);
+  --color-destructive: var(--danger);
+  --color-border: var(--border-default);
+  --color-input: var(--border-default);
+  --color-ring: var(--focus-ring);
 }

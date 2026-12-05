@@ -4,6 +4,14 @@ import { Search, Star } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { projectInitial, projectMarkClass } from "@/lib/project-mark";
 import { useStarredProjects } from "@/lib/use-starred";
 
@@ -149,22 +157,22 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
         </span>
       </div>
 
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">{t("colKey")}</th>
-              <th scope="col">{t("colName")}</th>
-              <th scope="col">{t("colAccess")}</th>
-              <th scope="col">{t("colOpen")}</th>
-              <th scope="col">{t("colUpdated")}</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="overflow-hidden rounded-lg border border-line bg-surface">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t("colKey")}</TableHead>
+              <TableHead scope="col">{t("colName")}</TableHead>
+              <TableHead scope="col">{t("colAccess")}</TableHead>
+              <TableHead scope="col">{t("colOpen")}</TableHead>
+              <TableHead scope="col">{t("colUpdated")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {visible.map((row) => (
-              <tr key={row.key}>
-                <td className="mono subtle">{row.key}</td>
-                <td>
+              <TableRow key={row.key}>
+                <TableCell className="font-mono text-fg-subtle">{row.key}</TableCell>
+                <TableCell>
                   <div className="row" style={{ gap: "var(--space-2)", flexWrap: "nowrap" }}>
                     <Link className="table-project" href={`/p/${row.key}`}>
                       <span
@@ -194,22 +202,22 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                       />
                     </button>
                   </div>
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   <span className={`badge ${row.access === "edit" ? "badge--accent" : ""}`}>
                     {accessLabel(row.access)}
                   </span>
-                </td>
-                <td className="mono">{row.openIssueCount}</td>
-                <td className="subtle" suppressHydrationWarning>
+                </TableCell>
+                <TableCell className="font-mono">{row.openIssueCount}</TableCell>
+                <TableCell className="text-fg-subtle" suppressHydrationWarning>
                   {relativeTime(row.lastActivityAt, locale)}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
 
             {visible.length === 0 ? (
-              <tr>
-                <td colSpan={5}>
+              <TableRow>
+                <TableCell colSpan={5}>
                   <div
                     className="row"
                     style={{
@@ -223,11 +231,11 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                       {t("clearSearch")}
                     </button>
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : null}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </>
   );
