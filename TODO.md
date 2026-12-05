@@ -67,7 +67,8 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
   - Still legacy in these lists (Phase 5): layout and row classes such as `issue-table-row`, `sort-button`, `issue-key-button`, `backlog-title`, `list-row`, `stack`, `chip`, `chip-action`, `type-chip`, `card-title`, and `card-copy`. Kept because E2E selectors and the grid layout depend on them
 - [ ] 4b Board and timeline: board, timeline (Gantt), reports, time report, releases, trash
   - Done: reports (raw velocity table to `Table`, link to `Button asChild`), time report (both raw tables to `Table`), releases (raw table to `Table`), trash (buttons, badges, notice)
-  - Left: board (949 lines, 6 legacy buttons, 4 inputs, 4 selects, 12 raw buttons, 10 cards), timeline (1,042 lines, 3 legacy buttons, segmented controls)
+  - Board done: toolbar (toggle group, selects, checkboxes, buttons), counts and warnings as `Badge`, empty-column button. Kept board layout classes for Phase 5: `board-card-main`, `board-column-add`, `drag-handle`, `board-card-menu`
+  - Left: timeline (1,042 lines, 3 legacy buttons, segmented controls)
 - [ ] 4c Forms and settings: 12 project settings pages, space settings, admin imports
 - [ ] 4d Issue detail, full issue page, page editor, space home, space page view
 - [ ] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
