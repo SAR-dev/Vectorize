@@ -1,6 +1,6 @@
 "use client";
 
-import { EmptyState } from "@app/ui";
+import { Badge, Button, Card, EmptyState } from "@app/ui";
 import { FileDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { LoadingOverlay } from "@/components/loading-overlay";
@@ -15,11 +15,11 @@ type RunStats = {
   error?: string;
 };
 
-function badgeClass(status: string): string {
-  if (status === "succeeded") return "badge badge--success";
-  if (status === "failed" || status === "cancelled") return "badge badge--danger";
-  if (status === "running") return "badge badge--warning";
-  return "badge";
+function statusVariant(status: string): "success" | "danger" | "warning" | "neutral" {
+  if (status === "succeeded") return "success";
+  if (status === "failed" || status === "cancelled") return "danger";
+  if (status === "running") return "warning";
+  return "neutral";
 }
 
 function csvCell(value: unknown): string {
@@ -136,7 +136,7 @@ export function ImportRuns() {
 
   if (error) {
     return (
-      <p className="notice notice--danger" role="alert">
+      <p className="m-0 text-[length:var(--text-sm)] text-danger" role="alert">
         {error}
       </p>
     );
@@ -146,11 +146,13 @@ export function ImportRuns() {
     return (
       <EmptyState
         action={
-          <pre className="card code-block">
-            {`ATLASSIAN_EMAIL=... ATLASSIAN_TOKEN=... APP_SECRET=... \\
+          <Card className="p-[var(--space-4)] text-left">
+            <pre className="m-0 whitespace-pre-wrap font-[family-name:var(--font-mono)] text-[length:var(--text-xs)]">
+              {`ATLASSIAN_EMAIL=... ATLASSIAN_TOKEN=... APP_SECRET=... \\
 pnpm --filter @app/worker cli import:confluence \\
   --config import-confluence.json --dry-run`}
-          </pre>
+            </pre>
+          </Card>
         }
         description="Start a Confluence dry run from the worker CLI. The run and its progress will appear here."
         icon={<FileDown aria-hidden="true" className="nav-icon" />}
@@ -164,39 +166,42 @@ pnpm --filter @app/worker cli import:confluence \\
       {runs.map((run) => {
         const stats = run.stats as RunStats;
         return (
-          <article className="card card--wide" key={run.id}>
+          <Card className="p-[var(--space-6)]" key={run.id}>
             <div className="row row--between">
               <div className="row">
-                <span className={badgeClass(run.status)}>{run.status}</span>
+                <Badge variant={statusVariant(run.status)}>{run.status}</Badge>
                 <strong>{run.source.replaceAll("_", " ")}</strong>
-                <span className="badge">{run.dryRun ? "dry run" : "commit"}</span>
+                <Badge>{run.dryRun ? "dry run" : "commit"}</Badge>
               </div>
               <div className="row">
-                <button
-                  className="btn btn--ghost btn--sm"
+                <Button
                   disabled={downloading === `${run.id}:csv`}
                   onClick={() => void downloadReport(run.id, "csv")}
+                  size="sm"
                   type="button"
+                  variant="ghost"
                 >
                   {downloading === `${run.id}:csv` ? "Preparing…" : "Report CSV"}
-                </button>
-                <button
-                  className="btn btn--ghost btn--sm"
+                </Button>
+                <Button
                   disabled={downloading === `${run.id}:json`}
                   onClick={() => void downloadReport(run.id, "json")}
+                  size="sm"
                   type="button"
+                  variant="ghost"
                 >
                   {downloading === `${run.id}:json` ? "Preparing…" : "Report JSON"}
-                </button>
+                </Button>
                 {run.status === "running" || run.status === "queued" ? (
-                  <button
-                    className="btn btn--ghost btn--sm"
+                  <Button
                     disabled={cancelling === run.id}
                     onClick={() => void cancel(run.id)}
+                    size="sm"
                     type="button"
+                    variant="ghost"
                   >
                     {cancelling === run.id ? "Cancelling…" : "Cancel"}
-                  </button>
+                  </Button>
                 ) : null}
                 <span className="subtle">{new Date(run.createdAt).toLocaleString()}</span>
               </div>
@@ -221,8 +226,12 @@ pnpm --filter @app/worker cli import:confluence \\
                 ))}
               </ul>
             ) : null}
-            {stats.error ? <p className="notice notice--danger">{stats.error}</p> : null}
-          </article>
+            {stats.error ? (
+              <p className="m-0 mt-[var(--space-3)] text-[length:var(--text-sm)] text-danger">
+                {stats.error}
+              </p>
+            ) : null}
+          </Card>
         );
       })}
     </div>

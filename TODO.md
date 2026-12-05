@@ -70,6 +70,8 @@ Exit: screenshots match the baseline except for intended changes. Checked light 
   - Board done: toolbar (toggle group, selects, checkboxes, buttons), counts and warnings as `Badge`, empty-column button. Kept board layout classes for Phase 5: `board-card-main`, `board-column-add`, `drag-handle`, `board-card-menu`
   - Timeline done: zoom segmented control to `ToggleGroup`, Today and list buttons to `Button`, narrow-screen card to `Card`, blocked badge to `Badge`. Kept Gantt positioning classes for Phase 5: `gantt-bar`, `gantt-milestone`, `gantt-tw-btn`
 - [ ] 4c Forms and settings: 12 project settings pages, space settings, admin imports
+  - Done: admin imports (run list, status badges, cards, `Button asChild` links, Confluence and Jira mapping builders)
+  - Left: project settings (fields, members, permissions, security, workflow, and the other settings pages), space settings
 - [ ] 4d Issue detail, full issue page, page editor, space home, space page view
 - [ ] 4e Dashboards, home, search, profile, auth (login, verify, two-factor), landing
 

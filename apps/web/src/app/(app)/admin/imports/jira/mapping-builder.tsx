@@ -82,7 +82,7 @@ export function JiraMappingBuilder() {
           <CardTitle>jira.json</CardTitle>
         </CardHeader>
         <CardContent>
-          <pre className="mono overflow-x-auto rounded-lg border border-line-subtle bg-subtle p-[var(--space-4)] text-[length:var(--text-xs)]">
+          <pre className="font-[family-name:var(--font-mono)] overflow-x-auto rounded-lg border border-line-subtle bg-subtle p-[var(--space-4)] text-[length:var(--text-xs)]">
             {json}
           </pre>
           <div className="mt-[var(--space-3)] flex gap-[var(--space-2)]">
@@ -103,11 +103,11 @@ export function JiraMappingBuilder() {
         </CardHeader>
         <CardContent>
           <p className="mt-0 text-[length:var(--text-sm)] text-fg-muted">
-            Set <code className="mono">ATLASSIAN_EMAIL</code>,{" "}
-            <code className="mono">ATLASSIAN_TOKEN</code>, and{" "}
-            <code className="mono">APP_SECRET</code>, then run:
+            Set <code className="font-[family-name:var(--font-mono)]">ATLASSIAN_EMAIL</code>,{" "}
+            <code className="font-[family-name:var(--font-mono)]">ATLASSIAN_TOKEN</code>, and{" "}
+            <code className="font-[family-name:var(--font-mono)]">APP_SECRET</code>, then run:
           </p>
-          <pre className="mono overflow-x-auto rounded-lg border border-line-subtle bg-subtle p-[var(--space-4)] text-[length:var(--text-xs)]">
+          <pre className="font-[family-name:var(--font-mono)] overflow-x-auto rounded-lg border border-line-subtle bg-subtle p-[var(--space-4)] text-[length:var(--text-xs)]">
             {command}
           </pre>
           <div className="mt-[var(--space-3)]">
