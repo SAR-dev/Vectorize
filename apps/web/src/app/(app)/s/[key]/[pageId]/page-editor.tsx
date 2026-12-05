@@ -717,7 +717,7 @@ export function PageEditor({
       ) : null}
 
       {showVersions ? (
-        <Card className="card--wide mb-[var(--space-5)] p-[var(--space-6)]">
+        <Card className="col-span-full mb-[var(--space-5)] p-[var(--space-6)]">
           <CardTitle>{t("versions")}</CardTitle>
           <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
             {versions.map((row) => (

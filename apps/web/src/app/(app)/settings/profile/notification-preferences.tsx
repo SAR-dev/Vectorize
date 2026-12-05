@@ -48,7 +48,7 @@ export function NotificationPreferences({ initial }: { initial: Preferences }) {
   }
 
   return (
-    <Card className="card--wide p-[var(--space-6)]">
+    <Card className="col-span-full p-[var(--space-6)]">
       <CardTitle>{t("notificationsTitle")}</CardTitle>
       <CardDescription className="mb-[var(--space-4)]">{t("notificationsCopy")}</CardDescription>
 

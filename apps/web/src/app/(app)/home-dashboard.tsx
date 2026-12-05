@@ -199,7 +199,7 @@ export function HomeDashboard({
 
       {tab === "forYou" ? (
         <div className="home-feed">
-          <Card className="card--wide p-[var(--space-6)]">
+          <Card className="col-span-full p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon">
@@ -258,7 +258,7 @@ export function HomeDashboard({
             />
           </Card>
 
-          <Card className="card--wide p-[var(--space-6)]">
+          <Card className="col-span-full p-[var(--space-6)]">
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">

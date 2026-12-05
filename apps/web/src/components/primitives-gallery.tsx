@@ -59,10 +59,13 @@ export function PrimitivesGallery() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   return (
-    <div className="grid">
-      <section className="card">
+    <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Form primitives</h3>
-        <div className="grid" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <Field style={{ gridColumn: "span 6" }}>
             <FieldLabel htmlFor="gallery-input">Project name</FieldLabel>
             <Input defaultValue="Product website" id="gallery-input" />
@@ -110,7 +113,7 @@ export function PrimitivesGallery() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Badges</h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -134,7 +137,7 @@ export function PrimitivesGallery() {
         </Card>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Buttons</h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -167,7 +170,7 @@ export function PrimitivesGallery() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Toast</h3>
         <Toast className="static mt-[var(--space-4)] max-w-[360px]">Saved</Toast>
         <Toast className="static mt-[var(--space-3)] max-w-[360px]" role="alert" tone="danger">
@@ -175,7 +178,7 @@ export function PrimitivesGallery() {
         </Toast>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Shortcuts and tooltips</h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -194,7 +197,7 @@ export function PrimitivesGallery() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Dialog</h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -225,7 +228,7 @@ export function PrimitivesGallery() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Menu</h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -255,7 +258,7 @@ export function PrimitivesGallery() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Avatar and empty state</h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -275,7 +278,7 @@ export function PrimitivesGallery() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Command</h3>
         <Command className="mt-[var(--space-4)] rounded-md border border-line">
           <CommandInput placeholder="Search issues and pages…" />
@@ -292,7 +295,7 @@ export function PrimitivesGallery() {
         </Command>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Tabs</h3>
         <Tabs defaultValue="list">
           <TabsList>
@@ -315,7 +318,7 @@ export function PrimitivesGallery() {
         </Tabs>
       </section>
 
-      <section className="card">
+      <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Toggle group</h3>
         <ToggleGroup aria-label="Density" defaultValue="comfortable" type="single">
           <ToggleGroupItem aria-label="Comfortable" value="comfortable">
@@ -327,7 +330,7 @@ export function PrimitivesGallery() {
         </ToggleGroup>
       </section>
 
-      <section className="card card--wide">
+      <section className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
         <h3 className="card-title">Table</h3>
         <Table className="mt-[var(--space-4)]">
           <TableHeader>

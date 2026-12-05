@@ -113,7 +113,7 @@ export function FieldSettings({
         </p>
       ) : null}
 
-      <div className="grid">
+      <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
         <Card className="col-span-12 p-[var(--space-6)]">
           <CardTitle>{t("componentsTitle")}</CardTitle>
           <CardDescription className="mt-[var(--space-2)]">{t("componentsCopy")}</CardDescription>

@@ -246,7 +246,10 @@ export function NewIssueDialog({
           </button>
         </div>
 
-        <div className="grid" style={{ marginTop: "var(--space-5)" }}>
+        <div
+          className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
+          style={{ marginTop: "var(--space-5)" }}
+        >
           <label className="field" htmlFor="new-issue-type" style={{ gridColumn: "span 3" }}>
             <span className="label">{t("type")}</span>
             <select
@@ -389,7 +392,10 @@ export function NewIssueDialog({
         </button>
 
         {showMore ? (
-          <div className="grid" style={{ marginTop: "var(--space-3)" }}>
+          <div
+            className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
+            style={{ marginTop: "var(--space-3)" }}
+          >
             <label className="field" htmlFor="new-issue-estimate" style={{ gridColumn: "span 4" }}>
               <span className="label">{t("estimate")}</span>
               <input

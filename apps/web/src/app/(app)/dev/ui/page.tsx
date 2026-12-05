@@ -141,7 +141,7 @@ export default function DesignSystemPage() {
 
       <section className="gallery-section">
         <h2 className="h2">Typography</h2>
-        <div className="card card--wide">
+        <div className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
           {typeRows.map(({ token, label, style }) => (
             <div className="type-row" key={token}>
               <span className="type-label">
@@ -159,8 +159,8 @@ export default function DesignSystemPage() {
 
       <section className="gallery-section">
         <h2 className="h2">Controls and states</h2>
-        <div className="grid">
-          <div className="card">
+        <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
+          <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
             <h3 className="card-title">Buttons</h3>
             <div
               className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -181,7 +181,7 @@ export default function DesignSystemPage() {
             </div>
           </div>
 
-          <div className="card">
+          <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
             <h3 className="card-title">Badges</h3>
             <div
               className="flex flex-wrap items-center gap-[var(--space-3)]"
@@ -197,9 +197,12 @@ export default function DesignSystemPage() {
             </div>
           </div>
 
-          <div className="card card--wide">
+          <div className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
             <h3 className="card-title">Form controls</h3>
-            <div className="grid" style={{ marginTop: "var(--space-5)" }}>
+            <div
+              className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
+              style={{ marginTop: "var(--space-5)" }}
+            >
               <label className="field" style={{ gridColumn: "span 6" }} htmlFor="gallery-name">
                 <span className="label">Project name</span>
                 <input className="input" id="gallery-name" defaultValue="Product website" />
@@ -219,8 +222,8 @@ export default function DesignSystemPage() {
 
       <section className="gallery-section">
         <h2 className="h2">Product patterns</h2>
-        <div className="grid">
-          <div className="card">
+        <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
+          <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
             <h3 className="card-title">Project marks</h3>
             <p className="card-copy">
               A stable hue from the key keeps a project recognizable in the sidebar, tables, and
@@ -245,7 +248,7 @@ export default function DesignSystemPage() {
             </div>
           </div>
 
-          <div className="card">
+          <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
             <h3 className="card-title">Board card</h3>
             <div style={{ marginTop: "var(--space-5)" }}>
               <div className="relative shrink-0 overflow-hidden rounded-lg border border-line-subtle bg-surface">
@@ -269,7 +272,7 @@ export default function DesignSystemPage() {
             </div>
           </div>
 
-          <div className="card card--wide">
+          <div className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
             <h3 className="card-title">Empty state and call to action</h3>
             <div className="empty">
               <div className="empty-mark">

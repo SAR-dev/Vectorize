@@ -370,46 +370,9 @@ body {
 
 /* Legacy 12-column grid. Kept in the components layer so Tailwind utilities
    (grid-cols-*, gap-*) override it instead of being clobbered by it. */
-@layer components {
-  .grid {
-    display: grid;
-    gap: var(--space-6);
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-}
-
-.card {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  background: var(--bg-surface);
-  padding: var(--space-6);
-}
 
 /* Column spans only mean something inside the 12-column grid; elsewhere they
    created implicit columns and pushed sibling sections sideways. */
-.grid > .card {
-  grid-column: span 6;
-}
-
-.card--wide {
-  grid-column: 1 / -1;
-}
-
-.grid > .card--wide {
-  grid-column: 1 / -1;
-}
-
-.grid > .card--third {
-  grid-column: span 4;
-}
-
-.grid > .card--primary {
-  grid-column: span 7;
-}
-
-.grid > .card--secondary {
-  grid-column: span 5;
-}
 
 .card-title {
   margin: 0;
@@ -626,15 +589,6 @@ textarea:disabled {
 }
 
 /* A row list inside a card is a plain ruled list, not a second box. */
-.card .list-row {
-  border-top: 1px solid var(--border-subtle);
-  padding-right: 0;
-  padding-left: 0;
-}
-
-.card .list-row:hover {
-  background: transparent;
-}
 
 /* ---- data table (8a.5) ------------------------------------------------- */
 .matrix th,
@@ -1018,15 +972,6 @@ textarea:disabled {
 }
 
 /* An empty state inside a card is content, not a second card. */
-.card .empty,
-.card [data-empty-state] {
-  margin-top: var(--space-3);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: var(--space-6) var(--space-6);
-}
-
 .auth {
   position: relative;
   display: grid;
@@ -1334,7 +1279,6 @@ textarea:disabled {
 }
 
 @media (max-width: 720px) {
-
   .backlog-row {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
@@ -2101,18 +2045,6 @@ button.page-tree-chevron:focus-visible {
 @media (max-width: 760px) {
   .page {
     padding: var(--space-6) var(--space-5) var(--space-9);
-  }
-
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card,
-  .card--third,
-  .card--primary,
-  .card--secondary,
-  .card--wide {
-    grid-column: 1;
   }
 
   .type-row {
@@ -4244,14 +4176,6 @@ button.page-tree-chevron:focus-visible {
   gap: var(--space-5);
 }
 
-.summary-card {
-  grid-column: auto;
-}
-
-.summary-card.card--wide {
-  grid-column: 1 / -1;
-}
-
 .summary-bars,
 .summary-people {
   display: grid;
@@ -4593,18 +4517,6 @@ button.page-tree-chevron:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-5);
-}
-
-.home-feed > .card {
-  grid-column: auto;
-}
-
-.home-feed > .card--wide {
-  grid-column: 1 / -1;
-}
-
-.home-feed--two > .card {
-  grid-column: auto;
 }
 
 @media (max-width: 900px) {

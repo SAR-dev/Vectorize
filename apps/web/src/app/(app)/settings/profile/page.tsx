@@ -52,8 +52,8 @@ export default async function ProfileSettingsPage() {
         title={t("title")}
       />
 
-      <div className="grid">
-        <Card className="card--wide p-[var(--space-6)]">
+      <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
+        <Card className="col-span-full p-[var(--space-6)]">
           <CardTitle>{t("languageTitle")}</CardTitle>
           <CardDescription className="mb-[var(--space-4)]">{t("languageCopy")}</CardDescription>
           <LocaleSelector />
@@ -65,7 +65,7 @@ export default async function ProfileSettingsPage() {
 
         <ApiTokenSettings />
 
-        <Card className="card--wide p-[var(--space-6)]">
+        <Card className="col-span-full p-[var(--space-6)]">
           <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
             <div>
               <CardTitle>{t("sessionsTitle")}</CardTitle>

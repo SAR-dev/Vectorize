@@ -196,7 +196,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
       </section>
 
       <div className="summary-grid">
-        <section className="card summary-card">
+        <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)] summary-card [&_[data-empty-state]]:mt-[var(--space-3)] [&_[data-empty-state]]:rounded-none [&_[data-empty-state]]:border-0 [&_[data-empty-state]]:bg-transparent [&_[data-empty-state]]:p-[var(--space-6)]">
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
@@ -246,7 +246,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           ) : null}
         </section>
 
-        <section className="card summary-card">
+        <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)] summary-card [&_[data-empty-state]]:mt-[var(--space-3)] [&_[data-empty-state]]:rounded-none [&_[data-empty-state]]:border-0 [&_[data-empty-state]]:bg-transparent [&_[data-empty-state]]:p-[var(--space-6)]">
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
@@ -278,7 +278,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           </div>
         </section>
 
-        <section className="card summary-card">
+        <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)] summary-card [&_[data-empty-state]]:mt-[var(--space-3)] [&_[data-empty-state]]:rounded-none [&_[data-empty-state]]:border-0 [&_[data-empty-state]]:bg-transparent [&_[data-empty-state]]:p-[var(--space-6)]">
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
@@ -311,7 +311,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           </div>
         </section>
 
-        <section className="card summary-card">
+        <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)] summary-card [&_[data-empty-state]]:mt-[var(--space-3)] [&_[data-empty-state]]:rounded-none [&_[data-empty-state]]:border-0 [&_[data-empty-state]]:bg-transparent [&_[data-empty-state]]:p-[var(--space-6)]">
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
@@ -343,7 +343,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           </div>
         </section>
 
-        <section className="card card--wide summary-card">
+        <section className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)] summary-card [&_[data-empty-state]]:mt-[var(--space-3)] [&_[data-empty-state]]:rounded-none [&_[data-empty-state]]:border-0 [&_[data-empty-state]]:bg-transparent [&_[data-empty-state]]:p-[var(--space-6)]">
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">

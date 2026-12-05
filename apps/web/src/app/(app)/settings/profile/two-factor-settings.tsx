@@ -82,7 +82,7 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
   }
 
   return (
-    <Card className="card--wide p-[var(--space-6)]">
+    <Card className="col-span-full p-[var(--space-6)]">
       <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
         <div>
           <CardTitle>{t("twoFactorTitle")}</CardTitle>

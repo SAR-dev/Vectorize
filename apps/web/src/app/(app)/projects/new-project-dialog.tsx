@@ -157,7 +157,10 @@ function CreateProjectForm({
         ) : null}
       </Field>
 
-      <div className="grid" style={{ gap: "var(--space-4)" }}>
+      <div
+        className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
+        style={{ gap: "var(--space-4)" }}
+      >
         <Field className="col-span-6">
           <FieldLabel htmlFor="project-workflow">{t("workflow")}</FieldLabel>
           <Select

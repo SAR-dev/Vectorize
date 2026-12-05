@@ -249,7 +249,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
     <>
       <PageHeader description={t("subtitle")} title={t("title")} />
 
-      <Card className="card--wide p-[var(--space-6)]">
+      <Card className="col-span-full p-[var(--space-6)]">
         <Field className="mb-[var(--space-5)]">
           <FieldLabel htmlFor="search-query">{t("query")}</FieldLabel>
           <div className="search-input">
