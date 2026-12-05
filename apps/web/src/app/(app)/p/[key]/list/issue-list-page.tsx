@@ -950,7 +950,9 @@ export function IssueListPage({
       ) : null}
 
       <div className="saved-filters">
-        <span className="label">{t("savedFilters")}</span>
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("savedFilters")}
+        </span>
         {savedFilters.map((filter) => (
           <span className="chip" key={filter.id}>
             <button
@@ -1234,7 +1236,9 @@ export function IssueListPage({
         <>
           <div className="table-toolbar">
             <label className="flex flex-wrap items-center gap-[var(--space-3)]" htmlFor="group-by">
-              <span className="label">{t("groupBy")}</span>
+              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                {t("groupBy")}
+              </span>
               <Select
                 className="w-[160px] h-[var(--control-sm)] text-[length:var(--text-xs)]"
                 id="group-by"

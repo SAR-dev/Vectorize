@@ -71,7 +71,7 @@ export function LoginForm() {
         <form onSubmit={verifyCode}>
           <p className="auth-copy">{t("codeCopy", { email })}</p>
 
-          <div className="field">
+          <div className="grid gap-[var(--space-2)] mb-[var(--space-5)]">
             <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
               {t("code")}
             </span>

@@ -74,8 +74,13 @@ export function IssueProperties({
 
   return (
     <>
-      <label className="field" htmlFor={`${idPrefix}-assignee`}>
-        <span className="label">{t("assignee")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-assignee`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("assignee")}
+        </span>
         <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-assignee`}
@@ -91,13 +96,20 @@ export function IssueProperties({
         </Select>
       </label>
 
-      <div className="field">
-        <span className="label">{t("reporter")}</span>
+      <div className="grid gap-[var(--space-2)] mb-[var(--space-5)]">
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("reporter")}
+        </span>
         <span className="text-fg-subtle">{detail.reporter?.name ?? t("none")}</span>
       </div>
 
-      <label className="field" htmlFor={`${idPrefix}-priority`}>
-        <span className="label">{t("priority")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-priority`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("priority")}
+        </span>
         <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-priority`}
@@ -112,8 +124,10 @@ export function IssueProperties({
         </Select>
       </label>
 
-      <div className="field">
-        <span className="label">{t("parent")}</span>
+      <div className="grid gap-[var(--space-2)] mb-[var(--space-5)]">
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("parent")}
+        </span>
         {detail.parent ? (
           <Link
             className="font-[family-name:var(--font-mono)] text-fg-subtle"
@@ -128,8 +142,13 @@ export function IssueProperties({
       </div>
 
       {securityLevels.length > 0 ? (
-        <label className="field" htmlFor={`${idPrefix}-security-level`}>
-          <span className="label">{t("securityLevel")}</span>
+        <label
+          className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+          htmlFor={`${idPrefix}-security-level`}
+        >
+          <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+            {t("securityLevel")}
+          </span>
           <Select
             disabled={saving || !canEdit || !detail.canSetSecurity}
             id={`${idPrefix}-security-level`}
@@ -146,8 +165,13 @@ export function IssueProperties({
         </label>
       ) : null}
 
-      <label className="field" htmlFor={`${idPrefix}-estimate`}>
-        <span className="label">{t("estimate")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-estimate`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("estimate")}
+        </span>
         <Input
           disabled={saving || !canEdit}
           id={`${idPrefix}-estimate`}
@@ -163,8 +187,13 @@ export function IssueProperties({
         />
       </label>
 
-      <label className="field" htmlFor={`${idPrefix}-remaining`}>
-        <span className="label">{t("remainingEstimate")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-remaining`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("remainingEstimate")}
+        </span>
         <Input
           defaultValue={detail.remainingEstimate ?? ""}
           disabled={saving || !canEdit}
@@ -180,8 +209,13 @@ export function IssueProperties({
         />
       </label>
 
-      <label className="field" htmlFor={`${idPrefix}-start`}>
-        <span className="label">{t("startDate")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-start`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("startDate")}
+        </span>
         <Input
           disabled={saving || !canEdit}
           id={`${idPrefix}-start`}
@@ -194,8 +228,10 @@ export function IssueProperties({
         />
       </label>
 
-      <label className="field" htmlFor={`${idPrefix}-due`}>
-        <span className="label">{t("dueDate")}</span>
+      <label className="grid gap-[var(--space-2)] mb-[var(--space-5)]" htmlFor={`${idPrefix}-due`}>
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("dueDate")}
+        </span>
         <Input
           disabled={saving || !canEdit}
           id={`${idPrefix}-due`}
@@ -208,8 +244,13 @@ export function IssueProperties({
         />
       </label>
 
-      <label className="field" htmlFor={`${idPrefix}-sprint`}>
-        <span className="label">{t("sprint")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-sprint`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("sprint")}
+        </span>
         <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-sprint`}
@@ -225,8 +266,13 @@ export function IssueProperties({
         </Select>
       </label>
 
-      <label className="field" htmlFor={`${idPrefix}-component`}>
-        <span className="label">{t("component")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-component`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("component")}
+        </span>
         <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-component`}
@@ -242,8 +288,13 @@ export function IssueProperties({
         </Select>
       </label>
 
-      <label className="field" htmlFor={`${idPrefix}-fix-version`}>
-        <span className="label">{t("fixVersion")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-fix-version`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("fixVersion")}
+        </span>
         <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-fix-version`}
@@ -259,8 +310,13 @@ export function IssueProperties({
         </Select>
       </label>
 
-      <label className="field" htmlFor={`${idPrefix}-affects-version`}>
-        <span className="label">{t("affectsVersion")}</span>
+      <label
+        className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+        htmlFor={`${idPrefix}-affects-version`}
+      >
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("affectsVersion")}
+        </span>
         <Select
           disabled={saving || !canEdit}
           id={`${idPrefix}-affects-version`}
@@ -276,13 +332,17 @@ export function IssueProperties({
         </Select>
       </label>
 
-      <div className="field">
-        <span className="label">{t("created")}</span>
+      <div className="grid gap-[var(--space-2)] mb-[var(--space-5)]">
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("created")}
+        </span>
         <span className="text-fg-subtle">{formatStamp(detail.createdAt, locale)}</span>
       </div>
 
-      <div className="field">
-        <span className="label">{t("updated")}</span>
+      <div className="grid gap-[var(--space-2)] mb-[var(--space-5)]">
+        <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+          {t("updated")}
+        </span>
         <span className="text-fg-subtle">{formatStamp(detail.updatedAt, locale)}</span>
       </div>
 

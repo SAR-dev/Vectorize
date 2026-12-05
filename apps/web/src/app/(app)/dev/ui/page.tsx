@@ -203,12 +203,24 @@ export default function DesignSystemPage() {
               className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
               style={{ marginTop: "var(--space-5)" }}
             >
-              <label className="field" style={{ gridColumn: "span 6" }} htmlFor="gallery-name">
-                <span className="label">Project name</span>
+              <label
+                className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+                style={{ gridColumn: "span 6" }}
+                htmlFor="gallery-name"
+              >
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  Project name
+                </span>
                 <Input id="gallery-name" defaultValue="Product website" />
               </label>
-              <label className="field" style={{ gridColumn: "span 6" }} htmlFor="gallery-key">
-                <span className="label">Key</span>
+              <label
+                className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+                style={{ gridColumn: "span 6" }}
+                htmlFor="gallery-key"
+              >
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  Key
+                </span>
                 <Input
                   className="font-[family-name:var(--font-mono)]"
                   id="gallery-key"

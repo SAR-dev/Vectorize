@@ -51,7 +51,7 @@ export function TotpLoginForm() {
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="field">
+      <div className="grid gap-[var(--space-2)] mb-[var(--space-5)]">
         <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
           {t("code")}
         </span>

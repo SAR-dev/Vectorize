@@ -245,8 +245,13 @@ export function IssueDetailPanel({
             ) : null}
 
             <div className="detail-grid">
-              <label className="field" htmlFor="detail-status">
-                <span className="label">{t("status")}</span>
+              <label
+                className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+                htmlFor="detail-status"
+              >
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  {t("status")}
+                </span>
                 <Select
                   disabled={saving || !canEdit}
                   id="detail-status"

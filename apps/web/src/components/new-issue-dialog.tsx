@@ -250,8 +250,14 @@ export function NewIssueDialog({
           className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
           style={{ marginTop: "var(--space-5)" }}
         >
-          <label className="field" htmlFor="new-issue-type" style={{ gridColumn: "span 3" }}>
-            <span className="label">{t("type")}</span>
+          <label
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            htmlFor="new-issue-type"
+            style={{ gridColumn: "span 3" }}
+          >
+            <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              {t("type")}
+            </span>
             <Select
               id="new-issue-type"
               onChange={(event) => {
@@ -285,8 +291,14 @@ export function NewIssueDialog({
             </Select>
           </label>
 
-          <label className="field" htmlFor="new-issue-title" style={{ gridColumn: "span 9" }}>
-            <span className="label">{t("issueTitle")}</span>
+          <label
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            htmlFor="new-issue-title"
+            style={{ gridColumn: "span 9" }}
+          >
+            <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              {t("issueTitle")}
+            </span>
             <Input
               id="new-issue-title"
               onChange={(event) => setTitle(event.target.value)}
@@ -306,8 +318,14 @@ export function NewIssueDialog({
             />
           </label>
 
-          <label className="field" htmlFor="new-issue-status" style={{ gridColumn: "span 4" }}>
-            <span className="label">{t("status")}</span>
+          <label
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            htmlFor="new-issue-status"
+            style={{ gridColumn: "span 4" }}
+          >
+            <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              {t("status")}
+            </span>
             <Select
               id="new-issue-status"
               onChange={(event) => setStatusId(event.target.value)}
@@ -321,8 +339,14 @@ export function NewIssueDialog({
             </Select>
           </label>
 
-          <label className="field" htmlFor="new-issue-assignee" style={{ gridColumn: "span 4" }}>
-            <span className="label">{t("assignee")}</span>
+          <label
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            htmlFor="new-issue-assignee"
+            style={{ gridColumn: "span 4" }}
+          >
+            <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              {t("assignee")}
+            </span>
             <Select
               id="new-issue-assignee"
               onChange={(event) => setAssigneeId(event.target.value)}
@@ -337,8 +361,14 @@ export function NewIssueDialog({
             </Select>
           </label>
 
-          <label className="field" htmlFor="new-issue-priority" style={{ gridColumn: "span 4" }}>
-            <span className="label">{t("priority")}</span>
+          <label
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            htmlFor="new-issue-priority"
+            style={{ gridColumn: "span 4" }}
+          >
+            <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              {t("priority")}
+            </span>
             <Select
               id="new-issue-priority"
               onChange={(event) => setPriority(event.target.value as IssuePriority)}
@@ -363,11 +393,13 @@ export function NewIssueDialog({
         ) : null}
 
         <label
-          className="field"
+          className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
           htmlFor="new-issue-description"
           style={{ marginTop: "var(--space-5)" }}
         >
-          <span className="label">{t("description")}</span>
+          <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+            {t("description")}
+          </span>
           <Textarea
             id="new-issue-description"
             onChange={(event) => setDescription(event.target.value)}
@@ -390,8 +422,14 @@ export function NewIssueDialog({
             className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
             style={{ marginTop: "var(--space-3)" }}
           >
-            <label className="field" htmlFor="new-issue-estimate" style={{ gridColumn: "span 4" }}>
-              <span className="label">{t("estimate")}</span>
+            <label
+              className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+              htmlFor="new-issue-estimate"
+              style={{ gridColumn: "span 4" }}
+            >
+              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                {t("estimate")}
+              </span>
               <Input
                 id="new-issue-estimate"
                 inputMode="decimal"
@@ -399,8 +437,14 @@ export function NewIssueDialog({
                 value={estimate}
               />
             </label>
-            <label className="field" htmlFor="new-issue-due" style={{ gridColumn: "span 4" }}>
-              <span className="label">{t("dueDate")}</span>
+            <label
+              className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+              htmlFor="new-issue-due"
+              style={{ gridColumn: "span 4" }}
+            >
+              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                {t("dueDate")}
+              </span>
               <Input
                 id="new-issue-due"
                 onChange={(event) => setDueDate(event.target.value)}
@@ -408,8 +452,14 @@ export function NewIssueDialog({
                 value={dueDate}
               />
             </label>
-            <label className="field" htmlFor="new-issue-sprint" style={{ gridColumn: "span 4" }}>
-              <span className="label">{t("sprint")}</span>
+            <label
+              className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+              htmlFor="new-issue-sprint"
+              style={{ gridColumn: "span 4" }}
+            >
+              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                {t("sprint")}
+              </span>
               <Select
                 id="new-issue-sprint"
                 onChange={(event) => setSprintId(event.target.value)}

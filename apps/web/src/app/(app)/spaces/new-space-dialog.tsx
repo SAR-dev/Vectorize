@@ -97,8 +97,10 @@ export function NewSpaceDialog() {
             </div>
 
             <div style={{ marginTop: "var(--space-5)" }}>
-              <label className="field" htmlFor="space-name">
-                <span className="label">{t("name")}</span>
+              <label className="grid gap-[var(--space-2)] mb-[var(--space-5)]" htmlFor="space-name">
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  {t("name")}
+                </span>
                 <Input
                   id="space-name"
                   onChange={(event) => {
@@ -110,8 +112,10 @@ export function NewSpaceDialog() {
                 />
               </label>
 
-              <label className="field" htmlFor="space-key">
-                <span className="label">{t("key")}</span>
+              <label className="grid gap-[var(--space-2)] mb-[var(--space-5)]" htmlFor="space-key">
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  {t("key")}
+                </span>
                 <Input
                   className="font-[family-name:var(--font-mono)]"
                   id="space-key"
@@ -125,8 +129,13 @@ export function NewSpaceDialog() {
                 {keyProblem ? <span className="field-error">{t("key")}</span> : null}
               </label>
 
-              <label className="field" htmlFor="space-access">
-                <span className="label">{t("access")}</span>
+              <label
+                className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+                htmlFor="space-access"
+              >
+                <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  {t("access")}
+                </span>
                 <Select
                   id="space-access"
                   onChange={(event) => setAccess(event.target.value as Access)}

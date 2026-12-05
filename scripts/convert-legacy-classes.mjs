@@ -29,6 +29,8 @@ export const MAPPINGS = {
   "stack--spaced": "mt-[var(--space-4)]",
   subtle: "text-fg-subtle",
   mono: "font-[family-name:var(--font-mono)]",
+  field: "grid gap-[var(--space-2)] mb-[var(--space-5)]",
+  label: "text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted",
 };
 
 function walk(dir, files = []) {
