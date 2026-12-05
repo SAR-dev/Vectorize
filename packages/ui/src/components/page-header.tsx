@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "mb-[var(--space-8)] flex flex-wrap items-start justify-between gap-[var(--space-5)]",
+        "mb-[var(--space-6)] flex flex-wrap items-start justify-between gap-[var(--space-5)]",
         className,
       )}
       {...props}
@@ -31,17 +31,17 @@ export function PageHeader({
             {eyebrow}
           </span>
         ) : null}
-        <h1 className="m-0 text-[length:var(--text-2xl)] font-[number:var(--weight-semibold)] leading-[var(--leading-tight)] tracking-[-0.025em] text-fg">
+        <h1 className="m-0 text-[length:var(--text-title)] font-[number:var(--weight-semibold)] leading-[var(--leading-tight)] tracking-[-0.01em] text-fg">
           {title}
         </h1>
         {description ? (
-          <p className="m-0 mt-[var(--space-3)] text-[length:var(--text-sm)] text-fg-muted">
+          <p className="m-0 mt-[var(--space-2)] text-[length:var(--text-sm)] text-fg-muted">
             {description}
           </p>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-[var(--space-3)]">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center gap-[var(--space-3)]">{actions}</div>
       ) : null}
     </header>
   );

@@ -16,6 +16,7 @@ export default async function AdminUsersPage() {
     <>
       <PageHeader
         description="Invite members, manage pending invitations, and merge imported placeholders."
+        eyebrow="Admin"
         title="Users"
       />
       <AdminUsers />

@@ -86,7 +86,12 @@ export default function NotificationsPage() {
     <>
       <PageHeader
         actions={
-          <button className="btn btn--sm" onClick={() => void markAllRead()} type="button">
+          <button
+            className="btn btn--sm"
+            disabled={unreadCount === 0}
+            onClick={() => void markAllRead()}
+            type="button"
+          >
             {t("markAllRead")}
           </button>
         }
@@ -94,11 +99,7 @@ export default function NotificationsPage() {
         title={t("title")}
       />
 
-      <fieldset
-        aria-label={t("title")}
-        className="segmented"
-        style={{ marginBottom: "var(--space-4)" }}
-      >
+      <fieldset aria-label={t("title")} className="segmented segmented--spaced">
         <button aria-pressed={tab === "all"} onClick={() => setTab("all")} type="button">
           {t("filterAll")}
         </button>
@@ -153,9 +154,9 @@ export default function NotificationsPage() {
 
             return (
               <div className={unread ? "list-row notification-unread" : "list-row"} key={row.id}>
-                <div className="row" style={{ minWidth: 0 }}>
-                  <span style={{ width: "var(--space-2)" }} aria-hidden="true">
-                    {unread ? <span className="dot" style={{ color: "var(--accent)" }} /> : null}
+                <div className="row notification-row">
+                  <span aria-hidden="true" className="notification-marker">
+                    {unread ? <span className="dot notification-dot" /> : null}
                   </span>
                   {row.actorId ? (
                     <Avatar name={row.actorName ?? ""} size="sm" userId={row.actorId} />
@@ -176,7 +177,7 @@ export default function NotificationsPage() {
                     </Link>
                   ) : null}
                   {excerpt ? <span className="subtle">{excerpt}</span> : null}
-                  <span className="subtle" style={{ marginLeft: "auto", whiteSpace: "nowrap" }}>
+                  <span className="subtle notification-time">
                     {relativeTime(row.createdAt, locale)}
                   </span>
                   {!unread ? null : (

@@ -17,16 +17,17 @@ export default async function AdminImportsPage() {
     <>
       <PageHeader
         actions={
-          <div className="flex flex-wrap gap-[var(--space-2)]">
-            <Link className="btn btn--secondary" href="/admin/imports/jira">
+          <div className="row">
+            <Link className="btn" href="/admin/imports/jira">
               Jira config builder
             </Link>
-            <Link className="btn btn--primary" href="/admin/imports/confluence">
+            <Link className="btn" href="/admin/imports/confluence">
               Confluence mapping config
             </Link>
           </div>
         }
         description="Jira and Confluence dry runs and migration runs. Discovery, commit, comments, versions, attachments, worklogs, and custom fields run from the CLI."
+        eyebrow="Admin"
         title="Imports"
       />
 

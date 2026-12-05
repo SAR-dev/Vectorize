@@ -94,24 +94,19 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
         title={project.name}
       />
 
-      <div className="settings-grid">
+      <div className="list">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
-            <Link className="space-card" href={card.href} key={card.href}>
-              <div className="space-card-head">
-                <span className="space-card-icon">
-                  <Icon aria-hidden="true" className="nav-icon" />
-                </span>
-              </div>
-              <div>
-                <h2 className="space-card-title">{card.title}</h2>
-                <p className="space-card-copy">{card.copy}</p>
-              </div>
-              <div className="space-card-foot">
-                <span className="mono">{project.key}</span>
-                <ArrowRight aria-hidden="true" className="nav-icon" />
-              </div>
+            <Link className="list-row settings-index-row" href={card.href} key={card.href}>
+              <span className="settings-index-icon">
+                <Icon aria-hidden="true" className="nav-icon" />
+              </span>
+              <span className="settings-index-copy">
+                <strong>{card.title}</strong>
+                <span className="subtle">{card.copy}</span>
+              </span>
+              <ArrowRight aria-hidden="true" className="nav-icon" />
             </Link>
           );
         })}

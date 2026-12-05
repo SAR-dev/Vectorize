@@ -1,8 +1,7 @@
 "use client";
 
 import { PageHeader } from "@app/ui";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -78,25 +77,7 @@ export function WorkflowEditor({
 
   return (
     <>
-      <PageHeader
-        actions={
-          <div className="row">
-            <Link className="btn btn--sm" href={`/p/${project.key}/settings/members`}>
-              {t("members")}
-            </Link>
-            <Link className="btn btn--sm" href={`/p/${project.key}/settings/fields`}>
-              {t("fields")}
-            </Link>
-            <Link className="btn" href={`/p/${project.key}/list`}>
-              <ArrowLeft aria-hidden="true" className="nav-icon" />
-              {t("backToIssues")}
-            </Link>
-          </div>
-        }
-        description={t("subtitle")}
-        eyebrow={project.key}
-        title={t("title")}
-      />
+      <PageHeader description={t("subtitle")} eyebrow={project.key} title={t("title")} />
 
       {error ? (
         <p className="notice notice--danger" role="alert">
@@ -109,9 +90,9 @@ export function WorkflowEditor({
         </p>
       ) : null}
 
-      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
+      <section className="card card--wide">
         <h2 className="card-title">{t("statuses")}</h2>
-        <div className="workflow-list" style={{ marginTop: "var(--space-4)" }}>
+        <div className="workflow-list">
           {statuses.map((status) => (
             <div className="workflow-row" key={status.id}>
               <label className="workflow-name">
@@ -225,9 +206,9 @@ export function WorkflowEditor({
         </div>
 
         {deletingId ? (
-          <div className="notice" style={{ marginTop: "var(--space-4)" }}>
+          <div className="notice">
             <div className="row">
-              <label className="field" htmlFor="replacement-status" style={{ margin: 0 }}>
+              <label className="field field--flush" htmlFor="replacement-status">
                 <span className="label">{t("replacement")}</span>
                 <select
                   className="input"
@@ -271,14 +252,16 @@ export function WorkflowEditor({
           </div>
         ) : null}
 
-        <div className="row" style={{ marginTop: "var(--space-5)" }}>
+        <div className="row row--form workflow-add">
           <input
+            aria-label={t("name")}
             className="input"
             onChange={(event) => setNewName(event.target.value)}
             placeholder={t("name")}
             value={newName}
           />
           <select
+            aria-label={t("category")}
             className="input"
             onChange={(event) => setNewCategory(event.target.value as StatusCategory)}
             value={newCategory}
@@ -308,7 +291,7 @@ export function WorkflowEditor({
         </div>
       </section>
 
-      <section className="card card--wide" style={{ marginTop: "var(--space-6)" }}>
+      <section className="card card--wide">
         <h2 className="card-title">{t("matrix")}</h2>
         <p className="card-copy">{t("matrixCopy")}</p>
 
@@ -361,10 +344,8 @@ export function WorkflowEditor({
           </table>
         </div>
 
-        <h3 className="card-title" style={{ marginTop: "var(--space-6)" }}>
-          {t("rules")}
-        </h3>
-        <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+        <h3 className="card-title card-title--sub">{t("rules")}</h3>
+        <div className="stack stack--tight">
           {transitions.length === 0 ? <p className="subtle">{t("matrixCopy")}</p> : null}
           {transitions.map((transition) => (
             <div className="row" key={transition.id}>

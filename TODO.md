@@ -10,9 +10,9 @@ layout, spacing, typography, forms/tables, and light + dark themes have been rev
 ## Global (cross-cutting)
 
 - [x] Tokens: corporate palette, type scale, density (`packages/ui/src/tokens.css`)
-- [ ] App shell: sidebar, top bar, search field (`components/app-shell.tsx`). Top bar done; sidebar not reviewed
-- [ ] Project shell: project nav and header (`components/project-shell.tsx`). Board/list pages checked; rail not reviewed
-- [ ] Space shell (`components/space-shell.tsx`)
+- [x] App shell: sidebar, top bar, search field (`components/app-shell.tsx`). Sidebar density moved to `--row-height`, tokenised key text size
+- [x] Project shell: project nav and header (`components/project-shell.tsx`). Rail density and "All projects" icon fixed
+- [x] Space shell (`components/space-shell.tsx`). Switcher now matches the project shell dropdown
 - [x] Shared primitives: buttons, inputs, tables, badges, empty states (`/dev/ui` gallery)
 - [x] Dev tool badge overlay overlapping the sidebar in screenshots
 
@@ -33,7 +33,7 @@ layout, spacing, typography, forms/tables, and light + dark themes have been rev
 
 ## `(app)/projects/`
 
-- [ ] `projects/page.tsx`: Project list (shows "Sign in to create a project" while signed in; check whether this is a bug)
+- [x] `projects/page.tsx`: Project list (was a bug: page read the cookie directly and ignored mock mode; now uses `getSessionAuth`)
 
 ## `(app)/browse/`
 
@@ -41,7 +41,7 @@ layout, spacing, typography, forms/tables, and light + dark themes have been rev
 
 ## `(app)/notifications/`
 
-- [ ] `notifications/page.tsx`: Notifications
+- [x] `notifications/page.tsx`: Notifications
 
 ## `(app)/search/`
 
@@ -57,7 +57,7 @@ layout, spacing, typography, forms/tables, and light + dark themes have been rev
 
 ## `(app)/s/[key]/`
 
-- [ ] `s/[key]/page.tsx`: Space home
+- [x] `s/[key]/page.tsx`: Space home
 - [ ] `s/[key]/[pageId]/page.tsx`: Page view/editor
 - [ ] `s/[key]/settings/page.tsx`: Space settings
 
@@ -78,30 +78,30 @@ layout, spacing, typography, forms/tables, and light + dark themes have been rev
 
 ## `(app)/p/[key]/settings/`
 
-- [ ] `p/[key]/settings/page.tsx`: General
-- [ ] `p/[key]/settings/access/page.tsx`: Access
-- [ ] `p/[key]/settings/members/page.tsx`: Members
-- [ ] `p/[key]/settings/roles/page.tsx`: Roles
-- [ ] `p/[key]/settings/permissions/page.tsx`: Permissions
-- [ ] `p/[key]/settings/issue-types/page.tsx`: Issue types
-- [ ] `p/[key]/settings/workflow/page.tsx`: Workflow
-- [ ] `p/[key]/settings/fields/page.tsx`: Fields
-- [ ] `p/[key]/settings/custom-fields/page.tsx`: Custom fields
-- [ ] `p/[key]/settings/automation/page.tsx`: Automation
-- [ ] `p/[key]/settings/webhooks/page.tsx`: Webhooks
-- [ ] `p/[key]/settings/security/page.tsx`: Security
+- [x] `p/[key]/settings/page.tsx`: General
+- [x] `p/[key]/settings/access/page.tsx`: Access
+- [x] `p/[key]/settings/members/page.tsx`: Members
+- [x] `p/[key]/settings/roles/page.tsx`: Roles
+- [x] `p/[key]/settings/permissions/page.tsx`: Permissions
+- [x] `p/[key]/settings/issue-types/page.tsx`: Issue types
+- [x] `p/[key]/settings/workflow/page.tsx`: Workflow
+- [x] `p/[key]/settings/fields/page.tsx`: Fields
+- [x] `p/[key]/settings/custom-fields/page.tsx`: Custom fields
+- [x] `p/[key]/settings/automation/page.tsx`: Automation
+- [x] `p/[key]/settings/webhooks/page.tsx`: Webhooks
+- [x] `p/[key]/settings/security/page.tsx`: Security
 
 ## `(app)/admin/`
 
-- [ ] `admin/users/page.tsx`: Users
-- [ ] `admin/groups/page.tsx`: Groups
-- [ ] `admin/audit/page.tsx`: Audit log
+- [x] `admin/users/page.tsx`: Users
+- [x] `admin/groups/page.tsx`: Groups
+- [x] `admin/audit/page.tsx`: Audit log
 
 ## `(app)/admin/imports/`
 
-- [ ] `admin/imports/page.tsx`: Imports
-- [ ] `admin/imports/jira/page.tsx`: Jira import config
-- [ ] `admin/imports/confluence/page.tsx`: Confluence mapping config
+- [x] `admin/imports/page.tsx`: Imports
+- [x] `admin/imports/jira/page.tsx`: Jira import config
+- [x] `admin/imports/confluence/page.tsx`: Confluence mapping config
 
 ## `(app)/dev/`
 

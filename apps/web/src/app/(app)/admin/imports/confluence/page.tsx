@@ -22,6 +22,7 @@ export default async function ConfluenceMappingPage() {
           </Link>
         }
         description="Build a safe CLI config for discovery, dry run, and commit."
+        eyebrow="Admin"
         title="Confluence mapping"
       />
       <MappingBuilder />

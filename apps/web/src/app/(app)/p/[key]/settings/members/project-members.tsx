@@ -1,8 +1,6 @@
 "use client";
 
 import { PageHeader } from "@app/ui";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -78,17 +76,6 @@ export function ProjectMembers({
   return (
     <>
       <PageHeader
-        actions={
-          <div className="row">
-            <Link className="btn btn--sm" href={`/p/${project.key}/settings/workflow`}>
-              {t("workflow")}
-            </Link>
-            <Link className="btn btn--sm" href={`/p/${project.key}/list`}>
-              <ArrowLeft aria-hidden="true" className="nav-icon" />
-              {t("back")}
-            </Link>
-          </div>
-        }
         description={t("subtitle", { project: project.name })}
         eyebrow={project.key}
         title={t("title")}
@@ -109,8 +96,8 @@ export function ProjectMembers({
         <h2 className="card-title">{t("addTitle")}</h2>
         <p className="card-copy">{t("addCopy")}</p>
         <form onSubmit={add}>
-          <div className="row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
-            <label className="field" htmlFor="member-email" style={{ minWidth: 260 }}>
+          <div className="row row--form">
+            <label className="field field--grow" htmlFor="member-email">
               <span className="label">{t("email")}</span>
               <input
                 autoComplete="email"
@@ -143,7 +130,7 @@ export function ProjectMembers({
         </form>
       </section>
 
-      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
+      <section className="card card--wide">
         <h2 className="card-title">{t("listTitle")}</h2>
         {members.length === 0 ? (
           <p className="subtle">{t("empty")}</p>

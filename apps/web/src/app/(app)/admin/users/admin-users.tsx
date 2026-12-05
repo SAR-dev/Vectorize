@@ -156,7 +156,7 @@ export function AdminUsers() {
         />
 
         {invited.length > 0 ? (
-          <div className="stack" style={{ marginTop: "var(--space-5)" }}>
+          <div className="stack stack--spaced">
             <h3 className="card-title">Pending invitations</h3>
             {invited.map((user) => (
               <div className="list-row" key={user.id}>
@@ -178,7 +178,7 @@ export function AdminUsers() {
         ) : null}
       </section>
 
-      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
+      <section className="card card--wide">
         <h2 className="card-title">Placeholder users</h2>
         <p className="card-copy">
           Placeholders represent imported Atlassian authors. Merge one into an active account to
@@ -209,7 +209,7 @@ export function AdminUsers() {
         )}
       </section>
 
-      <section className="card card--wide" style={{ marginTop: "var(--space-5)" }}>
+      <section className="card card--wide">
         <h2 className="card-title">Active users</h2>
         <div className="stack">
           {realUsers.map((user) => (

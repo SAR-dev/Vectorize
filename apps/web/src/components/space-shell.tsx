@@ -1,9 +1,17 @@
 "use client";
 
-import { cn } from "@app/ui";
-import { BookOpen, Home, Settings } from "lucide-react";
+import {
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+  IconButton,
+} from "@app/ui";
+import { BookOpen, ChevronsUpDown, Home, Settings } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 export type ShellSpace = {
@@ -26,7 +34,6 @@ export function SpaceShell({
 }) {
   const t = useTranslations("issues");
   const spacesT = useTranslations("spaces");
-  const router = useRouter();
   const pathname = usePathname();
   const items = [
     { href: `/s/${space.key}`, label: t("spaceNavHome"), icon: Home, exact: true },
@@ -39,30 +46,35 @@ export function SpaceShell({
     <div className="project-layout">
       <aside aria-label={space.name} className="project-nav">
         <div className="project-nav-head">
-          <Link className="project-nav-brand" href={`/s/${space.key}`}>
-            <span aria-hidden="true" className="project-mark project-mark--compact">
-              {space.name.charAt(0).toUpperCase()}
-            </span>
-            <span className="project-nav-brand-copy">
-              <strong>{space.name}</strong>
-              <span className="mono">{space.key}</span>
-            </span>
-          </Link>
-          <label className="project-switcher">
-            <span className="visually-hidden">{t("spaceSwitcher")}</span>
-            <select
-              aria-label={t("spaceSwitcher")}
-              className="input"
-              onChange={(event) => router.push(`/s/${event.target.value}`)}
-              value={space.key}
-            >
-              {spaces.map((item) => (
-                <option key={item.id} value={item.key}>
-                  {item.key} · {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="project-nav-brand-row">
+            <Link className="project-nav-brand" href={`/s/${space.key}`}>
+              <span aria-hidden="true" className="project-mark project-mark--compact">
+                {space.name.charAt(0).toUpperCase()}
+              </span>
+              <span className="project-nav-brand-copy">
+                <strong>{space.name}</strong>
+                <span className="mono">{space.key}</span>
+              </span>
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton label={t("spaceSwitcher")} size="icon-sm" variant="ghost">
+                  <ChevronsUpDown aria-hidden="true" />
+                </IconButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuLabel>{t("spaceSwitcher")}</DropdownMenuLabel>
+                {spaces.map((item) => (
+                  <DropdownMenuItem asChild key={item.id}>
+                    <Link href={`/s/${item.key}`}>
+                      <span className="mono text-fg-subtle">{item.key}</span>
+                      <span className="truncate">{item.name}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           {space.description ? <p className="project-nav-copy">{space.description}</p> : null}
         </div>
 

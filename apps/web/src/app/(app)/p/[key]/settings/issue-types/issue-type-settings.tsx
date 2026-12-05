@@ -148,7 +148,7 @@ export function IssueTypeSettings({
         <CardContent>
           <form className="flex flex-col gap-[var(--space-4)]" onSubmit={create}>
             <div className="flex flex-wrap gap-[var(--space-4)]">
-              <Field className="min-w-[16rem] flex-1">
+              <Field className="min-w-[12rem] flex-1">
                 <FieldLabel htmlFor="issue-type-key">{t("key")}</FieldLabel>
                 <Input
                   id="issue-type-key"
@@ -158,7 +158,7 @@ export function IssueTypeSettings({
                   value={key}
                 />
               </Field>
-              <Field className="min-w-[16rem] flex-1">
+              <Field className="min-w-[12rem] flex-1">
                 <FieldLabel htmlFor="issue-type-name">{t("name")}</FieldLabel>
                 <Input
                   id="issue-type-name"
@@ -168,7 +168,7 @@ export function IssueTypeSettings({
                   value={name}
                 />
               </Field>
-              <Field className="min-w-[16rem] flex-1">
+              <Field className="min-w-[12rem] flex-1">
                 <FieldLabel htmlFor="issue-type-base">{t("baseType")}</FieldLabel>
                 <Select
                   id="issue-type-base"
@@ -214,28 +214,26 @@ export function IssueTypeSettings({
           {types.length === 0 ? (
             <p className="text-[length:var(--text-sm)] text-fg-muted">{t("noTypes")}</p>
           ) : (
-            <div className="flex flex-col gap-[var(--space-3)]">
+            <div className="flex flex-col gap-[var(--space-2)]">
               {types.map((type) => {
                 const replacementOptions = activeTypes.filter(
                   (candidate) => candidate.id !== type.id,
                 );
                 return (
                   <div
-                    className="flex flex-wrap items-end gap-[var(--space-3)] rounded-lg border border-line-subtle p-[var(--space-4)]"
+                    className="flex flex-wrap items-center gap-[var(--space-3)] rounded-md border border-line-subtle px-[var(--space-4)] py-[var(--space-2)]"
                     key={type.id}
                   >
                     <div className="min-w-[12rem] flex-1">
-                      <Field>
-                        <FieldLabel htmlFor={`type-name-${type.id}`}>{t("name")}</FieldLabel>
-                        <Input
-                          disabled={Boolean(type.archivedAt)}
-                          id={`type-name-${type.id}`}
-                          onChange={(event) =>
-                            setNames((current) => ({ ...current, [type.id]: event.target.value }))
-                          }
-                          value={names[type.id] ?? type.name}
-                        />
-                      </Field>
+                      <Input
+                        aria-label={t("name")}
+                        disabled={Boolean(type.archivedAt)}
+                        id={`type-name-${type.id}`}
+                        onChange={(event) =>
+                          setNames((current) => ({ ...current, [type.id]: event.target.value }))
+                        }
+                        value={names[type.id] ?? type.name}
+                      />
                     </div>
                     <div className="mono text-[length:var(--text-xs)] text-fg-subtle">
                       {type.key}

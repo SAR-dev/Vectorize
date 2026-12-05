@@ -152,7 +152,7 @@ export function MappingBuilder() {
       </section>
 
       <section className="card card--wide">
-        <div className="row" style={{ justifyContent: "space-between" }}>
+        <div className="row row--between">
           <h2 className="card-title">import-confluence.json</h2>
           <div className="row">
             <button className="btn btn--sm" onClick={() => void copy()} type="button">
@@ -163,7 +163,7 @@ export function MappingBuilder() {
             </button>
           </div>
         </div>
-        <pre style={{ overflowX: "auto", whiteSpace: "pre-wrap" }}>{json}</pre>
+        <pre className="code-block">{json}</pre>
         <p className="card-copy">
           Run a dry run first, then commit:
           <br />

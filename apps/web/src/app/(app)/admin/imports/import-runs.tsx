@@ -146,7 +146,7 @@ export function ImportRuns() {
     return (
       <EmptyState
         action={
-          <pre className="card max-w-full overflow-x-auto" style={{ textAlign: "left" }}>
+          <pre className="card code-block">
             {`ATLASSIAN_EMAIL=... ATLASSIAN_TOKEN=... APP_SECRET=... \\
 pnpm --filter @app/worker cli import:confluence \\
   --config import-confluence.json --dry-run`}
@@ -165,7 +165,7 @@ pnpm --filter @app/worker cli import:confluence \\
         const stats = run.stats as RunStats;
         return (
           <article className="card card--wide" key={run.id}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
+            <div className="row row--between">
               <div className="row">
                 <span className={badgeClass(run.status)}>{run.status}</span>
                 <strong>{run.source.replaceAll("_", " ")}</strong>
@@ -202,7 +202,7 @@ pnpm --filter @app/worker cli import:confluence \\
               </div>
             </div>
 
-            <div className="row" style={{ marginTop: "var(--space-3)" }}>
+            <div className="row row--spaced">
               <span className="subtle">Run {run.id}</span>
               {typeof stats.totalPages === "number" ? (
                 <span className="subtle">{stats.totalPages} source pages</span>
@@ -215,7 +215,7 @@ pnpm --filter @app/worker cli import:confluence \\
             </div>
 
             {stats.warnings?.length ? (
-              <ul className="subtle" style={{ marginBottom: 0 }}>
+              <ul className="subtle list-flush">
                 {stats.warnings.map((warning) => (
                   <li key={warning}>{warning}</li>
                 ))}

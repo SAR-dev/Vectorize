@@ -307,7 +307,7 @@ export function SpaceHome({
     <>
       <PageHeader
         actions={
-          <div className="row">
+          <div className="row row--nowrap">
             <a className="btn btn--sm" href={`/api/spaces/${space.key}/export`}>
               {t("exportSpace")}
             </a>
@@ -317,7 +317,7 @@ export function SpaceHome({
                   {t("template")}
                 </label>
                 <select
-                  className="input"
+                  className="input input--auto"
                   id="page-template"
                   onChange={(event) => setTemplateId(event.target.value as PageTemplateId)}
                   value={templateId}
@@ -347,7 +347,7 @@ export function SpaceHome({
       />
 
       {canManage && deletedPages.length > 0 ? (
-        <div className="row" style={{ justifyContent: "flex-end", marginBottom: "var(--space-3)" }}>
+        <div className="row row--end space-trash-bar">
           <button
             className="btn btn--sm"
             onClick={() => setShowTrash((value) => !value)}
@@ -360,10 +360,10 @@ export function SpaceHome({
       ) : null}
 
       {showTrash && canManage ? (
-        <section className="card card--wide" style={{ marginBottom: "var(--space-5)" }}>
+        <section className="card card--wide space-trash-card">
           <h2 className="card-title">{t("trash")}</h2>
           <p className="subtle">{t("trashCopy")}</p>
-          <div className="stack" style={{ marginTop: "var(--space-3)" }}>
+          <div className="stack space-trash-list">
             {deletedPages.map((page) => (
               <div className="list-row" key={page.id}>
                 <span>

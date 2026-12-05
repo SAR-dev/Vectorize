@@ -10,8 +10,8 @@ import {
   IconButton,
 } from "@app/ui";
 import {
-  BookOpen,
   ChevronsUpDown,
+  FolderKanban,
   GanttChartSquare,
   KanbanSquare,
   Layers,
@@ -135,7 +135,7 @@ export function ProjectShell({
         </nav>
 
         <Link className="project-nav-all" href="/projects">
-          <BookOpen aria-hidden="true" className="nav-icon" />
+          <FolderKanban aria-hidden="true" className="nav-icon" />
           {nav("allProjects")}
         </Link>
       </aside>

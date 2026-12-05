@@ -35,8 +35,8 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
 
   return (
     <form onSubmit={invite}>
-      <div className="row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
-        <label className="field" htmlFor="invite-email" style={{ minWidth: 240 }}>
+      <div className="row row--form">
+        <label className="field field--grow" htmlFor="invite-email">
           <span className="label">Email</span>
           <input
             autoComplete="email"
@@ -49,7 +49,7 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
             value={email}
           />
         </label>
-        <label className="field" htmlFor="invite-name" style={{ minWidth: 180 }}>
+        <label className="field field--grow" htmlFor="invite-name">
           <span className="label">Name (optional)</span>
           <input
             className="input"
@@ -59,7 +59,7 @@ export function InviteForm({ onInvited }: { onInvited: () => Promise<void> }) {
             value={name}
           />
         </label>
-        <label className="row" htmlFor="invite-admin" style={{ paddingBottom: "var(--space-2)" }}>
+        <label className="row row--check" htmlFor="invite-admin">
           <input
             checked={isAdmin}
             id="invite-admin"

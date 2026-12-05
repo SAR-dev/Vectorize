@@ -1,8 +1,6 @@
 "use client";
 
 import { PageHeader } from "@app/ui";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -84,20 +82,6 @@ export function FieldSettings({
   return (
     <>
       <PageHeader
-        actions={
-          <div className="row">
-            <Link className="btn btn--sm" href={`/p/${project.key}/settings/members`}>
-              {t("members")}
-            </Link>
-            <Link className="btn btn--sm" href={`/p/${project.key}/settings/workflow`}>
-              {t("workflow")}
-            </Link>
-            <Link className="btn btn--sm" href={`/p/${project.key}/list`}>
-              <ArrowLeft aria-hidden="true" className="nav-icon" />
-              {t("back")}
-            </Link>
-          </div>
-        }
         description={t("subtitle", { project: project.name })}
         eyebrow={project.key}
         title={t("title")}
@@ -119,8 +103,8 @@ export function FieldSettings({
           <h2 className="card-title">{t("componentsTitle")}</h2>
           <p className="card-copy">{t("componentsCopy")}</p>
           <form onSubmit={addComponent}>
-            <div className="row" style={{ alignItems: "flex-end" }}>
-              <label className="field" htmlFor="component-name" style={{ flex: 1 }}>
+            <div className="row row--form">
+              <label className="field field--grow" htmlFor="component-name">
                 <span className="label">{t("name")}</span>
                 <input
                   className="input"
@@ -138,7 +122,7 @@ export function FieldSettings({
           {components.length === 0 ? (
             <p className="subtle">{t("noComponents")}</p>
           ) : (
-            <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+            <div className="stack stack--spaced">
               {components.map((component) => (
                 <div className="list-row" key={component.id}>
                   <span>
@@ -170,8 +154,8 @@ export function FieldSettings({
           <h2 className="card-title">{t("versionsTitle")}</h2>
           <p className="card-copy">{t("versionsCopy")}</p>
           <form onSubmit={addVersion}>
-            <div className="row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
-              <label className="field" htmlFor="version-name" style={{ flex: 1, minWidth: 200 }}>
+            <div className="row row--form">
+              <label className="field field--grow" htmlFor="version-name">
                 <span className="label">{t("name")}</span>
                 <input
                   className="input"
@@ -199,7 +183,7 @@ export function FieldSettings({
           {versions.length === 0 ? (
             <p className="subtle">{t("noVersions")}</p>
           ) : (
-            <div className="stack" style={{ marginTop: "var(--space-4)" }}>
+            <div className="stack stack--spaced">
               {versions.map((version) => (
                 <div className="list-row" key={version.id}>
                   <span>

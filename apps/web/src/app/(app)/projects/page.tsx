@@ -1,11 +1,10 @@
-import { listProjects, resolveSession, SESSION_COOKIE_NAME } from "@app/core";
+import { listProjects } from "@app/core";
 import { EmptyState, PageHeader } from "@app/ui";
 import { FolderKanban } from "lucide-react";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
-import { getAuthSettings, getEnv } from "@/server/env";
+import { getSessionAuth } from "@/server/session";
 import { NewProjectDialog } from "./new-project-dialog";
 import { type ProjectRowData, ProjectsTable } from "./projects-table";
 
@@ -14,9 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function ProjectsPage() {
   const t = await getTranslations("projects");
   const authT = await getTranslations("auth");
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const auth = token ? await resolveSession(getDb(), token, getAuthSettings(getEnv())) : null;
+  const auth = await getSessionAuth();
 
   const rows = auth
     ? await listProjects(getDb(), {
