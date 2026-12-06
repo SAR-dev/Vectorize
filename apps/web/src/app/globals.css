@@ -222,23 +222,6 @@ body {
   }
 }
 
-.app {
-  display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-  min-height: 100vh;
-}
-
-.kbd {
-  margin-left: auto;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  padding: 0 var(--space-2);
-  color: var(--fg-subtle);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
 .page {
   width: min(100%, var(--content-max-w));
   margin: 0 auto;
@@ -587,35 +570,6 @@ body {
   background: var(--bg-surface);
   box-shadow: var(--shadow-lg);
   padding: var(--space-7);
-}
-
-.tabs {
-  display: flex;
-  gap: var(--space-1);
-  margin-bottom: var(--space-6);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.tab {
-  position: relative;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  padding: var(--space-3) var(--space-4);
-  color: var(--fg-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  transition:
-    border-color var(--motion-fast) var(--ease),
-    color var(--motion-fast) var(--ease);
-}
-
-.tab:hover {
-  color: var(--fg-default);
-}
-
-.tab[aria-current="page"] {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 .chips {
@@ -1278,12 +1232,6 @@ button.page-tree-chevron:focus-visible {
   font-size: var(--text-xs);
 }
 
-@media (max-width: 1100px) {
-  .app {
-    grid-template-columns: var(--sidebar-collapsed-w) minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 760px) {
   .page {
     padding: var(--space-6) var(--space-5) var(--space-9);
@@ -1461,19 +1409,6 @@ button.page-tree-chevron:focus-visible {
 .issue-key:hover {
   background: var(--bg-subtle);
   color: var(--fg-default);
-}
-
-.menu {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  right: 0;
-  z-index: var(--z-dropdown);
-  min-width: 11rem;
-  padding: var(--space-2);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
 }
 
 .issue-page {
