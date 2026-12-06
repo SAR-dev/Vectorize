@@ -1,40 +1,9 @@
 "use client";
 
 import { type IssueQuery, parseQuery, QueryParseError, serializeQuery } from "@app/core/query";
-import {
-  Badge,
-  Button,
-  Checkbox,
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  EmptyState,
-  IconButton,
-  Input,
-  PageHeader,
-  Select,
-  Toast,
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@app/ui";
+import { Badge, Button, Checkbox, Input, Select, Toast } from "@app/ui";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import {
-  AlertTriangle,
-  ArrowDown,
-  ArrowUp,
-  Bug,
-  CheckSquare,
-  ChevronsUpDown,
-  Layers,
-  ListTree,
-  Plus,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { customFieldValueLabel } from "@/components/custom-field-input";
@@ -52,16 +21,34 @@ import type {
 import { trpc } from "@/lib/trpc";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "./issue-detail-panel";
-
-type Cursor =
-  | { kind: "updated"; updatedAt: string; id: string }
-  | { kind: "rank"; rank: string; id: string }
-  | null;
-type SortKey = "updated" | "created" | "key" | "priority" | "due" | "title" | "status";
-type GroupKey = "none" | "status" | "assignee" | "priority" | "sprint";
-
-const DELIVERY_HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-const DELIVERY_WEEKDAYS = Array.from({ length: 7 }, (_, day) => day);
+import {
+  type Cursor,
+  formatDate,
+  formatDay,
+  type GroupKey,
+  groupIssues,
+  isOverdue,
+  type ListFields,
+  type SavedFilter,
+  type SortKey,
+  typeKey,
+} from "./issue-list-helpers";
+import {
+  AdvancedFilter,
+  FieldsMenu,
+  GroupByToolbar,
+  IssueRows,
+  IssueTableHead,
+  ListEmptyState,
+  ListPageHeader,
+  LoadMoreBar,
+  QueryMessages,
+  QuickCreateBar,
+  QuickFilterControls,
+  SavedFilterChip,
+  SavedFilterSchedule,
+  TypeIcon,
+} from "./issue-list-parts";
 
 export function IssueListPage({
   project,
@@ -123,15 +110,13 @@ export function IssueListPage({
   const [quickPriority, setQuickPriority] = useState("");
   const [quickType, setQuickType] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
-  const [fields, setFields] = useState({
+  const [fields, setFields] = useState<ListFields>({
     assignee: true,
     priority: true,
     due: true,
     updated: true,
   });
-  const [savedFilters, setSavedFilters] = useState<
-    Array<{ id: string; name: string; query: string; ownerId: string; shared: boolean }>
-  >([]);
+  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
   const [subscriptions, setSubscriptions] = useState<Record<string, string>>({});
   const [scheduleHours, setScheduleHours] = useState<Record<string, number>>({});
   const [scheduleWeekdays, setScheduleWeekdays] = useState<Record<string, number>>({});
@@ -526,38 +511,10 @@ export function IssueListPage({
     }
   }, [virtualRows, groupBy, cursor, loading, items.length, appliedQuery, load]);
 
-  const groups = useMemo(() => {
-    if (groupBy === "none") {
-      return [];
-    }
-
-    const grouped = new Map<string, { key: string; label: string; items: IssueRow[] }>();
-
-    for (const issue of items) {
-      let key = "";
-      let label = "";
-
-      if (groupBy === "status") {
-        key = issue.status.id;
-        label = issue.status.name;
-      } else if (groupBy === "assignee") {
-        key = issue.assignee?.id ?? "none";
-        label = issue.assignee?.name ?? t("unassigned");
-      } else if (groupBy === "priority") {
-        key = issue.priority;
-        label = t(priorityKey(issue.priority));
-      } else {
-        key = issue.sprintId ?? "none";
-        label = sprints.find((sprint) => sprint.id === issue.sprintId)?.name ?? t("none");
-      }
-
-      const group = grouped.get(key) ?? { key, label, items: [] };
-      group.items.push(issue);
-      grouped.set(key, group);
-    }
-
-    return [...grouped.values()];
-  }, [items, groupBy, sprints, t]);
+  const groups = useMemo(
+    () => groupIssues(items, groupBy, sprints, t),
+    [items, groupBy, sprints, t],
+  );
 
   function sortHeader(key: SortKey, label: string) {
     const active = sort === key;
@@ -719,363 +676,86 @@ export function IssueListPage({
 
   return (
     <>
-      <PageHeader
-        actions={
-          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-            <Button asChild size="sm" variant="secondary">
-              <a href={`/api/projects/${project.key}/issues/export`}>{t("exportCsv")}</a>
-            </Button>
-            {canEdit ? (
-              <>
-                <Button
-                  disabled={importing}
-                  onClick={() => importRef.current?.click()}
-                  size="sm"
-                  type="button"
-                  variant="secondary"
-                >
-                  {importing ? t("importing") : t("importCsv")}
-                </Button>
-                <input
-                  accept=".csv,text/csv"
-                  className="hidden"
-                  onChange={(event) => void importCsv(event)}
-                  ref={importRef}
-                  type="file"
-                />
-                <Button onClick={() => setCreateOpen(true)} size="sm" variant="primary">
-                  <Plus aria-hidden="true" />
-                  {t("createIssue")}
-                </Button>
-              </>
-            ) : null}
-          </div>
-        }
-        eyebrow={`${project.key} · ${project.name}`}
-        title={t("list")}
+      <ListPageHeader
+        canEdit={canEdit}
+        importing={importing}
+        importRef={importRef}
+        onImport={(event) => void importCsv(event)}
+        onCreate={() => setCreateOpen(true)}
+        project={project}
+        t={t}
       />
 
       <div className="mb-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-3)]">
-        <ToggleGroup
-          aria-label={t("quickFilters")}
-          onValueChange={(value) => {
-            if (value) {
-              applyQuick({ onlyMine: value === "mine" });
-            }
-          }}
-          type="single"
-          value={onlyMine ? "mine" : "all"}
-        >
-          <ToggleGroupItem value="all">{t("allIssues")}</ToggleGroupItem>
-          <ToggleGroupItem value="mine">{t("onlyMine")}</ToggleGroupItem>
-        </ToggleGroup>
-        <Select
-          aria-label={t("filterStatus")}
-          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
-          onChange={(event) => applyQuick({ status: event.target.value })}
-          value={quickStatus}
-        >
-          <option value="">{t("anyStatus")}</option>
-          {statuses.map((status) => (
-            <option key={status.id} value={status.name}>
-              {status.name}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={t("filterPriority")}
-          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
-          onChange={(event) => applyQuick({ priority: event.target.value })}
-          value={quickPriority}
-        >
-          <option value="">{t("anyPriority")}</option>
-          <option value="highest">{t("priorityHighest")}</option>
-          <option value="high">{t("priorityHigh")}</option>
-          <option value="medium">{t("priorityMedium")}</option>
-          <option value="low">{t("priorityLow")}</option>
-          <option value="lowest">{t("priorityLowest")}</option>
-        </Select>
-        <Select
-          aria-label={t("filterType")}
-          className="w-auto h-[var(--control-sm)] text-[length:var(--text-xs)]"
-          onChange={(event) => applyQuick({ type: event.target.value })}
-          value={quickType}
-        >
-          <option value="">{t("anyType")}</option>
-          <option value="story">{t("typeStory")}</option>
-          <option value="task">{t("typeTask")}</option>
-          <option value="bug">{t("typeBug")}</option>
-          <option value="epic">{t("typeEpic")}</option>
-          <option value="subtask">{t("typeSubtask")}</option>
-        </Select>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" type="button" variant="secondary">
-              <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
-              {t("fields")}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{t("columns")}</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
-              checked={fields.assignee}
-              onCheckedChange={(checked) =>
-                setFields((current) => ({ ...current, assignee: checked }))
-              }
-            >
-              {t("assignee")}
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={fields.priority}
-              onCheckedChange={(checked) =>
-                setFields((current) => ({ ...current, priority: checked }))
-              }
-            >
-              {t("priority")}
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={fields.due}
-              onCheckedChange={(checked) => setFields((current) => ({ ...current, due: checked }))}
-            >
-              {t("due")}
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={fields.updated}
-              onCheckedChange={(checked) =>
-                setFields((current) => ({ ...current, updated: checked }))
-              }
-            >
-              {t("updated")}
-            </DropdownMenuCheckboxItem>
-            {activeCustomFields.length > 0 ? (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>{customFieldsText("title")}</DropdownMenuLabel>
-                {activeCustomFields.map((field) => (
-                  <DropdownMenuCheckboxItem
-                    checked={visibleCustomFields.has(field.id)}
-                    key={field.id}
-                    onCheckedChange={(checked) =>
-                      setVisibleCustomFields((current) => {
-                        const next = new Set(current);
-                        if (checked) {
-                          next.add(field.id);
-                        } else {
-                          next.delete(field.id);
-                        }
-                        return next;
-                      })
-                    }
-                  >
-                    {field.name}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <QuickFilterControls
+          applyQuick={applyQuick}
+          onlyMine={onlyMine}
+          quickPriority={quickPriority}
+          quickStatus={quickStatus}
+          quickType={quickType}
+          statuses={statuses}
+          t={t}
+        />
+        <FieldsMenu
+          activeCustomFields={activeCustomFields}
+          customFieldsText={customFieldsText}
+          fields={fields}
+          setFields={setFields}
+          setVisibleCustomFields={setVisibleCustomFields}
+          t={t}
+          visibleCustomFields={visibleCustomFields}
+        />
         <span className="text-[length:var(--text-xs)] tabular-nums text-fg-subtle">
           {t("issueCount", { count: items.length })}
         </span>
       </div>
 
-      <details
-        className="mb-[var(--space-4)] [&>summary]:mb-[var(--space-2)] [&>summary]:inline-flex [&>summary]:cursor-pointer [&>summary]:items-center [&>summary]:gap-[var(--space-2)] [&>summary]:text-fg-subtle"
-        data-testid="advanced-filter"
-      >
-        <summary>{t("advancedQuery")}</summary>
-        <div className="mb-[var(--space-4)] flex items-center gap-[var(--space-3)] rounded-lg border border-line-subtle bg-surface p-[var(--space-3)] shadow-[var(--shadow-sm)]">
-          <label className="relative flex flex-1 items-center" htmlFor="issue-filter">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[var(--space-4)] text-fg-subtle size-4 shrink-0"
-            />
-            <Input
-              aria-invalid={Boolean(parseError)}
-              className="pl-[var(--space-8)]"
-              id="issue-filter"
-              list="issue-filter-suggestions"
-              onChange={(event) => updateQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  applyQuery();
-                }
-              }}
-              placeholder={t("filterPlaceholder")}
-              value={queryText}
-            />
-          </label>
-          <Button
-            disabled={loading || Boolean(parseError)}
-            onClick={applyQuery}
-            size="sm"
-            type="button"
-            variant="secondary"
-          >
-            {t("apply")}
-          </Button>
-          <Button
-            onClick={() => {
-              updateQuery("");
-              void load("", null, false);
-            }}
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
-            {t("clear")}
-          </Button>
-        </div>
-      </details>
+      <AdvancedFilter
+        applyQuery={applyQuery}
+        loading={loading}
+        onClear={() => {
+          updateQuery("");
+          void load("", null, false);
+        }}
+        parseError={parseError}
+        queryText={queryText}
+        t={t}
+        updateQuery={updateQuery}
+      />
 
-      {parseError ? (
-        <p
-          className="m-0 mb-[var(--space-4)] text-[length:var(--text-sm)] text-danger"
-          role="alert"
-        >
-          {parseError}
-        </p>
-      ) : null}
-
-      {ast.terms.length > 0 && !parseError ? (
-        <div className="chips">
-          {ast.terms.map((term, index) => (
-            <button
-              className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
-              key={`${term.kind}-${serializeQuery({ terms: [term] })}`}
-              onClick={() => removeTerm(index)}
-              type="button"
-            >
-              {serializeQuery({ terms: [term] })}
-              <X className="size-4 shrink-0" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <QueryMessages onRemove={removeTerm} parseError={parseError} terms={ast.terms} />
 
       <div className="mb-[var(--space-4)] flex flex-wrap items-center gap-[var(--space-2)]">
         <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
           {t("savedFilters")}
         </span>
         {savedFilters.map((filter) => (
-          <span
-            className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
+          <SavedFilterChip
+            currentUserId={currentUserId}
+            filter={filter}
             key={filter.id}
-          >
-            <button
-              className="cursor-pointer border-0 bg-transparent p-0 text-inherit"
-              onClick={() => {
-                updateQuery(filter.query);
-                void load(filter.query, null, false);
-              }}
-              type="button"
-            >
-              {filter.name}
-            </button>
-            {filter.ownerId === currentUserId || filter.shared ? (
-              <Select
-                aria-label={t("savedFilters")}
-                className="h-[var(--control-sm)] text-[length:var(--text-xs)] w-auto"
-                onChange={async (event) => {
-                  const cadence = event.target.value as "off" | "daily" | "weekly";
-                  await trpc.filters.subscribe.mutate({
-                    filterId: filter.id,
-                    cadence,
-                    deliveryHour: scheduleHours[filter.id] ?? 9,
-                    deliveryWeekday: scheduleWeekdays[filter.id] ?? 1,
-                  });
-                  setSubscriptions((current) => {
-                    const next = { ...current };
-                    if (cadence === "off") {
-                      delete next[filter.id];
-                    } else {
-                      next[filter.id] = cadence;
-                    }
-                    return next;
-                  });
-                }}
-                value={subscriptions[filter.id] ?? "off"}
-              >
-                <option value="off">{t("subscribeOff")}</option>
-                <option value="daily">{t("subscribeDaily")}</option>
-                <option value="weekly">{t("subscribeWeekly")}</option>
-              </Select>
-            ) : null}
-            {filter.ownerId === currentUserId || filter.shared ? (
-              <Select
-                aria-label={t("deliveryHour")}
-                className="h-[var(--control-sm)] text-[length:var(--text-xs)] w-auto"
-                disabled={!subscriptions[filter.id] || subscriptions[filter.id] === "off"}
-                onChange={async (event) => {
-                  const hour = Number(event.target.value);
-                  setScheduleHours((current) => ({ ...current, [filter.id]: hour }));
-                  await trpc.filters.subscribe.mutate({
-                    filterId: filter.id,
-                    cadence: subscriptions[filter.id] as "daily" | "weekly",
-                    deliveryHour: hour,
-                    deliveryWeekday: scheduleWeekdays[filter.id] ?? 1,
-                  });
-                }}
-                value={scheduleHours[filter.id] ?? 9}
-              >
-                {DELIVERY_HOURS.map((hour) => (
-                  <option key={hour} value={hour}>
-                    {t("hourUtc", { hour })}
-                  </option>
-                ))}
-              </Select>
-            ) : null}
-            {(filter.ownerId === currentUserId || filter.shared) &&
-            subscriptions[filter.id] === "weekly" ? (
-              <Select
-                aria-label={t("deliveryWeekday")}
-                className="h-[var(--control-sm)] text-[length:var(--text-xs)] w-auto"
-                onChange={async (event) => {
-                  const day = Number(event.target.value);
-                  setScheduleWeekdays((current) => ({ ...current, [filter.id]: day }));
-                  await trpc.filters.subscribe.mutate({
-                    filterId: filter.id,
-                    cadence: "weekly",
-                    deliveryHour: scheduleHours[filter.id] ?? 9,
-                    deliveryWeekday: day,
-                  });
-                }}
-                value={scheduleWeekdays[filter.id] ?? 1}
-              >
-                {DELIVERY_WEEKDAYS.map((day) => (
-                  <option key={day} value={day}>
-                    {t("dayUtc", { day })}
-                  </option>
-                ))}
-              </Select>
-            ) : null}
-            {filter.ownerId === currentUserId ? (
-              <button
-                className="cursor-pointer border-0 bg-transparent p-0 text-inherit"
-                onClick={async () => {
-                  await trpc.filters.update.mutate({
-                    id: filter.id,
-                    shared: !filter.shared,
-                  });
-                  setSavedFilters(await trpc.filters.list.query({ projectId: project.id }));
-                }}
-                type="button"
-              >
-                {filter.shared ? t("unshare") : t("share")}
-              </button>
-            ) : null}
-            {filter.ownerId === currentUserId ? (
-              <IconButton
-                label={t("remove")}
-                onClick={() => void removeSavedFilter(filter.id)}
-                size="icon-sm"
-                variant="ghost"
-              >
-                <X aria-hidden="true" />
-              </IconButton>
-            ) : null}
-          </span>
+            onApply={(query) => {
+              updateQuery(query);
+              void load(query, null, false);
+            }}
+            projectId={project.id}
+            removeSavedFilter={removeSavedFilter}
+            schedule={
+              <SavedFilterSchedule
+                currentUserId={currentUserId}
+                filter={filter}
+                scheduleHours={scheduleHours}
+                scheduleWeekdays={scheduleWeekdays}
+                setScheduleHours={setScheduleHours}
+                setScheduleWeekdays={setScheduleWeekdays}
+                setSubscriptions={setSubscriptions}
+                subscriptions={subscriptions}
+                t={t}
+              />
+            }
+            setSavedFilters={setSavedFilters}
+            t={t}
+          />
         ))}
         <Input
           className="w-[180px] h-[var(--control-sm)] text-[length:var(--text-xs)]"
@@ -1217,184 +897,72 @@ export function IssueListPage({
       ) : null}
 
       {items.length === 0 ? (
-        <EmptyState
-          action={
-            appliedQuery ? (
-              <Button
-                onClick={() => {
-                  updateQuery("");
-                  void load("", null, false);
-                }}
-                variant="secondary"
-              >
-                {t("clear")}
-              </Button>
-            ) : canEdit ? (
-              <Button onClick={() => setCreateOpen(true)} variant="primary">
-                <Plus aria-hidden="true" />
-                {t("createIssue")}
-              </Button>
-            ) : undefined
-          }
-          description={appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
-          icon={<ListTree aria-hidden="true" className="size-4 shrink-0" />}
-          title={appliedQuery ? t("noMatches") : t("noIssues")}
+        <ListEmptyState
+          appliedQuery={appliedQuery}
+          canEdit={canEdit}
+          onClear={() => {
+            updateQuery("");
+            void load("", null, false);
+          }}
+          onCreate={() => setCreateOpen(true)}
+          t={t}
         />
       ) : (
         <>
-          <div className="flex items-center justify-between gap-[var(--space-3)] mb-[var(--space-3)]">
-            <label className="flex flex-wrap items-center gap-[var(--space-3)]" htmlFor="group-by">
-              <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
-                {t("groupBy")}
-              </span>
-              <Select
-                className="w-[160px] h-[var(--control-sm)] text-[length:var(--text-xs)]"
-                id="group-by"
-                onChange={(event) => setGroupBy(event.target.value as GroupKey)}
-                value={groupBy}
-              >
-                <option value="none">{t("groupNone")}</option>
-                <option value="status">{t("groupStatus")}</option>
-                <option value="assignee">{t("groupAssignee")}</option>
-                <option value="priority">{t("groupPriority")}</option>
-                <option value="sprint">{t("groupSprint")}</option>
-              </Select>
-            </label>
-            <span className="text-fg-subtle">{t("issueCount", { count: items.length })}</span>
-          </div>
+          <GroupByToolbar
+            count={items.length}
+            groupBy={groupBy}
+            onGroupByChange={setGroupBy}
+            t={t}
+          />
 
           <div
             className="overflow-x-auto rounded-xl border border-line-subtle bg-surface shadow-[var(--shadow-sm)]"
             ref={tableRef}
           >
-            <div
-              className="flex min-h-[var(--control-md)] min-w-[860px] items-center gap-[var(--space-3)] border-b border-line-subtle bg-subtle px-[var(--space-5)] text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.04em] text-fg-subtle"
-              data-testid="issue-table-head"
-            >
-              <span className="flex w-6 shrink-0 items-center justify-center">
-                {canEdit ? (
-                  <Checkbox
-                    aria-label={t("selectAll")}
-                    checked={items.length > 0 && items.every((issue) => selectedIds.has(issue.id))}
-                    onChange={(event) => {
-                      setSelectedIds(
-                        event.target.checked ? new Set(items.map((issue) => issue.id)) : new Set(),
-                      );
-                    }}
-                  />
-                ) : null}
-              </span>
-              <span className="w-[76px] shrink-0">{sortHeader("key", t("key"))}</span>
-              <span className="w-20 shrink-0">{t("type")}</span>
-              <span className="min-w-[160px] flex-1">{sortHeader("title", t("summary"))}</span>
-              <span className="w-[120px] shrink-0">{sortHeader("status", t("status"))}</span>
-              {fields.assignee ? <span className="w-[120px] shrink-0">{t("assignee")}</span> : null}
-              {fields.priority ? (
-                <span className="w-[76px] shrink-0">{sortHeader("priority", t("priority"))}</span>
-              ) : null}
-              {fields.due ? (
-                <span className="w-[84px] shrink-0">{sortHeader("due", t("due"))}</span>
-              ) : null}
-              {fields.updated ? (
-                <span className="w-[76px] shrink-0">{sortHeader("updated", t("updated"))}</span>
-              ) : null}
-              {visibleCustomFieldDefs.map((field) => (
-                <span
-                  className="w-[120px] shrink-0 overflow-hidden text-ellipsis whitespace-nowrap"
-                  key={field.id}
-                >
-                  {field.name}
-                </span>
-              ))}
-            </div>
+            <IssueTableHead
+              canEdit={canEdit}
+              fields={fields}
+              items={items}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              sortHeader={sortHeader}
+              t={t}
+              visibleCustomFieldDefs={visibleCustomFieldDefs}
+            />
 
-            {groupBy === "none" ? (
-              <div className="relative" style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
-                {virtualRows.map((virtualRow) => {
-                  const issue = items[virtualRow.index];
-                  if (!issue) {
-                    return null;
-                  }
-
-                  return renderRow(
-                    issue,
-                    {
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "100%",
-                      transform: `translateY(${virtualRow.start - rowVirtualizer.options.scrollMargin}px)`,
-                    },
-                    {
-                      index: virtualRow.index,
-                      measure: (node) => rowVirtualizer.measureElement(node),
-                    },
-                  );
-                })}
-              </div>
-            ) : (
-              <div>
-                {groups.map((group) => (
-                  <section key={group.key}>
-                    <div
-                      className="flex items-center gap-[var(--space-2)] border-t border-line-subtle bg-subtle px-[var(--space-5)] py-[var(--space-2)] text-[length:var(--text-xs)] text-fg-muted"
-                      data-testid="issue-group-head"
-                    >
-                      <strong>{group.label}</strong>
-                      <Badge>{group.items.length}</Badge>
-                    </div>
-                    {group.items.map((issue) => renderRow(issue))}
-                  </section>
-                ))}
-              </div>
-            )}
+            <IssueRows
+              groupBy={groupBy}
+              groups={groups}
+              items={items}
+              measure={(node) => rowVirtualizer.measureElement(node)}
+              renderRow={renderRow}
+              scrollMargin={rowVirtualizer.options.scrollMargin}
+              totalSize={rowVirtualizer.getTotalSize()}
+              virtualRows={virtualRows}
+            />
           </div>
         </>
       )}
 
       {groupBy === "none" ? (
-        hasRequiredFields ? (
-          <div className="quick-create">
-            <Button onClick={() => setCreateOpen(true)} variant="secondary">
-              <Plus aria-hidden="true" />
-              {t("createIssue")}
-            </Button>
-          </div>
-        ) : (
-          <div className="quick-create">
-            <Plus className="size-4 shrink-0" aria-hidden="true" />
-            <Input
-              aria-label={t("quickCreatePlaceholder")}
-              disabled={quickPending}
-              onChange={(event) => setQuickTitle(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing) {
-                  return;
-                }
-
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  void quickCreate();
-                }
-              }}
-              placeholder={t("quickCreatePlaceholder")}
-              value={quickTitle}
-            />
-          </div>
-        )
+        <QuickCreateBar
+          hasRequiredFields={hasRequiredFields}
+          onOpenCreate={() => setCreateOpen(true)}
+          onQuickCreate={() => void quickCreate()}
+          onQuickTitleChange={setQuickTitle}
+          quickPending={quickPending}
+          quickTitle={quickTitle}
+          t={t}
+        />
       ) : null}
 
       {cursor ? (
-        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-center mt-[var(--space-5)]">
-          <Button
-            disabled={loading}
-            onClick={() => void load(appliedQuery, cursor, true)}
-            type="button"
-            variant="secondary"
-          >
-            {t("loadMore")}
-          </Button>
-        </div>
+        <LoadMoreBar
+          loading={loading}
+          onLoadMore={() => void load(appliedQuery, cursor, true)}
+          t={t}
+        />
       ) : null}
 
       <NewIssueDialog
@@ -1426,45 +994,4 @@ export function IssueListPage({
       ) : null}
     </>
   );
-}
-
-function TypeIcon({ type }: { type: IssueRow["type"] }) {
-  if (type === "bug") {
-    return <Bug className="size-4 shrink-0" aria-hidden="true" />;
-  }
-  if (type === "epic") {
-    return <Layers className="size-4 shrink-0" aria-hidden="true" />;
-  }
-  if (type === "subtask") {
-    return <ListTree className="size-4 shrink-0" aria-hidden="true" />;
-  }
-  return <CheckSquare className="size-4 shrink-0" aria-hidden="true" />;
-}
-
-function typeKey(type: IssueRow["type"]): string {
-  return `type${type.charAt(0).toUpperCase()}${type.slice(1)}`;
-}
-
-function priorityKey(priority: IssueRow["priority"]): string {
-  return `priority${priority.charAt(0).toUpperCase()}${priority.slice(1)}`;
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
-    new Date(value),
-  );
-}
-
-function formatDay(value: string): string {
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
-    new Date(`${value}T00:00:00`),
-  );
-}
-
-function isOverdue(value: string | null): boolean {
-  if (!value) {
-    return false;
-  }
-
-  return new Date(`${value}T23:59:59`).getTime() < Date.now();
 }

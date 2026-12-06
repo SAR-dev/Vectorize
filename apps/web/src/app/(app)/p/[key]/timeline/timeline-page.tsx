@@ -3,31 +3,16 @@
 import {
   formatUtcDay,
   type GanttIssueRow,
-  type GanttSpan,
-  type GanttZoom,
   layoutGantt,
   parseUtcDay,
   utcDateForDay,
 } from "@app/core/gantt";
-import { Badge, Button, Card, EmptyState, PageHeader, ToggleGroup, ToggleGroupItem } from "@app/ui";
+import { Button, Card, EmptyState, PageHeader, ToggleGroup, ToggleGroupItem } from "@app/ui";
 import { TRPCClientError } from "@trpc/client";
-import {
-  AlertTriangle,
-  Bug,
-  CalendarDays,
-  CheckSquare,
-  ChevronDown,
-  ChevronRight,
-  Layers,
-  ListTree,
-} from "lucide-react";
+import { AlertTriangle, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type {
-  KeyboardEvent as ReactKeyboardEvent,
-  ReactNode,
-  PointerEvent as ReactPointerEvent,
-} from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ProjectHeader,
@@ -40,113 +25,22 @@ import type {
 import { trpc } from "@/lib/trpc";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
+import type { DragState, Unit, Zoom } from "./gantt-math";
+import {
+  addDays,
+  arrowGeometry,
+  diffDays,
+  HEADER_ROW_HEIGHT,
+  nextMonth,
+  nextQuarter,
+  tentativeSpan,
+  VIRTUAL_OVERSCAN,
+  VIRTUAL_THRESHOLD,
+  ZOOM_LABELS,
+  ZOOM_ORDER,
+} from "./gantt-math";
+import { GanttRowLabel, renderBar } from "./timeline-parts";
 import "./timeline.css";
-
-type Zoom = GanttZoom;
-
-const ZOOM_ORDER: Zoom[] = ["quarter", "month", "week", "day"];
-const ZOOM_LABELS: {
-  zoom: Zoom;
-  messageKey: "zoomDay" | "zoomWeek" | "zoomMonth" | "zoomQuarter";
-}[] = [
-  { zoom: "day", messageKey: "zoomDay" },
-  { zoom: "week", messageKey: "zoomWeek" },
-  { zoom: "month", messageKey: "zoomMonth" },
-  { zoom: "quarter", messageKey: "zoomQuarter" },
-];
-
-const DAY_MS = 86_400_000;
-const HEAD_SIZE = 6;
-const HEADER_ROW_HEIGHT = 32;
-const VIRTUAL_THRESHOLD = 200;
-const VIRTUAL_OVERSCAN = 10;
-
-function addDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * DAY_MS);
-}
-
-function diffDays(from: Date, to: Date): number {
-  return Math.round((to.getTime() - from.getTime()) / DAY_MS);
-}
-
-type DragMode = "move" | "resize-start" | "resize-end" | "create";
-
-type DragState = {
-  issueId: string;
-  mode: DragMode;
-  startX: number;
-  originStartDay: number | null;
-  originEndDay: number | null;
-  deltaDays: number;
-};
-
-function tentativeSpan(drag: DragState): GanttSpan | null {
-  const { originStartDay, originEndDay, deltaDays, mode } = drag;
-
-  if (mode === "create") {
-    const day = (originStartDay ?? originEndDay ?? 0) + deltaDays;
-    return { startDay: day, endDay: day };
-  }
-
-  if (mode === "move") {
-    if (originStartDay === null && originEndDay === null) {
-      return null;
-    }
-    const start = originStartDay === null ? null : originStartDay + deltaDays;
-    const end = originEndDay === null ? null : originEndDay + deltaDays;
-    return { startDay: start ?? end ?? 0, endDay: end ?? start ?? 0 };
-  }
-
-  if (originStartDay === null || originEndDay === null) {
-    return null;
-  }
-
-  if (mode === "resize-start") {
-    // The start edge can never pass the due date.
-    return { startDay: Math.min(originStartDay + deltaDays, originEndDay), endDay: originEndDay };
-  }
-
-  // The due edge can never pass the start date.
-  return { startDay: originStartDay, endDay: Math.max(originEndDay + deltaDays, originStartDay) };
-}
-
-function arrowGeometry(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-): { line: string; head: string } {
-  if (x2 >= x1 + HEAD_SIZE) {
-    return {
-      line: `M ${x1} ${y1} L ${x2 - HEAD_SIZE} ${y2}`,
-      head: `${x2},${y2} ${x2 - HEAD_SIZE},${y2 - 3.5} ${x2 - HEAD_SIZE},${y2 + 3.5}`,
-    };
-  }
-
-  // The target starts before the source ends: route out, down/up, and back.
-  const mid = x1 + 12;
-  return {
-    line: `M ${x1} ${y1} L ${mid} ${y1} L ${mid} ${y2} L ${x2 + HEAD_SIZE} ${y2}`,
-    head: `${x2},${y2} ${x2 + HEAD_SIZE},${y2 - 3.5} ${x2 + HEAD_SIZE},${y2 + 3.5}`,
-  };
-}
-
-type Unit = { label: string; leftDays: number; days: number };
-
-function nextMonth(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
-}
-
-function nextQuarter(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), Math.floor(date.getUTCMonth() / 3) * 3 + 3, 1));
-}
-
-type BarControls = {
-  onOpen: () => void;
-  onPointerDown: (event: ReactPointerEvent) => void;
-  onPointerDownHandle: (event: ReactPointerEvent, mode: "resize-start" | "resize-end") => void;
-  onKeyDown: (event: ReactKeyboardEvent) => void;
-};
 
 export function TimelinePage({
   project,
@@ -853,195 +747,4 @@ export function TimelinePage({
       ) : null}
     </>
   );
-}
-
-function renderBar(
-  row: GanttIssueRow,
-  pxPerDay: number,
-  windowStartDay: number,
-  drag: DragState | null,
-  canEdit: boolean,
-  issue: TimelineRow | undefined,
-  controls: BarControls,
-): ReactNode {
-  if (row.kind !== "issue" || !row.span) {
-    return null;
-  }
-
-  const { span, isMilestone, isEpic, done, depth } = row;
-  const isDragging = drag !== null && drag.issueId === row.id;
-  const ghost = isDragging ? tentativeSpan(drag) : null;
-  const label = issue ? `${issue.key} ${issue.title}` : "";
-
-  if (isMilestone && span) {
-    if (ghost) {
-      return (
-        <span
-          aria-hidden="true"
-          className="gantt-ghost gantt-ghost--milestone"
-          style={{
-            left: `${Math.max((ghost.endDay - windowStartDay + 0.5) * pxPerDay - 6, 2)}px`,
-          }}
-        />
-      );
-    }
-    const left = (span.endDay - windowStartDay + 0.5) * pxPerDay - 6;
-    const interactive = canEdit && issue !== undefined;
-    return (
-      <button
-        aria-label={issue?.key}
-        className={`gantt-milestone${interactive ? " gantt-milestone--editable" : ""}`}
-        style={{ left: `${Math.max(left, 2)}px` }}
-        title={label}
-        type="button"
-        onClick={controls.onOpen}
-        onPointerDown={interactive ? controls.onPointerDown : undefined}
-        onKeyDown={interactive ? controls.onKeyDown : undefined}
-      />
-    );
-  }
-
-  if (ghost) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`gantt-ghost${depth === 1 ? " gantt-ghost--child" : ""}`}
-        style={{
-          left: `${(ghost.startDay - windowStartDay) * pxPerDay}px`,
-          width: `${Math.max((ghost.endDay - ghost.startDay + 1) * pxPerDay, 8)}px`,
-        }}
-      />
-    );
-  }
-
-  const left = (span.startDay - windowStartDay) * pxPerDay + 2;
-  const width = Math.max((span.endDay - span.startDay + 1) * pxPerDay - 4, 8);
-  const showHandles = canEdit && !isEpic && issue !== undefined;
-  const className = [
-    "gantt-bar",
-    isEpic ? "gantt-bar--epic" : null,
-    done ? "gantt-bar--done" : null,
-    depth === 1 ? "gantt-bar--child" : null,
-    canEdit && !isEpic ? "gantt-bar--editable" : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  return (
-    <button
-      aria-label={issue?.key}
-      className={className}
-      style={{ left: `${left}px`, width: `${width}px` }}
-      title={label}
-      type="button"
-      onClick={controls.onOpen}
-      onPointerDown={controls.onPointerDown}
-      onKeyDown={controls.onKeyDown}
-    >
-      {showHandles ? (
-        <>
-          <span
-            aria-hidden="true"
-            className="gantt-bar-handle gantt-bar-handle--start"
-            onPointerDown={(event) => controls.onPointerDownHandle(event, "resize-start")}
-          />
-          <span
-            aria-hidden="true"
-            className="gantt-bar-handle gantt-bar-handle--end"
-            onPointerDown={(event) => controls.onPointerDownHandle(event, "resize-end")}
-          />
-        </>
-      ) : null}
-    </button>
-  );
-}
-
-function GanttRowLabel({
-  keyLabel,
-  title,
-  type,
-  depth,
-  isEpic,
-  isMilestone,
-  expanded,
-  onOpen,
-  onToggle,
-  blocked,
-  blockedLabel,
-}: {
-  keyLabel: string;
-  title: string;
-  type: TimelineRow["type"];
-  depth: 0 | 1;
-  isEpic: boolean;
-  isMilestone: boolean;
-  expanded: boolean;
-  onOpen: () => void;
-  onToggle?: () => void;
-  blocked?: boolean;
-  blockedLabel?: string;
-}) {
-  const className = [
-    "gantt-row",
-    isEpic ? "gantt-row--epic" : null,
-    depth === 1 ? "gantt-row--child" : null,
-    isMilestone ? "gantt-row--milestone" : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  return (
-    <div className={className}>
-      {isEpic && onToggle ? (
-        <button
-          aria-expanded={expanded}
-          aria-label={keyLabel}
-          className="gantt-tw gantt-tw-btn"
-          onClick={onToggle}
-          type="button"
-        >
-          {expanded ? (
-            <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-          )}
-        </button>
-      ) : (
-        <span className="gantt-tw">
-          {isMilestone ? (
-            <span className="gantt-diamond" aria-hidden="true" />
-          ) : (
-            <TypeIcon type={type} />
-          )}
-        </span>
-      )}
-      <span className="gantt-key font-[family-name:var(--font-mono)]">{keyLabel}</span>
-      <button
-        className="gantt-title issue-title-button"
-        onClick={onOpen}
-        type="button"
-        title={title}
-      >
-        {title}
-        {blocked ? (
-          <Badge className="gantt-blocked" title={blockedLabel ?? "Blocked"} variant="warning">
-            <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
-          </Badge>
-        ) : null}
-      </button>
-    </div>
-  );
-}
-
-function TypeIcon({ type }: { type: TimelineRow["type"] }) {
-  if (type === "bug") {
-    return <Bug className="size-4 shrink-0 gantt-type gantt-type--bug" aria-hidden="true" />;
-  }
-  if (type === "epic") {
-    return <Layers className="size-4 shrink-0 gantt-type gantt-type--epic" aria-hidden="true" />;
-  }
-  if (type === "subtask") {
-    return <ListTree className="size-4 shrink-0 gantt-type" aria-hidden="true" />;
-  }
-  return <CheckSquare className="size-4 shrink-0 gantt-type" aria-hidden="true" />;
 }

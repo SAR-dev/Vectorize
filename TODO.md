@@ -124,8 +124,8 @@ Each group is a separate commit with its own screenshot diff and E2E run.
 
 - [x] Replace the 8 raw `<table>` usages with the table component
 - [x] Move the most common inline styles (about 177) into tokens or classes
-- [ ] Split the largest components (issue list, board, timeline, page editor) into smaller parts
-- [ ] Behavior stays the same
+- [x] Split the largest components (issue list, board, timeline, page editor) into smaller parts
+- [x] Behavior stays the same
 
 ## Phase 7: Verification and release
 

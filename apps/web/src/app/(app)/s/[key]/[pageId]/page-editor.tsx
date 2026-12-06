@@ -5,10 +5,7 @@ import {
   Avatar,
   Badge,
   Button,
-  Card,
   CardTitle,
-  Field,
-  FieldLabel,
   IconButton,
   Input,
   Textarea,
@@ -31,141 +28,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { AttachmentItem } from "@/components/attachment-view";
 import { RichEditor } from "@/components/rich-editor";
 import { trpc } from "@/lib/trpc";
 import "../space.css";
 import "./page-editor.css";
 import "@/components/comment.css";
-
-const IDLE_SNAPSHOT_MS = 5 * 60 * 1000;
-
-type PageData = {
-  id: string;
-  spaceId: string;
-  parentId: string | null;
-  title: string;
-  body: Record<string, unknown>;
-  bodyText: string;
-  rank: string;
-  version: number;
-  isTemplate: boolean;
-  tags: string[];
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: string | null;
-};
-
-type TreeRow = {
-  id: string;
-  parentId: string | null;
-  title: string;
-};
-
-type AncestorRow = {
-  id: string;
-  title: string;
-};
-
-type VersionRow = {
-  id: string;
-  version: number;
-  title: string;
-  body: Record<string, unknown>;
-  createdAt: string;
-  authorId: string | null;
-};
-
-type Heading = {
-  key: string;
-  level: number;
-  text: string;
-};
-
-function nodeText(node: JSONContent): string {
-  const own = typeof node.text === "string" ? node.text : "";
-  return `${own}${(node.content ?? []).map(nodeText).join("")}`;
-}
-
-function collectHeadings(doc: JSONContent | null): Heading[] {
-  const headings: Heading[] = [];
-
-  function visit(node: JSONContent) {
-    if (node.type === "heading") {
-      const text = nodeText(node).trim();
-      if (text) {
-        headings.push({
-          key: `heading-${headings.length}`,
-          level: Number(node.attrs?.level ?? 1),
-          text,
-        });
-      }
-      return;
-    }
-
-    for (const child of node.content ?? []) {
-      visit(child);
-    }
-  }
-
-  if (doc) {
-    visit(doc);
-  }
-
-  return headings;
-}
-
-type BacklinkRow = {
-  id: string;
-  title: string;
-  spaceKey: string;
-  spaceName: string;
-};
-
-type AttachmentRow = {
-  id: string;
-  filename: string;
-  mime: string;
-  size: number;
-};
-
-type CommentRow = {
-  id: string;
-  parentCommentId: string | null;
-  authorId: string | null;
-  authorName: string | null;
-  authorEmail: string | null;
-  bodyText: string;
-  resolvedAt: string | null;
-  createdAt: string;
-  canDelete: boolean;
-  canResolve: boolean;
-};
-
-function authorName(comment: CommentRow, unknown: string): string {
-  return comment.authorName ?? comment.authorEmail ?? unknown;
-}
-
-function relativeTime(iso: string, locale: string): string {
-  const diffSeconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const abs = Math.abs(diffSeconds);
-
-  if (abs < 60) {
-    return rtf.format(Math.trunc(diffSeconds), "second");
-  }
-  if (abs < 3600) {
-    return rtf.format(Math.trunc(diffSeconds / 60), "minute");
-  }
-  if (abs < 86400) {
-    return rtf.format(Math.trunc(diffSeconds / 3600), "hour");
-  }
-  if (abs < 86400 * 30) {
-    return rtf.format(Math.trunc(diffSeconds / 86400), "day");
-  }
-
-  return new Date(iso).toLocaleDateString(locale);
-}
+import type {
+  AncestorRow,
+  AttachmentRow,
+  BacklinkRow,
+  CommentRow,
+  PageData,
+  TreeRow,
+  VersionRow,
+} from "./page-editor-helpers";
+import { authorName, collectHeadings, IDLE_SNAPSHOT_MS, relativeTime } from "./page-editor-helpers";
+import { PageRail, VersionHistoryPanel } from "./page-editor-panels";
 
 export function PageEditor({
   space,
@@ -717,65 +595,14 @@ export function PageEditor({
       ) : null}
 
       {showVersions ? (
-        <Card className="col-span-full mb-[var(--space-5)] p-[var(--space-6)]">
-          <CardTitle>{t("versions")}</CardTitle>
-          <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-3)]">
-            {versions.map((row) => (
-              <div
-                className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"
-                key={row.id}
-              >
-                <span>
-                  v{row.version} · {row.title} · {new Date(row.createdAt).toLocaleString()}
-                </span>
-                <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-                  <Button
-                    onClick={() => setViewingVersion(row)}
-                    size="sm"
-                    type="button"
-                    variant="secondary"
-                  >
-                    {t("preview")}
-                  </Button>
-                  {canEdit ? (
-                    <Button
-                      onClick={() => void restore(row.version)}
-                      size="sm"
-                      type="button"
-                      variant="secondary"
-                    >
-                      {t("restore")}
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-            ))}
-            {versions.length === 0 ? <p className="text-fg-subtle">{t("emptyPages")}</p> : null}
-          </div>
-
-          {viewingVersion ? (
-            <div className="version-preview">
-              <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
-                <CardTitle>
-                  v{viewingVersion.version} · {viewingVersion.title}
-                </CardTitle>
-                <Button
-                  onClick={() => setViewingVersion(null)}
-                  size="sm"
-                  type="button"
-                  variant="ghost"
-                >
-                  {t("close")}
-                </Button>
-              </div>
-              <RichEditor
-                editable={false}
-                initialContent={viewingVersion.body as JSONContent}
-                key={viewingVersion.id}
-              />
-            </div>
-          ) : null}
-        </Card>
+        <VersionHistoryPanel
+          canEdit={canEdit}
+          restore={restore}
+          setViewingVersion={setViewingVersion}
+          t={t}
+          versions={versions}
+          viewingVersion={viewingVersion}
+        />
       ) : null}
 
       <div className="page-layout">
@@ -1042,105 +869,16 @@ export function PageEditor({
           </section>
         </div>
 
-        <aside aria-label={t("outline")} className="page-rail">
-          {headings.length > 0 ? (
-            <section className="rail-section">
-              <CardTitle>{t("outline")}</CardTitle>
-              <ul className="outline-list">
-                {headings.map((heading) => (
-                  <li
-                    className={`outline-item outline-item--${Math.min(heading.level, 3)}`}
-                    key={heading.key}
-                  >
-                    {heading.text}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {backlinks.length > 0 ? (
-            <section className="rail-section">
-              <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-                <CardTitle>{t("backlinks")}</CardTitle>
-                <Badge>{backlinks.length}</Badge>
-              </div>
-              <ul className="outline-list">
-                {backlinks.map((link) => (
-                  <li className="outline-item" key={link.id}>
-                    <Link href={`/s/${link.spaceKey}/${link.id}`}>
-                      {link.title} · {link.spaceName}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {rootComments.length > 0 ? (
-            <section className="rail-section">
-              <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-                <CardTitle>{t("comments")}</CardTitle>
-                <Badge>{rootComments.length}</Badge>
-              </div>
-              <ul className="outline-list">
-                {rootComments.map((comment) => (
-                  <li className="rail-comment" key={comment.id}>
-                    <Avatar
-                      name={authorName(comment, t("unknownAuthor"))}
-                      size="sm"
-                      userId={comment.authorId ?? "unknown"}
-                    />
-                    <div className="rail-comment-text">
-                      <span>
-                        <strong>{authorName(comment, t("unknownAuthor"))}</strong>
-                        {" · "}
-                        {relativeTime(comment.createdAt, locale)}
-                      </span>
-                      {comment.bodyText ? (
-                        <span className="text-fg-subtle">{comment.bodyText.slice(0, 48)}</span>
-                      ) : null}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {attachments.length > 0 || canEdit ? (
-            <section className="rail-section">
-              <CardTitle>{t("attachments")}</CardTitle>
-              {attachments.length === 0 ? (
-                <p className="text-fg-subtle">{t("noAttachments")}</p>
-              ) : null}
-              <ul className="outline-list">
-                {attachments.map((attachment) => (
-                  <li key={attachment.id}>
-                    <AttachmentItem attachment={attachment} className="attachment-item--rail" />
-                  </li>
-                ))}
-              </ul>
-              {canEdit ? (
-                <Field className="mb-[var(--space-5)]">
-                  <FieldLabel htmlFor="page-attachment">{t("uploadAttachment")}</FieldLabel>
-                  <input
-                    aria-label={t("uploadAttachment")}
-                    className="file-input"
-                    id="page-attachment"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file) {
-                        void uploadAttachment(file);
-                        event.target.value = "";
-                      }
-                    }}
-                    type="file"
-                  />
-                </Field>
-              ) : null}
-            </section>
-          ) : null}
-        </aside>
+        <PageRail
+          attachments={attachments}
+          backlinks={backlinks}
+          canEdit={canEdit}
+          headings={headings}
+          locale={locale}
+          rootComments={rootComments}
+          t={t}
+          uploadAttachment={uploadAttachment}
+        />
       </div>
     </>
   );
