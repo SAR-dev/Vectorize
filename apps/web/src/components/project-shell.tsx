@@ -80,7 +80,7 @@ export function ProjectShell({
             >
               <span
                 aria-hidden="true"
-                className="inline-grid size-[var(--space-8)] shrink-0 place-items-center rounded-lg bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted size-[var(--space-6)] rounded-sm"
+                className="inline-grid size-[var(--space-6)] shrink-0 place-items-center rounded-sm bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted"
               >
                 {project.name.charAt(0).toUpperCase()}
               </span>
@@ -91,21 +91,15 @@ export function ProjectShell({
                 </span>
               </span>
             </Link>
-            <button
-              aria-label={starred ? t("unstarProject") : t("starProject")}
-              className={cn(
-                "grid size-[var(--control-sm)] shrink-0 place-items-center rounded-sm border-0 bg-transparent text-fg-subtle hover:bg-subtle hover:text-fg",
-                starred && "text-warning",
-              )}
+            <IconButton
+              className={cn("rounded-sm text-fg-subtle", starred && "text-warning")}
+              label={starred ? t("unstarProject") : t("starProject")}
               onClick={() => toggle(project.key)}
-              type="button"
+              size="icon-sm"
+              variant="ghost"
             >
-              <Star
-                aria-hidden="true"
-                className="size-4 shrink-0"
-                fill={starred ? "currentColor" : "none"}
-              />
-            </button>
+              <Star aria-hidden="true" fill={starred ? "currentColor" : "none"} />
+            </IconButton>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton label={t("switchProject")} size="icon-sm" variant="ghost">

@@ -1,8 +1,9 @@
-import { Badge, buttonVariants, Input } from "@app/ui";
+import { Badge, buttonVariants, cn, Input } from "@app/ui";
 import { FolderKanban } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { PrimitivesGallery } from "@/components/primitives-gallery";
+import { PROJECT_MARK_CLASSES } from "@/lib/project-mark";
 
 const neutralTokens = [
   "gray-0",
@@ -275,7 +276,7 @@ export default function DesignSystemPage() {
               className="flex flex-wrap items-center gap-[var(--space-3)]"
               style={{ marginTop: "var(--space-5)" }}
             >
-              {["PROJ", "OPS", "DOCS", "WEB", "OPS2"].map((key) => (
+              {["PROJ", "OPS", "DOCS", "WEB", "OPS2"].map((key, index) => (
                 <span
                   className="flex flex-wrap items-center gap-[var(--space-3)]"
                   key={key}
@@ -283,7 +284,10 @@ export default function DesignSystemPage() {
                 >
                   <span
                     aria-hidden="true"
-                    className={`inline-grid size-[var(--space-8)] shrink-0 place-items-center rounded-lg bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted project-mark--${key.length}`}
+                    className={cn(
+                      "inline-grid size-[var(--space-8)] shrink-0 place-items-center rounded-lg bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted",
+                      PROJECT_MARK_CLASSES[index % PROJECT_MARK_CLASSES.length],
+                    )}
                   >
                     {key.charAt(0)}
                   </span>

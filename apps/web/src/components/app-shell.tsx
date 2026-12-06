@@ -389,7 +389,7 @@ export function AppShell({
                         <span
                           aria-hidden="true"
                           className={cn(
-                            "inline-grid size-[var(--space-8)] shrink-0 place-items-center rounded-lg bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted size-[var(--space-6)] rounded-sm",
+                            "inline-grid size-[var(--space-6)] shrink-0 place-items-center rounded-sm bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted",
                             projectMarkClass(project.key),
                           )}
                         >
@@ -538,18 +538,15 @@ export function AppShell({
                 <Plus aria-hidden="true" />
                 <span className="hidden sm:inline">{issues("createIssue")}</span>
               </Button>
-              <button
-                className={cn(
-                  "border border-line bg-surface transition-[border-color,box-shadow,color] hover:border-line hover:shadow-[0_0_0_1px_var(--border-subtle)] hidden h-[var(--control-md)] w-[min(340px,30vw)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-4)]",
-                  "text-[length:var(--text-sm)] text-fg-subtle hover:text-fg-muted sm:flex",
-                )}
+              <Button
+                className="hidden w-[min(340px,30vw)] justify-start px-[var(--space-4)] font-normal text-fg-subtle hover:border-line hover:bg-surface hover:text-fg-muted hover:shadow-[0_0_0_1px_var(--border-subtle)] sm:flex"
                 onClick={() => setPaletteOpen(true)}
-                type="button"
+                variant="secondary"
               >
-                <Search aria-hidden="true" className="size-4 shrink-0" />
+                <Search aria-hidden="true" />
                 <span className="truncate">{t("searchPlaceholder")}</span>
                 <Kbd className="ml-auto">⌘K</Kbd>
-              </button>
+              </Button>
               <IconButton
                 className="sm:hidden"
                 label={t("search")}
