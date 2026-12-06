@@ -35,6 +35,8 @@ import { RichContent } from "@/components/rich-content";
 import { RichEditor } from "@/components/rich-editor";
 import type { ProjectLabel, ProjectMember, ProjectSprint, ProjectStatus } from "@/lib/issue-types";
 import { formatDateTime, type LinkType, TypeIcon, useIssueDetail } from "@/lib/use-issue-detail";
+import "./side-panel.css";
+import "@/components/comment.css";
 
 export function IssueDetailPanel({
   issueId,

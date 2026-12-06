@@ -1,0 +1,25 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--overlay);
+  padding: var(--space-6);
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  width: min(100%, 560px);
+  max-height: calc(100vh - var(--space-9));
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-7);
+}
+
+.modal--wide {
+  width: min(100%, 680px);
+}

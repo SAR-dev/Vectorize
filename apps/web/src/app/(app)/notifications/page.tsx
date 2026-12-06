@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingOverlay } from "@/components/loading-overlay";
 import { trpc } from "@/lib/trpc";
+import "./notifications.css";
 
 type NotificationRow = Awaited<ReturnType<typeof trpc.notifications.list.query>>[number];
 

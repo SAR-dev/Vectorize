@@ -21,6 +21,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { projectInitial, projectMarkClass } from "@/lib/project-mark";
 import { useStarredProjects } from "@/lib/use-starred";
+import "./projects.css";
 
 export type ProjectRowData = {
   key: string;

@@ -1,4 +1,5 @@
 import { cn } from "@app/ui";
+import "./loading-overlay.css";
 
 export function LoadingOverlay({ label, className }: { label: string; className?: string }) {
   return (

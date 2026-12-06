@@ -34,6 +34,9 @@ import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } fr
 import { AttachmentItem } from "@/components/attachment-view";
 import { RichEditor } from "@/components/rich-editor";
 import { trpc } from "@/lib/trpc";
+import "../space.css";
+import "./page-editor.css";
+import "@/components/comment.css";
 
 const IDLE_SNAPSHOT_MS = 5 * 60 * 1000;
 

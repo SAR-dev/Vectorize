@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { getSessionAuth } from "@/server/session";
 import { NewSpaceDialog } from "./new-space-dialog";
+import "../space-card.css";
 
 export const dynamic = "force-dynamic";
 

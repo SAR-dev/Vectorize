@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { getAuthSettings, getEnv } from "@/server/env";
 import { TotpLoginForm } from "./totp-form";
+import "../auth.css";
 
 export const dynamic = "force-dynamic";
 

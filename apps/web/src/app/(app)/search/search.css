@@ -107,3 +107,41 @@
   position: relative;
   display: block;
 }
+
+.search-result {
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.search-result mark {
+  border-radius: var(--radius-sm);
+  background: var(--accent-subtle);
+  color: inherit;
+  padding-inline: 0.1em;
+}
+
+@media (min-width: 1100px) {
+  .search-result {
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .search-result mark {
+    border-radius: var(--radius-sm);
+    background: var(--accent-subtle);
+    color: inherit;
+    padding-inline: 0.1em;
+  }
+}
+
+/* ---- For you home (UX-02) ---------------------------------------------- */
+
+/* ---- board flow (UX-05) ------------------------------------------------- */
+
+/* ---- backlog planning (UX-04) ------------------------------------------ */
+
+/* ---- list quick filters (UX-08) ---------------------------------------- */
+
+.search-history .chips {
+  margin-bottom: 0;
+}

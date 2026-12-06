@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { VerifyForm } from "./verify-form";
+import "../auth.css";
 
 export const dynamic = "force-dynamic";
 

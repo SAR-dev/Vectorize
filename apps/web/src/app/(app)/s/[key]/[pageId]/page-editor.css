@@ -1,0 +1,241 @@
+.page-layout {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.doc-tree {
+  align-self: start;
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-2) var(--space-4) var(--space-6) 0;
+}
+
+.doc-tree-toggle {
+  display: none;
+}
+
+.doc-tree-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--overlay);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--fg-subtle);
+  font-size: var(--text-sm);
+}
+
+.crumbs a {
+  color: var(--fg-muted);
+}
+
+.crumbs a:hover {
+  color: var(--fg-default);
+}
+
+.crumbs [aria-current="page"] {
+  color: var(--fg-default);
+  font-weight: var(--weight-medium);
+}
+
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--fg-subtle);
+  font-size: var(--text-sm);
+}
+
+.doc-meta-actions {
+  margin-left: auto;
+}
+
+.doc-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-7) 0 var(--space-4);
+}
+
+.rail-comment {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.rail-comment-text {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.comment-composer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .page-layout {
+    grid-template-columns: var(--tree-w) minmax(0, 1fr);
+  }
+
+  .page-rail {
+    grid-column: 2;
+  }
+
+  .doc-tree {
+    position: sticky;
+    top: var(--topbar-h);
+    max-height: calc(100vh - var(--topbar-h));
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  .page-layout {
+    grid-template-columns: var(--tree-w) minmax(0, 1fr) var(--rail-w);
+  }
+
+  .page-rail {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .doc-tree {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-modal);
+    width: var(--tree-w);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--motion-base) var(--ease),
+      visibility 0s linear var(--motion-base);
+    background: var(--bg-surface);
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+
+  .doc-tree--open {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--motion-base) var(--ease);
+  }
+
+  .doc-tree-toggle {
+    display: inline-flex;
+  }
+}
+
+.page-rail {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: var(--space-4);
+}
+
+.rail-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.outline-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.outline-item {
+  color: var(--fg-muted);
+}
+
+.outline-item--2 {
+  padding-left: var(--space-3);
+}
+
+.outline-item--3 {
+  padding-left: var(--space-6);
+}
+
+.version-preview {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-4);
+}
+
+.comment--resolved {
+  opacity: 0.7;
+}
+
+.comment-form {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.page-body {
+  max-width: 720px;
+}
+
+.page-body--wide {
+  max-width: 1040px;
+}
+
+/* ---- file input ------------------------------------------------------- */
+
+.file-input {
+  width: 100%;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.file-input::file-selector-button {
+  margin-right: var(--space-3);
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--fg-default);
+  font: inherit;
+  cursor: pointer;
+}
+
+.file-input:focus-visible::file-selector-button {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media print {
+  .page-rail,
+  .doc-tree,
+  .doc-tree-backdrop {
+    display: none;
+  }
+
+  .page-body,
+  .page-body--wide {
+    max-width: none;
+  }
+}

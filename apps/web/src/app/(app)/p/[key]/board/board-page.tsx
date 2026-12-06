@@ -64,6 +64,8 @@ import { trpc } from "@/lib/trpc";
 import { type CardFields, useCardFields } from "@/lib/use-card-fields";
 import { useProjectEvents } from "@/lib/use-project-events";
 import { IssueDetailPanel } from "../list/issue-detail-panel";
+import "../summary.css";
+import "./board.css";
 
 type BoardCursor =
   | { kind: "rank"; rank: string; id: string }

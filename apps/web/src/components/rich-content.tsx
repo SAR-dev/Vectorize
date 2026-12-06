@@ -4,6 +4,7 @@ import { editorExtensions, type JSONContent } from "@app/editor";
 import { generateHTML } from "@tiptap/html";
 import DOMPurify from "isomorphic-dompurify";
 import { useMemo } from "react";
+import "./comment.css";
 
 export function RichContent({
   doc,

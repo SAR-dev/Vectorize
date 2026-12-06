@@ -20,6 +20,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { getSessionAuth } from "@/server/session";
+import "./reports.css";
 
 export const dynamic = "force-dynamic";
 

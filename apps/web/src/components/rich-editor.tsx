@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import "./rich-editor.css";
 
 export function RichEditor({
   initialContent,

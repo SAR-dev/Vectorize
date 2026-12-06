@@ -1245,3 +1245,9 @@
 .landing-search-field svg {
   color: var(--fg-subtle);
 }
+
+.landing-doc-tree-row.is-active {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-weight: var(--weight-medium);
+}

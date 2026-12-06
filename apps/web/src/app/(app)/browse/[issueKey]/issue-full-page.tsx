@@ -45,6 +45,8 @@ import { RichEditor } from "@/components/rich-editor";
 import type { IssueDetail, ProjectLabel, ProjectMember, ProjectSprint } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
 import { formatDateTime, type LinkType, TypeIcon, useIssueDetail } from "@/lib/use-issue-detail";
+import "@/components/comment.css";
+import "./issue-page.css";
 
 type DeletedIssue = {
   id: string;

@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import "./space.css";
 
 type PageRow = {
   id: string;

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LoginForm } from "./login-form";
+import "./auth.css";
 
 export const metadata: Metadata = {
   title: "Sign in",

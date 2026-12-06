@@ -22,6 +22,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import "./workflow.css";
 
 type StatusCategory = "todo" | "in_progress" | "done";
 

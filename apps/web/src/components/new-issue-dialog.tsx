@@ -13,6 +13,7 @@ import type {
   ProjectStatus,
 } from "@/lib/issue-types";
 import { trpc } from "@/lib/trpc";
+import "./modal.css";
 
 type IssueType = "epic" | "story" | "task" | "bug" | "subtask";
 type IssuePriority = "lowest" | "low" | "medium" | "high" | "highest";

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { PrimitivesGallery } from "@/components/primitives-gallery";
 import { PROJECT_MARK_CLASSES } from "@/lib/project-mark";
+import "./gallery.css";
 
 const neutralTokens = [
   "gray-0",

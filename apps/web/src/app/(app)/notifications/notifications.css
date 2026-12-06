@@ -1,0 +1,24 @@
+.notification-unread {
+  background: var(--accent-subtle);
+}
+
+.notification-row {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.notification-marker {
+  display: grid;
+  width: var(--space-3);
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.notification-dot {
+  color: var(--accent);
+}
+
+.notification-time {
+  margin-left: auto;
+  white-space: nowrap;
+}

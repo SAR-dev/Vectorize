@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { trpc } from "@/lib/trpc";
+import "../space-card.css";
+import "@/components/modal.css";
 
 type Access = "private" | "view" | "edit";
 

@@ -25,6 +25,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getDb } from "@/server/db";
 import { getSessionAuth } from "@/server/session";
 import { SummaryCreate } from "./summary-create";
+import "../../home.css";
+import "./summary.css";
 
 export const dynamic = "force-dynamic";
 

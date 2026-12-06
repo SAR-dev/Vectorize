@@ -6,11 +6,11 @@
  * through `cn()` after the base mark classes so it replaces `bg-muted text-fg-muted`.
  */
 export const PROJECT_MARK_CLASSES = [
-  "bg-[color:color-mix(in_srgb,var(--avatar-1)_14%,var(--bg-surface))] text-[color:var(--avatar-1)]",
-  "bg-[color:color-mix(in_srgb,var(--avatar-2)_14%,var(--bg-surface))] text-[color:var(--avatar-2)]",
-  "bg-[color:color-mix(in_srgb,var(--avatar-3)_14%,var(--bg-surface))] text-[color:var(--avatar-3)]",
-  "bg-[color:color-mix(in_srgb,var(--avatar-4)_14%,var(--bg-surface))] text-[color:var(--avatar-4)]",
-  "bg-[color:color-mix(in_srgb,var(--avatar-5)_14%,var(--bg-surface))] text-[color:var(--avatar-5)]",
+  "bg-[color:color-mix(in_oklab,var(--avatar-1)_14%,var(--bg-surface))] text-[color:var(--avatar-1)]",
+  "bg-[color:color-mix(in_oklab,var(--avatar-2)_14%,var(--bg-surface))] text-[color:var(--avatar-2)]",
+  "bg-[color:color-mix(in_oklab,var(--avatar-3)_14%,var(--bg-surface))] text-[color:var(--avatar-3)]",
+  "bg-[color:color-mix(in_oklab,var(--avatar-4)_14%,var(--bg-surface))] text-[color:var(--avatar-4)]",
+  "bg-[color:color-mix(in_oklab,var(--avatar-5)_14%,var(--bg-surface))] text-[color:var(--avatar-5)]",
 ] as const;
 
 export function projectMarkClass(key: string): string {

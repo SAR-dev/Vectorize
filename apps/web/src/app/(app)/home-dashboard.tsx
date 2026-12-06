@@ -18,6 +18,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { IssueStatusBadge } from "@/components/issue-inline-fields";
 import { useStarredProjects } from "@/lib/use-starred";
+import "./space-card.css";
+import "./home.css";
 
 export type HomeIssue = {
   id: string;

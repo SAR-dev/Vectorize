@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
+import "./otp-input.css";
 
 export function OtpInput({
   value,

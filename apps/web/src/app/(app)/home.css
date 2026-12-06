@@ -82,3 +82,123 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Legacy 12-column grid. Kept in the components layer so Tailwind utilities
+   (grid-cols-*, gap-*) override it instead of being clobbered by it. */
+
+/* Column spans only mean something inside the 12-column grid; elsewhere they
+   created implicit columns and pushed sibling sections sideways. */
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.card-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.card-heading h2 {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-icon {
+  display: grid;
+  width: var(--space-7);
+  height: var(--space-7);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--accent-subtle-hover);
+  border-radius: var(--radius-md);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.card-icon--neutral {
+  border-color: var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--fg-muted);
+}
+
+.count-pill {
+  display: inline-flex;
+  min-width: 22px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  padding: 0 var(--space-3);
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+}
+
+/* ---- home dashboard (8a.4) -------------------------------------------- */
+
+.home-list {
+  display: grid;
+  margin-top: var(--space-4);
+}
+
+.home-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-4);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-3);
+  color: var(--fg-default);
+  text-decoration: none;
+  transition:
+    background var(--motion-fast) var(--ease),
+    color var(--motion-fast) var(--ease);
+}
+
+.home-item + .home-item {
+  border-top: 1px solid var(--border-subtle);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.home-item:hover {
+  background: var(--bg-subtle);
+}
+
+.home-actor {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.home-target {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+
+.home-when {
+  margin-left: auto;
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .home-item--issue .home-meta,
+  .home-item--page .home-when {
+    grid-column: 2 / -1;
+    margin-left: 0;
+  }
+}

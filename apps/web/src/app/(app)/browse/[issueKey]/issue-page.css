@@ -1,0 +1,73 @@
+/* Gantt interactions (S7-05) ------------------------------------------- */
+
+/* ---- issue full page (8a.10) ----------------------------------------- */
+
+.issue-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+.issue-crumb:hover {
+  background: var(--bg-subtle);
+  color: var(--fg-default);
+}
+
+.issue-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.issue-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.issue-key:hover {
+  background: var(--bg-subtle);
+  color: var(--fg-default);
+}
+
+.issue-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-7);
+  align-items: start;
+  margin-top: var(--space-6);
+}
+
+.issue-props {
+  position: sticky;
+  top: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (max-width: 1100px) {
+  .issue-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .issue-props {
+    position: static;
+  }
+}
