@@ -274,7 +274,7 @@ export function CommandPalette({
                   value={`${project.key} ${project.name}`}
                 >
                   <span
-                    className="project-key w-[10ch] shrink-0 truncate text-[length:var(--text-xs)] text-fg-subtle"
+                    className="font-[family-name:inherit] font-[number:var(--weight-semibold)] tracking-[0] w-[10ch] shrink-0 truncate text-[length:var(--text-xs)] text-fg-subtle"
                     title={project.key}
                   >
                     {project.key}

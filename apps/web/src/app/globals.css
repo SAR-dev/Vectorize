@@ -413,12 +413,6 @@ body {
 
 /* Controls sit at their natural width inside an inline row. */
 
-.project-key {
-  font-family: inherit;
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0;
-}
-
 .dot {
   width: 7px;
   height: 7px;
@@ -466,21 +460,6 @@ body {
   font-weight: var(--weight-medium);
 }
 
-.project-mark {
-  display: inline-grid;
-  width: var(--space-8);
-  height: var(--space-8);
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: var(--radius-lg);
-  background: var(--bg-muted);
-  color: var(--fg-muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
 .project-mark--1 {
   background: color-mix(in srgb, var(--avatar-1) 14%, var(--bg-surface));
   color: var(--avatar-1);
@@ -504,13 +483,6 @@ body {
 .project-mark--5 {
   background: color-mix(in srgb, var(--avatar-5) 14%, var(--bg-surface));
   color: var(--avatar-5);
-}
-
-.project-mark--compact {
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
 }
 
 /* ---- shared page patterns --------------------------------------------- */
@@ -1829,117 +1801,6 @@ button.page-tree-chevron:focus-visible {
 }
 
 /* ---- project shell (UX-01) --------------------------------------------- */
-.project-layout {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-7);
-}
-
-.project-nav {
-  position: sticky;
-  top: calc(var(--topbar-h) + var(--space-5));
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: var(--space-4);
-  border-right: 1px solid var(--border-subtle);
-  padding-right: var(--space-5);
-}
-
-.project-nav-head {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.project-nav-brand {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-3);
-  border-radius: var(--radius-md);
-  padding: var(--space-2);
-  transition: background var(--motion-fast) var(--ease);
-}
-
-.project-nav-brand:hover {
-  background: var(--bg-subtle);
-}
-
-.project-nav-brand-copy {
-  display: grid;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.project-nav-brand-copy strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.project-nav-copy {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 0;
-  color: var(--fg-subtle);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.project-nav-links {
-  display: grid;
-  gap: 0;
-}
-
-.project-nav-link {
-  display: flex;
-  min-height: var(--row-height);
-  align-items: center;
-  gap: var(--space-3);
-  border-radius: var(--radius-md);
-  padding: 0 var(--space-3);
-  color: var(--fg-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  transition:
-    background var(--motion-fast) var(--ease),
-    color var(--motion-fast) var(--ease);
-}
-
-.project-nav-link:hover {
-  background: var(--bg-subtle);
-  color: var(--fg-default);
-}
-
-.project-nav-link--active {
-  background: var(--accent-subtle);
-  color: var(--accent);
-  box-shadow: inset 2px 0 0 var(--accent);
-}
-
-.project-nav-all {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: auto;
-  border-top: 1px solid var(--border-subtle);
-  padding: var(--space-4) var(--space-3) 0;
-  color: var(--fg-subtle);
-  font-size: var(--text-xs);
-}
-
-.project-nav-all:hover {
-  color: var(--fg-default);
-}
-
-.project-main {
-  min-width: 0;
-}
 
 .eyebrow {
   display: block;
@@ -2121,54 +1982,6 @@ button.page-tree-chevron:focus-visible {
 
 /* ---- settings shell (UX-14) -------------------------------------------- */
 
-@media (max-width: 1024px) {
-  .project-layout,
-  .settings-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-  }
-
-  .project-nav {
-    position: static;
-    gap: var(--space-3);
-    border-right: 0;
-    border-bottom: 1px solid var(--border-subtle);
-    padding: 0 0 var(--space-4);
-  }
-
-  .project-nav-head {
-    grid-template-columns: minmax(0, 1fr) minmax(140px, 220px);
-    align-items: center;
-  }
-
-  .project-nav-copy {
-    display: none;
-  }
-
-  .project-nav-links {
-    display: flex;
-    gap: var(--space-2);
-    overflow-x: auto;
-    padding-bottom: var(--space-1);
-  }
-
-  .project-nav-link {
-    flex: 0 0 auto;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-  }
-
-  .project-nav-link--active {
-    box-shadow: none;
-  }
-
-  .project-nav-all {
-    margin-top: 0;
-    border-top: 0;
-    padding: 0 var(--space-3);
-  }
-}
-
 @media (max-width: 760px) {
   .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2177,43 +1990,6 @@ button.page-tree-chevron:focus-visible {
   .summary-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .project-nav-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.project-nav-brand-row {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.project-nav-brand-row .project-nav-brand {
-  min-width: 0;
-  flex: 1;
-}
-
-.project-star {
-  display: grid;
-  width: var(--control-sm);
-  height: var(--control-sm);
-  flex: 0 0 auto;
-  place-items: center;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--fg-subtle);
-}
-
-.project-star:hover {
-  background: var(--bg-subtle);
-  color: var(--fg-default);
-}
-
-.project-star--active {
-  color: var(--warning);
 }
 
 /* ---- For you home (UX-02) ---------------------------------------------- */

@@ -389,7 +389,7 @@ export function AppShell({
                         <span
                           aria-hidden="true"
                           className={cn(
-                            "project-mark project-mark--compact",
+                            "inline-grid size-[var(--space-8)] shrink-0 place-items-center rounded-lg bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted size-[var(--space-6)] rounded-sm",
                             projectMarkClass(project.key),
                           )}
                         >

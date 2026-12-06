@@ -194,7 +194,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                     <Link className="table-project" href={`/p/${row.key}`}>
                       <span
                         aria-hidden="true"
-                        className={`project-mark ${projectMarkClass(row.key)}`}
+                        className={`inline-grid size-[var(--space-8)] shrink-0 place-items-center rounded-lg bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted${projectMarkClass(row.key)}`}
                       >
                         {projectInitial(row.name)}
                       </span>

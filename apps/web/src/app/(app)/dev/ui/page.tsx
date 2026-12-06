@@ -281,7 +281,10 @@ export default function DesignSystemPage() {
                   key={key}
                   style={{ gap: "var(--space-2)" }}
                 >
-                  <span aria-hidden="true" className={`project-mark project-mark--${key.length}`}>
+                  <span
+                    aria-hidden="true"
+                    className={`inline-grid size-[var(--space-8)] shrink-0 place-items-center rounded-lg bg-muted text-[length:var(--text-xs)] font-[number:var(--weight-semibold)] uppercase tracking-[0.02em] text-fg-muted project-mark--${key.length}`}
+                  >
                     {key.charAt(0)}
                   </span>
                   <span className="font-[family-name:var(--font-mono)] text-fg-subtle">{key}</span>
