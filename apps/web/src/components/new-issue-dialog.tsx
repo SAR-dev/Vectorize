@@ -227,15 +227,9 @@ export function NewIssueDialog({
   return (
     <div className="modal-backdrop" role="presentation">
       <div aria-modal="true" className="modal modal--wide" role="dialog">
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ justifyContent: "space-between" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
           <div>
-            <h2
-              className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]"
-              style={{ margin: 0 }}
-            >
+            <h2 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
               {t("createTitle")}
             </h2>
             <p className="sub">{t("createCopy")}</p>
@@ -250,14 +244,10 @@ export function NewIssueDialog({
           </button>
         </div>
 
-        <div
-          className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
-          style={{ marginTop: "var(--space-5)" }}
-        >
+        <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1 mt-[var(--space-5)]">
           <label
-            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-3"
             htmlFor="new-issue-type"
-            style={{ gridColumn: "span 3" }}
           >
             <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
               {t("type")}
@@ -296,9 +286,8 @@ export function NewIssueDialog({
           </label>
 
           <label
-            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-9"
             htmlFor="new-issue-title"
-            style={{ gridColumn: "span 9" }}
           >
             <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
               {t("issueTitle")}
@@ -323,9 +312,8 @@ export function NewIssueDialog({
           </label>
 
           <label
-            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-4"
             htmlFor="new-issue-status"
-            style={{ gridColumn: "span 4" }}
           >
             <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
               {t("status")}
@@ -344,9 +332,8 @@ export function NewIssueDialog({
           </label>
 
           <label
-            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-4"
             htmlFor="new-issue-assignee"
-            style={{ gridColumn: "span 4" }}
           >
             <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
               {t("assignee")}
@@ -366,9 +353,8 @@ export function NewIssueDialog({
           </label>
 
           <label
-            className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+            className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-4"
             htmlFor="new-issue-priority"
-            style={{ gridColumn: "span 4" }}
           >
             <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
               {t("priority")}
@@ -388,18 +374,14 @@ export function NewIssueDialog({
         </div>
 
         {requiredFields.length > 0 ? (
-          <div
-            className="flex flex-wrap gap-[var(--space-4)]"
-            style={{ marginTop: "var(--space-4)" }}
-          >
+          <div className="flex flex-wrap gap-[var(--space-4)] mt-[var(--space-4)]">
             {requiredFields.map(renderCustomField)}
           </div>
         ) : null}
 
         <label
-          className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+          className="mb-[var(--space-5)] mt-[var(--space-5)] grid gap-[var(--space-2)]"
           htmlFor="new-issue-description"
-          style={{ marginTop: "var(--space-5)" }}
         >
           <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
             {t("description")}
@@ -422,14 +404,10 @@ export function NewIssueDialog({
         </button>
 
         {showMore ? (
-          <div
-            className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
-            style={{ marginTop: "var(--space-3)" }}
-          >
+          <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1 mt-[var(--space-3)]">
             <label
-              className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+              className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-4"
               htmlFor="new-issue-estimate"
-              style={{ gridColumn: "span 4" }}
             >
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 {t("estimate")}
@@ -442,9 +420,8 @@ export function NewIssueDialog({
               />
             </label>
             <label
-              className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+              className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-4"
               htmlFor="new-issue-due"
-              style={{ gridColumn: "span 4" }}
             >
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 {t("dueDate")}
@@ -457,9 +434,8 @@ export function NewIssueDialog({
               />
             </label>
             <label
-              className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
+              className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-4"
               htmlFor="new-issue-sprint"
-              style={{ gridColumn: "span 4" }}
             >
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 {t("sprint")}
@@ -480,10 +456,7 @@ export function NewIssueDialog({
               </Select>
             </label>
             {optionalFields.length > 0 ? (
-              <div
-                className="flex flex-wrap gap-[var(--space-4)]"
-                style={{ gridColumn: "span 12" }}
-              >
+              <div className="flex flex-wrap gap-[var(--space-4)] col-span-12">
                 {optionalFields.map(renderCustomField)}
               </div>
             ) : null}
@@ -499,14 +472,8 @@ export function NewIssueDialog({
           </p>
         ) : null}
 
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ justifyContent: "space-between", marginTop: "var(--space-5)" }}
-        >
-          <label
-            className="flex flex-wrap items-center gap-[var(--space-3)]"
-            style={{ gap: "var(--space-2)", fontSize: "var(--text-sm)" }}
-          >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between mt-[var(--space-5)]">
+          <label className="flex flex-wrap items-center gap-[var(--space-2)] text-[length:var(--text-sm)]">
             <input
               checked={createAnother}
               onChange={(event) => setCreateAnother(event.target.checked)}

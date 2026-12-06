@@ -501,10 +501,7 @@ export function BacklogPage({
       </div>
 
       {cursor ? (
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ justifyContent: "center", marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-center mt-[var(--space-5)]">
           <Button
             disabled={loadingMore}
             onClick={() => void loadMore()}

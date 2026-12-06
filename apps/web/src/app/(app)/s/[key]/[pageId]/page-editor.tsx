@@ -692,10 +692,7 @@ export function PageEditor({
           className="mt-[var(--space-4)] rounded-[var(--radius-md)] bg-warning-subtle p-[var(--space-4)] text-[length:var(--text-sm)] text-warning"
           role="alert"
         >
-          <div
-            className="flex flex-wrap items-center gap-[var(--space-3)] justify-between"
-            style={{ gap: "var(--space-4)" }}
-          >
+          <div className="flex flex-wrap items-center justify-between gap-[var(--space-4)]">
             <span>{t("conflict")}</span>
             <div className="flex flex-wrap items-center gap-[var(--space-3)]">
               <Button onClick={() => void overwrite()} size="sm" type="button" variant="secondary">
@@ -864,10 +861,7 @@ export function PageEditor({
           </div>
 
           {page.tags.length > 0 ? (
-            <div
-              className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-3)]"
-              style={{ gap: "var(--space-2)" }}
-            >
+            <div className="flex flex-wrap items-center mt-[var(--space-3)] gap-[var(--space-2)]">
               {page.tags.map((tag) => (
                 <Badge key={tag}>{tag}</Badge>
               ))}
@@ -1067,10 +1061,7 @@ export function PageEditor({
 
           {backlinks.length > 0 ? (
             <section className="rail-section">
-              <div
-                className="flex flex-wrap items-center gap-[var(--space-3)]"
-                style={{ gap: "var(--space-2)" }}
-              >
+              <div className="flex flex-wrap items-center gap-[var(--space-2)]">
                 <CardTitle>{t("backlinks")}</CardTitle>
                 <Badge>{backlinks.length}</Badge>
               </div>
@@ -1088,10 +1079,7 @@ export function PageEditor({
 
           {rootComments.length > 0 ? (
             <section className="rail-section">
-              <div
-                className="flex flex-wrap items-center gap-[var(--space-3)]"
-                style={{ gap: "var(--space-2)" }}
-              >
+              <div className="flex flex-wrap items-center gap-[var(--space-2)]">
                 <CardTitle>{t("comments")}</CardTitle>
                 <Badge>{rootComments.length}</Badge>
               </div>

@@ -643,16 +643,13 @@ export function IssueListPage({
               {issue.title}
             </button>
             {blockedIds.has(issue.id) ? (
-              <Badge style={{ marginTop: "var(--space-1)" }} title={t("blocked")} variant="warning">
+              <Badge className="mt-[var(--space-1)]" title={t("blocked")} variant="warning">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
                 {t("blocked")}
               </Badge>
             ) : null}
             {issue.labels.length > 0 ? (
-              <span
-                className="flex flex-wrap items-center gap-[var(--space-3)]"
-                style={{ gap: "var(--space-2)", marginTop: "var(--space-1)" }}
-              >
+              <span className="flex flex-wrap items-center gap-[var(--space-2)] mt-[var(--space-1)]">
                 {issue.labels.slice(0, 3).map((label) => (
                   <Badge key={label.id} style={{ color: label.color ?? undefined }}>
                     {label.name}
@@ -979,7 +976,7 @@ export function IssueListPage({
             {filter.ownerId === currentUserId || filter.shared ? (
               <Select
                 aria-label={t("savedFilters")}
-                className={"h-[var(--control-sm)] text-[length:var(--text-xs)]"}
+                className="h-[var(--control-sm)] text-[length:var(--text-xs)] w-auto"
                 onChange={async (event) => {
                   const cadence = event.target.value as "off" | "daily" | "weekly";
                   await trpc.filters.subscribe.mutate({
@@ -998,7 +995,6 @@ export function IssueListPage({
                     return next;
                   });
                 }}
-                style={{ width: "auto" }}
                 value={subscriptions[filter.id] ?? "off"}
               >
                 <option value="off">{t("subscribeOff")}</option>
@@ -1009,7 +1005,7 @@ export function IssueListPage({
             {filter.ownerId === currentUserId || filter.shared ? (
               <Select
                 aria-label={t("deliveryHour")}
-                className="h-[var(--control-sm)] text-[length:var(--text-xs)]"
+                className="h-[var(--control-sm)] text-[length:var(--text-xs)] w-auto"
                 disabled={!subscriptions[filter.id] || subscriptions[filter.id] === "off"}
                 onChange={async (event) => {
                   const hour = Number(event.target.value);
@@ -1021,7 +1017,6 @@ export function IssueListPage({
                     deliveryWeekday: scheduleWeekdays[filter.id] ?? 1,
                   });
                 }}
-                style={{ width: "auto" }}
                 value={scheduleHours[filter.id] ?? 9}
               >
                 {DELIVERY_HOURS.map((hour) => (
@@ -1035,7 +1030,7 @@ export function IssueListPage({
             subscriptions[filter.id] === "weekly" ? (
               <Select
                 aria-label={t("deliveryWeekday")}
-                className="h-[var(--control-sm)] text-[length:var(--text-xs)]"
+                className="h-[var(--control-sm)] text-[length:var(--text-xs)] w-auto"
                 onChange={async (event) => {
                   const day = Number(event.target.value);
                   setScheduleWeekdays((current) => ({ ...current, [filter.id]: day }));
@@ -1046,7 +1041,6 @@ export function IssueListPage({
                     deliveryWeekday: day,
                   });
                 }}
-                style={{ width: "auto" }}
                 value={scheduleWeekdays[filter.id] ?? 1}
               >
                 {DELIVERY_WEEKDAYS.map((day) => (
@@ -1391,10 +1385,7 @@ export function IssueListPage({
       ) : null}
 
       {cursor ? (
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ justifyContent: "center", marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-center mt-[var(--space-5)]">
           <Button
             disabled={loading}
             onClick={() => void load(appliedQuery, cursor, true)}

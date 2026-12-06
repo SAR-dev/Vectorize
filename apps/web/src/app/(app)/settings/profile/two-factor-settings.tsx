@@ -107,10 +107,7 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
           <CardDescription className="mb-[var(--space-4)]">
             {t("twoFactorDisableCopy")}
           </CardDescription>
-          <div
-            className="flex flex-wrap items-center gap-[var(--space-3)]"
-            style={{ alignItems: "flex-end" }}
-          >
+          <div className="flex flex-wrap gap-[var(--space-3)] items-end">
             <div className="grid gap-[var(--space-2)] mb-[var(--space-5)]">
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 {t("twoFactorCode")}

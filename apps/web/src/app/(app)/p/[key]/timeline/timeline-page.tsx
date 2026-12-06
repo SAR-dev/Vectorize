@@ -614,10 +614,7 @@ export function TimelinePage({
       {narrow ? (
         <Card className="p-[var(--space-6)]" role="note">
           <p className="m-0 text-[length:var(--text-sm)] text-fg-muted">{t("timelineNarrow")}</p>
-          <div
-            className="flex flex-wrap items-center gap-[var(--space-3)]"
-            style={{ marginTop: "var(--space-4)" }}
-          >
+          <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-4)]">
             <Button asChild size="sm" variant="secondary">
               <Link href={`/p/${project.key}/list`}>{t("list")}</Link>
             </Button>
@@ -697,8 +694,8 @@ export function TimelinePage({
               ) : null}
             </div>
 
-            <div className="gantt-chart" style={{ width: `${chartWidth}px`, minWidth: "100%" }}>
-              <div className="gantt-headrow gantt-headrow--chart" style={{ width: "100%" }}>
+            <div className="gantt-chart min-w-full" style={{ width: `${chartWidth}px` }}>
+              <div className="gantt-headrow gantt-headrow--chart w-full">
                 {units.map((unit) => (
                   <span
                     className="gantt-unit"
@@ -721,7 +718,7 @@ export function TimelinePage({
                 ) : null}
               </div>
 
-              <div className="gantt-body" ref={chartBodyRef} style={{ width: "100%" }}>
+              <div className="gantt-body w-full" ref={chartBodyRef}>
                 {weekendSpans.map((span) => (
                   <div
                     className="gantt-weekend"

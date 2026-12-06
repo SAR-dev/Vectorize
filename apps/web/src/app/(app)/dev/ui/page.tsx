@@ -180,10 +180,7 @@ export default function DesignSystemPage() {
             <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
               Buttons
             </h3>
-            <div
-              className="flex flex-wrap items-center gap-[var(--space-3)]"
-              style={{ marginTop: "var(--space-5)" }}
-            >
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
               <button className={buttonVariants({ variant: "primary" })} type="button">
                 Primary
               </button>
@@ -203,10 +200,7 @@ export default function DesignSystemPage() {
             <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
               Badges
             </h3>
-            <div
-              className="flex flex-wrap items-center gap-[var(--space-3)]"
-              style={{ marginTop: "var(--space-5)" }}
-            >
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
               <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 Default
               </span>
@@ -227,13 +221,9 @@ export default function DesignSystemPage() {
             <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
               Form controls
             </h3>
-            <div
-              className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
-              style={{ marginTop: "var(--space-5)" }}
-            >
+            <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1 mt-[var(--space-5)]">
               <label
-                className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
-                style={{ gridColumn: "span 6" }}
+                className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-6"
                 htmlFor="gallery-name"
               >
                 <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
@@ -242,8 +232,7 @@ export default function DesignSystemPage() {
                 <Input id="gallery-name" defaultValue="Product website" />
               </label>
               <label
-                className="grid gap-[var(--space-2)] mb-[var(--space-5)]"
-                style={{ gridColumn: "span 6" }}
+                className="grid gap-[var(--space-2)] mb-[var(--space-5)] col-span-6"
                 htmlFor="gallery-key"
               >
                 <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
@@ -273,16 +262,9 @@ export default function DesignSystemPage() {
               A stable hue from the key keeps a project recognizable in the sidebar, tables, and
               cards.
             </p>
-            <div
-              className="flex flex-wrap items-center gap-[var(--space-3)]"
-              style={{ marginTop: "var(--space-5)" }}
-            >
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
               {["PROJ", "OPS", "DOCS", "WEB", "OPS2"].map((key, index) => (
-                <span
-                  className="flex flex-wrap items-center gap-[var(--space-3)]"
-                  key={key}
-                  style={{ gap: "var(--space-2)" }}
-                >
+                <span className="flex flex-wrap items-center gap-[var(--space-2)]" key={key}>
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -302,7 +284,7 @@ export default function DesignSystemPage() {
             <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
               Board card
             </h3>
-            <div style={{ marginTop: "var(--space-5)" }}>
+            <div className="mt-[var(--space-5)]">
               <div className="relative shrink-0 overflow-hidden rounded-lg border border-line-subtle bg-surface">
                 <div className="flex w-full flex-col gap-[var(--space-3)] border-0 bg-transparent pb-[var(--space-3)] pl-[var(--space-4)] pr-[var(--space-8)] pt-[var(--space-4)] text-left text-inherit">
                   <span className="flex min-w-0 flex-wrap items-center gap-[var(--space-2)]">

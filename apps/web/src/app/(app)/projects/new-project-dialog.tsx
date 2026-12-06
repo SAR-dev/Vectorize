@@ -117,7 +117,7 @@ function CreateProjectForm({
   }
 
   return (
-    <form onSubmit={onSubmit} style={{ marginTop: "var(--space-6)" }}>
+    <form onSubmit={onSubmit} className="mt-[var(--space-6)]">
       <Field className="mb-[var(--space-4)]">
         <FieldLabel htmlFor="project-name">{t("name")}</FieldLabel>
         <Input
@@ -157,10 +157,7 @@ function CreateProjectForm({
         ) : null}
       </Field>
 
-      <div
-        className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
-        style={{ gap: "var(--space-4)" }}
-      >
+      <div className="grid grid-cols-12 max-[760px]:grid-cols-1 gap-[var(--space-4)]">
         <Field className="col-span-6">
           <FieldLabel htmlFor="project-workflow">{t("workflow")}</FieldLabel>
           <Select
@@ -197,10 +194,7 @@ function CreateProjectForm({
         </p>
       ) : null}
 
-      <div
-        className="flex flex-wrap items-center gap-[var(--space-3)]"
-        style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}
-      >
+      <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-end mt-[var(--space-5)]">
         <Button onClick={onCancel} type="button" variant="secondary">
           {common("cancel")}
         </Button>

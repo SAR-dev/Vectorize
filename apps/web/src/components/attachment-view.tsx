@@ -177,10 +177,7 @@ export function AttachmentItem({
 
       {previewable ? (
         <Dialog onOpenChange={setOpen} open={open}>
-          <DialogContent
-            className="attachment-dialog"
-            style={{ maxWidth: "min(1100px, 95vw)", width: "min(1100px, 95vw)" }}
-          >
+          <DialogContent className="attachment-dialog max-w-[min(1100px,95vw)] w-[min(1100px,95vw)]">
             <DialogTitle>{attachment.filename}</DialogTitle>
             <div className="attachment-preview-body">
               {isImage(attachment.mime) ? (

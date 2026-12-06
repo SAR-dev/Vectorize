@@ -29,10 +29,7 @@ export default async function LoginPage() {
         <h1 className="auth-title">{t("title")}</h1>
         <p className="auth-copy">{t("copy")}</p>
         <LoginForm />
-        <p
-          className="text-fg-subtle"
-          style={{ marginTop: "var(--space-5)", fontSize: "var(--text-xs)" }}
-        >
+        <p className="text-fg-subtle mt-[var(--space-5)] text-[length:var(--text-xs)]">
           {t("footer")}
         </p>
       </div>

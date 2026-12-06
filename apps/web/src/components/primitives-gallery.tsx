@@ -64,15 +64,12 @@ export function PrimitivesGallery() {
         <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
           Form primitives
         </h3>
-        <div
-          className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
-          style={{ marginTop: "var(--space-5)" }}
-        >
-          <Field style={{ gridColumn: "span 6" }}>
+        <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1 mt-[var(--space-5)]">
+          <Field className="col-span-6">
             <FieldLabel htmlFor="gallery-input">Project name</FieldLabel>
             <Input defaultValue="Product website" id="gallery-input" />
           </Field>
-          <Field style={{ gridColumn: "span 6" }}>
+          <Field className="col-span-6">
             <FieldLabel htmlFor="gallery-select">Status</FieldLabel>
             <Select defaultValue="in-progress" id="gallery-select">
               <option value="todo">To Do</option>
@@ -80,11 +77,11 @@ export function PrimitivesGallery() {
               <option value="done">Done</option>
             </Select>
           </Field>
-          <Field style={{ gridColumn: "span 12" }}>
+          <Field className="col-span-12">
             <FieldLabel htmlFor="gallery-textarea">Description</FieldLabel>
             <Textarea defaultValue="落ち着いた、文書中心のワークスペース。" id="gallery-textarea" />
           </Field>
-          <Field style={{ gridColumn: "span 6" }}>
+          <Field className="col-span-6">
             <FieldLabel htmlFor="gallery-checkbox">Checkbox</FieldLabel>
             <label
               className="flex items-center gap-[var(--space-2)] text-[length:var(--text-sm)]"
@@ -94,21 +91,21 @@ export function PrimitivesGallery() {
               Required field
             </label>
           </Field>
-          <Field error="Name is required" style={{ gridColumn: "span 6" }}>
+          <Field error="Name is required" className="col-span-6">
             <FieldLabel htmlFor="gallery-invalid">Invalid input</FieldLabel>
             <Input aria-invalid="true" defaultValue="" id="gallery-invalid" />
           </Field>
-          <Field style={{ gridColumn: "span 6" }}>
+          <Field className="col-span-6">
             <FieldLabel htmlFor="gallery-disabled">Disabled input</FieldLabel>
             <Input defaultValue="PROJ" disabled id="gallery-disabled" />
           </Field>
-          <Field style={{ gridColumn: "span 6" }}>
+          <Field className="col-span-6">
             <FieldLabel htmlFor="gallery-disabled-select">Disabled select</FieldLabel>
             <Select defaultValue="done" disabled id="gallery-disabled-select">
               <option value="done">Done</option>
             </Select>
           </Field>
-          <Field style={{ gridColumn: "span 6" }}>
+          <Field className="col-span-6">
             <FieldLabel htmlFor="gallery-disabled-textarea">Disabled textarea</FieldLabel>
             <Textarea defaultValue="読み取り専用" disabled id="gallery-disabled-textarea" />
           </Field>
@@ -119,25 +116,19 @@ export function PrimitivesGallery() {
         <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
           Badges
         </h3>
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
           <Badge>Neutral</Badge>
           <Badge variant="accent">Accent</Badge>
           <Badge variant="success">Done</Badge>
           <Badge variant="warning">Due soon</Badge>
           <Badge variant="danger">Blocked</Badge>
         </div>
-        <Card style={{ marginTop: "var(--space-5)" }}>
+        <Card className="mt-[var(--space-5)]">
           <CardHeader>
             <CardTitle>Card primitive</CardTitle>
           </CardHeader>
           <CardContent>
-            <p
-              className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
-              style={{ margin: 0 }}
-            >
+            <p className="m-0 text-[length:var(--text-sm)] text-fg-muted">
               Surfaces, borders, and spacing come from tokens.
             </p>
           </CardContent>
@@ -148,10 +139,7 @@ export function PrimitivesGallery() {
         <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
           Buttons
         </h3>
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
           <Button variant="primary">Primary</Button>
           <Button>Secondary</Button>
           <Button variant="ghost">Ghost</Button>
@@ -159,10 +147,7 @@ export function PrimitivesGallery() {
           <Button disabled>Disabled</Button>
           <Button loading>Loading</Button>
         </div>
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ marginTop: "var(--space-4)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-4)]">
           <Button size="sm" variant="primary">
             <Plus aria-hidden="true" />
             Small
@@ -193,17 +178,14 @@ export function PrimitivesGallery() {
         <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
           Shortcuts and tooltips
         </h3>
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
           <Kbd>⌘K</Kbd>
           <Kbd>esc</Kbd>
           <Tooltip label="Tooltips are keyboard and touch aware" side="top">
             <Button variant="ghost">Hover or focus me</Button>
           </Tooltip>
         </div>
-        <div className="flex flex-col gap-[var(--space-4)]" style={{ marginTop: "var(--space-5)" }}>
+        <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-5)]">
           <Skeleton className="h-[var(--space-4)] w-[75%]" />
           <Skeleton className="h-[var(--space-4)] w-[50%]" />
           <Skeleton className="h-[var(--space-4)] w-[66%]" />
@@ -214,10 +196,7 @@ export function PrimitivesGallery() {
         <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
           Dialog
         </h3>
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
           <Dialog onOpenChange={setDialogOpen} open={dialogOpen}>
             <DialogTrigger asChild>
               <Button>Open dialog</Button>
@@ -227,10 +206,7 @@ export function PrimitivesGallery() {
               <DialogDescription>
                 The name is visible to everyone with access. The project key never changes.
               </DialogDescription>
-              <div
-                className="flex flex-wrap items-center gap-[var(--space-3)]"
-                style={{ marginTop: "var(--space-6)", justifyContent: "flex-end" }}
-              >
+              <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-6)] justify-end">
                 <DialogClose asChild>
                   <Button variant="ghost">Cancel</Button>
                 </DialogClose>
@@ -247,10 +223,7 @@ export function PrimitivesGallery() {
         <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
           Menu
         </h3>
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button>
@@ -279,14 +252,11 @@ export function PrimitivesGallery() {
         <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
           Avatar and empty state
         </h3>
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] mt-[var(--space-5)]">
           <Avatar name="Ken Sato" userId="user-ken" />
           <Avatar name="Aiko Ito" size="sm" userId="user-aiko" />
         </div>
-        <div style={{ marginTop: "var(--space-5)" }}>
+        <div className="mt-[var(--space-5)]">
           <EmptyState
             action={<Button variant="primary">Create project</Button>}
             compact
@@ -329,18 +299,12 @@ export function PrimitivesGallery() {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="list">
-            <p
-              className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
-              style={{ margin: 0 }}
-            >
+            <p className="m-0 text-[length:var(--text-sm)] text-fg-muted">
               Issues in a dense list.
             </p>
           </TabsContent>
           <TabsContent value="board">
-            <p
-              className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
-              style={{ margin: 0 }}
-            >
+            <p className="m-0 text-[length:var(--text-sm)] text-fg-muted">
               Issues grouped by status.
             </p>
           </TabsContent>

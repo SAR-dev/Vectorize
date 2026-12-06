@@ -81,14 +81,10 @@ export function NewSpaceDialog() {
       {open ? (
         <div className="modal-backdrop" role="presentation">
           <div aria-labelledby={titleId} aria-modal="true" className="modal" role="dialog">
-            <div
-              className="flex flex-wrap items-center gap-[var(--space-3)]"
-              style={{ justifyContent: "space-between" }}
-            >
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
               <h2
-                className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]"
+                className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]"
                 id={titleId}
-                style={{ margin: 0 }}
               >
                 {t("newSpace")}
               </h2>
@@ -102,7 +98,7 @@ export function NewSpaceDialog() {
               </button>
             </div>
 
-            <div style={{ marginTop: "var(--space-5)" }}>
+            <div className="mt-[var(--space-5)]">
               <label className="grid gap-[var(--space-2)] mb-[var(--space-5)]" htmlFor="space-name">
                 <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                   {t("name")}
@@ -163,10 +159,7 @@ export function NewSpaceDialog() {
               </p>
             ) : null}
 
-            <div
-              className="flex flex-wrap items-center gap-[var(--space-3)]"
-              style={{ justifyContent: "flex-end", marginTop: "var(--space-5)" }}
-            >
+            <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-end mt-[var(--space-5)]">
               <button className={buttonVariants()} onClick={() => setOpen(false)} type="button">
                 {common("cancel")}
               </button>

@@ -189,10 +189,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
                   {row.key}
                 </TableCell>
                 <TableCell>
-                  <div
-                    className="flex flex-wrap items-center gap-[var(--space-3)]"
-                    style={{ gap: "var(--space-2)", flexWrap: "nowrap" }}
-                  >
+                  <div className="flex items-center gap-[var(--space-2)] flex-nowrap">
                     <Link className="table-project" href={`/p/${row.key}`}>
                       <span
                         aria-hidden="true"
@@ -238,14 +235,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
             {visible.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5}>
-                  <div
-                    className="flex flex-wrap items-center gap-[var(--space-3)]"
-                    style={{
-                      justifyContent: "center",
-                      padding: "var(--space-7)",
-                      gap: "var(--space-4)",
-                    }}
-                  >
+                  <div className="flex flex-wrap items-center justify-center p-[var(--space-7)] gap-[var(--space-4)]">
                     <strong>{t("noResults")}</strong>
                     <Button onClick={clear} size="sm" variant="secondary">
                       {t("clearSearch")}

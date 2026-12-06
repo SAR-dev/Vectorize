@@ -467,11 +467,7 @@ export function BoardPage({
           <option value="epic">{t("typeEpic")}</option>
           <option value="subtask">{t("typeSubtask")}</option>
         </Select>
-        <label
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          htmlFor="board-view"
-          style={{ gap: "var(--space-2)" }}
-        >
+        <label className="flex flex-wrap items-center gap-[var(--space-2)]" htmlFor="board-view">
           <span className="text-fg-subtle">{t("view")}</span>
           <Select
             id="board-view"
@@ -496,9 +492,8 @@ export function BoardPage({
             {t("saveView")}
           </Button>
           <label
-            className="flex flex-wrap items-center gap-[var(--space-3)] text-[length:var(--text-xs)]"
+            className="flex flex-wrap items-center text-[length:var(--text-xs)] gap-[var(--space-1)]"
             htmlFor="board-share-view"
-            style={{ gap: "var(--space-1)" }}
           >
             <Checkbox
               id="board-share-view"
@@ -519,9 +514,8 @@ export function BoardPage({
           ) : null}
         </label>
         <label
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
+          className="flex flex-wrap items-center gap-[var(--space-2)]"
           htmlFor="board-swimlane"
-          style={{ gap: "var(--space-2)" }}
         >
           <span className="text-fg-subtle">{t("swimlane")}</span>
           <Select
@@ -632,10 +626,7 @@ export function BoardPage({
       </DndContext>
 
       {cursor ? (
-        <div
-          className="flex flex-wrap items-center gap-[var(--space-3)]"
-          style={{ justifyContent: "center", marginTop: "var(--space-5)" }}
-        >
+        <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-center mt-[var(--space-5)]">
           <Button
             disabled={loadingMore}
             onClick={() => void loadMore()}
