@@ -167,7 +167,7 @@ Before reporting a UI change complete (mirrors the `design-system-review` skill)
 
 1. Read this guide and the canonical tokens in `packages/ui/src/tokens.css`.
 2. Every color/spacing/radius/shadow/z-index is a token — no raw values.
-3. Light **and** dark mode: text/icons meet WCAG AA contrast; status stays distinguishable without
+3. Text and icons meet WCAG AA contrast; status stays distinguishable without
    color alone.
 4. All states present: default, hover, focus-visible, active, disabled, loading, empty, error,
    permission-denied.

@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     dir: "ltr",
     categories: ["productivity", "business"],
     background_color: "#ffffff",
-    theme_color: "#0369a1",
+    theme_color: "#1d4ed8",
     shortcuts: [
       { name: "Projects", url: "/projects" },
       { name: "Spaces", url: "/spaces" },

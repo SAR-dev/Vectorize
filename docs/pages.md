@@ -56,7 +56,7 @@ and which implemented feature it demonstrates. Routes are relative to the web ap
 - No third-party assets; `Referrer-Policy: no-referrer`.
 
 **Features to show:** passwordless auth, scanner safety, expiry, lockout after repeated codes,
-Japanese/English catalogs, light/dark tokens.
+Japanese/English catalogs, tokens.
 
 ### `/` Home
 
@@ -257,7 +257,6 @@ list.
 - Neutral and accent token ramps.
 - Semantic roles, typography scale.
 - Buttons, badges, fields, primitives, lists, empty states.
-- Light/dark themes.
 
 **Features to show:** token contract, shared primitives, accessible component states.
 
@@ -339,10 +338,9 @@ reports. The mapping builder is available; the commit run remains CLI-first.
 | `15-admin-imports.png` | Admin import run history |
 | `16-admin-users.png` | Admin users and placeholder merge |
 | `17-admin-confluence-mapping.png` | Confluence mapping config builder |
-| `18-project-list-dark.png` | Dark theme project list |
 
 `pnpm screenshots:seed` seeds first. `SCREENSHOT_SKIP_SEED=1` skips seeding,
-`SCREENSHOT_THEME=dark` captures dark mode, and `SCREENSHOT_BASE_URL` points at an already-running
+and `SCREENSHOT_BASE_URL` points at an already-running
 app.
 
 ## Demo sequence
@@ -356,4 +354,4 @@ app.
 7. Add a comment, save a version, upload an attachment, and preview/restore history.
 8. Search `設計`, `ｼｽﾃﾑ`, then `設書` to show phrase matching and the negative case.
 9. Open `⌘K`, search, and jump to the page/issue.
-10. Adjust notification preferences, show the bell/inbox, and finish on `/dev/ui` in dark mode.
+10. Adjust notification preferences, show the bell/inbox, and finish on `/dev/ui`.

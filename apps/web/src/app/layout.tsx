@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import "@app/ui/tokens.css";
@@ -7,7 +6,6 @@ import "nprogress/nprogress.css";
 import "./globals.css";
 import { RouteProgress } from "@/components/route-progress";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
-import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   applicationName: "Vectorize",
@@ -35,10 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0369a1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
-  ],
+  themeColor: "#1d4ed8",
 };
 
 export default async function RootLayout({
@@ -50,14 +45,9 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <head>
-        <Script id="vectorize-theme" src="/theme.js" strategy="beforeInteractive" />
-      </head>
+    <html lang={locale}>
       <body>
-        <NextIntlClientProvider messages={messages}>
-          <ThemeProvider>{children}</ThemeProvider>
-        </NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
         <RouteProgress />
       </body>

@@ -94,7 +94,7 @@ export default function DesignSystemPage() {
           <p className="sub">
             Canonical tokens from{" "}
             <span className="font-[family-name:var(--font-mono)]">packages/ui/src/tokens.css</span>.
-            This gallery is the browsable contract for light and dark themes.
+            This gallery is the browsable contract for the design tokens.
           </p>
         </div>
         <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted bg-success-subtle text-success">

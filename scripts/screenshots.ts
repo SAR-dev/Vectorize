@@ -9,7 +9,6 @@ const BASE_URL = process.env.SCREENSHOT_BASE_URL ?? "http://localhost:3000";
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
 const EMAIL =
   process.env.SCREENSHOT_EMAIL ?? process.env.INITIAL_ADMIN_EMAIL ?? "admin@example.com";
-const THEME = process.env.SCREENSHOT_THEME ?? "light";
 const OUTPUT = path.join(ROOT, "screenshots");
 
 type MailpitMessage = {
@@ -79,17 +78,6 @@ async function signIn(page: Page): Promise<void> {
   await page.waitForURL((url) => url.pathname === "/");
 }
 
-async function applyTheme(page: Page): Promise<void> {
-  if (THEME !== "dark" && THEME !== "light") {
-    return;
-  }
-
-  await page.evaluate((theme) => {
-    localStorage.setItem("vectorize-theme", theme);
-    document.documentElement.dataset.theme = theme;
-  }, THEME);
-}
-
 async function capture(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(600);
   await page.screenshot({
@@ -135,11 +123,9 @@ async function main(): Promise<void> {
 
     console.log(`Writing screenshots to ${OUTPUT}`);
     await page.goto(`${BASE_URL}/landing`);
-    await applyTheme(page);
     await capture(page, "00-landing");
 
     await signIn(page);
-    await applyTheme(page);
     await page.goto(`${BASE_URL}/`);
     await capture(page, "01-home");
 
@@ -203,13 +189,6 @@ async function main(): Promise<void> {
 
     await page.goto(`${BASE_URL}/admin/imports/confluence`);
     await capture(page, "17-admin-confluence-mapping");
-
-    await page.goto(`${BASE_URL}/p/DEMO/list`);
-    await page.evaluate(() => {
-      localStorage.setItem("vectorize-theme", "dark");
-      document.documentElement.dataset.theme = "dark";
-    });
-    await capture(page, "18-project-list-dark");
 
     const mobile = await browser.newContext({
       baseURL: BASE_URL,

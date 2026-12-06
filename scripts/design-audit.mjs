@@ -4,7 +4,7 @@
  *
  * Two mechanical checks that keep the visual system honest:
  *
- *   1. Light/dark WCAG contrast for the semantic token pairs in
+ *   1. WCAG contrast for the semantic token pairs in
  *      packages/ui/src/tokens.css (contract §8.2, §8.9).
  *   2. No raw hex/rgb/hsl colors in TSX or arbitrary Tailwind color classes.
  *      Components must consume tokens (contract §8.1).
@@ -73,7 +73,7 @@ const RAW_COLOR_PATTERNS = [
 
 function parseTokenBlocks(css) {
   const blocks = [];
-  const blockPattern = /(:root|\[data-theme="dark"\])\s*\{([^}]*)\}/g;
+  const blockPattern = /(:root)\s*\{([^}]*)\}/g;
   let match = blockPattern.exec(css);
 
   while (match) {
@@ -257,8 +257,8 @@ async function main() {
   const css = await readFile(TOKENS_FILE, "utf8");
   const blocks = parseTokenBlocks(css);
 
-  if (blocks.length < 2) {
-    console.error('design-audit: expected :root and [data-theme="dark"] token blocks');
+  if (blocks.length < 1) {
+    console.error("design-audit: expected a :root token block");
     process.exit(1);
   }
 
@@ -267,10 +267,6 @@ async function main() {
     {
       name: "light",
       declarations: blocks.find((block) => block.selector === ":root")?.declarations,
-    },
-    {
-      name: "dark",
-      declarations: blocks.find((block) => block.selector === '[data-theme="dark"]')?.declarations,
     },
   ];
 

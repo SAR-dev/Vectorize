@@ -196,10 +196,6 @@
   opacity: 1;
 }
 
-[data-theme="dark"] .gantt-bar--epic {
-  background: var(--accent-500);
-}
-
 .gantt-bar--done {
   background: var(--status-done);
 }

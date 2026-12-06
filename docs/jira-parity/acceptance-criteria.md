@@ -9,7 +9,7 @@ the Jira importer.
 - “Must” means blocking for the slice. “Should” can move to a follow-up only with a written note.
 - Every AC needs an automated test at the lowest useful level; UI flows need a Playwright test.
 - `NOT_FOUND` is the required response for inaccessible resources, never `FORBIDDEN`.
-- English and Japanese are equal cases. Test long labels, IME, and both themes.
+- English and Japanese are equal cases. Test long labels and IME.
 - A slice may add a primitive to `@app/ui`, but it may not add a second token system or raw values.
 
 ## JP-AC-01 — Create issue from anywhere
@@ -156,7 +156,7 @@ control; `pnpm design:audit`.
 - A touched file uses `@app/ui` primitives for buttons, inputs, badges, cards, fields, dialogs, and
   menus. Raw `className="btn|input|badge|card|field"` is not added.
 - Any missing primitive is added to `@app/ui`, mapped to existing tokens in `theme.css`, exported
-  from `index.ts`, and shown in `/dev/ui` in light and dark.
+  from `index.ts`, and shown in `/dev/ui`.
 - No new CSS variable namespace, no `--primary`/`--background` shadcn set, no raw hex/rgb/hsl.
 - `apps/web/src/app/globals.css` shrinks or stays flat for the migrated area; it does not grow.
 - `pnpm design:audit` passes.

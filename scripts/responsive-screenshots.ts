@@ -9,9 +9,8 @@ const BASE_URL = process.env.SCREENSHOT_BASE_URL ?? "http://localhost:3000";
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
 const EMAIL =
   process.env.SCREENSHOT_EMAIL ?? process.env.INITIAL_ADMIN_EMAIL ?? "admin@example.com";
-const THEME = process.env.SCREENSHOT_THEME === "dark" ? "dark" : "light";
 const MOCK = process.env.SCREENSHOT_MOCK === "1" || process.env.SCREENSHOT_MOCK === "true";
-const OUTPUT = path.join(ROOT, "screenshots", THEME === "dark" ? "responsive-dark" : "responsive");
+const OUTPUT = path.join(ROOT, "screenshots", "responsive");
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 1000 },
@@ -107,10 +106,6 @@ async function captureAll(
     viewport: { width: viewport.width, height: viewport.height },
     storageState: state,
   });
-  await context.addInitScript((theme) => {
-    localStorage.setItem("vectorize-theme", theme);
-    document.documentElement.dataset.theme = theme;
-  }, THEME);
   const page = await context.newPage();
 
   const route = async (name: string, path: string) => {
@@ -207,10 +202,6 @@ async function captureAll(
   const publicContext = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
   });
-  await publicContext.addInitScript((theme) => {
-    localStorage.setItem("vectorize-theme", theme);
-    document.documentElement.dataset.theme = theme;
-  }, THEME);
   const publicPage = await publicContext.newPage();
   await publicPage.goto(`${BASE_URL}/landing`, { waitUntil: "networkidle" });
   await capture(publicPage, viewport.name, "landing");

@@ -213,13 +213,13 @@ the user's notification preferences; failed sends stay pending and retry on the 
 ## UI architecture
 
 - `apps/web/src/components/app-shell.tsx` owns navigation, sidebar, mobile drawer, command palette,
-  theme toggle, and notification bell.
+  and notification bell.
 - The shell is keyboard-first: `⌘/Ctrl+K` opens the palette, `g` shortcuts navigate, and focus rings
   are token-driven.
 - `packages/ui` contains tokens and primitives; page-specific layout lives in `apps/web` and
   `apps/web/src/app/globals.css`.
-- Themes are `light`, `dark`, and `system`; the preference is stored in localStorage and applied
-  before paint by `public/theme.js`.
+- There is a single light theme (tokens v1.4); there is no theme switching, stored preference, or
+  pre-paint theme script.
 - English and Japanese catalogs live in `apps/web/messages/`.
 - `/dev/ui` is the live token and primitive gallery.
 

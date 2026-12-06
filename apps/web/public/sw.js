@@ -33,8 +33,7 @@ function isStaticAsset(url) {
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname.startsWith("/fonts/") ||
-    url.pathname === "/vectorize-icon.svg" ||
-    url.pathname === "/theme.js"
+    url.pathname === "/vectorize-icon.svg"
   );
 }
 

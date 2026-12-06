@@ -17,8 +17,7 @@ in [`deferred.md`](deferred.md).
 
 Vectorize combines issue tracking and a wiki for teams of roughly 10–50 people. Projects contain
 issues with list, board, and backlog views; spaces contain hierarchical pages. The UI is calm,
-document-first, keyboard-first, token-driven, and available in English and Japanese with light and
-dark themes.
+document-first, keyboard-first, token-driven, and available in English and Japanese. There is one light theme; dark mode was removed in tokens v1.4.
 
 ## Accounts and access
 
@@ -126,7 +125,7 @@ and compiled to parameterized SQL.
 | Permission-filtered results | Available | Private projects/spaces never leak through results or counts |
 | Filters | Available | Type, project, space, assignee, updated-after |
 | Pagination | Available | Offset pagination without a total-count leak |
-| Command palette | Available | `⌘/Ctrl+K`, live search, recent items, navigation, theme switching |
+| Command palette | Available | `⌘/Ctrl+K`, live search, recent items, navigation |
 | Issue-key jump | Available | Search result opens the issue detail panel |
 | Search reindex | Available | `search:reindex`, idempotent |
 | Daily digest email | Available | Unemailed rows older than 12 hours are delivered by the worker; per-event `digest` preference is honored |
@@ -198,7 +197,7 @@ and compiled to parameterized SQL.
 - Permissions are tested at the core-service layer for projects, spaces, pages, comments, files,
   search, and notifications.
 - Japanese behavior is covered for editor content, search, comments, file names, and page titles.
-- Axe smoke tests run on login, the token gallery, a page, and search in light and dark themes.
+- Axe smoke tests run on login, the token gallery, a page, and search in the light theme.
 - The command palette, dialogs, and issue/page editors are keyboard-accessible.
 - Migrations are forward-only.
 - `pnpm licenses` checks dependency licenses.

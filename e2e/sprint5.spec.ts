@@ -110,16 +110,6 @@ test("a space page can be created, edited, trashed, and restored", async ({ page
     ),
   ).toEqual([]);
 
-  await page.getByRole("button", { name: "Toggle theme" }).click();
-  await page.waitForTimeout(400);
-  const darkAccessibility = await new AxeBuilder({ page }).analyze();
-  expect(
-    darkAccessibility.violations.filter((violation) =>
-      ["serious", "critical"].includes(violation.impact ?? ""),
-    ),
-  ).toEqual([]);
-  await page.getByRole("button", { name: "Toggle theme" }).click();
-
   await page.getByLabel("Add a comment").fill("Reviewed in Japanese: 確認しました。");
   await page.getByRole("button", { name: "Post" }).click();
   await expect(page.getByText("Reviewed in Japanese: 確認しました。")).toBeVisible();

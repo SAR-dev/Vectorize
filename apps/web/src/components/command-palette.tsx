@@ -17,18 +17,14 @@ import {
   FolderKanban,
   Home,
   ListChecks,
-  Monitor,
-  Moon,
   Search,
   Settings,
   Shield,
-  Sun,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { useTheme } from "./theme-provider";
 
 export type PaletteProject = {
   id: string;
@@ -100,7 +96,6 @@ export function CommandPalette({
 }) {
   const t = useTranslations("nav");
   const router = useRouter();
-  const { setTheme } = useTheme();
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<PaletteSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -149,11 +144,6 @@ export function CommandPalette({
   function go(path: string) {
     onOpenChange(false);
     router.push(path);
-  }
-
-  function chooseTheme(theme: "light" | "dark" | "system") {
-    setTheme(theme);
-    onOpenChange(false);
   }
 
   const navigation = [
@@ -289,25 +279,6 @@ export function CommandPalette({
             </CommandGroup>
           </>
         ) : null}
-
-        <CommandSeparator />
-        <CommandGroup heading={t("commandTheme")}>
-          <CommandItem onSelect={() => chooseTheme("light")} value={`${t("themeLight")} light`}>
-            <Sun aria-hidden="true" />
-            <span>{t("themeLight")}</span>
-          </CommandItem>
-          <CommandItem onSelect={() => chooseTheme("dark")} value={`${t("themeDark")} dark`}>
-            <Moon aria-hidden="true" />
-            <span>{t("themeDark")}</span>
-          </CommandItem>
-          <CommandItem
-            onSelect={() => chooseTheme("system")}
-            value={`${t("themeSystem")} system auto`}
-          >
-            <Monitor aria-hidden="true" />
-            <span>{t("themeSystem")}</span>
-          </CommandItem>
-        </CommandGroup>
 
         {isAdmin ? (
           <>

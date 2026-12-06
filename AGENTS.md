@@ -11,7 +11,7 @@ behavior, and update it in the same change when behavior or scope changes.
 
 A calm, document-first issue tracker and knowledge base for small teams. Projects contain issues
 with four views (list, board, backlog, timeline); spaces contain hierarchical pages. Content is
-English and Japanese. Roles are viewer, editor, and admin. The UI is light/dark, token-driven, and
+English and Japanese. Roles are viewer, editor, and admin. The UI is light-only, token-driven, and
 keyboard-first.
 
 ## Commands

@@ -139,7 +139,7 @@ vercel deploy --prebuilt --prod --yes
 6. Upload and download an attachment.
 7. Check the notification inbox and preferences.
 8. Open `/admin/imports` and `/admin/users` as an admin.
-9. Check light and dark themes.
+9. Check the light theme on desktop and mobile.
 10. If Confluence import is in scope, run a dry run first, then a commit and a rerun.
 
 ## 9. Demo screenshots

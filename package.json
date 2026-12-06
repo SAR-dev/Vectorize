@@ -30,7 +30,6 @@
     "screenshots": "pnpm --filter @app/worker exec tsx ../../scripts/screenshots.ts",
     "screenshots:seed": "pnpm db:seed && pnpm screenshots",
     "screenshots:responsive": "pnpm --filter @app/worker exec tsx ../../scripts/responsive-screenshots.ts",
-    "screenshots:dark": "SCREENSHOT_THEME=dark pnpm screenshots:responsive",
     "release": "node scripts/release.mjs",
     "app:url": "node scripts/set-app-url.mjs",
     "fixtures:confluence": "node scripts/generate-confluence-fixture.mjs",

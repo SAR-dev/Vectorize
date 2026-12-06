@@ -26,7 +26,6 @@ import { projectInitial, projectMarkClass } from "@/lib/project-mark";
 import { CommandPalette, type PaletteProject } from "./command-palette";
 import { GlobalCreateIssueDialog } from "./global-create-issue-dialog";
 import { NotificationBell } from "./notification-bell";
-import { ThemeToggle } from "./theme-toggle";
 import { type ShellUser, UserMenu } from "./user-menu";
 
 const SIDEBAR_STORAGE_KEY = "vectorize-sidebar-collapsed";
@@ -556,7 +555,6 @@ export function AppShell({
                 <Search aria-hidden="true" />
               </IconButton>
               <NotificationBell />
-              <ThemeToggle />
               {user ? (
                 <UserMenu user={user} />
               ) : (

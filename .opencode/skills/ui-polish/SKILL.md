@@ -19,7 +19,7 @@ Pair this skill with `design-system-review` before reporting completion.
    `/dev/ui`; if the app is not running, start it on a spare port.
 3. Name the one problem the polish fixes: weak hierarchy, cramped rhythm, noisy metadata, an
    empty state that looks broken, inconsistent surfaces, or a control that reads as a raw input.
-4. Check the screen in light and dark, at 1440 px and 390 px, with an English and a Japanese
+4. Check the screen at 1440 px and 390 px, with an English and a Japanese
    sample.
 
 ## Polish levers, in order
@@ -56,22 +56,21 @@ Pair this skill with `design-system-review` before reporting completion.
 ## Tools
 
 ```bash
-pnpm design:audit        # token contrast (light/dark) + raw-color scan
+pnpm design:audit        # token contrast + raw-color scan
 pnpm typecheck
 pnpm lint
 pnpm test:e2e            # axe and keyboard flows
 pnpm screenshots         # full-page light screenshots (needs the local stack)
-pnpm screenshots:dark   # dark pass into screenshots/responsive-dark/
 ```
 
-If `pnpm design:audit` reports a dark-mode border or text pair below its threshold, fix the token
+If `pnpm design:audit` reports a border or text pair below its threshold, fix the token
 mapping in `tokens.css` and the contract table together; never lower the threshold to pass.
 
 ## Review loop
 
 1. Implement one screen or one shared pattern.
 2. Run `pnpm design:audit` and the package checks.
-3. Render at desktop and mobile, light and dark, English and Japanese.
+3. Render at desktop and mobile, English and Japanese.
 4. Compare before/after screenshots. Ask: is the primary action obvious, is the reading order
    obvious, is anything decorative competing with content?
 5. Run the `design-system-review` checklist. Record any remaining visual debt in the sprint retro.

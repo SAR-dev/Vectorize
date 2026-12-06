@@ -17,7 +17,7 @@ so. Rules live in `docs/ui-guide.md`; shadcn setup is in `apps/web/components.js
 
 - Each phase merges to `develop` only after its gates pass.
 - No database or migration changes. No API changes unless a phase says so.
-- Every page change includes a before/after screenshot comparison (light and dark, 1440 and 390 px).
+- Every page change includes a before/after screenshot comparison (1440 and 390 px).
 - Rollback is a revert of that phase's commits.
 - Gates: `pnpm typecheck`, `pnpm lint`, `pnpm design:audit`, `pnpm boundaries`, `pnpm build`,
   `pnpm test`, `pnpm test:e2e:mock`.
@@ -30,6 +30,12 @@ so. Rules live in `docs/ui-guide.md`; shadcn setup is in `apps/web/components.js
 - [x] Record current axe and keyboard results from `pnpm test:e2e`: not re-run on real Postgres in this pass; mock E2E passed (13/13)
 
 Exit: baseline saved, gates green, no behavior changes.
+
+## Direction change: Paper look, tight density, light only
+
+- [x] Tokens v1.4: neutral grays, one blue accent (`#1d4ed8`), flat surfaces, tighter rows and controls (row 28px, control 24/28/36px, top bar 44px, sidebar 216px)
+- [x] Dark theme removed completely: token block, `ThemeProvider`, `ThemeToggle`, `public/theme.js`, command-palette theme items, translations, dark audit pass, `screenshots:dark`, and the dark axe E2E step. The offline page and manifest/viewport `theme_color` follow the new accent
+- [ ] Review the whole app at the new density (touch targets in rows and icon buttons are now 24px; check dense tables, board cards and the page editor)
 
 ## Phase 1: One styling system
 
@@ -111,7 +117,7 @@ Each group is a separate commit with its own screenshot diff and E2E run.
   - Feature styles are colocated with the route or component that uses them (23 stylesheets): `components/{otp-input,loading-overlay,modal,comment,rich-editor,attachment-view}.css`, `(app)/{space-card,home}.css`, `login/auth.css`, `s/[key]/space.css`, `s/[key]/[pageId]/page-editor.css`, `p/[key]/{summary,reports,timeline}.css`, `p/[key]/board/board.css`, `p/[key]/list/side-panel.css`, `p/[key]/settings/workflow/workflow.css`, `browse/[issueKey]/issue-page.css`, `notifications/notifications.css`, `projects/projects.css`, `dev/ui/gallery.css`, plus additions to `search.css` and `landing.css`
   - What stays global: font faces, reset, nprogress, `.page`, `.page-head`, `.sub`, `.dot*`, `.list`, `.chips`, `.type-chip`, `.field-error`, `.visually-hidden`, `.issue-head`, `.issue-type*`, `.status-dot*`, `.priority-mark*`, and the print rules for the shell
   - Verification done: production-build CSS was diffed rule by rule against the pre-move build. Every moved rule is present and unchanged; the only differences are selector lists split per file (`@media print`, `.detail-grid, .workflow-row`). Every file that uses a moved class loads its stylesheet (import graph check)
-  - **Still open:** the rule-set diff proves the rules moved intact, not that cascade order is unchanged on screen. Screenshots (light and dark, 1440 and 390 px) and `pnpm test:e2e` still need a run
+  - **Still open:** the rule-set diff proves the rules moved intact, not that cascade order is unchanged on screen. Screenshots (1440 and 390 px) and `pnpm test:e2e` still need a run
   - Note: `@media print` no longer hides buttons or notices. It targeted `.btn` and `.notice`, which no longer exist, so printed pages show `Button` controls. Use `print:hidden` on the controls that should not print
 
 ## Phase 6: Code structure
@@ -126,7 +132,7 @@ Each group is a separate commit with its own screenshot diff and E2E run.
 - [ ] axe checks on every page group
 - [ ] Keyboard-only walkthroughs for shells, lists, boards, and forms
 - [ ] Japanese text checks: long names, wrapping, no clipping
-- [ ] Light and dark screenshots reviewed
+- [ ] Screenshots reviewed
 - [ ] Update `docs/ui-guide.md`, `docs/features.md`, and this file
 - [ ] Merge to `develop`, then release
 

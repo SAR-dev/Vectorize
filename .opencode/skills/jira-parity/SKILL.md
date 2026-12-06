@@ -32,7 +32,7 @@ procedure → service relationships and `graphify explain` for a concept. Put th
   `@app/ui` and map them onto `packages/ui/src/tokens.css` / `theme.css`.
 - Domain rules belong in `packages/core`; data in `packages/db`; `apps/web` only orchestrates.
 - Every new procedure gets an authorization test. Missing access is `NOT_FOUND`, not `FORBIDDEN`.
-- English and Japanese are equal layout cases. Test long labels, IME, and both themes.
+- English and Japanese are equal layout cases. Test long labels and IME.
 - Do not copy Jira proprietary text, icons, or assets. Match behavior, not branding.
 - Do not add a setting without a written justification in the same change.
 - Update the affected doc when behavior or scope changes.
@@ -70,7 +70,7 @@ one change; keep each slice reviewable.
 - [ ] Acceptance criteria written and linked.
 - [ ] Core rule and authorization test in place.
 - [ ] Touched UI uses `@app/ui`; no new raw class or raw token value.
-- [ ] EN/JA checked at 1440, 768, and 390 px; light and dark.
+- [ ] EN/JA checked at 1440, 768, and 390 px.
 - [ ] Keyboard flow and reduced motion checked.
 - [ ] e2e or integration test covers the user path.
 - [ ] `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm design:audit` pass.
