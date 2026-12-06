@@ -28,7 +28,7 @@ export function SummaryCreate({
         onClick={() => setOpen(true)}
         type="button"
       >
-        <Plus aria-hidden="true" className="nav-icon" />
+        <Plus aria-hidden="true" className="size-4 shrink-0" />
         {t("createIssue")}
       </button>
       <NewIssueDialog

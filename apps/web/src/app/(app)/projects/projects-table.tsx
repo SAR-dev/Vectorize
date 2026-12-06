@@ -131,7 +131,10 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
           </ToggleGroup>
           <label className="search-field" htmlFor="projects-search">
             <span className="visually-hidden">{t("searchPlaceholder")}</span>
-            <Search aria-hidden="true" className="nav-icon" />
+            <Search
+              aria-hidden="true"
+              className="absolute left-[var(--space-4)] text-fg-subtle pointer-events-none size-4 shrink-0"
+            />
             <Input
               className="pl-[var(--space-8)]"
               id="projects-search"

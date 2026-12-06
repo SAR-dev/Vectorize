@@ -249,7 +249,7 @@ export function SprintMenu({
           variant="ghost"
         >
           <span className="truncate">{current?.name ?? t("backlogSection")}</span>
-          <ChevronDown aria-hidden="true" className="nav-icon" />
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[12rem]">

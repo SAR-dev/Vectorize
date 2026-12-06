@@ -568,15 +568,15 @@ export function useIssueDetail({
 
 export function TypeIcon({ type }: { type: IssueType }) {
   if (type === "bug") {
-    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+    return <Bug className="size-4 shrink-0 issue-type issue-type--bug" aria-hidden="true" />;
   }
   if (type === "epic") {
-    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+    return <Layers className="size-4 shrink-0 issue-type issue-type--epic" aria-hidden="true" />;
   }
   if (type === "subtask") {
-    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+    return <ListTree className="size-4 shrink-0 issue-type" aria-hidden="true" />;
   }
-  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
+  return <CheckSquare className="size-4 shrink-0 issue-type" aria-hidden="true" />;
 }
 
 export function formatBytes(value: number): string {

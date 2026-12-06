@@ -206,7 +206,7 @@ export default async function HomePage() {
       <PageHeader
         actions={
           <Link className={buttonVariants({ variant: "primary" })} href="/search">
-            <Search aria-hidden="true" className="nav-icon" />
+            <Search aria-hidden="true" className="size-4 shrink-0" />
             {t("openSearch")}
           </Link>
         }

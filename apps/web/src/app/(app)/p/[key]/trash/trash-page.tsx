@@ -67,7 +67,7 @@ export function TrashPage({
         actions={
           <Button asChild size="sm" variant="secondary">
             <Link href={`/p/${project.key}/list`}>
-              <ArrowLeft aria-hidden="true" className="nav-icon" />
+              <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
               {t("list")}
             </Link>
           </Button>
@@ -88,7 +88,7 @@ export function TrashPage({
 
       {issues.length === 0 ? (
         <EmptyState
-          icon={<Trash2 aria-hidden="true" className="nav-icon" />}
+          icon={<Trash2 aria-hidden="true" className="size-4 shrink-0" />}
           title={t("emptyTrash")}
         />
       ) : (

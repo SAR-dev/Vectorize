@@ -243,7 +243,7 @@ export function SpaceHome({
           style={{ paddingLeft: `${depth * 16 + 8}px` }}
         >
           <Link className="page-tree-link" href={`/s/${space.key}/${page.id}`}>
-            <FileText className="nav-icon" aria-hidden="true" />
+            <FileText className="size-4 shrink-0" aria-hidden="true" />
             <span>{page.title || t("untitled")}</span>
           </Link>
           {canEdit ? (

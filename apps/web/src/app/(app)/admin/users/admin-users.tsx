@@ -196,7 +196,7 @@ export function AdminUsers() {
           <EmptyState
             compact
             description="Imported authors will appear here after a migration run."
-            icon={<Users aria-hidden="true" className="nav-icon" />}
+            icon={<Users aria-hidden="true" className="size-4 shrink-0" />}
             title="No placeholders"
           />
         ) : (

@@ -208,7 +208,7 @@ export function BacklogPage({
               type="button"
               variant="primary"
             >
-              <Plus aria-hidden="true" className="nav-icon" />
+              <Plus aria-hidden="true" className="size-4 shrink-0" />
               {t("createIssue")}
             </Button>
           ) : undefined
@@ -332,7 +332,7 @@ export function BacklogPage({
                       type="button"
                       variant="ghost"
                     >
-                      <X aria-hidden="true" className="nav-icon" />
+                      <X aria-hidden="true" className="size-4 shrink-0" />
                     </Button>
                   ) : null}
                 </div>
@@ -378,7 +378,7 @@ export function BacklogPage({
                     }}
                   >
                     <span aria-hidden="true" className="backlog-grip">
-                      <GripVertical className="nav-icon" />
+                      <GripVertical className="size-4 shrink-0" />
                     </span>
                     <TypeIcon type={issue.type} />
                     <button
@@ -392,7 +392,7 @@ export function BacklogPage({
                       <span>{issue.title}</span>
                       {blockedIds.has(issue.id) ? (
                         <Badge title={t("blocked")} variant="warning">
-                          <AlertTriangle aria-hidden="true" className="nav-icon" />
+                          <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />
                           {t("blocked")}
                         </Badge>
                       ) : null}
@@ -442,7 +442,7 @@ export function BacklogPage({
                     type="button"
                     variant="ghost"
                   >
-                    <Plus aria-hidden="true" className="nav-icon" />
+                    <Plus aria-hidden="true" className="size-4 shrink-0" />
                     {t("createIssueHere")}
                   </Button>
                   {!group.sprint ? (
@@ -452,7 +452,7 @@ export function BacklogPage({
                       type="button"
                       variant="ghost"
                     >
-                      <Plus aria-hidden="true" className="nav-icon" />
+                      <Plus aria-hidden="true" className="size-4 shrink-0" />
                       {t("createSprint")}
                     </Button>
                   ) : null}
@@ -552,13 +552,13 @@ export function BacklogPage({
 
 function TypeIcon({ type }: { type: IssueRow["type"] }) {
   if (type === "bug") {
-    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+    return <Bug className="size-4 shrink-0 issue-type issue-type--bug" aria-hidden="true" />;
   }
   if (type === "epic") {
-    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+    return <Layers className="size-4 shrink-0 issue-type issue-type--epic" aria-hidden="true" />;
   }
   if (type === "subtask") {
-    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+    return <ListTree className="size-4 shrink-0 issue-type" aria-hidden="true" />;
   }
-  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
+  return <CheckSquare className="size-4 shrink-0 issue-type" aria-hidden="true" />;
 }

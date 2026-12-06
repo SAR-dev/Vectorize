@@ -115,7 +115,7 @@ export default async function ProjectReportsPage({ params }: PageProps) {
 
       {reports.summaries.length === 0 ? (
         <EmptyState
-          icon={<BarChart3 aria-hidden="true" className="nav-icon" />}
+          icon={<BarChart3 aria-hidden="true" className="size-4 shrink-0" />}
           title={t("noSprints")}
         />
       ) : (

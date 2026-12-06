@@ -576,12 +576,12 @@ export function IssueListPage({
         {label}
         {active ? (
           direction === "asc" ? (
-            <ArrowUp className="nav-icon" aria-hidden="true" />
+            <ArrowUp className="size-4 shrink-0" aria-hidden="true" />
           ) : (
-            <ArrowDown className="nav-icon" aria-hidden="true" />
+            <ArrowDown className="size-4 shrink-0" aria-hidden="true" />
           )
         ) : (
-          <ChevronsUpDown className="nav-icon" aria-hidden="true" />
+          <ChevronsUpDown className="size-4 shrink-0" aria-hidden="true" />
         )}
       </button>
     );
@@ -644,7 +644,7 @@ export function IssueListPage({
             </button>
             {blockedIds.has(issue.id) ? (
               <Badge style={{ marginTop: "var(--space-1)" }} title={t("blocked")} variant="warning">
-                <AlertTriangle className="nav-icon" aria-hidden="true" />
+                <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
                 {t("blocked")}
               </Badge>
             ) : null}
@@ -814,7 +814,7 @@ export function IssueListPage({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="sm" type="button" variant="secondary">
-              <SlidersHorizontal aria-hidden="true" className="nav-icon" />
+              <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
               {t("fields")}
             </Button>
           </DropdownMenuTrigger>
@@ -884,7 +884,10 @@ export function IssueListPage({
         <summary>{t("advancedQuery")}</summary>
         <div className="filter-bar">
           <label className="filter-input" htmlFor="issue-filter">
-            <Search className="nav-icon" aria-hidden="true" />
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[var(--space-4)] text-fg-subtle size-4 shrink-0"
+            />
             <Input
               aria-invalid={Boolean(parseError)}
               className="pl-[var(--space-8)]"
@@ -943,7 +946,7 @@ export function IssueListPage({
               type="button"
             >
               {serializeQuery({ terms: [term] })}
-              <X className="nav-icon" aria-hidden="true" />
+              <X className="size-4 shrink-0" aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -1232,7 +1235,7 @@ export function IssueListPage({
             ) : undefined
           }
           description={appliedQuery ? t("filterPlaceholder") : t("noIssuesCopy")}
-          icon={<ListTree aria-hidden="true" className="nav-icon" />}
+          icon={<ListTree aria-hidden="true" className="size-4 shrink-0" />}
           title={appliedQuery ? t("noMatches") : t("noIssues")}
         />
       ) : (
@@ -1354,7 +1357,7 @@ export function IssueListPage({
           </div>
         ) : (
           <div className="quick-create">
-            <Plus className="nav-icon" aria-hidden="true" />
+            <Plus className="size-4 shrink-0" aria-hidden="true" />
             <Input
               aria-label={t("quickCreatePlaceholder")}
               disabled={quickPending}
@@ -1425,15 +1428,15 @@ export function IssueListPage({
 
 function TypeIcon({ type }: { type: IssueRow["type"] }) {
   if (type === "bug") {
-    return <Bug className="nav-icon" aria-hidden="true" />;
+    return <Bug className="size-4 shrink-0" aria-hidden="true" />;
   }
   if (type === "epic") {
-    return <Layers className="nav-icon" aria-hidden="true" />;
+    return <Layers className="size-4 shrink-0" aria-hidden="true" />;
   }
   if (type === "subtask") {
-    return <ListTree className="nav-icon" aria-hidden="true" />;
+    return <ListTree className="size-4 shrink-0" aria-hidden="true" />;
   }
-  return <CheckSquare className="nav-icon" aria-hidden="true" />;
+  return <CheckSquare className="size-4 shrink-0" aria-hidden="true" />;
 }
 
 function typeKey(type: IssueRow["type"]): string {

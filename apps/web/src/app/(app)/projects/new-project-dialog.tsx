@@ -36,7 +36,7 @@ export function NewProjectDialog({ label }: { label?: string }) {
     <Dialog onOpenChange={setOpen} open={open}>
       <DialogTrigger asChild>
         <Button variant="primary">
-          <Plus className="nav-icon" aria-hidden="true" />
+          <Plus className="size-4 shrink-0" aria-hidden="true" />
           {label ?? t("newProject")}
         </Button>
       </DialogTrigger>

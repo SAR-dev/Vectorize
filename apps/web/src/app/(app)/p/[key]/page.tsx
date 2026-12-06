@@ -186,7 +186,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           return (
             <div className="stat-card" key={stat.label}>
               <span className="stat-card-icon">
-                <Icon aria-hidden="true" className="nav-icon" />
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
               </span>
               <span className="stat-card-value">{stat.value}</span>
               <span className="stat-card-label">{stat.label}</span>
@@ -200,7 +200,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
-                <CircleDot aria-hidden="true" className="nav-icon" />
+                <CircleDot aria-hidden="true" className="size-4 shrink-0" />
               </span>
               <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                 {t("statusOverview")}
@@ -252,7 +252,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
-                <ListChecks aria-hidden="true" className="nav-icon" />
+                <ListChecks aria-hidden="true" className="size-4 shrink-0" />
               </span>
               <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                 {t("priorityBreakdown")}
@@ -286,7 +286,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
-                <ListChecks aria-hidden="true" className="nav-icon" />
+                <ListChecks aria-hidden="true" className="size-4 shrink-0" />
               </span>
               <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                 {t("typesOfWork")}
@@ -321,7 +321,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
-                <Users aria-hidden="true" className="nav-icon" />
+                <Users aria-hidden="true" className="size-4 shrink-0" />
               </span>
               <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                 {t("teamWorkload")}
@@ -355,7 +355,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
           <div className="card-head">
             <div className="card-heading">
               <span className="card-icon card-icon--neutral">
-                <Clock3 aria-hidden="true" className="nav-icon" />
+                <Clock3 aria-hidden="true" className="size-4 shrink-0" />
               </span>
               <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                 {home("recentNotifications")}
@@ -366,7 +366,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               href={`/p/${project.key}/list`}
             >
               {home("viewAll")}
-              <ArrowRight aria-hidden="true" className="nav-icon" />
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
             </Link>
           </div>
           <div className="home-list">
@@ -390,7 +390,7 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
             {activity.length === 0 ? (
               <EmptyState
                 description={home("noNotificationsCopy")}
-                icon={<CheckCircle2 aria-hidden="true" className="nav-icon" />}
+                icon={<CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />}
                 title={home("noNotifications")}
               />
             ) : null}

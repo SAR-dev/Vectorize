@@ -313,12 +313,6 @@ body {
   box-shadow: 0 0 0 1px var(--border-subtle);
 }
 
-.nav-icon {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-
 .workspace {
   min-width: 0;
 }
@@ -595,13 +589,6 @@ body {
   display: flex;
   width: min(100%, 300px);
   align-items: center;
-}
-
-.search-field > .nav-icon {
-  position: absolute;
-  left: var(--space-4);
-  color: var(--fg-subtle);
-  pointer-events: none;
 }
 
 .space-grid {
@@ -905,13 +892,6 @@ body {
   display: flex;
   flex: 1;
   align-items: center;
-}
-
-.filter-input > .nav-icon {
-  position: absolute;
-  left: var(--space-4);
-  color: var(--fg-subtle);
-  pointer-events: none;
 }
 
 .chips {
@@ -1880,10 +1860,6 @@ button.page-tree-chevron:focus-visible {
 
 /* Landing page */
 
-.landing-stage-search .nav-icon {
-  color: var(--fg-subtle);
-}
-
 .dot--todo {
   background: var(--status-todo);
 }
@@ -1896,20 +1872,10 @@ button.page-tree-chevron:focus-visible {
   background: var(--status-done);
 }
 
-.landing-check-list .nav-icon {
-  flex-shrink: 0;
-  margin-top: var(--space-1);
-  color: var(--accent);
-}
-
 .landing-doc-tree-row.is-active {
   background: var(--accent-subtle);
   color: var(--accent);
   font-weight: var(--weight-medium);
-}
-
-.landing-search-field .nav-icon {
-  color: var(--fg-subtle);
 }
 
 .attachment-item {
@@ -2033,10 +1999,6 @@ button.page-tree-chevron:focus-visible {
     width: 100%;
     justify-content: flex-end;
   }
-}
-
-.landing-proof .nav-icon {
-  color: var(--accent);
 }
 
 /* ---- project shell (UX-01) --------------------------------------------- */
@@ -2384,10 +2346,6 @@ button.page-tree-chevron:focus-visible {
   color: var(--fg-default);
 }
 
-.settings-index-row > .nav-icon:last-child {
-  margin-left: auto;
-}
-
 .settings-index-icon {
   display: grid;
   width: var(--control-sm);
@@ -2568,11 +2526,3 @@ button.page-tree-chevron:focus-visible {
 /* ---- search field with leading icon ------------------------------------ */
 
 /* biome-ignore lint/style/noDescendingSpecificity: legacy cascade order kept as-is */
-.search-input > .nav-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-4);
-  transform: translateY(-50%);
-  color: var(--fg-subtle);
-  pointer-events: none;
-}

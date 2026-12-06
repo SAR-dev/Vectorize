@@ -104,13 +104,13 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
               key={card.href}
             >
               <span className="settings-index-icon">
-                <Icon aria-hidden="true" className="nav-icon" />
+                <Icon aria-hidden="true" className="ml-auto size-4 shrink-0" />
               </span>
               <span className="settings-index-copy">
                 <strong>{card.title}</strong>
                 <span className="text-fg-subtle">{card.copy}</span>
               </span>
-              <ArrowRight aria-hidden="true" className="nav-icon" />
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
             </Link>
           );
         })}

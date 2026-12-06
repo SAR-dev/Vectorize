@@ -221,7 +221,7 @@ export function WorkflowEditor({
                 type="button"
                 variant="ghost"
               >
-                <Trash2 className="nav-icon" aria-hidden="true" />
+                <Trash2 className="size-4 shrink-0" aria-hidden="true" />
                 {t("delete")}
               </Button>
             </div>
@@ -305,7 +305,7 @@ export function WorkflowEditor({
             type="button"
             variant="secondary"
           >
-            <Plus className="nav-icon" aria-hidden="true" />
+            <Plus className="size-4 shrink-0" aria-hidden="true" />
             {t("addStatus")}
           </Button>
         </div>

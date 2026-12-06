@@ -119,7 +119,7 @@ function Crumb({
     <nav aria-label="Breadcrumb">
       <span className="issue-crumb-row">
         <Link className="issue-crumb" href={returnTo ?? `/p/${project.key}/list`}>
-          <ArrowLeft className="nav-icon" aria-hidden="true" />
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
           <span>{project.name}</span>
         </Link>
         {issueKey ? (
@@ -402,7 +402,7 @@ function IssueDocument({
             type="button"
           >
             {live.key}
-            <Copy className="nav-icon" aria-hidden="true" />
+            <Copy className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <Input
             aria-label={t("summary")}
@@ -642,7 +642,7 @@ function IssueDocument({
                         onClick={() => void removeLabel(label.id)}
                         type="button"
                       >
-                        <X className="nav-icon" aria-hidden="true" />
+                        <X className="size-4 shrink-0" aria-hidden="true" />
                       </button>
                     ) : null}
                   </span>
@@ -689,9 +689,9 @@ function IssueDocument({
                 >
                   <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                     {link.direction === "incoming" ? (
-                      <ArrowDownLeft className="nav-icon" aria-hidden="true" />
+                      <ArrowDownLeft className="size-4 shrink-0" aria-hidden="true" />
                     ) : (
-                      <ArrowUpRight className="nav-icon" aria-hidden="true" />
+                      <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
                     )}
                     <Link
                       className="font-[family-name:var(--font-mono)] text-fg-subtle"

@@ -35,7 +35,7 @@ export default async function SpacesPage() {
             </Link>
           }
           description={t("subtitle")}
-          icon={<BookOpen aria-hidden="true" className="nav-icon" />}
+          icon={<BookOpen aria-hidden="true" className="size-4 shrink-0" />}
           title={t("signIn")}
         />
       ) : null}
@@ -43,7 +43,7 @@ export default async function SpacesPage() {
       {auth && rows.length === 0 ? (
         <EmptyState
           description={t("emptyCopy")}
-          icon={<BookOpen aria-hidden="true" className="nav-icon" />}
+          icon={<BookOpen aria-hidden="true" className="size-4 shrink-0" />}
           title={t("empty")}
         />
       ) : null}
@@ -54,7 +54,7 @@ export default async function SpacesPage() {
             <Link className="space-card" href={`/s/${space.key}`} key={space.id}>
               <div className="space-card-head">
                 <span className="space-card-icon">
-                  <BookOpen className="nav-icon" aria-hidden="true" />
+                  <BookOpen className="size-4 shrink-0" aria-hidden="true" />
                 </span>
                 <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                   {space.defaultRole === "editor"
@@ -70,7 +70,7 @@ export default async function SpacesPage() {
               </div>
               <div className="space-card-foot">
                 <span className="space-key">{space.key}</span>
-                <ArrowRight aria-hidden="true" className="nav-icon" />
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
               </div>
             </Link>
           ))}

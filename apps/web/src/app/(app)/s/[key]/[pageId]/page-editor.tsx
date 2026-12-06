@@ -638,7 +638,7 @@ export function PageEditor({
               className="mt-[var(--space-3)] text-[length:var(--text-sm)] text-fg-muted"
               href={`/s/${space.key}`}
             >
-              <ArrowLeft className="nav-icon" aria-hidden="true" />
+              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
               {t("backToSpace")}
             </Link>
           </div>

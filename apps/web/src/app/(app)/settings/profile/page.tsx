@@ -30,7 +30,7 @@ export default async function ProfileSettingsPage() {
               <Link href="/login">{authT("signIn")}</Link>
             </Button>
           }
-          icon={<Settings aria-hidden="true" className="nav-icon" />}
+          icon={<Settings aria-hidden="true" className="size-4 shrink-0" />}
           title={t("signInPrompt")}
         />
       </>

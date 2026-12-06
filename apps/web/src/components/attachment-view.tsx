@@ -70,7 +70,7 @@ export function AttachmentThumb({ attachment }: { attachment: AttachmentView }) 
   const Icon = iconFor(attachment.mime);
   return (
     <span className="attachment-thumb attachment-thumb--icon">
-      <Icon aria-hidden="true" className="nav-icon" />
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
     </span>
   );
 }
@@ -160,7 +160,7 @@ export function AttachmentItem({
               onClick={() => setOpen(true)}
               type="button"
             >
-              <Eye className="nav-icon" aria-hidden="true" />
+              <Eye className="size-4 shrink-0" aria-hidden="true" />
               {t("preview")}
             </button>
           ) : null}
@@ -168,7 +168,7 @@ export function AttachmentItem({
             className={buttonVariants({ variant: "ghost", size: "sm" })}
             href={`/api/files/${attachment.id}`}
           >
-            <Download className="nav-icon" aria-hidden="true" />
+            <Download className="size-4 shrink-0" aria-hidden="true" />
             {t("download")}
           </a>
         </div>
@@ -225,7 +225,7 @@ export function AttachmentItem({
             </div>
             <div className="flex flex-wrap items-center gap-[var(--space-3)] attachment-dialog-actions">
               <a className={buttonVariants({ size: "sm" })} href={`/api/files/${attachment.id}`}>
-                <ExternalLink className="nav-icon" aria-hidden="true" />
+                <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
                 {t("openInNewTab")}
               </a>
             </div>

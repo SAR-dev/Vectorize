@@ -90,7 +90,7 @@ export function ProjectShell({
             >
               <Star
                 aria-hidden="true"
-                className="nav-icon"
+                className="size-4 shrink-0"
                 fill={starred ? "currentColor" : "none"}
               />
             </button>
@@ -131,7 +131,7 @@ export function ProjectShell({
                 href={item.href}
                 key={item.href}
               >
-                <Icon aria-hidden="true" className="nav-icon" />
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -139,7 +139,7 @@ export function ProjectShell({
         </nav>
 
         <Link className="project-nav-all" href="/projects">
-          <FolderKanban aria-hidden="true" className="nav-icon" />
+          <FolderKanban aria-hidden="true" className="size-4 shrink-0" />
           {nav("allProjects")}
         </Link>
       </aside>

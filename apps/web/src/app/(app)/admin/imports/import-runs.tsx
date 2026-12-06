@@ -155,7 +155,7 @@ pnpm --filter @app/worker cli import:confluence \\
           </Card>
         }
         description="Start a Confluence dry run from the worker CLI. The run and its progress will appear here."
-        icon={<FileDown aria-hidden="true" className="nav-icon" />}
+        icon={<FileDown aria-hidden="true" className="size-4 shrink-0" />}
         title="No import runs yet"
       />
     );

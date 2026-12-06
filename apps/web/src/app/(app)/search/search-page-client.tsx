@@ -33,15 +33,15 @@ function escapeRegExp(value: string): string {
 
 function TypeIcon({ type }: { type: string }) {
   if (type === "bug") {
-    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+    return <Bug className="size-4 shrink-0 issue-type issue-type--bug" aria-hidden="true" />;
   }
   if (type === "epic") {
-    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+    return <Layers className="size-4 shrink-0 issue-type issue-type--epic" aria-hidden="true" />;
   }
   if (type === "subtask") {
-    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+    return <ListTree className="size-4 shrink-0 issue-type" aria-hidden="true" />;
   }
-  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
+  return <CheckSquare className="size-4 shrink-0 issue-type" aria-hidden="true" />;
 }
 
 function Highlighted({ text, terms }: { text: string; terms: string[] }) {
@@ -254,7 +254,10 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
         <Field className="mb-[var(--space-5)]">
           <FieldLabel htmlFor="search-query">{t("query")}</FieldLabel>
           <div className="search-input">
-            <Search aria-hidden="true" className="nav-icon" />
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[var(--space-4)] top-1/2 -translate-y-1/2 text-fg-subtle size-4 shrink-0"
+            />
             <Input
               className="pl-[calc(var(--space-4)+16px+var(--space-3))]"
               id="search-query"
@@ -464,7 +467,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                     {result.type === "issue" ? (
                       <TypeIcon type={result.issueType ?? "task"} />
                     ) : (
-                      <FileText className="nav-icon" aria-hidden="true" />
+                      <FileText className="size-4 shrink-0" aria-hidden="true" />
                     )}
                     {result.issueKey ? (
                       <span className="font-[family-name:var(--font-mono)] text-fg-subtle">

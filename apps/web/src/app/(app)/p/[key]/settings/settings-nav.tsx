@@ -82,7 +82,7 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
             href={item.href}
             key={item.href}
           >
-            <Icon aria-hidden="true" className="nav-icon" />
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
             {item.label}
           </Link>
         );

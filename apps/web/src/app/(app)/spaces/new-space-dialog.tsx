@@ -72,7 +72,7 @@ export function NewSpaceDialog() {
         onClick={() => setOpen(true)}
         type="button"
       >
-        <Plus className="nav-icon" aria-hidden="true" />
+        <Plus className="size-4 shrink-0" aria-hidden="true" />
         {t("newSpace")}
       </button>
 
@@ -96,7 +96,7 @@ export function NewSpaceDialog() {
                 onClick={() => setOpen(false)}
                 type="button"
               >
-                <X className="nav-icon" aria-hidden="true" />
+                <X className="size-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
 

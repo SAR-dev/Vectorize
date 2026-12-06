@@ -365,7 +365,7 @@ export function IssueDetailPanel({
                           }
                           type="button"
                         >
-                          <X className="nav-icon" aria-hidden="true" />
+                          <X className="size-4 shrink-0" aria-hidden="true" />
                         </button>
                       ) : null}
                     </span>
@@ -410,9 +410,9 @@ export function IssueDetailPanel({
                   >
                     <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                       {link.direction === "incoming" ? (
-                        <ArrowDownLeft className="nav-icon" aria-hidden="true" />
+                        <ArrowDownLeft className="size-4 shrink-0" aria-hidden="true" />
                       ) : (
-                        <ArrowUpRight className="nav-icon" aria-hidden="true" />
+                        <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
                       )}
                       <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
                         {link.issue.key}

@@ -152,7 +152,7 @@ export function RichEditor({
             onClick={() => editor.chain().focus().toggleBold().run()}
             type="button"
           >
-            <Bold className="nav-icon" aria-hidden="true" />
+            <Bold className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             aria-label="Italic"
@@ -160,7 +160,7 @@ export function RichEditor({
             onClick={() => editor.chain().focus().toggleItalic().run()}
             type="button"
           >
-            <Italic className="nav-icon" aria-hidden="true" />
+            <Italic className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             aria-label="Highlight"
@@ -168,7 +168,7 @@ export function RichEditor({
             onClick={() => editor.chain().focus().toggleHighlight().run()}
             type="button"
           >
-            <Highlighter className="nav-icon" aria-hidden="true" />
+            <Highlighter className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             aria-label="Bullet list"
@@ -176,7 +176,7 @@ export function RichEditor({
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             type="button"
           >
-            <List className="nav-icon" aria-hidden="true" />
+            <List className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             aria-label="Ordered list"
@@ -184,7 +184,7 @@ export function RichEditor({
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             type="button"
           >
-            <ListOrdered className="nav-icon" aria-hidden="true" />
+            <ListOrdered className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             aria-label="Blockquote"
@@ -192,7 +192,7 @@ export function RichEditor({
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
             type="button"
           >
-            <Quote className="nav-icon" aria-hidden="true" />
+            <Quote className="size-4 shrink-0" aria-hidden="true" />
           </button>
           <button
             aria-label="Code block"
@@ -200,7 +200,7 @@ export function RichEditor({
             onClick={() => editor.chain().focus().toggleCodeBlock().run()}
             type="button"
           >
-            <Code className="nav-icon" aria-hidden="true" />
+            <Code className="size-4 shrink-0" aria-hidden="true" />
           </button>
           {uploadTarget ? (
             <>
@@ -210,7 +210,7 @@ export function RichEditor({
                 onClick={() => imageInputRef.current?.click()}
                 type="button"
               >
-                <ImageIcon className="nav-icon" aria-hidden="true" />
+                <ImageIcon className="size-4 shrink-0" aria-hidden="true" />
               </button>
               <button
                 aria-label="Attach file"
@@ -218,7 +218,7 @@ export function RichEditor({
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
-                <Paperclip className="nav-icon" aria-hidden="true" />
+                <Paperclip className="size-4 shrink-0" aria-hidden="true" />
               </button>
               <input
                 accept="image/*"

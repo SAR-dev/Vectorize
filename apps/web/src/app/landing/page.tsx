@@ -137,15 +137,15 @@ export default async function LandingPage() {
           </div>
           <ul className="landing-proof" aria-label={t("meta")}>
             <li>
-              <Check className="nav-icon" aria-hidden="true" />
+              <Check aria-hidden="true" className="text-accent size-4 shrink-0" />
               {t("proofOne")}
             </li>
             <li>
-              <Server className="nav-icon" aria-hidden="true" />
+              <Server aria-hidden="true" className="text-accent size-4 shrink-0" />
               {t("proofTwo")}
             </li>
             <li>
-              <Shield className="nav-icon" aria-hidden="true" />
+              <Shield className="size-4 shrink-0" aria-hidden="true" />
               {t("proofThree")}
             </li>
           </ul>
@@ -161,7 +161,7 @@ export default async function LandingPage() {
                 <span />
               </span>
               <div className="landing-stage-search">
-                <Search className="nav-icon" aria-hidden="true" />
+                <Search aria-hidden="true" className="text-fg-subtle size-4 shrink-0" />
                 <span>{t("stageSearch")}</span>
                 <Kbd>⌘K</Kbd>
               </div>
@@ -322,19 +322,19 @@ export default async function LandingPage() {
             <div className="landing-doc-tree">
               <span className="landing-doc-tree-title">DOCS</span>
               <span className="landing-doc-tree-row">
-                <FolderTree className="nav-icon" aria-hidden="true" />
+                <FolderTree className="size-4 shrink-0" aria-hidden="true" />
                 Documentation
               </span>
               <span className="landing-doc-tree-row is-active">
-                <FileText className="nav-icon" aria-hidden="true" />
+                <FileText aria-hidden="true" className="text-accent size-4 shrink-0" />
                 {t("previewPage")}
               </span>
               <span className="landing-doc-tree-row">
-                <FileText className="nav-icon" aria-hidden="true" />
+                <FileText aria-hidden="true" className="text-accent size-4 shrink-0" />
                 {t("docsSecondPage")}
               </span>
               <span className="landing-doc-tree-row">
-                <FileText className="nav-icon" aria-hidden="true" />
+                <FileText aria-hidden="true" className="text-accent size-4 shrink-0" />
                 {t("docsThirdPage")}
               </span>
             </div>
@@ -358,15 +358,15 @@ export default async function LandingPage() {
             <p className="landing-copy">{t("docsCopy")}</p>
             <ul className="landing-check-list">
               <li>
-                <BookOpen className="nav-icon" aria-hidden="true" />
+                <BookOpen aria-hidden="true" className="text-accent size-4 shrink-0" />
                 {t("docsPointOne")}
               </li>
               <li>
-                <FileText className="nav-icon" aria-hidden="true" />
+                <FileText aria-hidden="true" className="text-accent size-4 shrink-0" />
                 {t("docsPointTwo")}
               </li>
               <li>
-                <Languages className="nav-icon" aria-hidden="true" />
+                <Languages className="size-4 shrink-0" aria-hidden="true" />
                 {t("docsPointThree")}
               </li>
             </ul>
@@ -384,7 +384,7 @@ export default async function LandingPage() {
 
           <div className="landing-search-card">
             <div className="landing-search-field">
-              <Search className="nav-icon" aria-hidden="true" />
+              <Search aria-hidden="true" className="text-fg-subtle size-4 shrink-0" />
               <span>
                 <mark className="landing-search-term">{t("searchPlaceholder")}</mark>
               </span>
@@ -451,22 +451,22 @@ export default async function LandingPage() {
         </div>
         <div className="landing-principles">
           <article className="landing-principle">
-            <Keyboard className="nav-icon landing-principle-icon" aria-hidden="true" />
+            <Keyboard className="size-4 shrink-0 landing-principle-icon" aria-hidden="true" />
             <h3>{t("principleKeyboardTitle")}</h3>
             <p>{t("principleKeyboardCopy")}</p>
           </article>
           <article className="landing-principle">
-            <Shield className="nav-icon landing-principle-icon" aria-hidden="true" />
+            <Shield className="size-4 shrink-0 landing-principle-icon" aria-hidden="true" />
             <h3>{t("principlePermissionsTitle")}</h3>
             <p>{t("principlePermissionsCopy")}</p>
           </article>
           <article className="landing-principle">
-            <BellOff className="nav-icon landing-principle-icon" aria-hidden="true" />
+            <BellOff className="size-4 shrink-0 landing-principle-icon" aria-hidden="true" />
             <h3>{t("principleNoiseTitle")}</h3>
             <p>{t("principleNoiseCopy")}</p>
           </article>
           <article className="landing-principle">
-            <Languages className="nav-icon landing-principle-icon" aria-hidden="true" />
+            <Languages className="size-4 shrink-0 landing-principle-icon" aria-hidden="true" />
             <h3>{t("principleBilingualTitle")}</h3>
             <p>{t("principleBilingualCopy")}</p>
           </article>
@@ -481,19 +481,19 @@ export default async function LandingPage() {
             <p className="landing-copy">{t("ossCopy")}</p>
             <ul className="landing-check-list">
               <li>
-                <Check className="nav-icon" aria-hidden="true" />
+                <Check aria-hidden="true" className="text-accent size-4 shrink-0" />
                 {t("ossPointOne")}
               </li>
               <li>
-                <Server className="nav-icon" aria-hidden="true" />
+                <Server aria-hidden="true" className="text-accent size-4 shrink-0" />
                 {t("ossPointTwo")}
               </li>
               <li>
-                <Shield className="nav-icon" aria-hidden="true" />
+                <Shield className="size-4 shrink-0" aria-hidden="true" />
                 {t("ossPointThree")}
               </li>
               <li>
-                <BellOff className="nav-icon" aria-hidden="true" />
+                <BellOff className="size-4 shrink-0" aria-hidden="true" />
                 {t("ossPointFour")}
               </li>
             </ul>
@@ -506,7 +506,7 @@ export default async function LandingPage() {
           </div>
           <div className="landing-terminal">
             <div className="landing-terminal-head">
-              <Terminal className="nav-icon" aria-hidden="true" />
+              <Terminal className="size-4 shrink-0" aria-hidden="true" />
               <span>{t("ossCodeLabel")}</span>
             </div>
             <pre>
@@ -533,7 +533,7 @@ export default async function LandingPage() {
 
       <section className="landing-final">
         <div className="landing-final-card">
-          <CheckSquare className="nav-icon landing-final-icon" aria-hidden="true" />
+          <CheckSquare className="size-4 shrink-0 landing-final-icon" aria-hidden="true" />
           <h2>{t("finalTitle")}</h2>
           <p>{t("finalCopy")}</p>
           <div className="landing-cta-row">

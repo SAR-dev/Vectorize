@@ -54,7 +54,7 @@ export default async function ProjectsPage() {
             </Link>
           }
           description={t("subtitle")}
-          icon={<FolderKanban aria-hidden="true" className="nav-icon" />}
+          icon={<FolderKanban aria-hidden="true" className="size-4 shrink-0" />}
           title={t("signInToCreate")}
         />
       ) : null}
@@ -63,7 +63,7 @@ export default async function ProjectsPage() {
         <EmptyState
           action={<NewProjectDialog label={t("emptyAction")} />}
           description={t("emptyCopy")}
-          icon={<FolderKanban aria-hidden="true" className="nav-icon" />}
+          icon={<FolderKanban aria-hidden="true" className="size-4 shrink-0" />}
           title={t("emptyTitle")}
         />
       ) : null}

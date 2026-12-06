@@ -322,7 +322,7 @@ export default function DesignSystemPage() {
             </h3>
             <div className="empty">
               <div className="empty-mark">
-                <FolderKanban aria-hidden="true" className="nav-icon" />
+                <FolderKanban aria-hidden="true" className="size-4 shrink-0" />
               </div>
               <strong>No projects yet</strong>
               <p className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted">

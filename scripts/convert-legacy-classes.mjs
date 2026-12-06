@@ -37,6 +37,7 @@ export const MAPPINGS = {
   "card-copy": "mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted",
   h1: "m-0 text-[length:var(--text-title)] font-[number:var(--weight-semibold)] leading-[var(--leading-tight)] tracking-[-0.01em]",
   h2: "mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]",
+  "nav-icon": "size-4 shrink-0",
   badge: "inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted",
   "badge--success": "bg-success-subtle text-success",
   "badge--accent": "bg-accent-subtle text-accent",

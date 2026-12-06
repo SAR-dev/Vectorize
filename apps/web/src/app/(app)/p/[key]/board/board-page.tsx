@@ -354,7 +354,7 @@ export function BoardPage({
         actions={
           canEdit ? (
             <Button onClick={() => setCreateOpen(true)} type="button" variant="primary">
-              <Plus className="nav-icon" aria-hidden="true" />
+              <Plus className="size-4 shrink-0" aria-hidden="true" />
               {t("createIssue")}
             </Button>
           ) : undefined
@@ -541,7 +541,7 @@ export function BoardPage({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="sm" type="button" variant="secondary">
-              <SlidersHorizontal aria-hidden="true" className="nav-icon" />
+              <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
               {t("fields")}
             </Button>
           </DropdownMenuTrigger>
@@ -821,7 +821,7 @@ function BoardColumn({
             onClick={onCreate}
             type="button"
           >
-            <Plus aria-hidden="true" className="nav-icon" />
+            <Plus aria-hidden="true" className="size-4 shrink-0" />
           </button>
         </span>
       </header>
@@ -846,7 +846,7 @@ function BoardColumn({
           {cards.length === 0 ? (
             <li className="flex min-h-[84px] items-center justify-center rounded-lg border border-dashed border-line px-[var(--space-3)] py-[var(--space-5)] text-center text-[length:var(--text-xs)]">
               <Button onClick={onCreate} size="sm" type="button" variant="ghost">
-                <Plus aria-hidden="true" className="nav-icon" />
+                <Plus aria-hidden="true" className="size-4 shrink-0" />
                 {t("createIssueHere")}
               </Button>
             </li>
@@ -920,7 +920,7 @@ function BoardCard({
         </strong>
         {blocked ? (
           <Badge title={t("blocked")} variant="warning">
-            <AlertTriangle className="nav-icon" aria-hidden="true" />
+            <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
             {t("blocked")}
           </Badge>
         ) : null}
@@ -952,7 +952,7 @@ function BoardCard({
         {...attributes}
         {...listeners}
       >
-        <GripVertical className="nav-icon" aria-hidden="true" />
+        <GripVertical className="size-4 shrink-0" aria-hidden="true" />
       </button>
 
       <div className="flex justify-end px-[var(--space-2)] pb-[var(--space-2)]">
@@ -963,7 +963,7 @@ function BoardCard({
               className="flex size-[var(--control-sm)] items-center justify-center rounded-sm border-0 bg-transparent text-fg-subtle hover:bg-subtle hover:text-fg"
               type="button"
             >
-              <MoreHorizontal aria-hidden="true" className="nav-icon" />
+              <MoreHorizontal aria-hidden="true" className="size-4 shrink-0" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -1006,15 +1006,15 @@ function BoardCard({
 
 function TypeIcon({ type }: { type: IssueRow["type"] }) {
   if (type === "bug") {
-    return <Bug className="nav-icon issue-type issue-type--bug" aria-hidden="true" />;
+    return <Bug className="size-4 shrink-0 issue-type issue-type--bug" aria-hidden="true" />;
   }
   if (type === "epic") {
-    return <Layers className="nav-icon issue-type issue-type--epic" aria-hidden="true" />;
+    return <Layers className="size-4 shrink-0 issue-type issue-type--epic" aria-hidden="true" />;
   }
   if (type === "subtask") {
-    return <ListTree className="nav-icon issue-type" aria-hidden="true" />;
+    return <ListTree className="size-4 shrink-0 issue-type" aria-hidden="true" />;
   }
-  return <CheckSquare className="nav-icon issue-type" aria-hidden="true" />;
+  return <CheckSquare className="size-4 shrink-0 issue-type" aria-hidden="true" />;
 }
 
 function priorityKey(priority: IssueRow["priority"]): string {

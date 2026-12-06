@@ -245,7 +245,7 @@ export function NewIssueDialog({
             onClick={onClose}
             type="button"
           >
-            <X className="nav-icon" aria-hidden="true" />
+            <X className="size-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
 
@@ -523,7 +523,7 @@ export function NewIssueDialog({
               onClick={() => void create(false)}
               type="button"
             >
-              <Plus className="nav-icon" aria-hidden="true" />
+              <Plus className="size-4 shrink-0" aria-hidden="true" />
               {pending ? t("creating") : t("create")}
             </button>
           </div>

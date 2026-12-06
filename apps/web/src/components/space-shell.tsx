@@ -95,7 +95,7 @@ export function SpaceShell({
                 href={item.href}
                 key={`${item.href}-${item.label}`}
               >
-                <Icon aria-hidden="true" className="nav-icon" />
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -103,7 +103,7 @@ export function SpaceShell({
         </nav>
 
         <Link className="project-nav-all" href="/spaces">
-          <BookOpen aria-hidden="true" className="nav-icon" />
+          <BookOpen aria-hidden="true" className="size-4 shrink-0" />
           {spacesT("title")}
         </Link>
       </aside>

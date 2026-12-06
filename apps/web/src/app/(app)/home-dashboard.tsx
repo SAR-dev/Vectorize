@@ -87,9 +87,9 @@ function TypeIcon({ type }: { type: string }) {
     return <span className="issue-type issue-type--bug">●</span>;
   }
   if (type === "epic") {
-    return <Layers aria-hidden="true" className="nav-icon issue-type issue-type--epic" />;
+    return <Layers aria-hidden="true" className="size-4 shrink-0 issue-type issue-type--epic" />;
   }
-  return <CheckSquare aria-hidden="true" className="nav-icon issue-type" />;
+  return <CheckSquare aria-hidden="true" className="size-4 shrink-0 issue-type" />;
 }
 
 function IssueList({
@@ -108,7 +108,7 @@ function IssueList({
     return (
       <EmptyState
         description={emptyCopy}
-        icon={<Inbox aria-hidden="true" className="nav-icon" />}
+        icon={<Inbox aria-hidden="true" className="size-4 shrink-0" />}
         title={empty}
       />
     );
@@ -203,7 +203,7 @@ export function HomeDashboard({
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon">
-                  <CalendarClock aria-hidden="true" className="nav-icon" />
+                  <CalendarClock aria-hidden="true" className="size-4 shrink-0" />
                 </span>
                 <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                   {t("dueSoon")}
@@ -212,7 +212,7 @@ export function HomeDashboard({
               </div>
               <Button size="sm" variant="ghost" onClick={() => setTab("due")} type="button">
                 {home("viewAll")}
-                <ArrowRight aria-hidden="true" className="nav-icon" />
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
               </Button>
             </div>
             <IssueList
@@ -226,7 +226,7 @@ export function HomeDashboard({
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
-                  <Bell aria-hidden="true" className="nav-icon" />
+                  <Bell aria-hidden="true" className="size-4 shrink-0" />
                 </span>
                 <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                   {t("mentions")}
@@ -235,7 +235,7 @@ export function HomeDashboard({
               </div>
               <Button size="sm" variant="ghost" onClick={() => setTab("mentions")} type="button">
                 {home("viewAll")}
-                <ArrowRight aria-hidden="true" className="nav-icon" />
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
               </Button>
             </div>
             <MentionsList mentions={mentions.slice(0, 3)} />
@@ -245,7 +245,7 @@ export function HomeDashboard({
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
-                  <ListChecks aria-hidden="true" className="nav-icon" />
+                  <ListChecks aria-hidden="true" className="size-4 shrink-0" />
                 </span>
                 <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                   {t("assignedToMe")}
@@ -254,7 +254,7 @@ export function HomeDashboard({
               </div>
               <Button size="sm" variant="ghost" onClick={() => setTab("assigned")} type="button">
                 {home("viewAll")}
-                <ArrowRight aria-hidden="true" className="nav-icon" />
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
               </Button>
             </div>
             <IssueList
@@ -268,7 +268,7 @@ export function HomeDashboard({
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
-                  <Clock3 aria-hidden="true" className="nav-icon" />
+                  <Clock3 aria-hidden="true" className="size-4 shrink-0" />
                 </span>
                 <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                   {home("recentActivity")}
@@ -309,7 +309,7 @@ export function HomeDashboard({
               </Button>
             }
             description={t("noStarredCopy")}
-            icon={<Star aria-hidden="true" className="nav-icon" />}
+            icon={<Star aria-hidden="true" className="size-4 shrink-0" />}
             title={t("noStarred")}
           />
         ) : (
@@ -318,7 +318,7 @@ export function HomeDashboard({
               <Link className="space-card" href={`/p/${project.key}`} key={project.id}>
                 <div className="space-card-head">
                   <span className="space-card-icon">
-                    <Star aria-hidden="true" className="nav-icon" />
+                    <Star aria-hidden="true" className="size-4 shrink-0" />
                   </span>
                 </div>
                 <div>
@@ -329,7 +329,7 @@ export function HomeDashboard({
                 </div>
                 <div className="space-card-foot">
                   <span className="font-[family-name:var(--font-mono)]">{project.key}</span>
-                  <ArrowRight aria-hidden="true" className="nav-icon" />
+                  <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                 </div>
               </Link>
             ))}
@@ -343,7 +343,7 @@ export function HomeDashboard({
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
-                  <Clock3 aria-hidden="true" className="nav-icon" />
+                  <Clock3 aria-hidden="true" className="size-4 shrink-0" />
                 </span>
                 <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                   {t("recentlyUpdated")}
@@ -356,7 +356,7 @@ export function HomeDashboard({
             <div className="card-head">
               <div className="card-heading">
                 <span className="card-icon card-icon--neutral">
-                  <FileText aria-hidden="true" className="nav-icon" />
+                  <FileText aria-hidden="true" className="size-4 shrink-0" />
                 </span>
                 <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
                   {home("recentPages")}
@@ -379,7 +379,7 @@ function MentionsList({ mentions }: { mentions: HomeNotification[] }) {
     return (
       <EmptyState
         description={t("noMentionsCopy")}
-        icon={<Bell aria-hidden="true" className="nav-icon" />}
+        icon={<Bell aria-hidden="true" className="size-4 shrink-0" />}
         title={t("noMentions")}
       />
     );
@@ -420,7 +420,7 @@ function ActivityList({ activity, locale }: { activity: HomeNotification[]; loca
     return (
       <EmptyState
         description={home("noActivityCopy")}
-        icon={<Inbox aria-hidden="true" className="nav-icon" />}
+        icon={<Inbox aria-hidden="true" className="size-4 shrink-0" />}
         title={home("noActivity")}
       />
     );
@@ -453,7 +453,7 @@ function PageList({ pages }: { pages: HomePageItem[] }) {
     return (
       <EmptyState
         description={home("noPagesCopy")}
-        icon={<FileText aria-hidden="true" className="nav-icon" />}
+        icon={<FileText aria-hidden="true" className="size-4 shrink-0" />}
         title={home("noPages")}
       />
     );
@@ -467,7 +467,7 @@ function PageList({ pages }: { pages: HomePageItem[] }) {
           href={`/s/${page.spaceKey}/${page.id}`}
           key={page.id}
         >
-          <FileText aria-hidden="true" className="nav-icon" />
+          <FileText aria-hidden="true" className="size-4 shrink-0" />
           <span className="home-title">{page.title}</span>
           <span className="home-when">{relativeTime(page.updatedAt, locale)}</span>
         </Link>

@@ -630,7 +630,7 @@ export function TimelinePage({
               <Link href={`/p/${project.key}/list`}>{t("list")}</Link>
             </Button>
           }
-          icon={<CalendarDays aria-hidden="true" className="nav-icon" />}
+          icon={<CalendarDays aria-hidden="true" className="size-4 shrink-0" />}
           title={t("timelineEmpty")}
         />
       ) : (
@@ -829,7 +829,7 @@ export function TimelinePage({
                         top: `${arrow.toRow * rowHeight + rowHeight / 2 - 7}px`,
                       }}
                     >
-                      <AlertTriangle className="nav-icon" aria-hidden="true" />
+                      <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
                     </span>
                   ))}
               </div>
@@ -1004,9 +1004,9 @@ function GanttRowLabel({
           type="button"
         >
           {expanded ? (
-            <ChevronDown className="nav-icon" aria-hidden="true" />
+            <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
           ) : (
-            <ChevronRight className="nav-icon" aria-hidden="true" />
+            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
           )}
         </button>
       ) : (
@@ -1028,7 +1028,7 @@ function GanttRowLabel({
         {title}
         {blocked ? (
           <Badge className="gantt-blocked" title={blockedLabel ?? "Blocked"} variant="warning">
-            <AlertTriangle className="nav-icon" aria-hidden="true" />
+            <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
           </Badge>
         ) : null}
       </button>
@@ -1038,13 +1038,13 @@ function GanttRowLabel({
 
 function TypeIcon({ type }: { type: TimelineRow["type"] }) {
   if (type === "bug") {
-    return <Bug className="nav-icon gantt-type gantt-type--bug" aria-hidden="true" />;
+    return <Bug className="size-4 shrink-0 gantt-type gantt-type--bug" aria-hidden="true" />;
   }
   if (type === "epic") {
-    return <Layers className="nav-icon gantt-type gantt-type--epic" aria-hidden="true" />;
+    return <Layers className="size-4 shrink-0 gantt-type gantt-type--epic" aria-hidden="true" />;
   }
   if (type === "subtask") {
-    return <ListTree className="nav-icon gantt-type" aria-hidden="true" />;
+    return <ListTree className="size-4 shrink-0 gantt-type" aria-hidden="true" />;
   }
-  return <CheckSquare className="nav-icon gantt-type" aria-hidden="true" />;
+  return <CheckSquare className="size-4 shrink-0 gantt-type" aria-hidden="true" />;
 }
