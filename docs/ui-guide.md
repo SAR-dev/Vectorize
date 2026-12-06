@@ -95,6 +95,13 @@ just the default:
   `event.nativeEvent.isComposing` (or `keyCode === 229`) before acting on Enter in every input and
   editor field.
 - **Tab order** follows visual order; dialogs trap focus and return it to the trigger on close.
+- **Accessible names:** every `role="dialog"` element needs a name (`aria-labelledby` pointing at
+  its heading). Inline field controls must include their visible text in the accessible name
+  (WCAG 2.5.3 / axe `label-content-name-mismatch`); a decorative avatar is `aria-hidden` with an
+  `sr-only` label supplying the field context.
+- The command palette (cmdk) keeps DOM focus on its search input and marks the active result with
+  `aria-selected`; arrow keys move that selection rather than moving focus to each option.
+- These shell, list, board, and form flows are verified end-to-end in `e2e/keyboard.spec.ts`.
 
 ## 5. English and Japanese are equal layout cases
 
@@ -172,11 +179,15 @@ Before reporting a UI change complete (mirrors the `design-system-review` skill)
 4. All states present: default, hover, focus-visible, active, disabled, loading, empty, error,
    permission-denied.
 5. Keyboard: Tab order, Esc closes overlays, Enter/Space activate, focus visible, no trap; motion
-   respects reduced-motion.
+   respects reduced-motion. Walk the shell, list, board, and forms with the keyboard alone.
 6. English **and** Japanese render correctly at the same time — no clipping, wrap, or height change.
-7. Responsive at the contract breakpoints; tables hide secondary columns but keep key, title,
+   Long Japanese names are checked for overflow and clipping at both 1440 and 390 in
+   `e2e/japanese.spec.ts`.
+7. Axe reports no serious/critical violations for every affected page group, including open
+   dialogs (`e2e/a11y.spec.ts`).
+8. Responsive at the contract breakpoints; tables hide secondary columns but keep key, title,
    status, and the primary action reachable.
-8. Auth pages load no third-party assets and keep `Referrer-Policy: no-referrer`.
-9. Run the touched package's checks, then `pnpm typecheck`, `pnpm test`, `pnpm lint` (and
-   `pnpm build`), then `graphify update .`. Record findings in the sprint retro; fix blockers before
-   merge.
+9. Auth pages load no third-party assets and keep `Referrer-Policy: no-referrer`.
+10. Run the touched package's checks, then `pnpm typecheck`, `pnpm test`, `pnpm lint` (and
+    `pnpm build`), then `graphify update .`. Record findings in the sprint retro; fix blockers before
+    merge.

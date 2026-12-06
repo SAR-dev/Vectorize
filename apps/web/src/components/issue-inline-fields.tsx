@@ -112,7 +112,7 @@ export function StatusMenu({
     <DropdownMenu onOpenChange={setOpen} open={open}>
       <DropdownMenuTrigger asChild disabled={!canEdit}>
         <Button
-          aria-label={`${t("status")} ${issue.key}`}
+          aria-label={`${t("status")} ${issue.status.name} (${issue.key})`}
           className="h-auto w-full justify-start p-0 hover:bg-transparent"
           size="sm"
           variant="ghost"
@@ -156,18 +156,29 @@ export function AssigneeMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={!canEdit}>
         <Button
-          aria-label={`${t("assignee")} ${issue.key}`}
           className="h-auto w-full justify-start gap-[var(--space-2)] px-[var(--space-1)]"
           size="sm"
           variant="ghost"
         >
+          <span className="sr-only">
+            {t("assignee")} {issue.assignee?.name ?? t("unassigned")} ({issue.key}){" "}
+          </span>
           {issue.assignee ? (
             <>
-              <Avatar name={issue.assignee.name} size="xs" userId={issue.assignee.id} />
-              <span className="truncate">{issue.assignee.name}</span>
+              <Avatar
+                aria-hidden="true"
+                name={issue.assignee.name}
+                size="xs"
+                userId={issue.assignee.id}
+              />
+              <span aria-hidden="true" className="truncate">
+                {issue.assignee.name}
+              </span>
             </>
           ) : (
-            <span className="text-fg-subtle">{t("unassigned")}</span>
+            <span aria-hidden="true" className="text-fg-subtle">
+              {t("unassigned")}
+            </span>
           )}
         </Button>
       </DropdownMenuTrigger>
@@ -201,7 +212,7 @@ export function PriorityMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={!canEdit}>
         <Button
-          aria-label={`${t("priority")} ${issue.key}`}
+          aria-label={`${t("priority")} ${t(priorityLabelKey(issue.priority))} (${issue.key})`}
           className="h-auto w-full justify-start gap-[var(--space-2)] px-[var(--space-1)]"
           size="sm"
           variant="ghost"
@@ -243,7 +254,7 @@ export function SprintMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={!canEdit || disabled}>
         <Button
-          aria-label={t("moveTo")}
+          aria-label={`${t("moveTo")} ${current?.name ?? t("backlogSection")}`}
           className="h-auto w-full justify-between px-[var(--space-2)]"
           size="sm"
           variant="ghost"

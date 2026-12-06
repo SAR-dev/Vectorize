@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { AttachmentItem } from "@/components/attachment-view";
 import { IssueStatusBadge } from "@/components/issue-inline-fields";
 import { IssueProperties } from "@/components/issue-properties";
@@ -65,6 +65,7 @@ export function IssueDetailPanel({
 }) {
   const t = useTranslations("issues");
   const common = useTranslations("common");
+  const panelTitleId = useId();
   const {
     addComment,
     addLabel,
@@ -149,9 +150,9 @@ export function IssueDetailPanel({
 
   return (
     <div className="panel-backdrop" role="presentation">
-      <aside aria-modal="true" className="side-panel" role="dialog">
+      <aside aria-labelledby={panelTitleId} aria-modal="true" className="side-panel" role="dialog">
         <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
-          <span className="font-[family-name:var(--font-mono)] text-fg-subtle">
+          <span className="font-[family-name:var(--font-mono)] text-fg-subtle" id={panelTitleId}>
             {detail?.key ?? "…"}
           </span>
           <div className="flex flex-wrap items-center gap-[var(--space-3)]">

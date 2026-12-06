@@ -23,6 +23,9 @@ export default async function globalSetup(): Promise<void> {
       values (${randomUUID()}, ${adminEmail}, 'Admin', 'active', true)
       on conflict (email) do update set status = 'active', is_admin = true
     `;
+    // Locale tests flip this account to Japanese; start every run in English so
+    // selectors written against the English UI keep resolving.
+    await sql`update users set locale = 'en' where email = ${adminEmail}`;
   } finally {
     await sql.end();
   }

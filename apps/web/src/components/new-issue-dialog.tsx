@@ -3,7 +3,7 @@
 import { buttonVariants, Field, FieldLabel, Input, Select, Textarea } from "@app/ui";
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CustomFieldInput } from "@/components/custom-field-input";
 import type {
   ProjectFieldRow,
@@ -42,6 +42,7 @@ export function NewIssueDialog({
   const t = useTranslations("issues");
   const common = useTranslations("common");
   const titleRef = useRef<HTMLInputElement>(null);
+  const titleId = useId();
   const [type, setType] = useState<IssueType>("task");
   const [issueTypeId, setIssueTypeId] = useState("");
   const [issueTypes, setIssueTypes] = useState<ProjectIssueTypeRow[] | null>(null);
@@ -226,10 +227,13 @@ export function NewIssueDialog({
 
   return (
     <div className="modal-backdrop" role="presentation">
-      <div aria-modal="true" className="modal modal--wide" role="dialog">
+      <div aria-labelledby={titleId} aria-modal="true" className="modal modal--wide" role="dialog">
         <div className="flex flex-wrap items-center gap-[var(--space-3)] justify-between">
           <div>
-            <h2 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+            <h2
+              className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]"
+              id={titleId}
+            >
               {t("createTitle")}
             </h2>
             <p className="sub">{t("createCopy")}</p>

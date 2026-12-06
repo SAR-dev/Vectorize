@@ -197,10 +197,20 @@ and compiled to parameterized SQL.
 - Permissions are tested at the core-service layer for projects, spaces, pages, comments, files,
   search, and notifications.
 - Japanese behavior is covered for editor content, search, comments, file names, and page titles.
-- Axe smoke tests run on login, the token gallery, a page, and search in the light theme.
-- The command palette, dialogs, and issue/page editors are keyboard-accessible.
+  Long Japanese names are additionally checked for wrapping, clipping, and horizontal overflow at
+  1440 and 390 (`e2e/japanese.spec.ts`), including the Japanese UI locale.
+- Axe checks (`e2e/a11y.spec.ts`) cover every page group in the light theme: public pages, the
+  workspace shell, all four issue views plus reports/releases/trash, project and space settings,
+  administration, the page editor, and open dialogs (new project, new space, new issue, issue
+  detail panel). No serious or critical violations are allowed.
+- The command palette, dialogs, and issue/page editors are keyboard-accessible. `e2e/keyboard.spec.ts`
+  walks the shell (skip link, tab order), command palette, focus trapping and restoration in dialogs,
+  list rows, board cards, and form completion without a mouse.
 - Migrations are forward-only.
 - `pnpm licenses` checks dependency licenses.
+- The four largest page components (issue list, page editor, timeline, board) are split into
+  helper and presentational modules; `globals.css` stays within its 1000-line budget, enforced in CI
+  by `pnpm design:legacy --max-lines 1000`.
 
 ## Explicitly not in v1
 

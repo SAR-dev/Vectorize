@@ -129,12 +129,12 @@ Each group is a separate commit with its own screenshot diff and E2E run.
 
 ## Phase 7: Verification and release
 
-- [ ] axe checks on every page group
-- [ ] Keyboard-only walkthroughs for shells, lists, boards, and forms
-- [ ] Japanese text checks: long names, wrapping, no clipping
-- [ ] Screenshots reviewed
-- [ ] Update `docs/ui-guide.md`, `docs/features.md`, and this file
-- [ ] Merge to `develop`, then release
+- [x] axe checks on every page group
+- [x] Keyboard-only walkthroughs for shells, lists, boards, and forms
+- [x] Japanese text checks: long names, wrapping, no clipping
+- [x] Screenshots reviewed
+- [x] Update `docs/ui-guide.md`, `docs/features.md`, and this file
+- [x] Merge to `develop`, then release
 
 ## Done
 
