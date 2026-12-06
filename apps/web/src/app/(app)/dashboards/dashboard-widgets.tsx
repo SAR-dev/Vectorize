@@ -11,6 +11,12 @@ import {
   FieldLabel,
   Input,
   Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   Toast,
 } from "@app/ui";
 import Link from "next/link";
@@ -277,35 +283,33 @@ export function DashboardWidgets({
           <CardTitle>{t("projects")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[length:var(--text-sm)]">
-              <thead className="text-[length:var(--text-xs)] uppercase tracking-[0.04em] text-fg-subtle">
-                <tr>
-                  <th className="pb-[var(--space-2)]">{t("projects")}</th>
-                  <th className="pb-[var(--space-2)]">{t("openIssues")}</th>
-                  <th className="pb-[var(--space-2)]">{t("lastActivity")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {projects.map((project) => (
-                  <tr className="border-t border-line-subtle" key={project.id}>
-                    <td className="py-[var(--space-2)]">
-                      <Link className="hover:text-accent" href={`/p/${project.key}`}>
-                        <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
-                          {project.key}
-                        </span>{" "}
-                        {project.name}
-                      </Link>
-                    </td>
-                    <td className="py-[var(--space-2)] tabular-nums">{project.openIssueCount}</td>
-                    <td className="py-[var(--space-2)] text-fg-muted">
-                      {dateFormatter.format(new Date(project.lastActivityAt))}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("projects")}</TableHead>
+                <TableHead>{t("openIssues")}</TableHead>
+                <TableHead>{t("lastActivity")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {projects.map((project) => (
+                <TableRow className="border-t border-line-subtle" key={project.id}>
+                  <TableCell>
+                    <Link className="hover:text-accent" href={`/p/${project.key}`}>
+                      <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-subtle">
+                        {project.key}
+                      </span>{" "}
+                      {project.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="tabular-nums">{project.openIssueCount}</TableCell>
+                  <TableCell className="text-fg-muted">
+                    {dateFormatter.format(new Date(project.lastActivityAt))}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

@@ -1,4 +1,14 @@
-import { Badge, Button, Kbd } from "@app/ui";
+import {
+  Badge,
+  Button,
+  Kbd,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@app/ui";
 import {
   ArrowRight,
   BellOff,
@@ -269,24 +279,24 @@ export default async function LandingPage() {
           <p className="landing-copy">{t("whyCopy")}</p>
         </div>
         <div className="landing-compare-wrap">
-          <table className="landing-compare">
-            <thead>
-              <tr>
-                <th scope="col">{t("whyStack")}</th>
-                <th scope="col">{t("whyUs")}</th>
-                <th scope="col">{t("whyResult")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="landing-compare">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("whyStack")}</TableHead>
+                <TableHead scope="col">{t("whyUs")}</TableHead>
+                <TableHead scope="col">{t("whyResult")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {compareRows.map(([stack, us, result]) => (
-                <tr key={stack}>
-                  <td>{t(stack)}</td>
-                  <td className="landing-compare-us">{t(us)}</td>
-                  <td>{t(result)}</td>
-                </tr>
+                <TableRow key={stack}>
+                  <TableCell>{t(stack)}</TableCell>
+                  <TableCell className="landing-compare-us">{t(us)}</TableCell>
+                  <TableCell>{t(result)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
 
