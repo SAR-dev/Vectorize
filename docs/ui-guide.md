@@ -12,7 +12,7 @@ done and the [Do / Don't](#do--dont) section when in doubt.
 ## The one-paragraph intent
 
 Calm, document-first, Notion-like. The chrome recedes; **content and status are the loudest things on
-screen**. One accent (Sky Blue), no gradients, no decorative motion, restrained shadows. Dense
+screen**. One accent (blue, `#1d4ed8`), no gradients, no decorative motion, restrained shadows. Dense
 enough to triage 100 issues without scrolling, readable enough for long Japanese documents. Status is
 signaled with a small colored dot and a text label — never a flood of color.
 
@@ -116,7 +116,7 @@ consistent everywhere:
 - **Status badge** — a pill with a colored **dot** + the status name. The color comes from the
   workflow **category**, applied as `badge badge--${category}`:
   - `badge--todo` → neutral (slate)
-  - `badge--in_progress` → accent/sky blue
+  - `badge--in_progress` → accent blue
   - `badge--done` → green
   The class name **must** match the DB category value exactly (`in_progress`, not `in-progress`) —
   the class is generated from the data. Status is never shown by color alone; the name is always
@@ -143,7 +143,7 @@ consistent everywhere:
   entry.
 
 - Use `--text-title` (20px) for page titles, `--radius-xl` (8px) or smaller for surfaces, and
-  `--row-height` (32px) for table rows: the corporate density of tokens v1.3.
+  `--row-height` (28px) for table rows: the tight density of tokens v1.4.
 - Cards are bordered, not shadowed. An empty state inside a `.card` is flattened by CSS; don't wrap
   it in a second bordered box.
 - Column spans (`.card--wide` and friends) only apply inside `.grid`; elsewhere use the parent's
