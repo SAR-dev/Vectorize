@@ -148,11 +148,11 @@ test("five wrong codes lock the token even when the sixth is correct", async ({
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     await fillOtp(page, "000000");
-    await expect(page.getByRole("alert")).toContainText(/invalid|無効/);
+    await expect(page.locator('p[role="alert"]')).toContainText(/invalid|無効/);
   }
 
   await fillOtp(page, login.code);
-  await expect(page.getByRole("alert")).toContainText(/invalid|無効/);
+  await expect(page.locator('p[role="alert"]')).toContainText(/invalid|無効/);
   await expect(page).not.toHaveURL((url) => url.pathname === "/");
 });
 
@@ -212,7 +212,7 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByRole("textbox", { name: "Summary" }).press("Enter");
   await expect(page.getByText("E2E issue 請求書")).toBeVisible();
 
-  await page.locator("details.advanced-filter summary").click();
+  await page.locator('[data-testid="advanced-filter"] summary').click();
   await page.getByPlaceholder(/status:/).fill("請求書");
   await page.getByPlaceholder(/status:/).press("Enter");
   await expect(page.getByText("E2E issue 請求書")).toBeVisible();
@@ -241,8 +241,15 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByText("E2E updated 請求書")).toBeVisible();
 
-  await page.locator(".project-nav").getByRole("link", { name: "Settings", exact: true }).click();
-  await page.locator(".settings-grid").getByRole("link").filter({ hasText: "Workflow" }).click();
+  await page
+    .locator('[data-testid="project-nav"]')
+    .getByRole("link", { name: "Settings", exact: true })
+    .click();
+  await page
+    .locator('[data-testid="settings-index"]')
+    .getByRole("link")
+    .filter({ hasText: "Workflow" })
+    .click();
   await expect(page.getByText("Transition matrix")).toBeVisible();
   await expect(page.getByText("To Do", { exact: true }).first()).toBeVisible();
 
@@ -273,7 +280,11 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await page.goto(`/p/${key}/list`);
   await page.locator('[data-testid="issue-row"] input[type=checkbox]').first().check();
   await page.getByLabel("Set priority").selectOption("high");
-  await page.locator(".bulk-bar").getByRole("button", { name: "Apply" }).nth(2).click();
+  await page
+    .locator('[data-testid="bulk-bar"]')
+    .getByRole("button", { name: "Apply" })
+    .nth(2)
+    .click();
   await expect(page.getByLabel(/^Priority /).first()).toContainText("High");
 
   await page.locator('[data-testid="issue-row"] input[type=checkbox]').first().check();
@@ -286,7 +297,7 @@ test("an issue can be created, filtered, and edited in the detail panel", async 
   await expect(page.getByText("Quick issue", { exact: true })).toBeVisible();
 
   await page.getByLabel("Group by").selectOption("status");
-  await expect(page.locator(".issue-group-head").first()).toBeVisible();
+  await expect(page.locator('[data-testid="issue-group-head"]').first()).toBeVisible();
   await page.getByLabel("Group by").selectOption("none");
 });
 

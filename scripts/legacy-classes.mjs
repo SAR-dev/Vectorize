@@ -133,6 +133,9 @@ const rows = [...classes.values()]
   .map((entry) => ({ ...entry, usedBy: references(entry.name) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
+const maxIndex = process.argv.indexOf("--max-lines");
+const maxLines = maxIndex === -1 ? null : Number(process.argv[maxIndex + 1]);
+
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify(rows, null, 2));
 } else {
@@ -152,5 +155,18 @@ if (process.argv.includes("--json")) {
   console.log("Unreferenced classes:");
   for (const row of unused) {
     console.log(`  .${row.name}`);
+  }
+
+  if (maxLines !== null) {
+    const totals = css.split("\n").length;
+    if (Number.isNaN(maxLines)) {
+      console.error("--max-lines expects a number");
+      process.exit(1);
+    }
+    if (totals > maxLines) {
+      console.error(`globals.css has ${totals} lines, over the ${maxLines} line budget`);
+      process.exit(1);
+    }
+    console.log(`\nglobals.css is within budget (${totals} <= ${maxLines})`);
   }
 }

@@ -94,7 +94,7 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
         title={project.name}
       />
 
-      <div className="list">
+      <div className="list" data-testid="settings-index">
         {cards.map((card) => {
           const Icon = card.icon;
           return (

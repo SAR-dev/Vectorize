@@ -46,6 +46,7 @@ export function SpaceShell({
     <div className="grid grid-cols-[200px_minmax(0,1fr)] items-start gap-[var(--space-7)] max-[1024px]:grid-cols-1 max-[1024px]:gap-[var(--space-5)]">
       <aside
         aria-label={space.name}
+        data-testid="project-nav"
         className="sticky top-[calc(var(--topbar-h)+var(--space-5))] flex min-w-0 flex-col gap-[var(--space-4)] border-r border-line-subtle pr-[var(--space-5)] max-[1024px]:static max-[1024px]:gap-[var(--space-3)] max-[1024px]:border-r-0 max-[1024px]:border-b max-[1024px]:border-line-subtle max-[1024px]:pb-[var(--space-4)]"
       >
         <div className="grid gap-[var(--space-3)] max-[1024px]:grid-cols-[minmax(0,1fr)_minmax(140px,220px)] max-[1024px]:items-center max-[760px]:grid-cols-1">

@@ -882,7 +882,10 @@ export function IssueListPage({
         </span>
       </div>
 
-      <details className="mb-[var(--space-4)] [&>summary]:mb-[var(--space-2)] [&>summary]:inline-flex [&>summary]:cursor-pointer [&>summary]:items-center [&>summary]:gap-[var(--space-2)] [&>summary]:text-fg-subtle">
+      <details
+        className="mb-[var(--space-4)] [&>summary]:mb-[var(--space-2)] [&>summary]:inline-flex [&>summary]:cursor-pointer [&>summary]:items-center [&>summary]:gap-[var(--space-2)] [&>summary]:text-fg-subtle"
+        data-testid="advanced-filter"
+      >
         <summary>{t("advancedQuery")}</summary>
         <div className="mb-[var(--space-4)] flex items-center gap-[var(--space-3)] rounded-lg border border-line-subtle bg-surface p-[var(--space-3)] shadow-[var(--shadow-sm)]">
           <label className="relative flex flex-1 items-center" htmlFor="issue-filter">
@@ -1113,7 +1116,10 @@ export function IssueListPage({
       ) : null}
 
       {canEdit && selectedIds.size > 0 ? (
-        <div className="mb-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-2)] rounded-md border border-line bg-surface p-[var(--space-3)]">
+        <div
+          className="mb-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-2)] rounded-md border border-line bg-surface p-[var(--space-3)]"
+          data-testid="bulk-bar"
+        >
           <strong>{t("bulkSelected", { count: selectedIds.size })}</strong>
           <Select
             aria-label={t("bulkStatus")}
@@ -1336,7 +1342,10 @@ export function IssueListPage({
               <div>
                 {groups.map((group) => (
                   <section key={group.key}>
-                    <div className="flex items-center gap-[var(--space-2)] border-t border-line-subtle bg-subtle px-[var(--space-5)] py-[var(--space-2)] text-[length:var(--text-xs)] text-fg-muted">
+                    <div
+                      className="flex items-center gap-[var(--space-2)] border-t border-line-subtle bg-subtle px-[var(--space-5)] py-[var(--space-2)] text-[length:var(--text-xs)] text-fg-muted"
+                      data-testid="issue-group-head"
+                    >
                       <strong>{group.label}</strong>
                       <Badge>{group.items.length}</Badge>
                     </div>
