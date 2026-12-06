@@ -99,14 +99,14 @@ export default async function ProjectSettingsPage({ params }: PageProps) {
           const Icon = card.icon;
           return (
             <Link
-              className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row settings-index-row"
+              className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row justify-start text-fg-muted hover:text-fg"
               href={card.href}
               key={card.href}
             >
-              <span className="settings-index-icon">
+              <span className="grid size-[var(--control-sm)] shrink-0 place-items-center rounded-md bg-accent-subtle text-accent">
                 <Icon aria-hidden="true" className="ml-auto size-4 shrink-0" />
               </span>
-              <span className="settings-index-copy">
+              <span className="grid min-w-0 gap-0 text-[length:var(--text-sm)]">
                 <strong>{card.title}</strong>
                 <span className="text-fg-subtle">{card.copy}</span>
               </span>

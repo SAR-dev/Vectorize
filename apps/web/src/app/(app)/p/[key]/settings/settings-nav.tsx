@@ -69,7 +69,10 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
   ];
 
   return (
-    <nav aria-label={nav("settings")} className="settings-nav">
+    <nav
+      aria-label={nav("settings")}
+      className="grid gap-0 border-r border-line-subtle pr-[var(--space-5)] max-[1024px]:flex max-[1024px]:overflow-x-auto max-[1024px]:border-r-0 max-[1024px]:border-b max-[1024px]:border-line-subtle max-[1024px]:pb-[var(--space-3)]"
+    >
       {items.map((item) => {
         const Icon = item.icon;
         const active = item.exact
@@ -78,7 +81,10 @@ export function SettingsNav({ projectKey }: { projectKey: string }) {
         return (
           <Link
             aria-current={active ? "page" : undefined}
-            className={cn("settings-nav-link", active && "settings-nav-link--active")}
+            className={cn(
+              "flex min-h-[var(--row-height)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-3)] text-[length:var(--text-sm)] font-[number:var(--weight-medium)] text-fg-muted hover:bg-subtle hover:text-fg max-[1024px]:shrink-0",
+              active && "bg-accent-subtle text-accent",
+            )}
             href={item.href}
             key={item.href}
           >

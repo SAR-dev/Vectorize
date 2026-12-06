@@ -16,9 +16,9 @@ export default async function ProjectSettingsLayout({ children, params }: Layout
   }
 
   return (
-    <div className="settings-layout">
+    <div className="grid grid-cols-[180px_minmax(0,1fr)] items-start gap-[var(--space-7)] max-[1024px]:grid-cols-1 max-[1024px]:gap-[var(--space-5)]">
       <SettingsNav projectKey={key} />
-      <div className="settings-content">{children}</div>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }
