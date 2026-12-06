@@ -564,7 +564,7 @@ export function IssueListPage({
 
     return (
       <button
-        className="sort-button"
+        className="inline-flex cursor-pointer items-center gap-[var(--space-1)] border-0 bg-transparent p-0 tracking-[inherit] text-inherit"
         onClick={() => {
           const nextDirection = active && direction === "desc" ? "asc" : "desc";
           setSort(key);
@@ -758,7 +758,7 @@ export function IssueListPage({
         title={t("list")}
       />
 
-      <div className="list-quick-filters">
+      <div className="mb-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-3)]">
         <ToggleGroup
           aria-label={t("quickFilters")}
           onValueChange={(value) => {
@@ -877,13 +877,15 @@ export function IssueListPage({
             ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
-        <span className="toolbar-summary">{t("issueCount", { count: items.length })}</span>
+        <span className="text-[length:var(--text-xs)] tabular-nums text-fg-subtle">
+          {t("issueCount", { count: items.length })}
+        </span>
       </div>
 
-      <details className="advanced-filter">
+      <details className="mb-[var(--space-4)] [&>summary]:mb-[var(--space-2)] [&>summary]:inline-flex [&>summary]:cursor-pointer [&>summary]:items-center [&>summary]:gap-[var(--space-2)] [&>summary]:text-fg-subtle">
         <summary>{t("advancedQuery")}</summary>
-        <div className="filter-bar">
-          <label className="filter-input" htmlFor="issue-filter">
+        <div className="mb-[var(--space-4)] flex items-center gap-[var(--space-3)] rounded-lg border border-line-subtle bg-surface p-[var(--space-3)] shadow-[var(--shadow-sm)]">
+          <label className="relative flex flex-1 items-center" htmlFor="issue-filter">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-[var(--space-4)] text-fg-subtle size-4 shrink-0"
@@ -952,7 +954,7 @@ export function IssueListPage({
         </div>
       ) : null}
 
-      <div className="saved-filters">
+      <div className="mb-[var(--space-4)] flex flex-wrap items-center gap-[var(--space-2)]">
         <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
           {t("savedFilters")}
         </span>
@@ -1111,7 +1113,7 @@ export function IssueListPage({
       ) : null}
 
       {canEdit && selectedIds.size > 0 ? (
-        <div className="bulk-bar">
+        <div className="mb-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-2)] rounded-md border border-line bg-surface p-[var(--space-3)]">
           <strong>{t("bulkSelected", { count: selectedIds.size })}</strong>
           <Select
             aria-label={t("bulkStatus")}
@@ -1240,7 +1242,7 @@ export function IssueListPage({
         />
       ) : (
         <>
-          <div className="table-toolbar">
+          <div className="flex items-center justify-between gap-[var(--space-3)] mb-[var(--space-3)]">
             <label className="flex flex-wrap items-center gap-[var(--space-3)]" htmlFor="group-by">
               <span className="text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                 {t("groupBy")}

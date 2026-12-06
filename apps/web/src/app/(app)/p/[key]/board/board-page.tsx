@@ -558,7 +558,9 @@ export function BoardPage({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <span className="toolbar-summary">{t("issueCount", { count: visibleIssues.length })}</span>
+        <span className="text-[length:var(--text-xs)] tabular-nums text-fg-subtle">
+          {t("issueCount", { count: visibleIssues.length })}
+        </span>
       </div>
 
       {error ? (

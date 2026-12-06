@@ -113,8 +113,8 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
 
   return (
     <>
-      <div className="toolbar">
-        <div className="toolbar-start">
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-4)] mb-[var(--space-5)]">
+        <div className="flex min-w-0 flex-wrap items-center gap-[var(--space-3)]">
           <ToggleGroup
             aria-label={t("title")}
             onValueChange={(value) => {
@@ -129,7 +129,10 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
             <ToggleGroupItem value="starred">{issuesT("starred")}</ToggleGroupItem>
             <ToggleGroupItem value="recent">{issuesT("recentlyUpdated")}</ToggleGroupItem>
           </ToggleGroup>
-          <label className="search-field" htmlFor="projects-search">
+          <label
+            className="relative flex w-[min(100%,300px)] items-center"
+            htmlFor="projects-search"
+          >
             <span className="visually-hidden">{t("searchPlaceholder")}</span>
             <Search
               aria-hidden="true"
@@ -161,12 +164,12 @@ export function ProjectsTable({ rows }: { rows: ProjectRowData[] }) {
             ))}
           </ToggleGroup>
         </div>
-        <span className="toolbar-summary">
+        <span className="text-[length:var(--text-xs)] tabular-nums text-fg-subtle">
           {visible.length} / {rows.length}
         </span>
       </div>
 
-      <div className="table-wrap">
+      <div className="overflow-x-auto rounded-xl border border-line-subtle bg-surface shadow-[var(--shadow-sm)]">
         <Table>
           <TableHeader>
             <TableRow>

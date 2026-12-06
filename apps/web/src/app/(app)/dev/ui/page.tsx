@@ -320,8 +320,8 @@ export default function DesignSystemPage() {
             <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
               Empty state and call to action
             </h3>
-            <div className="empty">
-              <div className="empty-mark">
+            <div className="grid justify-items-center gap-[var(--space-2)] rounded-xl border border-line-subtle bg-surface px-[var(--space-7)] py-[var(--space-7)] text-center [&_strong]:text-[length:var(--text-md)] [&_strong]:font-[number:var(--weight-semibold)]">
+              <div className="mx-auto mb-[var(--space-3)] grid size-[var(--space-8)] place-items-center rounded-lg border border-line-subtle bg-subtle text-fg-subtle">
                 <FolderKanban aria-hidden="true" className="size-4 shrink-0" />
               </div>
               <strong>No projects yet</strong>
