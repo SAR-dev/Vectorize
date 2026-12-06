@@ -371,31 +371,6 @@ body {
   font-weight: var(--weight-medium);
 }
 
-.project-mark--1 {
-  background: color-mix(in srgb, var(--avatar-1) 14%, var(--bg-surface));
-  color: var(--avatar-1);
-}
-
-.project-mark--2 {
-  background: color-mix(in srgb, var(--avatar-2) 14%, var(--bg-surface));
-  color: var(--avatar-2);
-}
-
-.project-mark--3 {
-  background: color-mix(in srgb, var(--avatar-3) 14%, var(--bg-surface));
-  color: var(--avatar-3);
-}
-
-.project-mark--4 {
-  background: color-mix(in srgb, var(--avatar-4) 14%, var(--bg-surface));
-  color: var(--avatar-4);
-}
-
-.project-mark--5 {
-  background: color-mix(in srgb, var(--avatar-5) 14%, var(--bg-surface));
-  color: var(--avatar-5);
-}
-
 /* ---- shared page patterns --------------------------------------------- */
 
 .space-grid {
@@ -1307,12 +1282,6 @@ button.page-tree-chevron:focus-visible {
   .app {
     grid-template-columns: var(--sidebar-collapsed-w) minmax(0, 1fr);
   }
-
-  .nav-section,
-  .sidebar-foot,
-  .nav-item span {
-    display: none;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1537,11 +1506,8 @@ button.page-tree-chevron:focus-visible {
   header.sticky,
   .page-rail,
   .rich-editor-toolbar,
-  .notice,
-  .btn,
   .doc-tree,
-  .doc-tree-backdrop,
-  .segmented {
+  .doc-tree-backdrop {
     display: none;
   }
 
