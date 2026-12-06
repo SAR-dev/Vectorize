@@ -52,12 +52,17 @@ Exit: `/dev/ui` shows every primitive in every state.
 
 ## Phase 3: App shells
 
-- [x] App shell (top bar, sidebar) (user menu trigger moved to the `Button` primitive; top-bar search trigger is still a raw button)
-- [ ] Project shell (still uses legacy `project-nav*` and `project-star` classes in `globals.css`; removed in Phase 5)
-- [ ] Space shell (still uses legacy `settings-nav*` classes in `globals.css`; removed in Phase 5)
+- [x] App shell (top bar, sidebar) (user menu trigger and the top-bar search trigger are on the `Button` primitive)
+- [x] Project shell (layout, nav and star moved to utilities and primitives; the star is an `IconButton`)
+- [x] Space shell (layout and nav moved to utilities)
 - [x] Command palette (already built on the `Command` primitive)
+- [x] Project and sidebar monograms use utilities (`PROJECT_MARK_CLASSES` in `lib/project-mark.ts`); this also fixes the Projects table, where a missing space meant the colored mark never applied
 
-Exit: screenshots match the baseline except for intended changes. Checked light desktop `/projects` after the change; no pixel diff against the baseline yet.
+Exit: screenshots match the baseline except for intended changes. **Still open:** the code is done, but
+no before/after screenshot comparison or E2E was run for the shells (no browser in the environment
+that made these changes). Intended visual differences to look for: search trigger and star now use the
+shared button focus ring; monogram tints mix in `oklab` instead of `srgb`; the Projects table now shows
+the colored monogram.
 
 ## Phase 4: Pages
 
@@ -100,28 +105,14 @@ Each group is a separate commit with its own screenshot diff and E2E run.
   - Done: `scripts/legacy-classes.mjs` (`pnpm design:legacy`) reports every class as referenced or not, treating dynamic `` `prefix--${...}` `` patterns and E2E selectors as referenced; `--prune` removes rules whose classes are all dead
   - Pruned 321 lines (41 classes) in this pass; 12 more names remain only inside selectors shared with live classes
 - [x] Add a script that reports legacy classes still referenced
-- [ ] Target: under 1,000 lines in `globals.css`
-  - Current: 1,912 lines, 200 classes (down from 5,977 / 562)
-  - Utilities conversion done: shared `row`/`stack`/`subtle`/`mono`/`row-check`, the issue table, the board, the twelve-column `.grid` and `.card` shells, `btn` (22 sites), `input`/`select`/`textarea` (29 sites), `notice` (4), `list-row` (21; the class stays as an E2E hook), and `field`/`label` (66 sites), plus `chip`, `chip-action`, `card-title`, `card-copy`, `h1`, `h2` and `badge` (67 sites), `nav-icon` (157 sites; landing icon accents retargeted to scoped `svg` selectors), and the list/projects control bars (`toolbar*`, `table-toolbar`, `sort-button`, `advanced-filter`, `filter-bar`, `bulk-bar`, `saved-filters`, `list-quick-filters`, `empty*`, `search-field`, `filter-input`, `table-wrap`), the settings shell (`settings-layout`, `settings-nav*`, `settings-content`, `settings-index-*`) the project shell (`project-layout`, `project-nav*`, `project-star*`, `project-mark*`, `project-main`, `project-key`), and the app shell/sidebar (`shell-nav`, `sidebar-project*`, `brand-mark`, `topbar-search`, `workspace`). `scripts/convert-legacy-classes.mjs` codemods `className` literals with `--map`
-  - Colocated per route/component: `landing/landing.css`, `timeline/timeline.css`, `backlog/backlog.css`, `(app)/home.css`, `search/search.css`
-  - Existing E2E selectors that depended on removed classes now use `data-testid` (`issue-row`, `issue-table-head`, `board-card`, `board-column`, `board-swimlane-head`, `backlog-row`, `backlog-section-foot`, `backlog-sprint-form`, `#totp-secret`)
-  - Not met yet. What remains is feature CSS (shells, issue page, page editor, rich editor, settings, auth) plus the shared primitives still defined as classes (`btn`, `input`, `badge`, `table`, `field`, `label`)
-  - Note: backlog was converted to utilities twice and reverted both times - its seven-column row with overlapping `max-width: 900px` / `720px` blocks does not translate to arbitrary-value utilities reliably (it compiled to 3 columns instead of 2). It is colocated as CSS instead
-
-  Remaining `globals.css` buckets (2,681 lines):
-
-  | Bucket                  | Lines | Classes | Contents                                                                                                                                                                                        |
-  | ----------------------- | ----- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Shells                  | ~446  | 44      | `shell-nav`, `topbar`, `brand`, `nav-*`, `project-nav*`, `project-star`, `project-mark`, `settings-nav*`, `settings-grid`                                                                       |
-  | Issue page + comments   | ~398  | 51      | `issue-*`, `comment`, `menu`, `page-*`, `summary-*`, `dot`, `overdue`                                                                                                                           |
-  | Shared primitives/forms | ~483  | 45      | `btn`, `input`, `badge`, `table`, `field`, `label`, `chip`, `empty`, `card-title/copy`, `h1/h2`, `list-row`, `toolbar`                                                                          |
-  | Editor + doc tree       | ~189  | 18      | `rich-editor`, `page-tree`, `doc-tree`, `page-body`, `doc-meta`, `outline`, `rail-*`                                                                                                            |
-  | Settings pages          | ~102  | 12      | residual settings-only rules                                                                                                                                                                    |
-  | Auth/onboarding         | ~79   | 7       | `otp*`, `auth*`                                                                                                                                                                                 |
-  | Everything else         | ~821  | 107     | `advanced-filter`, `home-item`, `sidebar-project`, `file-input`, `notice`, `tab`, `attachment-*`, `loading-*`, `bulk-bar`, `sort-button`, `filter-*`, `flow-chart*`, `side-panel`, `stat-card*` |
-  | Dead rules              | ~43   | 6       | prunable now                                                                                                                                                                                    |
-
-  To reach `<1,000` about 1,840 lines still have to go. Colocating shells, issue, editor, settings and auth with their routes/components removes ~1,214 lines (leaving ~1,620); the shared primitives bucket then has to be converted or deleted to cross the line.
+- [x] Target: under 1,000 lines in `globals.css`
+  - Result: 242 lines, 28 classes (down from 5,977 / 562). The earlier 2,681-line bucket table was stale; the file was 1,913 lines when this pass started
+  - Dead rules removed (including `.kbd`, `.menu`, `.tab`, `.tabs`, `.app`, which `design:legacy` cannot see because it counts any matching string as a reference)
+  - Feature styles are colocated with the route or component that uses them (23 stylesheets): `components/{otp-input,loading-overlay,modal,comment,rich-editor,attachment-view}.css`, `(app)/{space-card,home}.css`, `login/auth.css`, `s/[key]/space.css`, `s/[key]/[pageId]/page-editor.css`, `p/[key]/{summary,reports,timeline}.css`, `p/[key]/board/board.css`, `p/[key]/list/side-panel.css`, `p/[key]/settings/workflow/workflow.css`, `browse/[issueKey]/issue-page.css`, `notifications/notifications.css`, `projects/projects.css`, `dev/ui/gallery.css`, plus additions to `search.css` and `landing.css`
+  - What stays global: font faces, reset, nprogress, `.page`, `.page-head`, `.sub`, `.dot*`, `.list`, `.chips`, `.type-chip`, `.field-error`, `.visually-hidden`, `.issue-head`, `.issue-type*`, `.status-dot*`, `.priority-mark*`, and the print rules for the shell
+  - Verification done: production-build CSS was diffed rule by rule against the pre-move build. Every moved rule is present and unchanged; the only differences are selector lists split per file (`@media print`, `.detail-grid, .workflow-row`). Every file that uses a moved class loads its stylesheet (import graph check)
+  - **Still open:** the rule-set diff proves the rules moved intact, not that cascade order is unchanged on screen. Screenshots (light and dark, 1440 and 390 px) and `pnpm test:e2e` still need a run
+  - Note: `@media print` no longer hides buttons or notices. It targeted `.btn` and `.notice`, which no longer exist, so printed pages show `Button` controls. Use `print:hidden` on the controls that should not print
 
 ## Phase 6: Code structure
 

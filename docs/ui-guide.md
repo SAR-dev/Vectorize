@@ -30,14 +30,28 @@ signaled with a small colored dot and a text label — never a flood of color.
 - To change a token, edit `tokens.css` **and** the [`/dev/ui`](https://github.com/SAR-dev/Vectorize/tree/develop/apps/web/src/app/%28app%29/dev/ui)
   gallery in the same PR, and document the change in this guide.
 
-### App-level classes
+### Styling layers
 
-`apps/web/src/app/globals.css` holds the app's composition classes (`.card`, `.badge`, `.row`,
-`.stack`, `.page-head`, `.tabs`, `.list-row`, `.issue-table`, …). Reuse them before writing new
-selectors. When you do add a class, keep it single-class or two-class specificity — the Biome
-`noDescendingSpecificity` rule rejects a raw-element selector that follows a higher-specificity one,
-and a same-subject class that descends in document order. Prefer a dedicated class (`.gantt-tw-btn`)
-over a compound selector (`.gantt-tw button`) for state styling.
+Use them in this order:
+
+1. `packages/ui` primitives (`Button`, `Input`, `Card`, `Badge`, `Table`, …) for controls and surfaces.
+2. Tailwind utilities that read tokens (`gap-[var(--space-4)]`, `text-fg-muted`) for layout.
+3. A colocated stylesheet (`import "./thing.css"` in the route or component that owns it) only when a
+   utility cannot express the rule: grid templates with several breakpoints, descendant selectors
+   into rich content, keyframes, or `@media print`.
+
+`apps/web/src/app/globals.css` is small on purpose. It holds the font faces, the document reset,
+the nprogress bar and a handful of classes shared across unrelated routes (`.page`, `.page-head`,
+`.list`, `.chips`, `.issue-type*`, `.status-dot*`, `.priority-mark*`, `.visually-hidden`). Do not add
+feature styles to it; put them next to the code that uses them. `pnpm design:legacy` reports classes
+in `globals.css` that nothing references, and `--prune` removes them.
+
+A colocated stylesheet is global once it loads, and unlayered rules beat Tailwind utilities. Keep the
+classes of one stylesheet on an element together with, at most, classes from another file that set
+different properties, because load order between stylesheets is not guaranteed. Keep selectors at
+single- or two-class specificity; the Biome `noDescendingSpecificity` rule rejects a raw-element
+selector that follows a higher-specificity one. Prefer a dedicated class (`.gantt-tw-btn`) over a
+compound selector (`.gantt-tw button`) for state styling.
 
 ## 2. Layout system
 
@@ -120,7 +134,7 @@ consistent everywhere:
 
 **Do**
 
-- Reuse `packages/ui` primitives and `globals.css` composition classes before writing new CSS.
+- Reuse `packages/ui` primitives and token-based utilities before writing new CSS.
 - Reach for a token when you reach for a literal.
 - Pair every status color with text (and an icon where it helps).
 - Keep one primary action per view; the accent is reserved for it and for selection.
