@@ -301,7 +301,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                 <div className="chips">
                   {recent.map((item) => (
                     <button
-                      className="chip"
+                      className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
                       key={item}
                       onClick={() => updateQuery(item)}
                       type="button"
@@ -320,7 +320,7 @@ export function SearchPageClient({ initialQuery }: { initialQuery: string }) {
                 <div className="chips">
                   {saved.map((item) => (
                     <button
-                      className="chip"
+                      className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
                       key={item}
                       onClick={() => updateQuery(item)}
                       type="button"

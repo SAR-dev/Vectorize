@@ -56,7 +56,7 @@ export default async function SpacesPage() {
                 <span className="space-card-icon">
                   <BookOpen className="nav-icon" aria-hidden="true" />
                 </span>
-                <span className="badge">
+                <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
                   {space.defaultRole === "editor"
                     ? t("edit")
                     : space.defaultRole === "viewer"

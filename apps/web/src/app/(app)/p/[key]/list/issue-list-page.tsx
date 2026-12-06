@@ -937,7 +937,7 @@ export function IssueListPage({
         <div className="chips">
           {ast.terms.map((term, index) => (
             <button
-              className="chip"
+              className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
               key={`${term.kind}-${serializeQuery({ terms: [term] })}`}
               onClick={() => removeTerm(index)}
               type="button"
@@ -954,9 +954,12 @@ export function IssueListPage({
           {t("savedFilters")}
         </span>
         {savedFilters.map((filter) => (
-          <span className="chip" key={filter.id}>
+          <span
+            className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
+            key={filter.id}
+          >
             <button
-              className="chip-action"
+              className="cursor-pointer border-0 bg-transparent p-0 text-inherit"
               onClick={() => {
                 updateQuery(filter.query);
                 void load(filter.query, null, false);
@@ -1047,7 +1050,7 @@ export function IssueListPage({
             ) : null}
             {filter.ownerId === currentUserId ? (
               <button
-                className="chip-action"
+                className="cursor-pointer border-0 bg-transparent p-0 text-inherit"
                 onClick={async () => {
                   await trpc.filters.update.mutate({
                     id: filter.id,

@@ -332,7 +332,10 @@ export function IssueDetailPanel({
                       className="flex flex-wrap items-center gap-[var(--space-3)]"
                       key={label.id}
                     >
-                      <label className="chip" htmlFor={`detail-label-${label.id}`}>
+                      <label
+                        className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
+                        htmlFor={`detail-label-${label.id}`}
+                      >
                         <Checkbox
                           checked={selected}
                           disabled={saving || !canEdit}
@@ -351,7 +354,7 @@ export function IssueDetailPanel({
                       {selected ? (
                         <button
                           aria-label={`${t("remove")} ${label.name}`}
-                          className="chip-action"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-inherit"
                           disabled={saving || !canEdit}
                           onClick={() =>
                             void save({

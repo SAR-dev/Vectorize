@@ -205,7 +205,9 @@ export function HomeDashboard({
                 <span className="card-icon">
                   <CalendarClock aria-hidden="true" className="nav-icon" />
                 </span>
-                <h2 className="h2">{t("dueSoon")}</h2>
+                <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                  {t("dueSoon")}
+                </h2>
                 <span className="count-pill">{dueSoon.length}</span>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setTab("due")} type="button">
@@ -226,7 +228,9 @@ export function HomeDashboard({
                 <span className="card-icon card-icon--neutral">
                   <Bell aria-hidden="true" className="nav-icon" />
                 </span>
-                <h2 className="h2">{t("mentions")}</h2>
+                <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                  {t("mentions")}
+                </h2>
                 <span className="count-pill">{mentions.length}</span>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setTab("mentions")} type="button">
@@ -243,7 +247,9 @@ export function HomeDashboard({
                 <span className="card-icon card-icon--neutral">
                   <ListChecks aria-hidden="true" className="nav-icon" />
                 </span>
-                <h2 className="h2">{t("assignedToMe")}</h2>
+                <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                  {t("assignedToMe")}
+                </h2>
                 <span className="count-pill">{assigned.length}</span>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setTab("assigned")} type="button">
@@ -264,7 +270,9 @@ export function HomeDashboard({
                 <span className="card-icon card-icon--neutral">
                   <Clock3 aria-hidden="true" className="nav-icon" />
                 </span>
-                <h2 className="h2">{home("recentActivity")}</h2>
+                <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                  {home("recentActivity")}
+                </h2>
               </div>
               <Button asChild size="sm" variant="ghost">
                 <Link href="/notifications">
@@ -337,7 +345,9 @@ export function HomeDashboard({
                 <span className="card-icon card-icon--neutral">
                   <Clock3 aria-hidden="true" className="nav-icon" />
                 </span>
-                <h2 className="h2">{t("recentlyUpdated")}</h2>
+                <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                  {t("recentlyUpdated")}
+                </h2>
               </div>
             </div>
             <IssueList empty={t("noRecent")} emptyCopy={t("noRecentCopy")} issues={recent} />
@@ -348,7 +358,9 @@ export function HomeDashboard({
                 <span className="card-icon card-icon--neutral">
                   <FileText aria-hidden="true" className="nav-icon" />
                 </span>
-                <h2 className="h2">{home("recentPages")}</h2>
+                <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                  {home("recentPages")}
+                </h2>
               </div>
             </div>
             <PageList pages={pages} />

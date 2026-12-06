@@ -158,7 +158,9 @@ export function AdminUsers() {
 
         {invited.length > 0 ? (
           <div className="flex flex-col gap-[var(--space-4)] mt-[var(--space-4)]">
-            <h3 className="card-title">Pending invitations</h3>
+            <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+              Pending invitations
+            </h3>
             {invited.map((user) => (
               <div
                 className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row"

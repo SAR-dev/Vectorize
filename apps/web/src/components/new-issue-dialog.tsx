@@ -231,7 +231,10 @@ export function NewIssueDialog({
           style={{ justifyContent: "space-between" }}
         >
           <div>
-            <h2 className="h2" style={{ margin: 0 }}>
+            <h2
+              className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]"
+              style={{ margin: 0 }}
+            >
               {t("createTitle")}
             </h2>
             <p className="sub">{t("createCopy")}</p>

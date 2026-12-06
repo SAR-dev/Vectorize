@@ -202,7 +202,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               <span className="card-icon card-icon--neutral">
                 <CircleDot aria-hidden="true" className="nav-icon" />
               </span>
-              <h2 className="h2">{t("statusOverview")}</h2>
+              <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                {t("statusOverview")}
+              </h2>
               <span className="text-fg-subtle">{t("allIssues")}</span>
             </div>
             <span className="count-pill">{issues.length}</span>
@@ -252,7 +254,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               <span className="card-icon card-icon--neutral">
                 <ListChecks aria-hidden="true" className="nav-icon" />
               </span>
-              <h2 className="h2">{t("priorityBreakdown")}</h2>
+              <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                {t("priorityBreakdown")}
+              </h2>
               <span className="text-fg-subtle">{t("summaryOpen")}</span>
             </div>
           </div>
@@ -284,7 +288,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               <span className="card-icon card-icon--neutral">
                 <ListChecks aria-hidden="true" className="nav-icon" />
               </span>
-              <h2 className="h2">{t("typesOfWork")}</h2>
+              <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                {t("typesOfWork")}
+              </h2>
               <span className="text-fg-subtle">{t("summaryOpen")}</span>
             </div>
           </div>
@@ -317,7 +323,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               <span className="card-icon card-icon--neutral">
                 <Users aria-hidden="true" className="nav-icon" />
               </span>
-              <h2 className="h2">{t("teamWorkload")}</h2>
+              <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                {t("teamWorkload")}
+              </h2>
               <span className="text-fg-subtle">{t("summaryOpen")}</span>
             </div>
           </div>
@@ -349,7 +357,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
               <span className="card-icon card-icon--neutral">
                 <Clock3 aria-hidden="true" className="nav-icon" />
               </span>
-              <h2 className="h2">{home("recentNotifications")}</h2>
+              <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+                {home("recentNotifications")}
+              </h2>
             </div>
             <Link
               className={buttonVariants({ variant: "ghost", size: "sm" })}
@@ -366,7 +376,9 @@ export default async function ProjectSummaryPage({ params }: PageProps) {
                   <Avatar name={row.actorName ?? ""} size="sm" userId={row.actorId} />
                 ) : null}
                 <span className="home-actor">{row.actorName ?? "system"}</span>
-                <span className="badge">{row.type.replaceAll("_", " ")}</span>
+                <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                  {row.type.replaceAll("_", " ")}
+                </span>
                 <span className="home-target">
                   {row.issueNumber ? `${row.projectKey}-${row.issueNumber}` : (row.pageTitle ?? "")}
                 </span>

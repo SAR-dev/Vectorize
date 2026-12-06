@@ -101,8 +101,8 @@ Each group is a separate commit with its own screenshot diff and E2E run.
   - Pruned 321 lines (41 classes) in this pass; 12 more names remain only inside selectors shared with live classes
 - [x] Add a script that reports legacy classes still referenced
 - [ ] Target: under 1,000 lines in `globals.css`
-  - Current: 2,669 lines, 275 classes (down from 5,977 / 562)
-  - Utilities conversion done: shared `row`/`stack`/`subtle`/`mono`/`row-check`, the issue table, the board, the twelve-column `.grid` and `.card` shells, `btn` (22 sites), `input`/`select`/`textarea` (29 sites), `notice` (4), `list-row` (21; the class stays as an E2E hook), and `field`/`label` (66 sites). `scripts/convert-legacy-classes.mjs` codemods `className` literals with `--map`
+  - Current: 2,578 lines, 264 classes (down from 5,977 / 562)
+  - Utilities conversion done: shared `row`/`stack`/`subtle`/`mono`/`row-check`, the issue table, the board, the twelve-column `.grid` and `.card` shells, `btn` (22 sites), `input`/`select`/`textarea` (29 sites), `notice` (4), `list-row` (21; the class stays as an E2E hook), and `field`/`label` (66 sites), plus `chip`, `chip-action`, `card-title`, `card-copy`, `h1`, `h2` and `badge` (67 sites). `scripts/convert-legacy-classes.mjs` codemods `className` literals with `--map`
   - Colocated per route/component: `landing/landing.css`, `timeline/timeline.css`, `backlog/backlog.css`, `(app)/home.css`, `search/search.css`
   - Existing E2E selectors that depended on removed classes now use `data-testid` (`issue-row`, `issue-table-head`, `board-card`, `board-column`, `board-swimlane-head`, `backlog-row`, `backlog-section-foot`, `backlog-sprint-form`, `#totp-secret`)
   - Not met yet. What remains is feature CSS (shells, issue page, page editor, rich editor, settings, auth) plus the shared primitives still defined as classes (`btn`, `input`, `badge`, `table`, `field`, `label`)

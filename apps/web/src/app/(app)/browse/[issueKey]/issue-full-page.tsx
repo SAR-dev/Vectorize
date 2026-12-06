@@ -615,7 +615,10 @@ function IssueDocument({
                 const selected = live.labels.some((item) => item.id === label.id);
                 return (
                   <span className="flex flex-wrap items-center gap-[var(--space-3)]" key={label.id}>
-                    <label className="chip" htmlFor={`full-label-${label.id}`}>
+                    <label
+                      className="inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg"
+                      htmlFor={`full-label-${label.id}`}
+                    >
                       <Checkbox
                         checked={selected}
                         disabled={!canEdit || saving}
@@ -634,7 +637,7 @@ function IssueDocument({
                     {canEdit ? (
                       <button
                         aria-label={`${t("remove")} ${label.name}`}
-                        className="chip-action"
+                        className="cursor-pointer border-0 bg-transparent p-0 text-inherit"
                         disabled={saving}
                         onClick={() => void removeLabel(label.id)}
                         type="button"

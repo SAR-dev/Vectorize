@@ -86,18 +86,24 @@ export default function DesignSystemPage() {
     <>
       <div className="page-head">
         <div>
-          <h1 className="h1">Design system</h1>
+          <h1 className="m-0 text-[length:var(--text-title)] font-[number:var(--weight-semibold)] leading-[var(--leading-tight)] tracking-[-0.01em]">
+            Design system
+          </h1>
           <p className="sub">
             Canonical tokens from{" "}
             <span className="font-[family-name:var(--font-mono)]">packages/ui/src/tokens.css</span>.
             This gallery is the browsable contract for light and dark themes.
           </p>
         </div>
-        <span className="badge badge--success">Token contract</span>
+        <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted bg-success-subtle text-success">
+          Token contract
+        </span>
       </div>
 
       <section className="gallery-section">
-        <h2 className="h2">Neutral ramp</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Neutral ramp
+        </h2>
         <div className="gallery-grid">
           {neutralTokens.map((token) => (
             <div className="swatch" key={token}>
@@ -111,7 +117,9 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="gallery-section">
-        <h2 className="h2">Accent ramp</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Accent ramp
+        </h2>
         <div className="gallery-grid">
           {accentTokens.map((token) => (
             <div className="swatch" key={token}>
@@ -125,7 +133,9 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="gallery-section">
-        <h2 className="h2">Semantic roles</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Semantic roles
+        </h2>
         <div className="gallery-grid">
           {semanticTokens.map(([token, label]) => (
             <div className="swatch" key={token}>
@@ -140,7 +150,9 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="gallery-section">
-        <h2 className="h2">Typography</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Typography
+        </h2>
         <div className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
           {typeRows.map(({ token, label, style }) => (
             <div className="type-row" key={token}>
@@ -158,10 +170,14 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="gallery-section">
-        <h2 className="h2">Controls and states</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Controls and states
+        </h2>
         <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
           <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-            <h3 className="card-title">Buttons</h3>
+            <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+              Buttons
+            </h3>
             <div
               className="flex flex-wrap items-center gap-[var(--space-3)]"
               style={{ marginTop: "var(--space-5)" }}
@@ -182,23 +198,33 @@ export default function DesignSystemPage() {
           </div>
 
           <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-            <h3 className="card-title">Badges</h3>
+            <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+              Badges
+            </h3>
             <div
               className="flex flex-wrap items-center gap-[var(--space-3)]"
               style={{ marginTop: "var(--space-5)" }}
             >
-              <span className="badge">Default</span>
-              <span className="badge badge--accent">Accent</span>
-              <span className="badge badge--success">
+              <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                Default
+              </span>
+              <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted bg-accent-subtle text-accent">
+                Accent
+              </span>
+              <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted bg-success-subtle text-success">
                 <span className="dot" />
                 Done
               </span>
-              <span className="badge badge--warning">Due soon</span>
+              <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted bg-warning-subtle text-warning">
+                Due soon
+              </span>
             </div>
           </div>
 
           <div className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-            <h3 className="card-title">Form controls</h3>
+            <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+              Form controls
+            </h3>
             <div
               className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
               style={{ marginTop: "var(--space-5)" }}
@@ -233,11 +259,15 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="gallery-section">
-        <h2 className="h2">Product patterns</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Product patterns
+        </h2>
         <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
           <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-            <h3 className="card-title">Project marks</h3>
-            <p className="card-copy">
+            <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+              Project marks
+            </h3>
+            <p className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted">
               A stable hue from the key keeps a project recognizable in the sidebar, tables, and
               cards.
             </p>
@@ -261,7 +291,9 @@ export default function DesignSystemPage() {
           </div>
 
           <div className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-            <h3 className="card-title">Board card</h3>
+            <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+              Board card
+            </h3>
             <div style={{ marginTop: "var(--space-5)" }}>
               <div className="relative shrink-0 overflow-hidden rounded-lg border border-line-subtle bg-surface">
                 <div className="flex w-full flex-col gap-[var(--space-3)] border-0 bg-transparent pb-[var(--space-3)] pl-[var(--space-4)] pr-[var(--space-8)] pt-[var(--space-4)] text-left text-inherit">
@@ -285,39 +317,55 @@ export default function DesignSystemPage() {
           </div>
 
           <div className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-            <h3 className="card-title">Empty state and call to action</h3>
+            <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+              Empty state and call to action
+            </h3>
             <div className="empty">
               <div className="empty-mark">
                 <FolderKanban aria-hidden="true" className="nav-icon" />
               </div>
               <strong>No projects yet</strong>
-              <p className="card-copy">Create a project with a default workflow in one step.</p>
+              <p className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted">
+                Create a project with a default workflow in one step.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       <section className="gallery-section">
-        <h2 className="h2">Primitives</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Primitives
+        </h2>
         <PrimitivesGallery />
       </section>
 
       <section className="gallery-section">
-        <h2 className="h2">Lists and empty states</h2>
+        <h2 className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Lists and empty states
+        </h2>
         <div className="list">
           <div className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row">
             <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-              <span className="badge badge--accent">PROJ-38</span>
+              <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted bg-accent-subtle text-accent">
+                PROJ-38
+              </span>
               <span>請求書のエクスポートを追加する</span>
             </div>
-            <span className="badge badge--success">Done</span>
+            <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted bg-success-subtle text-success">
+              Done
+            </span>
           </div>
           <div className="flex min-h-[var(--row-height)] items-center justify-between gap-[var(--space-5)] bg-surface px-[var(--space-5)] py-[var(--space-3)] transition-colors hover:bg-subtle [&_strong]:font-[number:var(--weight-semibold)] list-row">
             <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-              <span className="badge">PROJ-39</span>
+              <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+                PROJ-39
+              </span>
               <span>Make the sign-in link scanner-safe</span>
             </div>
-            <span className="badge">In Progress</span>
+            <span className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted">
+              In Progress
+            </span>
           </div>
         </div>
       </section>

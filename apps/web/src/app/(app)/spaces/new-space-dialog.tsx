@@ -83,7 +83,11 @@ export function NewSpaceDialog() {
               className="flex flex-wrap items-center gap-[var(--space-3)]"
               style={{ justifyContent: "space-between" }}
             >
-              <h2 className="h2" id={titleId} style={{ margin: 0 }}>
+              <h2
+                className="mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]"
+                id={titleId}
+                style={{ margin: 0 }}
+              >
                 {t("newSpace")}
               </h2>
               <button

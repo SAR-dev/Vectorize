@@ -61,7 +61,9 @@ export function PrimitivesGallery() {
   return (
     <div className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1">
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Form primitives</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Form primitives
+        </h3>
         <div
           className="grid grid-cols-12 gap-[var(--space-6)] max-[760px]:grid-cols-1"
           style={{ marginTop: "var(--space-5)" }}
@@ -114,7 +116,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Badges</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Badges
+        </h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
           style={{ marginTop: "var(--space-5)" }}
@@ -130,7 +134,10 @@ export function PrimitivesGallery() {
             <CardTitle>Card primitive</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="card-copy" style={{ margin: 0 }}>
+            <p
+              className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
+              style={{ margin: 0 }}
+            >
               Surfaces, borders, and spacing come from tokens.
             </p>
           </CardContent>
@@ -138,7 +145,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Buttons</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Buttons
+        </h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
           style={{ marginTop: "var(--space-5)" }}
@@ -171,7 +180,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Toast</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Toast
+        </h3>
         <Toast className="static mt-[var(--space-4)] max-w-[360px]">Saved</Toast>
         <Toast className="static mt-[var(--space-3)] max-w-[360px]" role="alert" tone="danger">
           Could not update the issue
@@ -179,7 +190,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Shortcuts and tooltips</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Shortcuts and tooltips
+        </h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
           style={{ marginTop: "var(--space-5)" }}
@@ -198,7 +211,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Dialog</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Dialog
+        </h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
           style={{ marginTop: "var(--space-5)" }}
@@ -229,7 +244,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Menu</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Menu
+        </h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
           style={{ marginTop: "var(--space-5)" }}
@@ -259,7 +276,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Avatar and empty state</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Avatar and empty state
+        </h3>
         <div
           className="flex flex-wrap items-center gap-[var(--space-3)]"
           style={{ marginTop: "var(--space-5)" }}
@@ -279,7 +298,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Command</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Command
+        </h3>
         <Command className="mt-[var(--space-4)] rounded-md border border-line">
           <CommandInput placeholder="Search issues and pages…" />
           <CommandList>
@@ -296,7 +317,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Tabs</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Tabs
+        </h3>
         <Tabs defaultValue="list">
           <TabsList>
             <TabsTrigger value="list">List</TabsTrigger>
@@ -306,12 +329,18 @@ export function PrimitivesGallery() {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="list">
-            <p className="card-copy" style={{ margin: 0 }}>
+            <p
+              className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
+              style={{ margin: 0 }}
+            >
               Issues in a dense list.
             </p>
           </TabsContent>
           <TabsContent value="board">
-            <p className="card-copy" style={{ margin: 0 }}>
+            <p
+              className="mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted"
+              style={{ margin: 0 }}
+            >
               Issues grouped by status.
             </p>
           </TabsContent>
@@ -319,7 +348,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Toggle group</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Toggle group
+        </h3>
         <ToggleGroup aria-label="Density" defaultValue="comfortable" type="single">
           <ToggleGroupItem aria-label="Comfortable" value="comfortable">
             Comfortable
@@ -331,7 +362,9 @@ export function PrimitivesGallery() {
       </section>
 
       <section className="col-span-full rounded-xl border border-line-subtle bg-surface p-[var(--space-6)]">
-        <h3 className="card-title">Table</h3>
+        <h3 className="m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]">
+          Table
+        </h3>
         <Table className="mt-[var(--space-4)]">
           <TableHeader>
             <TableRow>

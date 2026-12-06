@@ -31,6 +31,16 @@ export const MAPPINGS = {
   mono: "font-[family-name:var(--font-mono)]",
   field: "grid gap-[var(--space-2)] mb-[var(--space-5)]",
   label: "text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted",
+  chip: "inline-flex cursor-pointer items-center gap-[var(--space-2)] rounded-full border border-line bg-surface px-[var(--space-3)] py-[var(--space-1)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-fg-muted hover:border-line-strong hover:text-fg",
+  "chip-action": "cursor-pointer border-0 bg-transparent p-0 text-inherit",
+  "card-title": "m-0 text-[length:var(--text-md)] font-[number:var(--weight-semibold)]",
+  "card-copy": "mt-[var(--space-2)] mb-[var(--space-4)] text-[length:var(--text-sm)] text-fg-muted",
+  h1: "m-0 text-[length:var(--text-title)] font-[number:var(--weight-semibold)] leading-[var(--leading-tight)] tracking-[-0.01em]",
+  h2: "mb-[var(--space-5)] text-[length:var(--text-md)] font-[number:var(--weight-semibold)]",
+  badge: "inline-flex items-center gap-[var(--space-2)] rounded-full bg-muted px-[var(--space-4)] py-[var(--space-1)] text-[length:var(--text-xs)] font-[number:var(--weight-medium)] text-fg-muted",
+  "badge--success": "bg-success-subtle text-success",
+  "badge--accent": "bg-accent-subtle text-accent",
+  "badge--warning": "bg-warning-subtle text-warning",
 };
 
 function walk(dir, files = []) {
