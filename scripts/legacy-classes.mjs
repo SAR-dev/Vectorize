@@ -14,8 +14,9 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const require = createRequire(import.meta.url);
-const postcss = require("/root/.local/share/opencode/worktree/828bdb/refactor-full/node_modules/.pnpm/postcss@8.5.34/node_modules/postcss");
+// postcss is not a direct dependency; resolve the copy that @tailwindcss/postcss uses.
+const webRequire = createRequire(path.resolve(import.meta.dirname, "../apps/web/package.json"));
+const postcss = createRequire(webRequire.resolve("@tailwindcss/postcss"))("postcss");
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CSS_FILE = path.join(ROOT, "apps/web/src/app/globals.css");
