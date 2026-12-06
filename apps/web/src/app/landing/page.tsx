@@ -83,7 +83,7 @@ export default async function LandingPage() {
         <Link className="landing-brand" href="/landing">
           <Image
             alt=""
-            className="brand-mark"
+            className="block size-[var(--space-7)] shrink-0 rounded-md object-contain"
             height={24}
             src="/vectorize-icon.svg"
             unoptimized

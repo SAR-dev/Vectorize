@@ -228,95 +228,6 @@ body {
   min-height: 100vh;
 }
 
-.brand-mark {
-  display: block;
-  width: var(--space-7);
-  height: var(--space-7);
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
-  object-fit: contain;
-}
-
-.nav {
-  display: grid;
-  gap: 0;
-}
-
-.shell-nav {
-  position: relative;
-}
-
-.shell-nav[aria-current="page"] {
-  box-shadow: inset 2px 0 0 var(--accent);
-}
-
-.sidebar-project {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-3);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
-  color: var(--fg-muted);
-  transition:
-    background var(--motion-fast) var(--ease),
-    color var(--motion-fast) var(--ease);
-}
-
-.sidebar-project:hover {
-  background: var(--bg-subtle);
-  color: var(--fg-default);
-}
-
-.sidebar-project[aria-current="page"] {
-  background: var(--accent-subtle);
-  color: var(--accent);
-  box-shadow: inset 2px 0 0 var(--accent);
-}
-
-.sidebar-project-copy {
-  display: grid;
-  min-width: 0;
-  gap: 0;
-  line-height: 1.2;
-}
-
-.sidebar-project-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-}
-
-.sidebar-project-key {
-  overflow: hidden;
-  color: var(--fg-subtle);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.topbar-search {
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface);
-  transition:
-    border-color var(--motion-fast) var(--ease),
-    box-shadow var(--motion-fast) var(--ease),
-    color var(--motion-fast) var(--ease);
-}
-
-.topbar-search:hover {
-  border-color: var(--border-default);
-  box-shadow: 0 0 0 1px var(--border-subtle);
-}
-
-.workspace {
-  min-width: 0;
-}
-
 .kbd {
   margin-left: auto;
   border: 1px solid var(--border-subtle);
@@ -661,13 +572,6 @@ body {
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   letter-spacing: -0.01em;
-}
-
-.auth-brand .brand-mark {
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
 }
 
 .auth-title {
@@ -1406,8 +1310,7 @@ button.page-tree-chevron:focus-visible {
 
   .nav-section,
   .sidebar-foot,
-  .nav-item span,
-  .brand span:not(.brand-mark) {
+  .nav-item span {
     display: none;
   }
 }

@@ -189,7 +189,7 @@ export function AppShell({
   const showLabels = mobileOpen || (isWide && !collapsed);
   const labelClass = mobileOpen ? "inline" : collapsed ? "hidden" : "hidden xl:inline";
   const navItemClass = cn(
-    "shell-nav flex min-h-[var(--control-md)] items-center gap-[var(--space-4)] rounded-md px-[var(--space-3)] py-[var(--space-2)]",
+    "relative [&[aria-current=page]]:shadow-[inset_2px_0_0_var(--accent)] flex min-h-[var(--control-md)] items-center gap-[var(--space-4)] rounded-md px-[var(--space-3)] py-[var(--space-2)]",
     "text-[length:var(--text-sm)] text-fg-muted transition-colors",
     "hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
     mobileOpen
@@ -381,7 +381,7 @@ export function AppShell({
                     return (
                       <Link
                         aria-current={active ? "page" : undefined}
-                        className="sidebar-project"
+                        className="flex min-w-0 items-center gap-[var(--space-3)] rounded-md px-[var(--space-3)] py-[var(--space-2)] text-fg-muted transition-[background-color,color] hover:bg-subtle hover:text-fg [&[aria-current=page]]:bg-accent-subtle [&[aria-current=page]]:text-accent [&[aria-current=page]]:shadow-[inset_2px_0_0_var(--accent)]"
                         href={`/p/${project.key}`}
                         key={project.id}
                         title={`${project.key} · ${project.name}`}
@@ -395,9 +395,13 @@ export function AppShell({
                         >
                           {projectInitial(project.name)}
                         </span>
-                        <span className="sidebar-project-copy">
-                          <span className="sidebar-project-name">{project.name}</span>
-                          <span className="sidebar-project-key">{project.key}</span>
+                        <span className="grid min-w-0 gap-0 leading-[1.2]">
+                          <span className="truncate text-[length:var(--text-sm)] font-[number:var(--weight-medium)]">
+                            {project.name}
+                          </span>
+                          <span className="truncate font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] tracking-[0.04em] text-fg-subtle">
+                            {project.key}
+                          </span>
                         </span>
                       </Link>
                     );
@@ -536,7 +540,7 @@ export function AppShell({
               </Button>
               <button
                 className={cn(
-                  "topbar-search hidden h-[var(--control-md)] w-[min(340px,30vw)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-4)]",
+                  "border border-line bg-surface transition-[border-color,box-shadow,color] hover:border-line hover:shadow-[0_0_0_1px_var(--border-subtle)] hidden h-[var(--control-md)] w-[min(340px,30vw)] items-center gap-[var(--space-3)] rounded-md px-[var(--space-4)]",
                   "text-[length:var(--text-sm)] text-fg-subtle hover:text-fg-muted sm:flex",
                 )}
                 onClick={() => setPaletteOpen(true)}

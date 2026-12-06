@@ -38,7 +38,7 @@ export default async function TotpLoginPage() {
         <Link className="auth-brand" href="/">
           <Image
             alt=""
-            className="brand-mark"
+            className="block size-[var(--space-8)] shrink-0 rounded-lg object-contain shadow-[var(--shadow-sm)]"
             height={24}
             src="/vectorize-icon.svg"
             unoptimized
